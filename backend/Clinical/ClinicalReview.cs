@@ -6,31 +6,62 @@ namespace Apollo.Backend.Clinical;
 public static class ClinicalReview
 {
     public static bool IsComplex(string scope) => Regex.IsMatch(scope,
-        @"\b(taper\w*|titrate\w*|restart\w*|then|conflicting|unclear)\b|\bmg\s*/\s*kg\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
+        @"\b(taper\w*|titrate\w*|restart\w*|then|followed\s+by|conflicting|unclear)\b|\bmg\s*/\s*kg\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
 
     public static ClinicalExtractionResponse Apply(ClinicalExtractionResponse result, bool reducedCoverage = false)
     {
+        var medSpans = result.Medications
+            .Where(m => m.Provenance?.ClinicalContext != null)
+            .Select(m => new LocalEntitySpan("MEDICATION", m.Provenance!.ClinicalContext!.SourceStart, m.Provenance.ClinicalContext.SourceEnd, m.Name, null, m.Provenance.Provider))
+            .ToList();
+
         var medications = result.Medications.Select(m =>
         {
-            var flags = m.QualityFlags.ToList(); var findings = m.Findings.ToList();
+            var flags = m.QualityFlags.ToList();
+            var findings = m.Findings.ToList();
             void Flag(string code, string field, string message)
             {
                 if (!flags.Contains(code)) { flags.Add(code); findings.Add(new(code, "warning", field, message)); }
             }
-            var revised = m;
-            if (IsComplex(m.Evidence.Quote))
+
+            // Evaluate complexity strictly within this medication's own local attribute span when source coordinates exist,
+            // preventing a weight-based or multi-step sibling drug on the same line from erasing unrelated medications' doses.
+            string entityLocalClause = m.Evidence.Quote;
+            bool hasSiblingMedInQuote = false;
+            if (!string.IsNullOrEmpty(result.NoteText) && m.Provenance?.ClinicalContext is { } ctx &&
+                ctx.SourceStart >= 0 && ctx.SourceEnd <= result.NoteText.Length && ctx.SourceEnd > ctx.SourceStart)
             {
-                Flag("COMPLEX_REGIMEN_REVIEW", "instructions", "A changing or weight-based regimen cannot be represented reliably as a single prescription. Review the complete source instructions.");
-                bool mustNullifyPosology = Regex.IsMatch(m.Evidence.Quote,
-                    @"\bmg\s*/\s*kg\b|\brestart\w*\b|\b(?:conflicting|unclear)\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b",
-                    RegexOptions.IgnoreCase);
-                bool exactLocalDose = result.ModelMetadata.LocalPipelineVersion == "CandidateV2" &&
-                    m.Provenance?.ClinicalContext?.Attributes.Any(a => a.Field == "dose" && a.Value == m.Dose) == true &&
-                    !Regex.IsMatch(m.Evidence.Quote, @"\brestart\w*\b|\b(?:conflicting|unclear)\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
-                revised = mustNullifyPosology && !exactLocalDose
-                    ? revised with { Strength = null, Dose = null, DoseUnit = null, Frequency = null, Duration = null, Instructions = m.Evidence.Quote }
-                    : revised with { Instructions = m.Instructions ?? m.Evidence.Quote };
+                var entitySpan = new LocalEntitySpan("MEDICATION", ctx.SourceStart, ctx.SourceEnd, m.Name, null, m.Provenance.Provider);
+                var localRange = LocalClinicalScope.Attributes(result.NoteText, entitySpan, medSpans);
+                if (localRange.End > localRange.Start && localRange.End <= result.NoteText.Length)
+                    entityLocalClause = result.NoteText[localRange.Start..localRange.End].Trim();
+                if (m.Evidence.Start is int qStart && m.Evidence.End is int qEnd)
+                    hasSiblingMedInQuote = medSpans.Any(other => (other.Start != ctx.SourceStart || other.End != ctx.SourceEnd) && other.Start >= qStart && other.End <= qEnd);
             }
+
+            var revised = m;
+            if (IsComplex(entityLocalClause))
+            {
+                Flag("COMPLEX_REGIMEN_REVIEW", "instructions", "A multi-step, changing, or weight-based regimen requires clinician verification against source instructions.");
+                bool genuinelyAmbiguousOrChanging = Regex.IsMatch(entityLocalClause,
+                    @"\brestart\w*\b|\b(?:conflicting|unclear)\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b",
+                    RegexOptions.IgnoreCase);
+                bool hasVerifiedSingleRelativeDose = m.Dose != null &&
+                    FoundryClinicalSupport.RelativeDose(m.Dose) &&
+                    !Regex.IsMatch(entityLocalClause, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g)\b(?!\s*/\s*(?:m2|m²|kg))", RegexOptions.IgnoreCase) &&
+                    (m.Provenance?.ClinicalContext?.Attributes.Any(a => (a.Field == "dose" || a.Field.StartsWith("dose_component_", StringComparison.Ordinal)) &&
+                        a.Value.Equals(m.Dose, StringComparison.OrdinalIgnoreCase)) == true ||
+                     entityLocalClause.Contains(m.Dose, StringComparison.OrdinalIgnoreCase));
+
+                bool hadStrippedAttr = flags.Contains("PARTIAL_FACT_QUARANTINED");
+                string defaultClause = hasSiblingMedInQuote ? entityLocalClause : m.Evidence.Quote;
+                string? fallbackInstructions = hadStrippedAttr ? m.Instructions : (m.Instructions ?? defaultClause);
+
+                revised = genuinelyAmbiguousOrChanging || (Regex.IsMatch(entityLocalClause, @"\bmg\s*/\s*kg\b", RegexOptions.IgnoreCase) && !hasVerifiedSingleRelativeDose)
+                    ? revised with { Strength = null, Dose = null, DoseUnit = null, Frequency = null, Duration = null, Instructions = fallbackInstructions }
+                    : revised with { Instructions = fallbackInstructions };
+            }
+
             if (m.AssertionStatus is "new_order" or "current_medication" &&
                 (revised.Dose == null || revised.Frequency == null || revised.Route == null))
             {
@@ -45,6 +76,7 @@ public static class ClinicalReview
             if (reducedCoverage) Flag("LOCAL_COVERAGE_REDUCED", "name", "LocalOnnx combines BC5CDR with catalog rules and has reduced extraction coverage. Review the source for missing entities and attributes.");
             return revised with { QualityFlags = flags, Findings = findings };
         }).ToList();
+
         var investigations = result.Investigations.Select(i =>
         {
             if (!reducedCoverage) return i;
@@ -61,14 +93,33 @@ public static class ClinicalReview
             Flag("LOCAL_COVERAGE_REDUCED", "warning", "name", "Local investigation extraction uses catalog rules and requires review for missing or incomplete findings.");
             return i with { QualityFlags = flags, Findings = findings };
         }).ToList();
-        var all = medications.SelectMany(m => m.Findings).Concat(investigations.SelectMany(i => i.Findings)).ToList();
+
+        // Append-only validation summary reconciliation: NEVER erase quarantined facts, completeness warnings, or audit records.
+        var existingAudit = result.ValidationSummary.Audit;
+        int preservedQuarantineCount = existingAudit?.QuarantinedFacts.Count ?? 0;
+        int preservedCompletenessCount = existingAudit?.CompletenessWarningsCount ?? 0;
+        var syntheticQuarantinePlaceholders = Enumerable.Range(0, preservedQuarantineCount)
+            .Select(n => new FindingDto("ENTITY_QUARANTINED_FOR_REVIEW", "warning", "validation", $"Preserved quarantined fact #{n + 1}"))
+            .ToList();
+        var syntheticCompletenessPlaceholders = Enumerable.Range(0, preservedCompletenessCount)
+            .Select(n => new FindingDto("UNEXTRACTED_SOURCE_MEDICATION_REVIEW", "warning", "completeness", $"Preserved completeness warning #{n + 1}"))
+            .ToList();
+
+        var entityFindings = medications.SelectMany(m => m.Findings).Concat(investigations.SelectMany(i => i.Findings)).ToList();
+        int totalErrors = Math.Max(result.ValidationSummary.ErrorCount, entityFindings.Count(f => f.Severity == "error"));
+        int totalWarnings = Math.Max(
+            result.ValidationSummary.WarningCount,
+            entityFindings.Count(f => f.Severity == "warning") + preservedQuarantineCount + preservedCompletenessCount);
+
         var updatedDimensions = ClinicalResultValidator.BuildValidationDimensions(
             medications,
             investigations,
-            [],
-            [],
-            result.SafetyAlerts ?? []);
-        if (result.ValidationSummary.Dimensions is { Count: > 0 } existingDims)
+            syntheticQuarantinePlaceholders,
+            syntheticCompletenessPlaceholders,
+            result.SafetyAlerts ?? [],
+            existingAudit?.RemovedAttributesCount ?? 0);
+
+        if (result.ValidationSummary.Dimensions is { Count: > 0 } existingDims && preservedCompletenessCount == 0)
         {
             var completenessDim = existingDims.FirstOrDefault(d => d.Dimension == "EntityCompleteness");
             if (completenessDim != null)
@@ -76,7 +127,17 @@ public static class ClinicalReview
                 updatedDimensions = updatedDimensions.Select(d => d.Dimension == "EntityCompleteness" ? completenessDim : d).ToList();
             }
         }
-        return result with { Medications = medications, Investigations = investigations,
-            ValidationSummary = new(all.Any(f => f.Severity == "error"), all.Count(f => f.Severity == "error"), all.Count(f => f.Severity == "warning"), updatedDimensions) };
+
+        return result with
+        {
+            Medications = medications,
+            Investigations = investigations,
+            ValidationSummary = new(
+                result.ValidationSummary.HasErrors || totalErrors > 0,
+                totalErrors,
+                totalWarnings,
+                updatedDimensions,
+                existingAudit)
+        };
     }
 }

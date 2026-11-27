@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "Live Queue loads against V0010-migrated PostgreSQL cx_platform",
+      "status": "PASS",
+      "details": "10 rows rendered",
+      "timestamp": "2026-11-27T06:34:18.734Z"
+    },
+    {
+      "name": "Historical PostgreSQL recovery: P100234 v27 (GPT-6.1 Sol) renders full persisted entities",
+      "status": "PASS",
+      "details": "Non-null extraction recovered without re-inference",
+      "timestamp": "2026-11-27T06:34:18.931Z"
+    },
+    {
+      "name": "Historical PostgreSQL recovery: P100234 v33 (Local ONNX) renders full persisted entities",
+      "status": "PASS",
+      "details": "Badge=\"Local ONNX\"",
+      "timestamp": "2026-11-27T06:34:19.034Z"
+    },
+    {
+      "name": "Stage 16 UI Clinical Truthfulness: canonical assertions + Partial · Verify against note pill rendered cleanly",
+      "status": "PASS",
+      "details": "Pill=\"Partial · Verify against note\"",
+      "timestamp": "2026-11-27T06:34:19.197Z"
+    },
+    {
+      "name": "Zero paid Foundry calls, zero console errors, zero unexpected HTTP errors",
+      "status": "PASS",
+      "details": "0 inference requests",
+      "timestamp": "2026-11-27T06:34:19.198Z"
+    }
+  ],
+  "consoleErrors": [],
+  "failedApiRequests": [],
+  "inferenceCalls": []
+}

@@ -178,7 +178,7 @@ public class FoundryEvidenceResilienceTests
 
         var candidate = new ClinicalCandidate(
             [
-                new("Capecitabine", null, "1250 mg/m2", "mg/m2", "PO", "twice daily", "6 months", null, "Days 1-14 of a 21-day cycle x 8 cycles", "none", "historical", new(Line("adjuvant Capecitabine"), 1)),
+                new("Capecitabine", null, "1250 mg/m2", "mg/m2", "PO", "twice daily", "6 months", null, "Days 1-14 of a 21-day cycle x 8 cycles", "none", "historical", new(Line("adjuvant Capecitabine 1250 mg/m2"), 1)),
                 new("Oxaliplatin", null, "85 mg/m2", "mg/m2", "IV", "q14d", null, null, null, "start", "new_order", new(planChemo, 1)),
                 new("Leucovorin", null, "400 mg/m2", "mg/m2", "IV", "q14d", null, null, null, "start", "new_order", new(planChemo, 1)),
                 new("5-FU", null, "400 mg/m2 bolus then 2400 mg/m2", "mg/m2", "IV", "continuous IV over 46h", "46h", null, "400 mg/m2 IV bolus then 2400 mg/m2 continuous IV over 46h", "start", "new_order", new(planChemo, 1)),
@@ -199,9 +199,9 @@ public class FoundryEvidenceResilienceTests
         Assert.False(result.ValidationSummary.HasErrors);
         Assert.Equal(5, result.Medications.Count);
         Assert.Equal(7, result.Investigations.Count);
-        Assert.Contains(result.Medications, m => m.Name == "Capecitabine" && m.Dose == "1250 mg/m2" && m.Frequency == "twice daily");
-        Assert.Contains(result.Medications, m => m.Name == "Oxaliplatin" && m.Route == "IV" && m.QualityFlags.Contains("COMPLEX_REGIMEN_REVIEW"));
-        Assert.Contains(result.Medications, m => m.Name == "Bevacizumab" && m.Route == "IV" && m.QualityFlags.Contains("COMPLEX_REGIMEN_REVIEW"));
+        Assert.Contains(result.Medications, m => m.Name == "Capecitabine" && m.Dose == "1250 mg/m2" && m.Frequency == "twice daily" && m.AssertionStatus == "historical");
+        Assert.Contains(result.Medications, m => m.Name == "Oxaliplatin" && m.Dose == "85 mg/m2" && m.Route == "IV" && m.Frequency == "q14d");
+        Assert.Contains(result.Medications, m => m.Name == "Bevacizumab" && m.Dose == "5 mg/kg" && m.Route == "IV" && m.Frequency == "q14d" && m.QualityFlags.Contains("COMPLEX_REGIMEN_REVIEW"));
         Assert.Contains(result.Investigations, i => i.Name == "CEA" && i.AssertionStatus == "historical");
 
         // Pure hallucination (non-verbatim quote) MUST still fail closed with InvalidClinicalEvidenceException

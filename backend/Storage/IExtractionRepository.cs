@@ -14,6 +14,7 @@ public interface IExtractionRepository
     Task<EntityReviewRecordDto> AddEntityReviewAsync(string extractionId, EntityReviewSubmissionRequest request, string reviewerIdentity, string authMode, CancellationToken ct = default);
     Task<IReadOnlyList<EntityReviewRecordDto>> ListEntityReviewsAsync(string extractionId, CancellationToken ct = default);
     Task<bool> HealthCheckAsync(CancellationToken ct = default);
+    Task VerifySchemaCompatibilityAsync(CancellationToken ct = default) => Task.CompletedTask;
 }
 
 public sealed class ReviewConflictException : Exception;

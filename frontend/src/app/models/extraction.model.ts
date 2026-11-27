@@ -106,11 +106,39 @@ export interface ValidationDimension {
   summary: string;
 }
 
+export interface QuarantinedFactRecord {
+  entityType: string;
+  candidateIndex: number;
+  field: string;
+  ruleId: string;
+  disposition: string;
+  reason: string;
+  sourceStart?: number | null;
+  sourceEnd?: number | null;
+}
+
+export interface ValidationAuditSummary {
+  validatorVersion: string;
+  validationMode: string;
+  strictValidationPassed: boolean;
+  detectedCandidates: number;
+  acceptedEntities: number;
+  partiallyAcceptedEntities: number;
+  ruleCorrectedEntities: number;
+  removedAttributesCount: number;
+  quarantinedEntitiesCount: number;
+  rejectedEntitiesCount: number;
+  unresolvedTerminologyCount: number;
+  completenessWarningsCount: number;
+  quarantinedFacts: QuarantinedFactRecord[];
+}
+
 export interface ValidationSummary {
   hasErrors: boolean;
   errorCount: number;
   warningCount: number;
   dimensions?: ValidationDimension[] | null;
+  audit?: ValidationAuditSummary | null;
 }
 
 export interface SectionSpan {
@@ -144,6 +172,10 @@ export interface ProviderAttempt {
 export interface ModelMetadata {
   localPipelineVersion?: string | null;
   recognitionCatalogVersion?: string | null;
+  validatorVersion?: string | null;
+  validationMode?: string | null;
+  executionKey?: string | null;
+  recoveredFromStagedResponse?: boolean | null;
   requestedPrimaryProvider?: string | null;
   finalExecutedProvider?: string | null;
   routingMode?: string | null;

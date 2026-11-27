@@ -168,6 +168,24 @@ export class ClinicalQueueComponent implements OnInit {
     return ext.medications.length > 0 || ext.investigations.length > 0;
   });
 
+  readonly hasPartialFactQuarantine = computed<boolean>(() => {
+    const ext = this.selectedEntry()?.extraction;
+    if (!ext) return false;
+    const audit = ext.validationSummary?.audit;
+    if (
+      audit &&
+      (audit.partiallyAcceptedEntities > 0 ||
+        audit.removedAttributesCount > 0 ||
+        audit.rejectedEntitiesCount > 0)
+    ) {
+      return true;
+    }
+    return (
+      ext.medications.some((m) => m.qualityFlags?.includes('PARTIAL_FACT_QUARANTINED')) ||
+      ext.investigations.some((i) => i.qualityFlags?.includes('PARTIAL_FACT_QUARANTINED'))
+    );
+  });
+
   /**
    * Derives the completed AI engine badge strictly from the selected extraction's
    * persisted execution metadata (never from current global app configuration).
@@ -745,14 +763,71 @@ export class ClinicalQueueComponent implements OnInit {
     return 'chip-green';
   }
 
+  /**
+   * Canonical medication assertion label strictly anchored to the backend-validated
+   * structured assertionStatus. Sub-classifications from clinicalContext are permitted
+   * ONLY within the exact same clinical safety bucket (never overriding historical,
+   * conditional, discontinued, held, negated, or allergy assertions).
+   */
+  medicationAssertionDisplay(med: ExtractedMedication): string {
+    const canonical = (med.assertionStatus || '').trim().toLowerCase();
+    const fine = (med.provenance?.clinicalContext?.assertion || '').trim().toLowerCase();
+
+    switch (canonical) {
+      case 'historical':
+        return fine === 'completed_course' ? 'Completed course' : 'Historical';
+      case 'current_medication':
+        return fine === 'continued' ? 'Continued' : 'Current medication';
+      case 'new_order':
+        return 'New order';
+      case 'conditional':
+        return fine === 'planned' ? 'Planned' : 'Conditional';
+      case 'discontinued':
+        return 'Discontinued';
+      case 'held':
+        return 'Withheld';
+      case 'allergy':
+        return 'Allergy';
+      case 'negated':
+        return 'Negated';
+      case 'uncertain':
+        return 'Uncertain';
+      default:
+        return this.assertionLabel(med.assertionStatus);
+    }
+  }
+
+  /**
+   * Canonical investigation intent/status label strictly anchored to the backend-validated
+   * structured assertionStatus and completion status. Never allows a conflicting context
+   * string to relabel an ordered test as Historical or a historical test as Uncertain.
+   */
   investigationOrderIntent(inv: ExtractedInvestigation): string {
-    const assertion = inv.provenance?.clinicalContext?.assertion;
-    if (assertion) return this.assertionLabel(assertion);
-    const s = (inv.assertionStatus || '').toLowerCase();
-    if (s === 'historical' || s === 'performed') return 'Historical';
-    if (s === 'negated' || s === 'ruled_out') return 'Not ordered';
-    if (s === 'conditional') return 'Conditional order';
-    return 'New order';
+    const canonical = (inv.assertionStatus || '').trim().toLowerCase();
+    const fine = (inv.provenance?.clinicalContext?.assertion || '').trim().toLowerCase();
+    const status = (inv.status || '').trim().toLowerCase();
+
+    switch (canonical) {
+      case 'historical':
+      case 'performed':
+        if (status === 'final' || fine === 'result_documented') return 'Result documented';
+        if (fine === 'completed') return 'Completed';
+        return 'Historical';
+      case 'conditional':
+        return 'Conditional';
+      case 'negated':
+      case 'ruled_out':
+        return 'Not ordered';
+      case 'uncertain':
+        return 'Uncertain';
+      case 'new_order':
+      case 'ordered':
+        if (fine === 'scheduled') return 'Scheduled';
+        if (fine === 'planned') return 'Planned';
+        return 'New order';
+      default:
+        return this.assertionLabel(inv.assertionStatus);
+    }
   }
 
   investigationCodeDisplay(inv: ExtractedInvestigation): string {

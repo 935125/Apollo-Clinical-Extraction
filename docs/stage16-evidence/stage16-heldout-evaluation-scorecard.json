@@ -1,0 +1,39 @@
+{
+  "evaluatedAtUtc": "2026-11-27T06:29:25.461252+00:00",
+  "datasetClassification": "Stage 16 separate held-out synthetic engineering benchmark (10 multi-domain cases; not clinician-adjudicated ground truth)",
+  "paidFoundryCalls": 0,
+  "stage15FrozenBenchmarkModified": false,
+  "medications": {
+    "referenceTotal": 22,
+    "matchedCount": 22,
+    "falsePositiveCount": 0,
+    "omittedCount": 0,
+    "entityRecallPct": 100,
+    "attributeCorrectCount": 110,
+    "attributeTotalEvaluated": 110,
+    "attributeAccuracyPct": 100,
+    "assertionCorrectCount": 22,
+    "assertionAccuracyPct": 100,
+    "completeInstructionExactCount": 22,
+    "completeInstructionAccuracyPct": 100,
+    "evidenceSpanVerifiedCount": 22,
+    "terminologyExactRxNormCount": 7,
+    "terminologyCoveragePct": 31.82
+  },
+  "investigations": {
+    "referenceTotal": 15,
+    "matchedCount": 15,
+    "falsePositiveCount": 0,
+    "omittedCount": 0,
+    "entityRecallPct": 100,
+    "assertionCorrectCount": 15,
+    "assertionAccuracyPct": 100,
+    "statusCorrectCount": 15,
+    "statusAccuracyPct": 100,
+    "timingCorrectCount": 15,
+    "timingAccuracyPct": 100,
+    "evidenceSpanVerifiedCount": 15,
+    "terminologyExactLoincCount": 5,
+    "terminologyCoveragePct": 33.33
+  }
+}

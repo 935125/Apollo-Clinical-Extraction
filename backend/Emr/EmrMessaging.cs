@@ -114,7 +114,10 @@ public sealed class EmrConsumer(EmrStore store,IExtractionRepository repository,
             catch(OperationCanceledException) when(ct.IsCancellationRequested) { throw; }
             catch(Exception error)
             {
-                bool permanent=error is PIILeakageException or InvalidEmrEventException || error is ClinicalExtractionException {Status:>=400 and <500};
+                bool permanent=error is PIILeakageException
+                    or InvalidEmrEventException
+                    or StorageSchemaIncompatibleException
+                    || error is ClinicalExtractionException {Status:>=400 and <500};
                 string code=error is PIILeakageException?"SOURCE_REQUIRES_PRIVACY_REVIEW":error is ClinicalExtractionException clinical?clinical.Code:"EXTRACTION_UNAVAILABLE";
                 await using var check=EmrStore.Command(c,"SELECT processing_attempts FROM emr_outbox_events WHERE event_id=@id",null,("id",message.EventId));
                 bool terminal=permanent || (int)(await check.ExecuteScalarAsync(ct))!>=5;

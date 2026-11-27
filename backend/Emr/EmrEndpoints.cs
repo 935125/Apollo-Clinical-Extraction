@@ -69,6 +69,7 @@ public static class EmrEndpoints
             if (header is null) return Results.NotFound(new { code = "QUEUE_ENTRY_NOT_FOUND", detail = "Queue entry was not found or is not assigned to this account." });
             var extraction = header.ExtractionId is { } extId
                 ? await repository.GetExtractionAsync(extId.ToString(), ct)
+                    ?? throw new ClinicalExtractionException("EXTRACTION_RECORD_MISSING", 503, "Linked extraction record exists in EMR metadata but could not be loaded from storage.")
                 : null;
             var patientNotes = await store.PatientNotesForPatient(doctor, header.PatientId, ct);
             return Results.Ok(new QueueEntryDetailDto(

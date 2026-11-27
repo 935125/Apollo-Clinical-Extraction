@@ -131,6 +131,7 @@ public class SqlExtractionRepository : IExtractionRepository
 
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS provider_metadata jsonb NULL;
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS validation_dimensions_json jsonb NULL;
+        ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS validation_audit_json jsonb NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS dose_unit text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS action text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS origin text NULL;
@@ -140,7 +141,41 @@ public class SqlExtractionRepository : IExtractionRepository
         ALTER TABLE extracted_investigations ADD COLUMN IF NOT EXISTS provenance_json jsonb NULL;
         ALTER TABLE extracted_investigations ADD COLUMN IF NOT EXISTS normalization_json jsonb NULL;
         ALTER TABLE extracted_investigations ADD COLUMN IF NOT EXISTS clinical_category text NULL;
+        ALTER TABLE extracted_investigations ADD COLUMN IF NOT EXISTS method text NULL;
         ALTER TABLE extracted_investigations ADD COLUMN IF NOT EXISTS result_value text NULL;
+
+        CREATE TABLE IF NOT EXISTS platform_schema_migrations (
+            version         text        PRIMARY KEY,
+            description     text        NOT NULL,
+            applied_at      timestamptz NOT NULL DEFAULT now()
+        );
+
+        CREATE TABLE IF NOT EXISTS inference_execution_ledger (
+            execution_key               text        PRIMARY KEY,
+            extraction_id               uuid        NOT NULL,
+            event_id                    uuid        NULL,
+            note_id                     uuid        NULL,
+            note_version                integer     NULL,
+            correlation_id              text        NOT NULL,
+            source_hash                 text        NOT NULL CHECK (length(source_hash) = 64),
+            requested_provider          text        NOT NULL,
+            executed_provider           text        NULL,
+            model_deployment            text        NULL,
+            prompt_version              text        NOT NULL,
+            validator_version           text        NOT NULL,
+            lifecycle_state             text        NOT NULL,
+            provider_calls_requested    integer     NOT NULL DEFAULT 0,
+            provider_calls_completed    integer     NOT NULL DEFAULT 0,
+            prompt_tokens               integer     NULL,
+            completion_tokens           integer     NULL,
+            total_tokens                integer     NULL,
+            last_error_code             text        NULL,
+            encrypted_candidate_payload bytea       NULL,
+            lease_owner                 text        NULL,
+            lease_until                 timestamptz NULL,
+            created_at                  timestamptz NOT NULL DEFAULT now(),
+            updated_at                  timestamptz NOT NULL DEFAULT now()
+        );
 
         CREATE INDEX IF NOT EXISTS ix_oov_quarantine_items_status
             ON oov_quarantine_items (review_status, created_at DESC);
@@ -176,7 +211,53 @@ public class SqlExtractionRepository : IExtractionRepository
         _autoInitializeSchema = autoInitializeSchema;
     }
 
+    private volatile bool _schemaCompatibilityVerified;
+
     public bool IsSqlConfigured => _connectionString != null;
+    public string? ConnectionString => _connectionString;
+
+    public async Task VerifySchemaCompatibilityAsync(CancellationToken ct = default)
+    {
+        if (_connectionString == null || _schemaCompatibilityVerified)
+            return;
+
+        await EnsureSchemaAsync(ct);
+
+        try
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+            await using var cmd = new NpgsqlCommand("""
+                SELECT COUNT(*)::int
+                FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND (
+                    (table_name = 'extraction_runs' AND column_name IN ('provider_metadata', 'validation_dimensions_json', 'validation_audit_json'))
+                    OR (table_name = 'extracted_medications' AND column_name IN ('dose_unit', 'action', 'origin', 'provenance_json', 'normalization_json'))
+                    OR (table_name = 'extracted_investigations' AND column_name IN ('origin', 'provenance_json', 'normalization_json', 'clinical_category', 'method', 'result_value'))
+                  );
+                """, conn);
+            int present = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
+            const int expected = 14;
+            if (present < expected)
+            {
+                throw new StorageSchemaIncompatibleException($"{present}/{expected} required persistence columns present in current schema.");
+            }
+            _schemaCompatibilityVerified = true;
+        }
+        catch (StorageSchemaIncompatibleException)
+        {
+            throw;
+        }
+        catch (PostgresException pgEx) when (pgEx.SqlState is "42P01" or "42703")
+        {
+            throw new StorageSchemaIncompatibleException($"Schema metadata check failed ({pgEx.SqlState}).");
+        }
+        catch (NpgsqlException)
+        {
+            throw new StorageUnavailableException();
+        }
+    }
 
     public async Task EnsureSchemaAsync(CancellationToken ct = default)
     {
@@ -215,14 +296,16 @@ public class SqlExtractionRepository : IExtractionRepository
                     extracted_at, execution_duration_ms, adapter_type, model_deployment,
                     prompt_version, prompt_tokens, completion_tokens, total_tokens,
                     estimated_cost_usd, has_errors, error_count, warning_count, sections_json,
-                    safety_alerts_json, note_embedding, provider_metadata
+                    safety_alerts_json, note_embedding, provider_metadata,
+                    validation_dimensions_json, validation_audit_json
                 ) VALUES (
                     @extraction_id, @correlation_id, @note_text, @source_type, @source_file_name, @saved_at,
                     @char_length, @schema_version,
                     @extracted_at, @execution_duration_ms, @adapter_type, @model_deployment,
                     @prompt_version, @prompt_tokens, @completion_tokens, @total_tokens,
                     @estimated_cost_usd, @has_errors, @error_count, @warning_count, @sections_json,
-                    @safety_alerts_json, @note_embedding::vector, @provider_metadata
+                    @safety_alerts_json, @note_embedding::vector, @provider_metadata,
+                    @validation_dimensions_json, @validation_audit_json
                 )
                 ;
                 """;
@@ -262,6 +345,14 @@ public class SqlExtractionRepository : IExtractionRepository
                     : (object)DBNull.Value);
 
                 runCmd.Parameters.Add(new NpgsqlParameter("provider_metadata", NpgsqlDbType.Jsonb) { Value = JsonSerializer.Serialize(response.ModelMetadata) });
+                runCmd.Parameters.Add(new NpgsqlParameter("validation_dimensions_json", NpgsqlDbType.Jsonb)
+                {
+                    Value = response.ValidationSummary.Dimensions == null ? DBNull.Value : JsonSerializer.Serialize(response.ValidationSummary.Dimensions)
+                });
+                runCmd.Parameters.Add(new NpgsqlParameter("validation_audit_json", NpgsqlDbType.Jsonb)
+                {
+                    Value = response.ValidationSummary.Audit == null ? DBNull.Value : JsonSerializer.Serialize(response.ValidationSummary.Audit)
+                });
                 await runCmd.ExecuteNonQueryAsync(ct);
             }
 
@@ -328,12 +419,12 @@ public class SqlExtractionRepository : IExtractionRepository
                     investigation_id, extraction_id, name, timing, specimen,
                     assertion_status, status, evidence_quote, evidence_verified,
                     evidence_start, evidence_end, normalization_status, matched_code,
-                    display_name, confidence, quality_flags_json, findings_json, origin, provenance_json, normalization_json, clinical_category, result_value
+                    display_name, confidence, quality_flags_json, findings_json, origin, provenance_json, normalization_json, clinical_category, method, result_value
                 ) VALUES (
                     @investigation_id, @extraction_id, @name, @timing, @specimen,
                     @assertion_status, @status, @evidence_quote, @evidence_verified,
                     @evidence_start, @evidence_end, @normalization_status, @matched_code,
-                    @display_name, @confidence, @quality_flags_json, @findings_json, @origin, @provenance_json, @normalization_json, @clinical_category, @result_value
+                    @display_name, @confidence, @quality_flags_json, @findings_json, @origin, @provenance_json, @normalization_json, @clinical_category, @method, @result_value
                 );
                 """;
 
@@ -368,6 +459,7 @@ public class SqlExtractionRepository : IExtractionRepository
                 invCmd.Parameters.Add(new NpgsqlParameter("provenance_json", NpgsqlDbType.Jsonb) { Value = inv.Provenance == null ? DBNull.Value : JsonSerializer.Serialize(inv.Provenance) });
                 invCmd.Parameters.Add(new NpgsqlParameter("normalization_json", NpgsqlDbType.Jsonb) { Value = JsonSerializer.Serialize(inv.Normalization) });
                 invCmd.Parameters.AddWithValue("clinical_category", (object?)inv.ClinicalCategory ?? DBNull.Value);
+                invCmd.Parameters.AddWithValue("method", (object?)inv.Method ?? DBNull.Value);
                 invCmd.Parameters.AddWithValue("result_value", (object?)inv.ResultValue ?? DBNull.Value);
                 await invCmd.ExecuteNonQueryAsync(ct);
             }
@@ -396,6 +488,11 @@ public class SqlExtractionRepository : IExtractionRepository
 
             await tx.CommitAsync(ct);
         }
+        catch (PostgresException pgEx) when (pgEx.SqlState is "42P01" or "42703")
+        {
+            _logger.LogError("PostgreSQL schema incompatibility during save for {ExtractionId}; sqlState={SqlState}.", response.ExtractionId, pgEx.SqlState);
+            throw new StorageSchemaIncompatibleException($"Persistence save failed due to missing schema object ({pgEx.SqlState}).");
+        }
         catch (Exception ex)
         {
             _logger.LogError("PostgreSQL persistence failed for {ExtractionId}; error type {ErrorType}.", response.ExtractionId, ex.GetType().Name);
@@ -405,68 +502,84 @@ public class SqlExtractionRepository : IExtractionRepository
 
     public async Task<ClinicalExtractionResponse?> GetExtractionAsync(string extractionId, CancellationToken ct = default)
     {
-        if (_connectionString != null && Guid.TryParse(extractionId, out Guid extractionUuid))
+        if (_connectionString == null)
+            return await _fallbackStore.GetExtractionAsync(extractionId, ct);
+
+        if (!Guid.TryParse(extractionId, out Guid extractionUuid))
+            return null;
+
+        try
         {
-            try
-            {
-                await EnsureSchemaAsync(ct);
-                await using var conn = new NpgsqlConnection(_connectionString);
-                await conn.OpenAsync(ct);
-
-                var fromDb = await LoadSingleExtractionFromDbAsync(conn, extractionUuid, ct);
-                if (fromDb != null)
-                    return fromDb;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
-            }
+            await EnsureSchemaAsync(ct);
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+            return await LoadSingleExtractionFromDbAsync(conn, extractionUuid, ct);
         }
-
-        return await _fallbackStore.GetExtractionAsync(extractionId, ct);
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (PostgresException pgEx) when (pgEx.SqlState is "42P01" or "42703")
+        {
+            _logger.LogError("PostgreSQL schema incompatibility while reading {ExtractionId}; sqlState={SqlState}.", extractionId, pgEx.SqlState);
+            throw new StorageSchemaIncompatibleException($"Extraction read failed due to missing schema column/table ({pgEx.SqlState}).");
+        }
+        catch (NpgsqlException ex)
+        {
+            _logger.LogError("PostgreSQL unavailable while reading {ExtractionId}; error type {ErrorType}.", extractionId, ex.GetType().Name);
+            throw new StorageUnavailableException();
+        }
     }
 
     public async Task<IReadOnlyList<ClinicalExtractionResponse>> ListExtractionsAsync(int limit = 50, CancellationToken ct = default)
     {
         int clampedLimit = Math.Clamp(limit, 1, 500);
 
-        if (_connectionString != null)
+        if (_connectionString == null)
+            return await _fallbackStore.ListExtractionsAsync(clampedLimit, ct);
+
+        try
         {
-            try
+            await EnsureSchemaAsync(ct);
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+
+            var ids = new List<Guid>();
+            const string listIdsSql = "SELECT extraction_id FROM extraction_runs ORDER BY extracted_at DESC LIMIT @limit;";
+            await using (var cmd = new NpgsqlCommand(listIdsSql, conn))
             {
-                await EnsureSchemaAsync(ct);
-                await using var conn = new NpgsqlConnection(_connectionString);
-                await conn.OpenAsync(ct);
-
-                var ids = new List<Guid>();
-                const string listIdsSql = "SELECT extraction_id FROM extraction_runs ORDER BY extracted_at DESC LIMIT @limit;";
-                await using (var cmd = new NpgsqlCommand(listIdsSql, conn))
+                cmd.Parameters.AddWithValue("limit", clampedLimit);
+                await using var reader = await cmd.ExecuteReaderAsync(ct);
+                while (await reader.ReadAsync(ct))
                 {
-                    cmd.Parameters.AddWithValue("limit", clampedLimit);
-                    await using var reader = await cmd.ExecuteReaderAsync(ct);
-                    while (await reader.ReadAsync(ct))
-                    {
-                        ids.Add(reader.GetGuid(0));
-                    }
+                    ids.Add(reader.GetGuid(0));
                 }
-
-                var results = new List<ClinicalExtractionResponse>(ids.Count);
-                foreach (var id in ids)
-                {
-                    var item = await LoadSingleExtractionFromDbAsync(conn, id, ct);
-                    if (item != null)
-                        results.Add(item);
-                }
-
-                return results;
             }
-            catch (Exception ex)
+
+            var results = new List<ClinicalExtractionResponse>(ids.Count);
+            foreach (var id in ids)
             {
-                _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
+                var item = await LoadSingleExtractionFromDbAsync(conn, id, ct);
+                if (item != null)
+                    results.Add(item);
             }
+
+            return results;
         }
-
-        return await _fallbackStore.ListExtractionsAsync(clampedLimit, ct);
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (PostgresException pgEx) when (pgEx.SqlState is "42P01" or "42703")
+        {
+            _logger.LogError("PostgreSQL schema incompatibility while listing extractions; sqlState={SqlState}.", pgEx.SqlState);
+            throw new StorageSchemaIncompatibleException($"Extraction list failed due to missing schema column/table ({pgEx.SqlState}).");
+        }
+        catch (NpgsqlException ex)
+        {
+            _logger.LogError("PostgreSQL unavailable while listing extractions; error type {ErrorType}.", ex.GetType().Name);
+            throw new StorageUnavailableException();
+        }
     }
 
     public async Task<IReadOnlyList<SemanticSearchResultDto>> SearchBySemanticSimilarityAsync(
@@ -925,7 +1038,8 @@ public class SqlExtractionRepository : IExtractionRepository
                    prompt_version, prompt_tokens, completion_tokens, total_tokens,
                    estimated_cost_usd, has_errors, error_count, warning_count, sections_json,
                    note_text, source_type, source_file_name, safety_alerts_json,
-                   note_embedding::text, provider_metadata
+                   note_embedding::text, provider_metadata,
+                   validation_dimensions_json, validation_audit_json
             FROM extraction_runs
             WHERE extraction_id = @id;
             """;
@@ -952,6 +1066,8 @@ public class SqlExtractionRepository : IExtractionRepository
         List<ClinicalSafetyAlertDto> safetyAlerts;
         float[]? embedding;
         ModelMetadataDto? savedMetadata;
+        List<ValidationDimensionDto>? savedDimensions;
+        ValidationAuditSummaryDto? savedAudit;
 
         await using (var runCmd = new NpgsqlCommand(selectRunSql, conn))
         {
@@ -987,6 +1103,8 @@ public class SqlExtractionRepository : IExtractionRepository
                 ? null
                 : JsonSerializer.Deserialize<float[]>(reader.GetString(21));
             savedMetadata = reader.IsDBNull(22) ? null : JsonSerializer.Deserialize<ModelMetadataDto>(reader.GetString(22));
+            savedDimensions = reader.IsDBNull(23) ? null : JsonSerializer.Deserialize<List<ValidationDimensionDto>>(reader.GetString(23));
+            savedAudit = reader.IsDBNull(24) ? null : JsonSerializer.Deserialize<ValidationAuditSummaryDto>(reader.GetString(24));
         }
 
         var medications = new List<ExtractedMedicationDto>();
@@ -1067,7 +1185,7 @@ public class SqlExtractionRepository : IExtractionRepository
         const string selectInvsSql = """
             SELECT name, timing, specimen, assertion_status, status, evidence_quote,
                    evidence_verified, evidence_start, evidence_end, normalization_status,
-                   matched_code, display_name, confidence, quality_flags_json, findings_json, origin, provenance_json, normalization_json, clinical_category, result_value
+                   matched_code, display_name, confidence, quality_flags_json, findings_json, origin, provenance_json, normalization_json, clinical_category, result_value, method
             FROM extracted_investigations
             WHERE extraction_id = @id;
             """;
@@ -1138,6 +1256,7 @@ public class SqlExtractionRepository : IExtractionRepository
                     DisplayName: displayName,
                     Status: reader.GetString(4),
                     ClinicalCategory: reader.IsDBNull(18) ? invCategory : reader.GetString(18),
+                    Method: reader.IsDBNull(20) ? null : reader.GetString(20),
                     ResultValue: !reader.IsDBNull(19) ? reader.GetString(19) : reader.IsDBNull(17) ? resultVal : null,
                     Origin: reader.IsDBNull(15) ? defaultInvOrigin : reader.GetString(15),
                     Provenance: !reader.IsDBNull(16) ? JsonSerializer.Deserialize<EntityProvenanceDto>(reader.GetString(16)) : new EntityProvenanceDto(
@@ -1149,7 +1268,7 @@ public class SqlExtractionRepository : IExtractionRepository
             }
         }
 
-        var restoredDimensions = Apollo.Backend.Clinical.ClinicalResultValidator.BuildValidationDimensions(
+        var restoredDimensions = savedDimensions ?? Apollo.Backend.Clinical.ClinicalResultValidator.BuildValidationDimensions(
             medications,
             investigations,
             [],
@@ -1183,7 +1302,8 @@ public class SqlExtractionRepository : IExtractionRepository
                 HasErrors: hasErrors,
                 ErrorCount: errorCount,
                 WarningCount: warningCount,
-                Dimensions: restoredDimensions
+                Dimensions: restoredDimensions,
+                Audit: savedAudit
             ),
             SafetyAlerts: safetyAlerts,
             Embedding: embedding,

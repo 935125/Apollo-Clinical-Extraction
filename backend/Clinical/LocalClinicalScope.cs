@@ -48,6 +48,12 @@ public static class LocalClinicalScope
             var cues=Regex.Matches(prefix,Actions+@"|\b(?:not taking|no|denies|previously|historical|allergic to|if|consider|report|attend|scheduled|booked)\b",RegexOptions.IgnoreCase);
             if(cues.Count>0 && !Has(source[range.Start..entity.Start],Actions)) local=cues[^1].Value+" "+local;
         }
+        if(range.End<sentence.End && !Has(source[entity.End..sentence.End],Actions))
+        {
+            // Coordinated items governed by a single verb (e.g., "Order CBC and ESR if erythema spreads") share a trailing conditional clause.
+            var trailingCond=Regex.Match(source[range.End..sentence.End],@"\b(?:if|unless|when(?!\s+(?:required|needed)\b)|depending on)\b[^.;\r\n]*",RegexOptions.IgnoreCase);
+            if(trailingCond.Success) local=local+" "+trailingCond.Value;
+        }
         return local;
     }
 }

@@ -35,7 +35,11 @@ public partial class PosologyBinder
         (FreqStatRegex(), "STAT"),
         (FreqQ8hRegex(), "Q8H"),
         (FreqQ12hRegex(), "Q12H"),
-        (FreqBedtimeRegex(), "QHS")
+        (FreqBedtimeRegex(), "QHS"),
+        (FreqWeeklyRegex(), "WEEKLY"),
+        (FreqQ14dRegex(), "q14d"),
+        (FreqQ21dRegex(), "q21d"),
+        (FreqQ28dRegex(), "q28d")
     ];
 
     public BoundPosology Bind(string noteText, int drugStart, int drugEnd, IReadOnlyList<(int Start, int End)> otherDrugSpans)
@@ -50,10 +54,19 @@ public partial class PosologyBinder
             @"\b(?:and\s+)?(?:start|continue|prescribe|add|stop|discontinue)\s+[A-Za-z]", RegexOptions.IgnoreCase);
         if (nextPrescription.Success) clauseText = clauseText[..(relativeDrugEnd + nextPrescription.Index)];
 
-        string? strength = ExtractNearest(StrengthRegex(), clauseText, relativeDrugStart, relativeDrugEnd);
-        string? dose = ExtractNearest(AdministeredDoseRegex(), clauseText, relativeDrugStart, relativeDrugEnd);
+        var multiComponents = Regex.Matches(clauseText, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g)\s*/\s*(?:m2|m²|kg)\b", RegexOptions.IgnoreCase);
+        bool isMultiPhaseSameDrug = multiComponents.Count >= 2 && Regex.IsMatch(clauseText, @"\b(?:then|followed\s+by)\b", RegexOptions.IgnoreCase);
+
+        string? relativeDose = isMultiPhaseSameDrug ? null : ExtractNearest(RelativeAdministeredDoseRegex(), clauseText, relativeDrugStart, relativeDrugEnd);
+        string? strength = relativeDose != null || isMultiPhaseSameDrug ? null : ExtractNearest(StrengthRegex(), clauseText, relativeDrugStart, relativeDrugEnd);
+        string? dose = relativeDose ?? (isMultiPhaseSameDrug ? null : ExtractNearest(AdministeredDoseRegex(), clauseText, relativeDrugStart, relativeDrugEnd));
         string? route = ExtractRoute(clauseText);
         string? frequency = ExtractFrequency(clauseText);
+        if (frequency == null)
+        {
+            var (cycleFreq, _, _) = MedicationRelationshipEngine.ResolveRegimenCycleLink(noteText, drugStart);
+            frequency = cycleFreq;
+        }
         string? duration = ExtractDuration(clauseText);
         string? formulation = ExtractFormulation(clauseText);
         var qualifiedForm = Regex.Match(clauseText, @"\b(?:oral|ophthalmic)\s+(?:suspension|solution)\b", RegexOptions.IgnoreCase);
@@ -118,8 +131,11 @@ public partial class PosologyBinder
         return match.Success ? match.Value.Trim().ToLowerInvariant() : null;
     }
 
-    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|µg|ug|gm|g|mEq)(?:\s*/\s*\d+(?:\.\d+)?\s*(?:mL|L))?\b|\b\d+(?:\.\d+)?\s*%", RegexOptions.Compiled)]
+    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|µg|μg|ug|gm|g|mEq)(?:\s*/\s*\d+(?:\.\d+)?\s*(?:mL|L))?\b(?!\s*/\s*(?:m2|m²|kg)\b)|\b\d+(?:\.\d+)?\s*%", RegexOptions.Compiled)]
     private static partial Regex StrengthRegex();
+
+    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g)\s*/\s*(?:m2|m²|kg)(?:/(?:day|dose))?\b", RegexOptions.Compiled)]
+    private static partial Regex RelativeAdministeredDoseRegex();
 
     [GeneratedRegex(@"(?i)\b(?:\d+(?:\.\d+)?|1/2|half|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:mL|units?|iu|tablets?|tabs?|capsules?|caps?|puffs?|drops?|sachets?|vials?|ampoules?|patch(?:es)?|sprays?|teaspoons?|tsp|tbsp)\b", RegexOptions.Compiled)]
     private static partial Regex AdministeredDoseRegex();
@@ -175,7 +191,19 @@ public partial class PosologyBinder
     [GeneratedRegex(@"(?i)\b(qhs|hs|at bedtime|before sleep|bedtime|nightly|0-0-1)\b", RegexOptions.Compiled)]
     private static partial Regex FreqBedtimeRegex();
 
-    [GeneratedRegex(@"(?i)\b(for\s+\d+\s*(?:more\s+)?(days?|weeks?|months?)|x\s*\d+\s*(days?|weeks?|d))\b", RegexOptions.Compiled)]
+    [GeneratedRegex(@"(?i)\b(once weekly|weekly|every 7 days|q7d|q1w)\b", RegexOptions.Compiled)]
+    private static partial Regex FreqWeeklyRegex();
+
+    [GeneratedRegex(@"(?i)\b(q14d|q2w|every 14 days|every 2 weeks)\b", RegexOptions.Compiled)]
+    private static partial Regex FreqQ14dRegex();
+
+    [GeneratedRegex(@"(?i)\b(q21d|q3w|every 21 days|every 3 weeks)\b", RegexOptions.Compiled)]
+    private static partial Regex FreqQ21dRegex();
+
+    [GeneratedRegex(@"(?i)\b(q28d|q4w|every 28 days|every 4 weeks)\b", RegexOptions.Compiled)]
+    private static partial Regex FreqQ28dRegex();
+
+    [GeneratedRegex(@"(?i)\b(for\s+\d+\s*(?:more\s+)?(days?|weeks?|months?)|x\s*\d+\s*(days?|weeks?|d)|over\s+\d+\s*(?:h|hr|hrs|hours?)|Days?\s+\d+\s*[-–]\s*\d+)\b", RegexOptions.Compiled)]
     private static partial Regex DurationRegex();
 
     [GeneratedRegex(@"(?i)\b(tablets?|tabs?|capsules?|caps?|syrup|syp|suspension|susp|inhaler|injections?|inj|drops?|cream|ointment|gel)\b", RegexOptions.Compiled)]

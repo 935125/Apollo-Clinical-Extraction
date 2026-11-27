@@ -41,6 +41,11 @@ public static class MedicationAttributeExtractor
         }
         int relativeEnd=entity.End-range.Start;
         var masses=Mass.Matches(scope).Where(m=>m.Index>=relativeEnd || m.Index+m.Length<=entity.Start-range.Start).ToList();
+        if(masses.Count>=2 && LocalClinicalScope.Has(scope,@"\b(?:then|followed\s+by)\b"))
+        {
+            for(int c=0;c<masses.Count;c++)
+                Add($"dose_component_{c+1}",masses[c].Value.Trim(),masses[c]);
+        }
         var quantities=Quantity.Matches(scope).Where(m=>!LocalClinicalScope.Has(scope[(m.Index+m.Length)..],@"^\s*/\s*(?:mL|L)\b")).ToList();
         var quantity=quantities.FirstOrDefault(m=>LocalClinicalScope.Has(m.Value,@"\b(?:tablets?|tabs?|capsules?|caps?|puffs?|drops?|vials?|ampoules?|patch(?:es)?|sprays?|sachets?)\b")) ?? quantities.FirstOrDefault();
         var mass=masses.OrderBy(m=>m.Index>=relativeEnd ? m.Index-relativeEnd : entity.Start-range.Start-m.Index-m.Length).FirstOrDefault();

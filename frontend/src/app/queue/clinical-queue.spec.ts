@@ -981,4 +981,270 @@ describe('Stage 12.1 UHID-Scoped Live Queue & Patient Isolation', () => {
     expect(text).toContain('Authorized session required');
     expect(fixture.componentInstance.queueItems().length).toBe(0);
   });
+
+  it('Stage 16: enforces canonical medication and investigation assertion truthfulness and renders Partial · Verify against note pill when facts were quarantined', async () => {
+    const { fixture, comp, el } = await bootstrapQueue();
+
+    const stage16Detail: QueueEntryDetail = {
+      ...DETAIL_A,
+      noteVersion: 39,
+      extractionId: 'ext-stage16-v39',
+      extraction: {
+        ...DETAIL_A.extraction!,
+        extractionId: 'ext-stage16-v39',
+        modelMetadata: {
+          provider: 'foundry',
+          finalExecutedProvider: 'MicrosoftFoundry',
+          adapterType: 'foundry_chat',
+          model: 'gpt-6.1-sol-2026-09-29',
+          modelDeployment: 'gpt-6.1-sol',
+          promptVersion: 'stage16-v1',
+          routingMode: 'primary_cloud',
+          fallbackTriggered: false,
+          fallbackReason: null,
+        },
+        medications: [
+          {
+            name: 'Capecitabine',
+            strength: null,
+            dose: null,
+            route: null,
+            frequency: null,
+            duration: null,
+            formulation: null,
+            instructions: null,
+            assertionStatus: 'historical',
+            provenance: {
+              origin: 'HUMAN_REVIEW_REQUIRED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'current',
+                temporality: 'current',
+                section: 'HPI',
+                sourceStart: 0,
+                sourceEnd: 12,
+                detectionMethod: 'foundry_resilient_partial_quarantined',
+                rawNerScore: null,
+                mentionStatus: 'partially_accepted_requires_review',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'completed adjuvant Capecitabine in 2024', verified: true, start: 0, end: 39 },
+            qualityFlags: ['PARTIAL_FACT_QUARANTINED'],
+            findings: [],
+            normalization: { status: 'unmatched', matchedCode: null, displayName: null, confidence: 0 },
+          },
+          {
+            name: 'Filgrastim',
+            strength: '300 mcg',
+            dose: '300 mcg',
+            route: 'SC',
+            frequency: 'daily',
+            duration: '5 days',
+            formulation: null,
+            instructions: 'if ANC < 1000/mm3',
+            assertionStatus: 'conditional',
+            provenance: {
+              origin: 'LLM_EXTRACTED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'current',
+                temporality: 'current',
+                section: 'PLAN',
+                sourceStart: 40,
+                sourceEnd: 50,
+                detectionMethod: 'foundry_resilient_fact_validated',
+                rawNerScore: null,
+                mentionStatus: 'accepted_fact_verified',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'Start Filgrastim 300 mcg SC daily for 5 days if ANC < 1000/mm3', verified: true, start: 40, end: 102 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'unmatched', matchedCode: null, displayName: null, confidence: 0 },
+          },
+          {
+            name: 'Metformin',
+            strength: '500 mg',
+            dose: '500 mg',
+            route: 'PO',
+            frequency: 'BID',
+            duration: null,
+            formulation: null,
+            instructions: null,
+            assertionStatus: 'discontinued',
+            provenance: {
+              origin: 'LLM_AND_RULE_CONFIRMED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'current',
+                temporality: 'current',
+                section: 'PLAN',
+                sourceStart: 105,
+                sourceEnd: 114,
+                detectionMethod: 'foundry_resilient_rule_corrected',
+                rawNerScore: null,
+                mentionStatus: 'accepted_fact_verified',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'Discontinue Metformin 500 mg PO BID', verified: true, start: 105, end: 140 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'matched', matchedCode: '6809', displayName: 'Metformin', confidence: 1 },
+          },
+          {
+            name: 'Warfarin',
+            strength: '5 mg',
+            dose: '5 mg',
+            route: 'PO',
+            frequency: 'OD',
+            duration: null,
+            formulation: null,
+            instructions: null,
+            assertionStatus: 'held',
+            evidence: { quote: 'Hold Warfarin 5 mg PO OD', verified: true, start: 142, end: 166 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'matched', matchedCode: '11289', displayName: 'Warfarin', confidence: 1 },
+          },
+          {
+            name: 'Penicillin',
+            strength: null,
+            dose: null,
+            route: null,
+            frequency: null,
+            duration: null,
+            formulation: null,
+            instructions: null,
+            assertionStatus: 'allergy',
+            evidence: { quote: 'Allergies: Penicillin (anaphylaxis)', verified: true, start: 168, end: 203 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'matched', matchedCode: '7984', displayName: 'Penicillin', confidence: 1 },
+          },
+        ],
+        investigations: [
+          {
+            name: 'Serum Creatinine',
+            timing: 'prior to Cycle 1 Day 1',
+            specimen: 'serum',
+            assertionStatus: 'new_order',
+            provenance: {
+              origin: 'LLM_AND_RULE_CONFIRMED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'historical',
+                temporality: 'past',
+                section: 'PLAN',
+                sourceStart: 210,
+                sourceEnd: 226,
+                detectionMethod: 'foundry_resilient_fact_validated',
+                rawNerScore: null,
+                mentionStatus: 'accepted_fact_verified',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'Order Serum Creatinine prior to Cycle 1 Day 1', verified: true, start: 205, end: 250 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'matched', matchedCode: '2160-0', displayName: 'Creatinine', confidence: 1 },
+          },
+          {
+            name: 'CBC',
+            timing: 'prior to Cycle 2',
+            specimen: 'blood',
+            assertionStatus: 'planned',
+            provenance: {
+              origin: 'LLM_AND_RULE_CONFIRMED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'historical',
+                temporality: 'past',
+                section: 'PLAN',
+                sourceStart: 255,
+                sourceEnd: 258,
+                detectionMethod: 'foundry_resilient_fact_validated',
+                rawNerScore: null,
+                mentionStatus: 'accepted_fact_verified',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'Plan CBC prior to Cycle 2', verified: true, start: 252, end: 277 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'matched', matchedCode: '58410-2', displayName: 'CBC', confidence: 1 },
+          },
+          {
+            name: 'CT Chest Abdomen Pelvis',
+            timing: '23/11/2026',
+            specimen: null,
+            assertionStatus: 'historical',
+            provenance: {
+              origin: 'LLM_EXTRACTED',
+              provider: 'foundry',
+              clinicalContext: {
+                assertion: 'current',
+                temporality: 'current',
+                section: 'INVESTIGATIONS_PERFORMED',
+                sourceStart: 280,
+                sourceEnd: 303,
+                detectionMethod: 'foundry_resilient_fact_validated',
+                rawNerScore: null,
+                mentionStatus: 'accepted_fact_verified',
+                attributes: [],
+              },
+            },
+            evidence: { quote: 'CT Chest Abdomen Pelvis (23/11/2026): stable hepatic lesion', verified: true, start: 280, end: 339 },
+            qualityFlags: [],
+            findings: [],
+            normalization: { status: 'unmatched', matchedCode: null, displayName: null, confidence: 0 },
+          },
+        ],
+        validationSummary: {
+          hasErrors: false,
+          errorCount: 0,
+          warningCount: 1,
+          audit: {
+            validatorVersion: 'stage16-fact-v1',
+            validationMode: 'FactLevelResilient',
+            strictValidationPassed: false,
+            detectedCandidates: 8,
+            acceptedEntities: 8,
+            partiallyAcceptedEntities: 1,
+            ruleCorrectedEntities: 1,
+            removedAttributesCount: 2,
+            quarantinedEntitiesCount: 2,
+            rejectedEntitiesCount: 0,
+            unresolvedTerminologyCount: 0,
+            completenessWarningsCount: 0,
+            quarantinedFacts: [],
+          },
+        },
+      },
+    };
+
+    comp.openEntry({ ...THREE_PATIENTS_QUEUE[0], noteVersion: 39, extractionId: 'ext-stage16-v39' });
+    httpMock
+      .expectOne((r) => r.url === `/api/v1/queue/${THREE_PATIENTS_QUEUE[0].noteId}` && r.params.get('version') === '39')
+      .flush(stage16Detail);
+    fixture.detectChanges();
+
+    // Verify model provenance badge + compact partial-fact-quarantine pill
+    const modelBadge = el.querySelector('.model-provenance-badge');
+    expect(modelBadge?.textContent?.trim()).toBe('✦ GPT-6.1 Sol · Microsoft Foundry');
+
+    const partialPill = el.querySelector('[data-testid="partial-verification-pill"]');
+    expect(partialPill).not.toBeNull();
+    expect(partialPill?.textContent?.trim()).toBe('Partial · Verify against note');
+
+    // Verify medication canonical assertions cannot be overridden by stale clinicalContext.assertion
+    const medAssertions = stage16Detail.extraction!.medications.map((m) => comp.medicationAssertionDisplay(m));
+    expect(medAssertions).toEqual(['Historical', 'Conditional', 'Discontinued', 'Withheld', 'Allergy']);
+
+    // Verify investigation canonical assertions cannot be overridden across buckets
+    const invAssertions = stage16Detail.extraction!.investigations.map((inv) => comp.investigationOrderIntent(inv));
+    expect(invAssertions).toEqual(['New order', 'Planned', 'Historical']);
+  });
 });

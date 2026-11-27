@@ -139,7 +139,11 @@ public record ModelMetadataDto(
     [property: JsonPropertyName("extractionStatus")] string? ExtractionStatus = null,
     [property: JsonPropertyName("validationResult")] string? ValidationResult = null,
     [property: JsonPropertyName("localPipelineVersion")] string? LocalPipelineVersion = null,
-    [property: JsonPropertyName("recognitionCatalogVersion")] string? RecognitionCatalogVersion = null
+    [property: JsonPropertyName("recognitionCatalogVersion")] string? RecognitionCatalogVersion = null,
+    [property: JsonPropertyName("validatorVersion")] string? ValidatorVersion = null,
+    [property: JsonPropertyName("validationMode")] string? ValidationMode = null,
+    [property: JsonPropertyName("executionKey")] string? ExecutionKey = null,
+    [property: JsonPropertyName("recoveredFromStagedResponse")] bool? RecoveredFromStagedResponse = null
 );
 
 public record ProviderAttemptDto(
@@ -172,11 +176,39 @@ public record ValidationDimensionDto(
     [property: JsonPropertyName("summary")] string Summary
 );
 
+public record QuarantinedFactRecordDto(
+    [property: JsonPropertyName("entityType")] string EntityType,
+    [property: JsonPropertyName("candidateIndex")] int CandidateIndex,
+    [property: JsonPropertyName("field")] string Field,
+    [property: JsonPropertyName("ruleId")] string RuleId,
+    [property: JsonPropertyName("disposition")] string Disposition,
+    [property: JsonPropertyName("reason")] string Reason,
+    [property: JsonPropertyName("sourceStart")] int? SourceStart = null,
+    [property: JsonPropertyName("sourceEnd")] int? SourceEnd = null
+);
+
+public record ValidationAuditSummaryDto(
+    [property: JsonPropertyName("validatorVersion")] string ValidatorVersion,
+    [property: JsonPropertyName("validationMode")] string ValidationMode,
+    [property: JsonPropertyName("strictValidationPassed")] bool StrictValidationPassed,
+    [property: JsonPropertyName("detectedCandidates")] int DetectedCandidates,
+    [property: JsonPropertyName("acceptedEntities")] int AcceptedEntities,
+    [property: JsonPropertyName("partiallyAcceptedEntities")] int PartiallyAcceptedEntities,
+    [property: JsonPropertyName("ruleCorrectedEntities")] int RuleCorrectedEntities,
+    [property: JsonPropertyName("removedAttributesCount")] int RemovedAttributesCount,
+    [property: JsonPropertyName("quarantinedEntitiesCount")] int QuarantinedEntitiesCount,
+    [property: JsonPropertyName("rejectedEntitiesCount")] int RejectedEntitiesCount,
+    [property: JsonPropertyName("unresolvedTerminologyCount")] int UnresolvedTerminologyCount,
+    [property: JsonPropertyName("completenessWarningsCount")] int CompletenessWarningsCount,
+    [property: JsonPropertyName("quarantinedFacts")] List<QuarantinedFactRecordDto> QuarantinedFacts
+);
+
 public record ValidationSummaryDto(
     [property: JsonPropertyName("hasErrors")] bool HasErrors,
     [property: JsonPropertyName("errorCount")] int ErrorCount,
     [property: JsonPropertyName("warningCount")] int WarningCount,
-    [property: JsonPropertyName("dimensions")] List<ValidationDimensionDto>? Dimensions = null
+    [property: JsonPropertyName("dimensions")] List<ValidationDimensionDto>? Dimensions = null,
+    [property: JsonPropertyName("audit")] ValidationAuditSummaryDto? Audit = null
 );
 
 public record ClinicalSafetyAlertDto(

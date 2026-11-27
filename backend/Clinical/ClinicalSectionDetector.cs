@@ -8,17 +8,17 @@ public static class ClinicalSectionDetector
     private static readonly (string Pattern, string Code)[] Headings =
     [
         (@"allergy history|allergies|documented allergies|drug allergies|allergy", "ALLERGIES"),
-        (@"discontinued medications?|stopped medications?", "DISCONTINUED_MEDICATIONS"),
-        (@"drug history|medication history|past meds?|past medications?", "MEDICATION_HISTORY"),
+        (@"discontinued medications?|stopped medications?|medications? discontinued", "DISCONTINUED_MEDICATIONS"),
+        (@"drug history|medication history|past meds?|past medications?|prior medications?", "MEDICATION_HISTORY"),
         (@"discharge medications?|current medications?|current therapy|medication orders?|medications?|meds|prescriptions?|rx", "MEDICATIONS"),
         (@"chemotherapy regimen|chemotherapy administered|chemotherapy", "CHEMOTHERAPY"),
         (@"inpatient treatment|current treatment|treatment given", "CURRENT_TREATMENT"),
         (@"hospital course(?:\s*&\s*(?:clinical presentation|plan))?|clinical presentation", "HOSPITAL_COURSE"),
         (@"complications|count recovery(?:\s*\(Day\s*\d+\))?", "HOSPITAL_COURSE"),
         (@"past medical history|pmh|past history|medical history|surgical history", "PAST_MEDICAL_HISTORY"),
-        (@"family history|family medical history|fhx", "FAMILY_HISTORY"),
+        (@"family history|family medical history|fhx|fh", "FAMILY_HISTORY"),
         (@"prior investigations?|historical investigations?", "INVESTIGATION_HISTORY"),
-        (@"investigations? (?:performed|done)|laboratory results?|diagnostic results?|test results?|baseline labs?", "INVESTIGATIONS_PERFORMED"),
+        (@"investigations? (?:performed|done)|diagnostics?\s*(?:&|and)\s*imaging|laboratory results?|diagnostic results?|test results?|baseline labs?", "INVESTIGATIONS_PERFORMED"),
         (@"(?:outpatient )?follow[- ]up investigations?|investigations? planned|planned investigations?", "INVESTIGATIONS_PLANNED"),
         (@"follow[- ]up (?:instructions?|plan|advice)|follow[- ]up", "FOLLOW_UP_PLAN"),
         (@"investigations?|labs?|laboratory|imaging|diagnostic workup|workup", "LABS"),
@@ -26,10 +26,11 @@ public static class ClinicalSectionDetector
         (@"patient education|education|counselling|counseling", "EDUCATION"),
         (@"primary diagnosis|discharge diagnoses|diagnoses|diagnosis|impression", "DIAGNOSES"),
         (@"discharge vital signs(?:\s*&\s*baseline labs?)?|physical examination|examination|exam|o/e|vital signs?|vitals?", "EXAMINATION"),
-        (@"history of present illness|chief complaint|presenting complaints?|reasons? for admission|subjective", "CHIEF_COMPLAINT")
+        (@"history of present illness|chief complaint|presenting complaints?|reasons? for admission|reasons? for visit|subjective", "CHIEF_COMPLAINT")
     ];
+
     private static readonly (Regex Pattern, string Code)[] Patterns = Headings.Select(h =>
-        (new Regex(@"^[\t #*\u2022-]*(?:\d+[.)][\t ]*)?(?<heading>"+h.Pattern+@")(?=[\t ]*(?::|$))[\t ]*:?[\t ]*",
+        (new Regex(@"^[\t #*\u2022-]*(?:\d+[.)][\t ]*)?(?<heading>" + h.Pattern + @")(?=[\t ]*(?::|$))[\t ]*:?[\t ]*",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(1)), h.Code)).ToArray();
 
     public static List<ClinicalSection> Detect(string source)
@@ -48,9 +49,9 @@ public static class ClinicalSectionDetector
         if (starts.Count == 0) return [new("OTHER", "Body", 0, source.Length)];
         var sections = new List<ClinicalSection>();
         if (starts[0].Start > 0) sections.Add(new("OTHER", "Prologue", 0, starts[0].Start));
-        for (int i=0; i<starts.Count; i++)
+        for (int i = 0; i < starts.Count; i++)
             sections.Add(new(starts[i].Code, starts[i].Heading, starts[i].Start,
-                i+1<starts.Count ? starts[i+1].Start : source.Length));
+                i + 1 < starts.Count ? starts[i + 1].Start : source.Length));
         return sections;
     }
 }

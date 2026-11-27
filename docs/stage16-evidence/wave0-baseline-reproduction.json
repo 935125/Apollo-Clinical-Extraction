@@ -1,0 +1,77 @@
+{
+  "capturedAtUtc": "2026-11-27T05:30:00Z",
+  "gitHeadCommit": "1632e2c5eced3b15e68de458491c0575a97af2ce",
+  "paidFoundryCallsExecuted": 0,
+  "preMigrationBackup": {
+    "path": "backend/tools/backups/cx_platform_pre_stage16_20261127.dump",
+    "bytes": 250121,
+    "sha256": "24D97568A73E91D9668DE8357B0EE74B01F16202A2297659A341D0932EF91EC8",
+    "rowCounts": {
+      "extraction_runs": 72,
+      "extracted_medications": 173,
+      "extracted_investigations": 206,
+      "oov_quarantine_items": 121,
+      "emr_notes": 4,
+      "emr_note_versions": 79,
+      "emr_outbox_events": 35,
+      "emr_extraction_links": 26
+    }
+  },
+  "forensicProvenanceClassification": {
+    "v39SourceNote": "genuine_persisted_source_note (cx_platform emr_note_versions note_id=7b83e7bc-c817-4284-9306-8318b107adbb version=39)",
+    "v39RawModelJson": "not_persisted_historically (EnableSyntheticDiagnosticCapture=false; only 3 diagnostic rejection rules recorded in task-4462.log)",
+    "v39TwentyTwoEntityCandidate": "reconstructed_historical_candidate (derived from persisted v39 source note and task-4462.log diagnostics)",
+    "scenariosB_C_D_E": "synthetic_adversarial_modification (constructed to test validator safety boundaries)",
+    "v41Incident": "genuine_persisted_database_state_and_log (event_id=d05e0f2d-9a6f-478a-a0a4-c7441df46c38, processing_attempts=5, PERSISTENCE_FAILED, task-4498.log, postgres.log)"
+  },
+  "reproducedBaselineFailures": [
+    {
+      "id": "Failure_A",
+      "category": "cross_drug_attribute_contamination",
+      "provenanceClass": "synthetic_adversarial_modification",
+      "observedPreFix": "Bevacizumab accepted with 5-FU dose '400 mg/m2 IV bolus then 2400 mg/m2', frequency 'continuous IV over 46h', duration '46h', and fabricated route 'PO' (HasErrors=false). On full-line quote, ClinicalReview.Apply wiped valid mg/m2 doses on Oxaliplatin and Leucovorin due to mg/kg appearing on Bevacizumab."
+    },
+    {
+      "id": "Failure_B",
+      "category": "fabricated_attributes_on_verbatim_drug",
+      "provenanceClass": "synthetic_adversarial_modification",
+      "observedPreFix": "Capecitabine accepted with Strength='999 mg', Dose='500 mg', Route='IV', Frequency='every 4 hours', Duration='12 months', Formulation='injection', Instructions='take with grapefruit juice' (HasErrors=false) while AttributeGrounding dimension claimed all attributes were lexically grounded."
+    },
+    {
+      "id": "Failure_C",
+      "category": "assertion_and_section_misclassification",
+      "provenanceClass": "synthetic_adversarial_modification",
+      "observedPreFix": "Historical Capecitabine accepted as current_medication; conditional Filgrastim accepted as new_order; Discontinued Metformin mis-segmented under ALLERGIES due to context.SegmentSections mismatch."
+    },
+    {
+      "id": "Failure_D",
+      "category": "investigation_integrity_and_prior_to_bug",
+      "provenanceClass": "reconstructed_historical_candidate_and_adversarial",
+      "observedPreFix": "CBC accepted with fabricated Specimen='CSF', cross-test Timing='23/11/2026', and Status='final' without result; conditional DPD accepted as new_order; ordered 'Serum Creatinine prior to Cycle 1 Day 1' classified as historical in ClinicalContext due to '\\bprior\\b' regex."
+    },
+    {
+      "id": "Failure_E",
+      "category": "destroyed_validation_diagnostics",
+      "provenanceClass": "synthetic_adversarial_modification",
+      "observedPreFix": "ClinicalReview.Apply overwrote ValidationSummary with empty quarantinedWarnings=[], erasing ENTITY_QUARANTINED_FOR_REVIEW warnings for HallucinatedDrug and HallucinatedScan."
+    },
+    {
+      "id": "Failure_F",
+      "category": "postgresql_schema_drift_and_silent_null_reads",
+      "provenanceClass": "genuine_persisted_database_state",
+      "observedPreFix": "cx_platform lacked origin, provenance_json, normalization_json, clinical_category, result_value, validation_dimensions_json; PostgresException 42703 caught in GetExtractionAsync returned null for valid Ready runs v27 and v33."
+    },
+    {
+      "id": "Failure_G",
+      "category": "repeated_paid_inference_after_persistence_failure",
+      "provenanceClass": "genuine_persisted_database_state_and_log",
+      "observedPreFix": "Note v41 succeeded at Foundry HTTP 200 and MapResilient, failed SqlExtractionRepository (42703 -> 503 PERSISTENCE_FAILED), and triggered 4 consecutive paid Foundry calls in task-4498.log across Service Bus redeliveries."
+    },
+    {
+      "id": "Failure_H",
+      "category": "angular_assertion_label_contradiction",
+      "provenanceClass": "reconstructed_historical_candidate",
+      "observedPreFix": "clinical-queue.html:482 and clinical-queue.ts:749 displayed clinicalContext.assertion (regex) instead of validated assertionStatus, rendering historical Capecitabine as 'Current medication' and ordered Serum Creatinine as 'Historical'."
+    }
+  ]
+}

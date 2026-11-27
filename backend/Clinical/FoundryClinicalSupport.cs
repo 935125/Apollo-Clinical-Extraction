@@ -56,7 +56,9 @@ internal static class FoundryClinicalSupport
         {
             "iv" or "intravenous" or "intravenously" => "iv",
             "po" or "oral" or "orally" or "by mouth" or "per os" => "po",
-            "im" or "intramuscular" => "im", "sc" or "sq" or "subcutaneous" => "sc", var x => x
+            "im" or "intramuscular" => "im",
+            "sc" or "sq" or "subcutaneous" => "sc",
+            var x => x
         };
         string requested = Route(proposed);
         if (requested is "iv" or "po" or "im" or "sc")
@@ -65,27 +67,72 @@ internal static class FoundryClinicalSupport
             {
                 "iv" => @"\b(?:IV|intravenous|intravenously)\b",
                 "po" => @"\b(?:PO|oral|orally|by mouth|per os)\b",
-                "im" => @"\b(?:IM|intramuscular)\b", _ => @"\b(?:SC|SQ|subcutaneous)\b"
+                "im" => @"\b(?:IM|intramuscular)\b",
+                _ => @"\b(?:SC|SQ|subcutaneous)\b"
             };
             return Regex.IsMatch(attributes, pattern, RegexOptions.IgnoreCase);
         }
         if (requested is "iv push" or "intravenous push") return Regex.IsMatch(attributes, @"\b(?:IV|intravenous)\s+push\b", RegexOptions.IgnoreCase);
-        if (requested is "continuous iv infusion" or "continuous intravenous infusion") return Regex.IsMatch(attributes, @"\bcontinuous\s+(?:IV|intravenous)\s+infusion\b", RegexOptions.IgnoreCase);
+        if (requested is "iv bolus" or "intravenous bolus") return Regex.IsMatch(attributes, @"\b(?:IV|intravenous)\s+bolus\b", RegexOptions.IgnoreCase);
+        if (requested is "continuous iv" or "continuous intravenous") return Regex.IsMatch(attributes, @"\bcontinuous\s+(?:IV|intravenous)\b", RegexOptions.IgnoreCase);
+        if (requested is "continuous iv infusion" or "continuous intravenous infusion") return Regex.IsMatch(attributes, @"\bcontinuous\s+(?:IV|intravenous)(?:\s+infusion|\s+over\s+\d+\s*(?:h|hr|hrs|hours?))\b", RegexOptions.IgnoreCase);
         if (requested is "iv infusion" or "intravenous infusion" or "infusion") return Regex.IsMatch(attributes, @"\b(?:IV|intravenous)\s+infusion\b", RegexOptions.IgnoreCase);
         if (requested is "oromucosal" or "oral rinse" or "mouthwash" or "topical" or "oral") return Regex.IsMatch(attributes, @"\b(?:mouthwash|oral rinse)\b", RegexOptions.IgnoreCase);
         return false;
     }
 
     internal static bool SupportsContinuousFrequency(string? value, string attributes)
-        => value != null && Regex.IsMatch(value.Trim(), @"^continuous(?:\s+(?:IV|intravenous))?(?:\s+infusion)?$", RegexOptions.IgnoreCase)
-            && Regex.IsMatch(attributes, @"\bcontinuous\s+(?:(?:IV|intravenous)\s+)?infusion\b", RegexOptions.IgnoreCase);
+        => value != null && Regex.IsMatch(value.Trim(), @"^(?:continuous(?:\s+(?:IV|intravenous))?(?:\s+infusion)?(?:\s+over\s+\d+\s*(?:h|hr|hrs|hours?))?|over\s+\d+\s*(?:h|hr|hrs|hours?))$", RegexOptions.IgnoreCase)
+            && Regex.IsMatch(attributes, @"\b(?:continuous\s+(?:(?:IV|intravenous)\s+)?(?:infusion|over\s+\d+\s*(?:h|hr|hrs|hours?))|over\s+\d+\s*(?:h|hr|hrs|hours?))\b", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// Detects a regimen-level cycle frequency (e.g. "mFOLFOX6 + Bevacizumab q14d (Oxaliplatin 85 mg/m2 IV, ...)")
+    /// immediately preceding the parenthetical drug list containing this medication. Never borrows doses, strengths, or routes.
+    /// </summary>
+    internal static string? EnclosingRegimenCycleFrequency(string source, int entityStart)
+    {
+        var sentence = LocalClinicalScope.Sentence(source, entityStart, entityStart);
+        string beforeEntity = source[sentence.Start..entityStart];
+        int openParen = beforeEntity.LastIndexOf('(');
+        int closeParen = beforeEntity.LastIndexOf(')');
+        if (openParen < 0 || closeParen > openParen)
+            return null;
+        string header = beforeEntity[..openParen];
+        var cycle = Regex.Match(header, @"\b(?:q\s*(?:7|14|21|28)\s*d|q\s*[1-4]\s*w|every\s+(?:2|3|4|7|14|21|28)\s*(?:days?|weeks?))\b", RegexOptions.IgnoreCase);
+        return cycle.Success ? Regex.Replace(cycle.Value.Trim().ToLowerInvariant(), @"\s+", "") : null;
+    }
+
+    internal static bool HasMultiComponentDoses(string attributes)
+    {
+        var matches = Regex.Matches(attributes, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*/\s*(?:m2|m²|kg)\b|\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|mL|units?)\b", RegexOptions.IgnoreCase);
+        return matches.Count >= 2 && Regex.IsMatch(attributes, @"\b(?:then|followed\s+by)\b", RegexOptions.IgnoreCase);
+    }
 
     internal static bool HasResult(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> entities)
     {
         var range = LocalClinicalScope.Attributes(source, entity, entities);
+        string before = source[range.Start..entity.Start];
         string after = source[entity.End..range.End];
-        // Numbers must follow this test. An appointment time before CBC is never its result.
-        return Regex.IsMatch(after, @"^\s*(?:(?:was|is|were|of|at|recovered\s+to|rose\s+to|dropped\s+to|fell\s+to|increased\s+to|decreased\s+to|measured(?:\s+at)?|noted\s+at|elevated\s+at|remained(?:\s+at)?)\s+|[:=]\s*)?\d+(?:[.,]\d+)*(?:\s*(?:/uL|/µL|g/dL|mg/dL|mmol/L|mEq/L|%|U/L))?\b|\b(?:showed|shows|grew|confirmed|revealed|reported|result(?:ed)?|no growth|not detected|negative|positive|normal karyotype)\b", RegexOptions.IgnoreCase);
+
+        // Guard: order/repeat/scheduled instructions are not completed results even if a threshold or date appears.
+        if (Regex.IsMatch(before, @"\b(?:order(?:ed)?|obtain|check|send|repeat|report\s+on|attend|schedule[d]?)\b", RegexOptions.IgnoreCase))
+            return false;
+
+        // Preceding qualitative finding directly modifying this analyte (e.g., "elevated CEA on surveillance", "Positive rapid urease test")
+        if (Regex.IsMatch(before, @"\b(?:elevated|rising|decreased|reduced|low|high|abnormal|normal|positive|negative|reactive|non-reactive)\s+$", RegexOptions.IgnoreCase))
+            return true;
+
+        // Entity-local numeric or standard qualitative lab/microbiology result (excluding follow-up time intervals such as "at 1-week follow-up" or "in 48 hours")
+        if (Regex.IsMatch(after, @"^\s*(?:(?:was|is|were|of|at|recovered\s+to|rose\s+to|dropped\s+to|fell\s+to|increased\s+to|decreased\s+to|measured(?:\s+at)?|noted\s+at|elevated\s+at|remained(?:\s+at)?)\s+|[:=]\s*)?\d+(?:[.,]\d+)*(?!(?:\s*[-–]\s*|\s+)(?:weeks?|wk|days?|months?|mo|hours?|hrs?|years?|yr|cycles?|follow[- ]up)\b)(?:\s*(?:/uL|/µL|g/dL|mg/dL|mmol/L|mEq/L|%|U/L|IU/L|ng/mL|pg/mL|mIU/L|mL/min))?\b|\b(?:showed|shows|grew|confirmed|revealed|reported|result(?:ed)?|no growth|not detected|negative|positive|normal karyotype)\b", RegexOptions.IgnoreCase))
+            return true;
+
+        // Narrative imaging / pathology / molecular report findings after colon (e.g. "CT (23/11/2026): Two new hypodense liver lesions...", "NGS Panel (24/11/2026): KRAS G12D mutant detected...")
+        var sentence = LocalClinicalScope.Sentence(source, entity.Start, entity.End);
+        string restOfSentence = source[entity.End..sentence.End];
+        if (Regex.IsMatch(restOfSentence, @"^\s*(?:\([^)\r\n]{1,30}\)\s*)?:\s*[^\r\n]*\b(?:lesions?|nodules?|mass(?:es)?|metastas[ie]s|effusion|consolidation|infiltrates?|fracture|stenosis|thrombosis|unremarkable|detected|wild-type|mutant|mutation|amplified|absent|present|intact|\d+(?:\.\d+)?\s*(?:cm|mm)\b)", RegexOptions.IgnoreCase))
+            return true;
+
+        return false;
     }
 
     internal static LocalAssertion InvestigationAssertion(string source, LocalEntitySpan entity,
@@ -107,11 +154,62 @@ internal static class FoundryClinicalSupport
         var numeric = Regex.Match(after, @"\b\d+(?:[.,]\d+)*\s*(?:mg/dL|mEq/L|mmol/L|g/dL|/uL|/µL|%|U/L|IU/L|ng/mL|pg/mL|mIU/L|mL/min)(?!\w)", RegexOptions.IgnoreCase);
         if (numeric.Success) return numeric.Value.Trim();
         var qualitative = Regex.Match(after, @"\b(?:grew|showed|revealed|confirmed|no growth|negative|positive|not detected)\b[^.;\r\n]*", RegexOptions.IgnoreCase);
-        return qualitative.Success ? qualitative.Value.Trim() : null;
+        if (qualitative.Success) return qualitative.Value.Trim();
+
+        var sentence = LocalClinicalScope.Sentence(source, entity.Start, entity.End);
+        string restOfSentence = source[entity.End..sentence.End];
+        var narrative = Regex.Match(restOfSentence, @"^\s*(?:\([^)\r\n]{1,30}\)\s*)?:\s*(?<finding>[^.;\r\n]{3,160})", RegexOptions.IgnoreCase);
+        if (narrative.Success && Regex.IsMatch(narrative.Groups["finding"].Value, @"\b(?:lesions?|nodules?|mass(?:es)?|metastas[ie]s|effusion|consolidation|infiltrates?|unremarkable|detected|wild-type|mutant|mutation|amplified|absent|\d+(?:\.\d+)?\s*(?:cm|mm)\b)", RegexOptions.IgnoreCase))
+            return narrative.Groups["finding"].Value.Trim();
+
+        return null;
     }
 
-    internal static ClinicalEntityContextDto Context(string source, LocalEntitySpan entity, LocalAssertion assertion,
-        IReadOnlyList<ClinicalSection> sections, List<AttributeEvidenceDto>? attributes = null)
-        => new(assertion.Assertion, assertion.Temporality, new ContextEngine().DetermineSection(entity.Start, sections),
-            entity.Start, entity.End, "foundry_source_validated", null, "accepted_as_mention", attributes ?? []);
+    /// <summary>
+    /// Builds entity clinical context reconciled with the validated assertionStatus so UI and downstream consumers
+    /// never see a regex context assertion contradicting the validated clinical assertion.
+    /// </summary>
+    internal static ClinicalEntityContextDto Context(
+        string source,
+        LocalEntitySpan entity,
+        LocalAssertion sourceAssertion,
+        IReadOnlyList<ClinicalSection> sections,
+        List<AttributeEvidenceDto>? attributes = null,
+        string? validatedAssertionStatus = null,
+        string detectionMethod = "foundry_strict_validated",
+        string mentionStatus = "accepted_fact_verified")
+    {
+        string reconciledAssertion = sourceAssertion.Assertion;
+        string reconciledTemporality = sourceAssertion.Temporality;
+
+        if (!string.IsNullOrWhiteSpace(validatedAssertionStatus) &&
+            !string.Equals(sourceAssertion.LegacyStatus, validatedAssertionStatus, StringComparison.OrdinalIgnoreCase))
+        {
+            (reconciledAssertion, reconciledTemporality) = validatedAssertionStatus.ToLowerInvariant() switch
+            {
+                "historical" => (sourceAssertion.Assertion is "completed_course" or "completed" or "result_documented" ? sourceAssertion.Assertion : "historical", "past"),
+                "current_medication" => (sourceAssertion.Assertion == "continued" ? "continued" : "current", "current"),
+                "new_order" => (entity.Category == "INVESTIGATION"
+                    ? (sourceAssertion.Assertion is "scheduled" or "planned" ? sourceAssertion.Assertion : "newly_ordered")
+                    : "new", entity.Category == "INVESTIGATION" ? "future" : "current"),
+                "conditional" => ("conditional", "conditional"),
+                "discontinued" => ("discontinued", "past"),
+                "held" => ("held", "current"),
+                "allergy" => ("allergy", "unspecified"),
+                "negated" => ("negated", "unspecified"),
+                _ => ("uncertain", "unspecified")
+            };
+        }
+
+        return new(
+            reconciledAssertion,
+            reconciledTemporality,
+            new ContextEngine().DetermineSection(entity.Start, sections),
+            entity.Start,
+            entity.End,
+            detectionMethod,
+            null,
+            mentionStatus,
+            attributes ?? []);
+    }
 }

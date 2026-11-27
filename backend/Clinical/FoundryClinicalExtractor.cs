@@ -200,15 +200,21 @@ public sealed class FoundryClinicalExtractor(HttpClient http, IOptions<FoundryOp
                 if (candidate is null) throw Failure("AZURE_UNUSABLE_JSON");
                 return new(candidate, Receipt("accepted", null) with { InferenceExecuted = true }, rawStructuredJson);
             }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Failure("AZURE_TIMEOUT"); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new FoundryAttemptException("AZURE_TIMEOUT", Receipt("rejected", "AZURE_TIMEOUT"), outcomeUnknown: httpAttempts > 0);
+            }
             catch (OperationCanceledException) { throw; }
             catch (HttpRequestException)
             {
-                lastTransient = Failure("AZURE_UNREACHABLE");
+                lastTransient = new FoundryAttemptException("AZURE_UNREACHABLE", Receipt("rejected", "AZURE_UNREACHABLE"), outcomeUnknown: false);
                 if (attempt < maxRetries)
                 {
                     try { await Task.Delay(baseDelayMs * (1 << attempt), deadline.Token); }
-                    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Failure("AZURE_TIMEOUT"); }
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                    {
+                        throw new FoundryAttemptException("AZURE_TIMEOUT", Receipt("rejected", "AZURE_TIMEOUT"), outcomeUnknown: httpAttempts > 0);
+                    }
                     continue;
                 }
                 throw lastTransient;

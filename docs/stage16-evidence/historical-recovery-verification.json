@@ -1,0 +1,79 @@
+﻿{
+    "verifiedAtUtc":  "2026-11-27T06:34:17.1203494+00:00",
+    "paidFoundryCalls":  0,
+    "healthStatus":  "Healthy",
+    "readyStatus":  "Healthy",
+    "dbHealth":  {
+                     "status":  "Healthy",
+                     "checks":  [
+                                    {
+                                        "name":  "database",
+                                        "status":  "Healthy",
+                                        "description":  "PostgreSQL cx_platform reachable and schema compatible"
+                                    }
+                                ]
+                 },
+    "openApiStatus":  200,
+    "swaggerUiStatus":  200,
+    "routing":  {
+                    "requestedPrimaryProvider":  "LocalOnnx",
+                    "directLocalAuthorized":  true
+                },
+    "recoveredP100234Versions":  [
+                                     {
+                                         "noteVersion":  21,
+                                         "queueState":  "Ready",
+                                         "extractionId":  "67e7b3d3-0141-4c6e-8c8c-5d8134d70137",
+                                         "error":  null,
+                                         "extractionNonNull":  true,
+                                         "provider":  "foundry",
+                                         "model":  "gpt-6.1-sol-2026-09-29",
+                                         "medicationsCount":  3,
+                                         "investigationsCount":  2
+                                     },
+                                     {
+                                         "noteVersion":  27,
+                                         "queueState":  "Ready",
+                                         "extractionId":  "0ab4f6f8-4484-431d-be47-7c244a9f1524",
+                                         "error":  null,
+                                         "extractionNonNull":  true,
+                                         "provider":  "foundry",
+                                         "model":  "gpt-6.1-sol-2026-09-29",
+                                         "medicationsCount":  3,
+                                         "investigationsCount":  3
+                                     },
+                                     {
+                                         "noteVersion":  31,
+                                         "queueState":  "Ready",
+                                         "extractionId":  "fac3c454-e373-4d40-8286-084cef971510",
+                                         "error":  null,
+                                         "extractionNonNull":  true,
+                                         "provider":  "onnx",
+                                         "model":  "bc5cdr_int8",
+                                         "medicationsCount":  2,
+                                         "investigationsCount":  1
+                                     },
+                                     {
+                                         "noteVersion":  33,
+                                         "queueState":  "Ready",
+                                         "extractionId":  "f0ee1284-6b16-4ad7-918e-6df369eccc34",
+                                         "error":  null,
+                                         "extractionNonNull":  true,
+                                         "provider":  "onnx",
+                                         "model":  "bc5cdr_int8",
+                                         "medicationsCount":  2,
+                                         "investigationsCount":  1
+                                     },
+                                     {
+                                         "noteVersion":  39,
+                                         "queueState":  "Failed",
+                                         "extractionId":  null,
+                                         "error":  "AZURE_INVALID_EVIDENCE",
+                                         "extractionNonNull":  false,
+                                         "provider":  null,
+                                         "model":  null,
+                                         "medicationsCount":  0,
+                                         "investigationsCount":  0
+                                     }
+                                 ]
+}

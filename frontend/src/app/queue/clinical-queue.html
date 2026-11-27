@@ -387,6 +387,16 @@
                         >
                           {{ prov.label }}
                         </span>
+                        @if (hasPartialFactQuarantine()) {
+                          <span
+                            class="partial-verification-pill"
+                            data-testid="partial-verification-pill"
+                            role="status"
+                            title="Unsupported candidate attribute(s) or entities were withheld during fact-level validation; clinician verification against source note is required."
+                          >
+                            Partial · Verify against note
+                          </span>
+                        }
                       </div>
                     }
                   </div>
@@ -479,7 +489,7 @@
                                 <td [class.val-missing]="!med.duration">{{ docValue(med.duration) }}</td>
                                 <td>
                                   <span class="assertion-chip" [ngClass]="assertionClass(med.assertionStatus)">
-                                    {{ assertionLabel(med.provenance?.clinicalContext?.assertion ?? med.assertionStatus) }}
+                                    {{ medicationAssertionDisplay(med) }}
                                   </span>
                                 </td>
                               </tr>

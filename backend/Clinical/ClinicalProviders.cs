@@ -19,6 +19,14 @@ public sealed class ExtractionOptions
     /// </summary>
     public bool EnableSyntheticDiagnosticCapture { get; set; } = false;
     public string? SyntheticDiagnosticOutputDirectory { get; set; }
+    /// <summary>
+    /// Stage 16 controlled validation switch for EMR pipeline: "FactLevelResilient" (default, enforces all
+    /// attribute/relationship/assertion/temporal safety invariants while quarantining unsupported optional fields)
+    /// or "Strict" (all-or-nothing rejection). Unsafe attribute-bypassing resilience is permanently prohibited.
+    /// </summary>
+    public string ValidationMode { get; set; } = "FactLevelResilient";
+    public int MaxFoundryCallsPerJob { get; set; } = 1;
+    public int LedgerLeaseSeconds { get; set; } = 180;
 }
 
 public sealed class FoundryOptions
@@ -36,6 +44,8 @@ public sealed class FoundryOptions
     public int MaxEvidenceRepairRetries { get; set; } = 0;
     public int RetryBaseDelayMs { get; set; } = 250;
     public int MaxCompletionTokens { get; set; } = 16000;
+    public int MaxTotalTokensBudget { get; set; } = 32000;
+    public bool RetryUnknownOutcomePost { get; set; } = false;
     public bool AllowLocalFallback { get; set; } = true;
     public bool AllowParsingFallback { get; set; } = false;
     public int CircuitFailureThreshold { get; set; } = 5;
@@ -107,12 +117,13 @@ public interface ILocalClinicalExtractor : IClinicalExtractionProvider
         => ExtractAsync(source, correlationId, ct);
 }
 
-public sealed class FoundryAttemptException(string reason, ProviderAttemptDto attempt, bool operatorFault = false)
+public sealed class FoundryAttemptException(string reason, ProviderAttemptDto attempt, bool operatorFault = false, bool outcomeUnknown = false)
     : Exception(reason)
 {
     public string Reason { get; } = reason;
     public ProviderAttemptDto Attempt { get; } = attempt;
     public bool OperatorFault { get; } = operatorFault;
+    public bool OutcomeUnknown { get; } = outcomeUnknown;
 }
 public class ClinicalExtractionException(string code, int status, string safeMessage) : Exception(safeMessage)
 {

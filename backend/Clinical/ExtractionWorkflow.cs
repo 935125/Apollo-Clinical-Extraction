@@ -19,8 +19,11 @@ public sealed class ExtractionWorkflow(
     IOptions<ExtractionOptions> extractionOptions,
     ILogger<ExtractionWorkflow> logger,
     FoundryCircuitBreaker circuit,
-    SyntheticDataPrivacyPolicy privacyPolicy)
+    SyntheticDataPrivacyPolicy privacyPolicy,
+    IInferenceExecutionLedger? executionLedger = null)
 {
+    private readonly IInferenceExecutionLedger _ledger = executionLedger ?? new InMemoryInferenceExecutionLedger();
+
     public async Task<ClinicalExtractionResponse> ExtractAndSaveAsync(
         string noteText,
         string correlationId,
@@ -58,17 +61,59 @@ public sealed class ExtractionWorkflow(
             }
         }
 
+        // Mandatory Stage 16 preflight: verify database connectivity & schema compatibility BEFORE any provider call.
+        await repository.VerifySchemaCompatibilityAsync(ct);
+
+        Guid resolvedExtractionGuid = durableExtractionId ?? Guid.NewGuid();
+        string extractionId = resolvedExtractionGuid.ToString("D");
+
+        if (durableExtractionId.HasValue)
+        {
+            var alreadyPersisted = await repository.GetExtractionAsync(extractionId, ct);
+            if (alreadyPersisted != null)
+                return alreadyPersisted;
+        }
+
+        string validationMode = inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(extractionOptions.Value.ValidationMode, "Strict", StringComparison.OrdinalIgnoreCase)
+            ? "FactLevelResilient"
+            : "Strict";
+
+        var identity = InferenceExecutionIdentity.Create(
+            resolvedExtractionGuid,
+            durableExtractionId,
+            privacyContext?.NoteId,
+            privacyContext?.NoteVersion,
+            correlationId,
+            noteText,
+            primaryProvider,
+            options.Value.EffectiveDeployment,
+            FoundryClinicalExtractor.CurrentPromptVersion,
+            ClinicalResultValidator.ValidatorVersion);
+
         var watch = Stopwatch.StartNew();
-        string extractionId = (durableExtractionId ?? Guid.NewGuid()).ToString("D");
         ClinicalExtractionResponse accepted;
         FoundryExtraction? capturedAzure = null;
+        bool recoveredFromStaged = false;
 
         if (primaryProvider.Equals("LocalOnnx", StringComparison.OrdinalIgnoreCase))
         {
             if (ProviderRoutingPolicy.DirectLocalFault(extractionOptions.Value) is string localFault)
                 throw new ClinicalExtractionException(localFault, 503, "Direct LocalOnnx requires an explicit authorized offline or isolated-test selection.");
             accepted = await local.ExtractAsync(noteText, correlationId, privacyDecision.AllowSyntheticIdentifiers, ct);
-            accepted = accepted with { ModelMetadata = accepted.ModelMetadata with { RoutingMode = "explicit_offline", PrimaryInvocationStatus = "not_attempted_offline", FallbackTriggered = false } };
+            accepted = accepted with
+            {
+                ModelMetadata = accepted.ModelMetadata with
+                {
+                    RoutingMode = "explicit_offline",
+                    PrimaryInvocationStatus = "not_attempted_offline",
+                    FallbackTriggered = false,
+                    ValidatorVersion = ClinicalResultValidator.ValidatorVersion,
+                    ValidationMode = "LocalDeterministic",
+                    ExecutionKey = identity.ExecutionKey,
+                    RecoveredFromStagedResponse = false
+                }
+            };
         }
         else if (!primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
         {
@@ -83,27 +128,88 @@ public sealed class ExtractionWorkflow(
             string? configurationFault = ProviderRoutingPolicy.ConfigurationFault(options.Value);
             if (configurationFault != null)
                 throw ProviderRoutingPolicy.Reject(new(configurationFault, new("foundry", options.Value.TargetModel, options.Value.EffectiveDeployment, "blocked_configuration", configurationFault, 0, false, HttpAttempts: 0, CorrelationId: correlationId), true));
+
+            int maxRepairRetries = Math.Clamp(options.Value.MaxEvidenceRepairRetries, 0, 2);
+            int maxProviderCalls = Math.Max(1, Math.Clamp(extractionOptions.Value.MaxFoundryCallsPerJob, 1, 3) + maxRepairRetries);
+            var leaseDuration = TimeSpan.FromSeconds(Math.Clamp(extractionOptions.Value.LedgerLeaseSeconds, 30, 600));
+
+            var reservation = await _ledger.ReserveOrInspectAsync(identity, maxProviderCalls, leaseDuration, ct);
+            switch (reservation.Decision)
+            {
+                case LedgerReservationDecision.AlreadyCompleted:
+                    var completed = await repository.GetExtractionAsync(extractionId, ct);
+                    if (completed != null)
+                        return completed;
+                    throw new ClinicalExtractionException("EXTRACTION_RECORD_MISSING", 503, "Execution ledger marked completed, but persisted extraction record was not found.");
+
+                case LedgerReservationDecision.BlockedTerminalRejection:
+                    throw new ClinicalExtractionException(
+                        reservation.LastErrorCode ?? "AZURE_INVALID_EVIDENCE",
+                        422,
+                        "Prior execution for this clinical event failed strict source validation; automatic re-inference is blocked.");
+
+                case LedgerReservationDecision.BlockedConcurrentInFlight:
+                    throw new ClinicalExtractionException(
+                        "INFERENCE_ALREADY_IN_FLIGHT",
+                        409,
+                        "Another worker holds an active inference lease for this clinical event.");
+
+                case LedgerReservationDecision.BlockedManualReconciliationRequired:
+                    throw new ClinicalExtractionException(
+                        "MANUAL_RECONCILIATION_REQUIRED",
+                        409,
+                        "A prior provider request had an unknown completion outcome; automatic paid re-inference is blocked pending operator reconciliation.");
+
+                case LedgerReservationDecision.BlockedBudgetExceeded:
+                    throw new ClinicalExtractionException(
+                        "INFERENCE_BUDGET_EXCEEDED",
+                        429,
+                        "Configured provider call budget for this extraction job has been exhausted.");
+
+                case LedgerReservationDecision.ResumeFromStagedResponse:
+                    recoveredFromStaged = true;
+                    azure = reservation.StagedResponse!;
+                    capturedAzure = azure;
+                    logger.LogInformation(
+                        "Recovering extraction {ExtractionId} from durable staged response without invoking Microsoft Foundry (executionKey={ExecutionKey}).",
+                        extractionId,
+                        identity.ExecutionKey);
+                    break;
+            }
+
             try
             {
-                if (!circuit.Enter(options.Value))
-                    throw new FoundryAttemptException("AZURE_CIRCUIT_OPEN", new("foundry", options.Value.TargetModel, options.Value.EffectiveDeployment, "circuit_open", "AZURE_CIRCUIT_OPEN", 0, false, HttpAttempts: 0, CorrelationId: correlationId));
-                using var invocation = FoundryInvocationContext.Begin(correlationId);
-                azure = await foundry.ExtractAsync(noteText, ct);
-                capturedAzure = azure;
-                var foundryAttempts = new List<ProviderAttemptDto> { azure.Attempt };
-                int maxRepairRetries = Math.Clamp(options.Value.MaxEvidenceRepairRetries, 0, 2);
+                var foundryAttempts = new List<ProviderAttemptDto>();
+                if (!recoveredFromStaged)
+                {
+                    if (!circuit.Enter(options.Value))
+                    {
+                        await _ledger.RecordPreInferenceOrTransientFailureAsync(identity.ExecutionKey, "AZURE_CIRCUIT_OPEN", outcomeUnknown: false, CancellationToken.None);
+                        throw new FoundryAttemptException("AZURE_CIRCUIT_OPEN", new("foundry", options.Value.TargetModel, options.Value.EffectiveDeployment, "circuit_open", "AZURE_CIRCUIT_OPEN", 0, false, HttpAttempts: 0, CorrelationId: correlationId));
+                    }
+
+                    using var invocation = FoundryInvocationContext.Begin(correlationId);
+                    await _ledger.MarkInferenceInFlightAsync(identity.ExecutionKey, ct);
+                    azure = await foundry.ExtractAsync(noteText, ct);
+                    capturedAzure = azure;
+                    await _ledger.RecordResponseReceivedAsync(identity.ExecutionKey, "MicrosoftFoundry", azure, CancellationToken.None);
+                }
+
+                foundryAttempts.Add(azure!.Attempt);
                 int repairAttempt = 0;
                 while (true)
                 {
                     try
                     {
-                        accepted = inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
+                        accepted = validationMode == "FactLevelResilient"
                             ? validator.MapResilient(azure.Candidate, noteText, correlationId, logger)
                             : validator.Map(azure.Candidate, noteText, correlationId);
-                        if (accepted.ValidationSummary.HasErrors) throw new InvalidClinicalEvidenceException(ClinicalValidationRule.VALIDATION_SUMMARY_ERRORS);
+                        if (accepted.ValidationSummary.HasErrors)
+                            throw new InvalidClinicalEvidenceException(ClinicalValidationRule.VALIDATION_SUMMARY_ERRORS);
+                        await _ledger.RecordValidationOutcomeAsync(identity.ExecutionKey, accepted: true, errorCode: null, CancellationToken.None);
                         break;
                     }
-                    catch (InvalidClinicalEvidenceException rejection) when (repairAttempt < maxRepairRetries && !string.IsNullOrWhiteSpace(azure.RawStructuredContent))
+                    catch (InvalidClinicalEvidenceException rejection) when (!recoveredFromStaged && repairAttempt < maxRepairRetries && !string.IsNullOrWhiteSpace(azure.RawStructuredContent))
                     {
                         repairAttempt++;
                         logger.LogWarning(
@@ -111,18 +217,31 @@ public sealed class ExtractionWorkflow(
                             repairAttempt, repairAttempt, maxRepairRetries, rejection.Diagnostic.RuleId, rejection.Diagnostic.Category,
                             rejection.Diagnostic.EntityType, rejection.Diagnostic.EntityIndex, rejection.Diagnostic.Field);
                         foundryAttempts[^1] = azure.Attempt with { Outcome = "rejected", Reason = "AZURE_INVALID_EVIDENCE" };
+                        await _ledger.MarkInferenceInFlightAsync(identity.ExecutionKey, ct);
                         azure = await foundry.RepairAsync(noteText, azure.RawStructuredContent!, rejection.Diagnostic, ct);
                         capturedAzure = azure;
+                        await _ledger.RecordResponseReceivedAsync(identity.ExecutionKey, "MicrosoftFoundry", azure, CancellationToken.None);
                         foundryAttempts.Add(azure.Attempt);
                     }
                 }
+
                 circuit.Success();
+                bool hasPartialQuarantine = accepted.ValidationSummary.Audit?.PartiallyAcceptedEntities > 0
+                    || accepted.ValidationSummary.Audit?.QuarantinedEntitiesCount > 0
+                    || accepted.ValidationSummary.Audit?.RemovedAttributesCount > 0;
+
+                string validationResultCode = accepted.ValidationSummary.HasErrors
+                    ? "review_required"
+                    : hasPartialQuarantine
+                        ? "partially_validated_quarantined_requires_review"
+                        : "source_validated_requires_review";
+
                 accepted = accepted with
                 {
                     ModelMetadata = new(
                         "microsoft_foundry",
                         azure.Attempt.Deployment!,
-                        "clinical-v3",
+                        FoundryClinicalExtractor.CurrentPromptVersion,
                         foundryAttempts.Sum(a => a.PromptTokens ?? 0) is > 0 ? foundryAttempts.Sum(a => a.PromptTokens ?? 0) : azure.Attempt.PromptTokens,
                         foundryAttempts.Sum(a => a.CompletionTokens ?? 0) is > 0 ? foundryAttempts.Sum(a => a.CompletionTokens ?? 0) : azure.Attempt.CompletionTokens,
                         foundryAttempts.Sum(a => a.TotalTokens ?? 0) is > 0 ? foundryAttempts.Sum(a => a.TotalTokens ?? 0) : azure.Attempt.TotalTokens,
@@ -133,12 +252,21 @@ public sealed class ExtractionWorkflow(
                         null,
                         true,
                         foundryAttempts,
-                        "passed", RoutingMode: "primary", PrimaryInvocationStatus: "accepted", FallbackTriggered: false)
+                        "passed",
+                        RoutingMode: "primary",
+                        PrimaryInvocationStatus: "accepted",
+                        FallbackTriggered: false,
+                        ValidationResult: validationResultCode,
+                        ValidatorVersion: ClinicalResultValidator.ValidatorVersion,
+                        ValidationMode: validationMode,
+                        ExecutionKey: identity.ExecutionKey,
+                        RecoveredFromStagedResponse: recoveredFromStaged)
                 };
             }
             catch (InvalidClinicalEvidenceException rejection)
             {
                 circuit.Success();
+                await _ledger.RecordValidationOutcomeAsync(identity.ExecutionKey, accepted: false, errorCode: "AZURE_INVALID_EVIDENCE", CancellationToken.None);
                 logger.LogWarning("Clinical evidence rejected: {Code}; rule={ValidationRuleId}; category={ValidationCategory}; entityType={ValidationEntityType}; entityIndex={ValidationEntityIndex}; field={ValidationField}",
                     "AZURE_INVALID_EVIDENCE", rejection.Diagnostic.RuleId, rejection.Diagnostic.Category,
                     rejection.Diagnostic.EntityType, rejection.Diagnostic.EntityIndex, rejection.Diagnostic.Field);
@@ -148,25 +276,39 @@ public sealed class ExtractionWorkflow(
             }
             catch (FoundryAttemptException failure)
             {
-                if (ProviderRoutingPolicy.IsTransient(failure.Reason) && failure.Reason != "AZURE_CIRCUIT_OPEN") circuit.TransientFailure(options.Value);
-                else if (failure.Reason != "AZURE_CIRCUIT_OPEN") circuit.Success();
+                await _ledger.RecordPreInferenceOrTransientFailureAsync(
+                    identity.ExecutionKey,
+                    failure.Reason,
+                    outcomeUnknown: failure.OutcomeUnknown,
+                    CancellationToken.None);
+
+                if (ProviderRoutingPolicy.IsTransient(failure.Reason) && failure.Reason != "AZURE_CIRCUIT_OPEN")
+                    circuit.TransientFailure(options.Value);
+                else if (failure.Reason != "AZURE_CIRCUIT_OPEN")
+                    circuit.Success();
+
                 bool allowFallbackSynthetic = privacyPolicy.Evaluate(privacyContext, "LocalOnnx").AllowSyntheticIdentifiers;
-                accepted = await Fallback(noteText, correlationId, failure, allowFallbackSynthetic, ct);
+                accepted = await Fallback(noteText, correlationId, failure, allowFallbackSynthetic, identity.ExecutionKey, ct);
             }
             catch (ClinicalExtractionException) { circuit.Success(); throw; }
             catch (OperationCanceledException) { circuit.Success(); throw; }
-
         }
 
         ct.ThrowIfCancellationRequested();
+        bool anyIncomplete = accepted.ValidationSummary.Audit?.PartiallyAcceptedEntities > 0
+            || accepted.ValidationSummary.Audit?.RemovedAttributesCount > 0;
+        string finalExtractionStatus = anyIncomplete
+            ? "completed_partial_requires_clinical_verification"
+            : "completed_requires_review";
+
         accepted = accepted with
         {
             ModelMetadata = accepted.ModelMetadata with
             {
                 RequestedPrimaryProvider = primaryProvider,
                 FinalExecutedProvider = accepted.ModelMetadata.Provider == "foundry" ? "MicrosoftFoundry" : "LocalOnnx",
-                ExtractionStatus = "completed_requires_review",
-                ValidationResult = accepted.ValidationSummary.HasErrors ? "review_required" : "source_validated_requires_review",
+                ExtractionStatus = finalExtractionStatus,
+                ValidationResult = accepted.ModelMetadata.ValidationResult ?? (accepted.ValidationSummary.HasErrors ? "review_required" : "source_validated_requires_review"),
                 Attempts = accepted.ModelMetadata.Attempts?.Select(a => a with { CorrelationId = correlationId }).ToList()
             },
             ExtractionId = extractionId,
@@ -183,10 +325,22 @@ public sealed class ExtractionWorkflow(
         {
             // One call, one transaction: provider failures cannot catch persistence failures.
             await repository.SaveExtractionAsync(extractionId, accepted, ct, quarantine);
+            if (primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
+            {
+                await _ledger.MarkCompletedAsync(identity.ExecutionKey, accepted.ModelMetadata.FinalExecutedProvider ?? "MicrosoftFoundry", CancellationToken.None);
+            }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (StorageSchemaIncompatibleException schemaEx)
+        {
+            if (primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
+                await _ledger.RecordPersistenceFailureAsync(identity.ExecutionKey, schemaEx.Code, CancellationToken.None);
+            throw;
+        }
         catch (Exception ex)
         {
+            if (primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
+                await _ledger.RecordPersistenceFailureAsync(identity.ExecutionKey, "PERSISTENCE_FAILED", CancellationToken.None);
             logger.LogError("Persistence failed for {ExtractionId}; error type {ErrorType}", extractionId, ex.GetType().Name);
             throw new PersistenceFailureException();
         }
@@ -243,6 +397,7 @@ public sealed class ExtractionWorkflow(
         string correlationId,
         FoundryAttemptException failure,
         bool allowVerifiedSyntheticIdentifiers,
+        string executionKey,
         CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -265,6 +420,10 @@ public sealed class ExtractionWorkflow(
                     RoutingMode = "fallback",
                     PrimaryInvocationStatus = failure.Attempt.Outcome,
                     SchemaValidationStatus = schemaStatus,
+                    ValidatorVersion = ClinicalResultValidator.ValidatorVersion,
+                    ValidationMode = "LocalDeterministicFallback",
+                    ExecutionKey = executionKey,
+                    RecoveredFromStagedResponse = false,
                     Attempts = [failure.Attempt, .. result.ModelMetadata.Attempts ?? []]
                 }
             };
@@ -280,10 +439,12 @@ public sealed class ExtractionWorkflow(
 
     private static List<QuarantineItemDto> Quarantine(ClinicalExtractionResponse result)
     {
+        var list = new List<QuarantineItemDto>();
         var entities = result.Medications.Select(m => (Category: "MEDICATION", m.Name, m.Normalization, m.Evidence))
             .Concat(result.Investigations.Select(i => (Category: "INVESTIGATION", i.Name, i.Normalization, i.Evidence)));
-        return entities.Where(e => e.Normalization.Status != "matched" || e.Normalization.Confidence < SlidingWindowOnnxEngine.FailClosedConfidenceThreshold)
-            .Select(e => new QuarantineItemDto(
+        foreach (var e in entities.Where(e => e.Normalization.Status != "matched" || e.Normalization.Confidence < SlidingWindowOnnxEngine.FailClosedConfidenceThreshold))
+        {
+            list.Add(new QuarantineItemDto(
                 Guid.NewGuid().ToString("D"),
                 result.ExtractionId,
                 e.Category,
@@ -294,6 +455,28 @@ public sealed class ExtractionWorkflow(
                 e.Evidence.Start,
                 e.Evidence.End,
                 ZeroLeakageValidator.Scrub(e.Evidence.Quote),
-                "pending")).ToList();
+                "pending"));
+        }
+
+        if (result.ValidationSummary.Audit?.QuarantinedFacts is { Count: > 0 } facts)
+        {
+            foreach (var qf in facts)
+            {
+                list.Add(new QuarantineItemDto(
+                    Guid.NewGuid().ToString("D"),
+                    result.ExtractionId,
+                    qf.EntityType.ToUpperInvariant(),
+                    $"{qf.EntityType}[{qf.CandidateIndex}].{qf.Field}",
+                    $"{qf.EntityType.ToLowerInvariant()}.{qf.Field.ToLowerInvariant()}",
+                    0.0,
+                    qf.RuleId,
+                    qf.SourceStart,
+                    qf.SourceEnd,
+                    qf.Reason,
+                    "pending"));
+            }
+        }
+
+        return list;
     }
 }

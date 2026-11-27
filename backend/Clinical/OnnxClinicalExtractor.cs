@@ -46,6 +46,8 @@ public sealed class OnnxClinicalExtractor(IServiceProvider services) : ILocalCli
             throw new ClinicalExtractionException("ONNX_TIMEOUT", 503, "Local extraction exceeded its configured processing time.");
         }
         ct.ThrowIfCancellationRequested();
+        if (watch.Elapsed.TotalSeconds > localOptions.TimeoutSeconds)
+            throw new ClinicalExtractionException("ONNX_TIMEOUT", 503, "Local extraction exceeded its configured processing time.");
         if (receipt.WindowsExecuted == 0)
             throw new ClinicalExtractionException("ONNX_INFERENCE_NOT_EXECUTED", 503, "The local model did not execute inference.");
         var attempt = new ProviderAttemptDto("onnx", "bc5cdr_int8", null, "accepted", null,

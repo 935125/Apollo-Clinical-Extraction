@@ -321,6 +321,8 @@ public sealed class AuditRemediationTests
         ], []), ophNote, "safety-oph");
         Assert.Equal("1%", ophRes.Medications[0].Strength);
         Assert.Equal("0.5%", ophRes.Medications[1].Strength);
-        Assert.Equal("8638", ophRes.Medications[0].Normalization.MatchedCode);
+        Assert.Null(ophRes.Medications[0].Normalization.MatchedCode);
+        Assert.Equal("8638", ophRes.Medications[0].Normalization.CandidateCode);
+        Assert.Equal("broader", ophRes.Medications[0].Normalization.SemanticStatus);
     }
 }

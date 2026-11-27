@@ -1,13 +1,14 @@
+using Apollo.Backend.Storage;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
 
 namespace Apollo.Backend.Configuration;
 
 /// <summary>
-/// Lightweight PostgreSQL connectivity health check for /health/ready and /health/db.
-/// Never modifies data or schema.
+/// Lightweight PostgreSQL connectivity and schema compatibility health check for /health/ready and /health/db.
+/// Never modifies data or schema unless repository AutoMigrate is explicitly configured in test fixtures.
 /// </summary>
-public sealed class PostgresReadinessHealthCheck(IConfiguration configuration) : IHealthCheck
+public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, IExtractionRepository repository) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
@@ -29,9 +30,15 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration) :
             await conn.OpenAsync(timeoutCts.Token);
             await using var cmd = new NpgsqlCommand("SELECT 1", conn);
             var scalar = await cmd.ExecuteScalarAsync(timeoutCts.Token);
-            return Convert.ToInt32(scalar) == 1
-                ? HealthCheckResult.Healthy("PostgreSQL cx_platform reachable")
-                : HealthCheckResult.Unhealthy("PostgreSQL readiness probe returned unexpected result.");
+            if (Convert.ToInt32(scalar) != 1)
+                return HealthCheckResult.Unhealthy("PostgreSQL readiness probe returned unexpected result.");
+
+            await repository.VerifySchemaCompatibilityAsync(timeoutCts.Token);
+            return HealthCheckResult.Healthy("PostgreSQL cx_platform reachable and schema compatible");
+        }
+        catch (StorageSchemaIncompatibleException schemaEx)
+        {
+            return HealthCheckResult.Unhealthy($"STORAGE_SCHEMA_INCOMPATIBLE: {schemaEx.SafeDiagnostic}");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

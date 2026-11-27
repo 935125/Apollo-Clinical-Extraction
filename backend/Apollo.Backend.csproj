@@ -32,6 +32,7 @@
     <EmbeddedResource Include="Clinical\terminology-verification.json" />
     <EmbeddedResource Include="Clinical\Terminology\clinical-recognition-v1.json" />
     <EmbeddedResource Include="db\platform\migrations\V0009__doctor_emr.sql" />
+    <EmbeddedResource Include="db\platform\migrations\V0010__stage16_schema_recovery_and_inference_ledger.sql" />
   </ItemGroup>
 
 </Project>

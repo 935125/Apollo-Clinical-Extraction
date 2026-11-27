@@ -27,8 +27,25 @@ public static class EmrAdmin
                     sql = await File.ReadAllTextAsync(diskPath);
                 }
             }
-            await EmrStore.Execute(c, sql, default, tx); await tx.CommitAsync();
-            Console.WriteLine("Stage 9 additive EMR migration applied.");
+            await EmrStore.Execute(c, sql, default, tx);
+            string v10Sql;
+            await using (var v10Stream = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0010__stage16_schema_recovery_and_inference_ledger.sql"))
+            {
+                if (v10Stream != null)
+                {
+                    using var reader = new StreamReader(v10Stream);
+                    v10Sql = await reader.ReadToEndAsync();
+                }
+                else
+                {
+                    string v10Path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0010__stage16_schema_recovery_and_inference_ledger.sql"));
+                    if (!File.Exists(v10Path)) v10Path = @"D:\AI Extraction\backend\db\platform\migrations\V0010__stage16_schema_recovery_and_inference_ledger.sql";
+                    v10Sql = await File.ReadAllTextAsync(v10Path);
+                }
+            }
+            await EmrStore.Execute(c, v10Sql, default, tx);
+            await tx.CommitAsync();
+            Console.WriteLine("Stage 9 EMR and Stage 16 schema recovery + inference ledger migrations applied.");
         }
         if(!seed) return;
         if(!builder.Environment.IsDevelopment()) throw new InvalidOperationException("Synthetic seeding is Development-only.");

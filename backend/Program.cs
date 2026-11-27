@@ -121,6 +121,20 @@ builder.Services.AddSingleton<IExtractionRepository>(sp =>
         ?? throw new InvalidOperationException("ConnectionStrings:Postgres must be configured. Extraction records cannot be saved without PostgreSQL.");
     return new SqlExtractionRepository(connStr, logger, config.GetValue("Persistence:AutoMigrate", false));
 });
+builder.Services.AddSingleton<IInferenceExecutionLedger>(sp =>
+{
+    var repo = sp.GetRequiredService<IExtractionRepository>();
+    var clock = sp.GetRequiredService<TimeProvider>();
+    var config = sp.GetRequiredService<IConfiguration>();
+    string keyMaterial = config["Security:LedgerEncryptionKey"]
+        ?? config.GetConnectionString("Postgres")
+        ?? "Apollo.Stage16.LocalLedgerKey";
+    if (repo is SqlExtractionRepository sqlRepo && !string.IsNullOrWhiteSpace(sqlRepo.ConnectionString))
+    {
+        return new SqlInferenceExecutionLedger(sqlRepo.ConnectionString, keyMaterial, clock);
+    }
+    return new InMemoryInferenceExecutionLedger(clock, keyMaterial);
+});
 
 var app = builder.Build();
 
