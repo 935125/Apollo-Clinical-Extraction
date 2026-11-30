@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-23; fictional patient SYNTH-AP25-23; fictional encounter ENC-AP25-23.
+Abbreviation-heavy Indian hospital recommendations
+
+CLINICAL CONTEXT:
+An entirely fictional OP review concerns an adult with longstanding metabolic disease, stable coronary disease and treated thyroid dysfunction. The referral uses mixed English abbreviations and brand names, and the person brings strips with generic ingredients printed in small type. BP and meal timing were recorded inconsistently, but there is no current chest pain, focal weakness or symptomatic low glucose. The clinician documents generic equivalents where known rather than guessing an ingredient from a brand alone. OD means once daily in this context and is not a right-eye route. BD and HS remain frequency expressions rather than drug names. A copied inpatient heading is retained for historical exposure only; it does not convert today's oral recommendations into intravenous treatment. The final page is signed after packet reconciliation.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Rx Continue Glycomet (Metformin) 500 mg, 1 tab PO BD x 30 days with meals; the documented generic equivalent is explicit rather than guessed from the brand.
+Rx Continue Ecosprin (Aspirin) 75 mg, 1 tab PO OD x 30 days after food; OD here is a daily frequency and not an ophthalmic route.
+Rx Continue Telma (Telmisartan) 40 mg, 1 tab PO OD x 30 days; retain the generic association without importing another strip strength.
+Rx Continue Thyronorm (Levothyroxine) 50 mcg, 1 tab PO OD x 30 days before breakfast; micrograms must not become milligrams during shorthand expansion.
+Rx Continue Atorva (Atorvastatin) 20 mg, 1 tab PO HS x 30 days; the bedtime frequency belongs to this packet and is not a new drug.
+Rx Give Dolo (Paracetamol) 650 mg, 1 tab PO SOS for pain x 3 days; SOS is as-needed use and does not establish a scheduled dose.
+Rx Hold Jardiance (Empagliflozin) 10 mg PO OD pending review after poor intake; the old home list does not cancel the current hold.
+Past IP: Previously received Ceftriaxone 1 g IV OD x 3 days during an old admission; this abbreviated historical entry is not an OP prescription.
+
+INVESTIGATIONS AND RESULTS:
+Old rpt: HbA1c performed last month was 7.9%; the historical percentage is not the tablet dose in the adjacent OP recommendation.
+Adv Order FBS tomorrow using fasting blood; the abbreviation is explicitly documented as Fasting Blood Sugar and no result is available yet.
+Adv Order PPBS tomorrow using post-meal blood; the abbreviation is explicitly documented as Postprandial Blood Sugar and is a future investigation.
+Adv Order RFT next week using serum; the abbreviation means Renal Function Test and individual panel components have no separate documented results.
+Adv Order TSH in 6 weeks using serum; the planned thyroid measurement should not inherit the historical metabolic percentage.
+Old rpt: ECG performed last visit showed sinus rhythm; this completed tracing is separate from the future laboratory collection plan.
+No CXR is ordered today while asymptomatic; CXR means Chest X-ray and the negated shorthand should not become a completed image.
+
+HANDOVER AND FOLLOW-UP:
+Counseling uses the same timing language as the reconciled chart so the patient can identify morning, evening and bedtime instructions. The family is asked to bring any combination tablets before substituting them because a similar brand suffix can contain a different ingredient. A PRN instruction remains conditional on symptoms, while a held medicine should not be resumed simply because it appears on an old strip. The follow-up paper lists future tests alongside old results; those statuses must remain separate. New chest discomfort, fainting or poor intake requires earlier review. No tablet count or ingredient is inferred for an unidentified combination brand, and the note does not claim that shorthand resolves all ambiguity.

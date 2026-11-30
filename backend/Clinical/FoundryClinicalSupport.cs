@@ -8,7 +8,14 @@ namespace Apollo.Backend.Clinical;
 internal static class FoundryClinicalSupport
 {
     internal static List<LocalEntitySpan> Boundaries(string source, IReadOnlyList<(int Start, int End)> spans)
-        => spans.Select(s => new LocalEntitySpan("ENTITY", s.Start, s.End, source[s.Start..s.End], null, "provider"))
+        => Boundaries(source, spans, []);
+
+    internal static List<LocalEntitySpan> Boundaries(
+        string source,
+        IReadOnlyList<(int Start, int End)> medSpans,
+        IReadOnlyList<(int Start, int End)> invSpans)
+        => medSpans.Select(s => new LocalEntitySpan("MEDICATION", s.Start, s.End, source[s.Start..s.End], null, "provider"))
+            .Concat(invSpans.Select(s => new LocalEntitySpan("INVESTIGATION", s.Start, s.End, source[s.Start..s.End], null, "provider")))
             .Concat(VersionedClinicalTerminology.Recognize(source, "MEDICATION").Where(e =>
                 Regex.IsMatch(source[e.End..Math.Min(source.Length, e.End + 45)], @"^\s*(?:\d+(?:\.\d+)?\s*(?:mg|mcg|g|mL|units?)\b|tablets?\b|capsules?\b)", RegexOptions.IgnoreCase) ||
                 Regex.IsMatch(source[Math.Max(0, e.Start - 35)..e.Start], @"\b(?:start|continue|stop|hold|prescribe|add)\s*$", RegexOptions.IgnoreCase)))
@@ -39,13 +46,17 @@ internal static class FoundryClinicalSupport
         return (left, right);
     }
 
-    internal static bool RelativeDose(string text) => Regex.IsMatch(text.Replace("m²", "m2", StringComparison.Ordinal), @"\b(?:mg|mcg|g)\s*/\s*(?:m\s*2|kg)\b", RegexOptions.IgnoreCase);
+    internal static bool RelativeDose(string text) =>
+        Regex.IsMatch(
+            text.Replace("m²", "m2", StringComparison.Ordinal).Replace('\u03BC', 'u').Replace('\u00B5', 'u'),
+            @"\b(?:mg|mcg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m\s*2|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b",
+            RegexOptions.IgnoreCase);
 
     internal static bool TruncatesRelativeDose(string? value, string attributes)
     {
         if (value == null || RelativeDose(value)) return false;
-        // A claimed absolute numerator cannot stand in for an explicitly relative dose.
-        return Regex.Matches(attributes, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*/\s*(?:m(?:2|²)|kg)\b", RegexOptions.IgnoreCase)
+        // A claimed absolute numerator cannot stand in for an explicitly relative or rate-based dose (e.g., mg/m2, mg/kg, mcg/kg/min, units/kg, mL/hr).
+        return Regex.Matches(attributes, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m(?:2|²)|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b", RegexOptions.IgnoreCase)
             .Any(m => Regex.IsMatch(value.Trim(), "^" + Regex.Escape(Regex.Replace(m.Value, @"\s*/.*$", "")) + "$", RegexOptions.IgnoreCase));
     }
 
@@ -72,6 +83,7 @@ internal static class FoundryClinicalSupport
             };
             return Regex.IsMatch(attributes, pattern, RegexOptions.IgnoreCase);
         }
+        if (requested is "iv/po" or "po/iv" or "iv or po" or "po or iv") return Regex.IsMatch(attributes, @"\b(?:IV\s*/\s*PO|PO\s*/\s*IV|IV\s+or\s+PO|PO\s+or\s+IV)\b", RegexOptions.IgnoreCase);
         if (requested is "iv push" or "intravenous push") return Regex.IsMatch(attributes, @"\b(?:IV|intravenous)\s+push\b", RegexOptions.IgnoreCase);
         if (requested is "iv bolus" or "intravenous bolus") return Regex.IsMatch(attributes, @"\b(?:IV|intravenous)\s+bolus\b", RegexOptions.IgnoreCase);
         if (requested is "continuous iv" or "continuous intravenous") return Regex.IsMatch(attributes, @"\bcontinuous\s+(?:IV|intravenous)\b", RegexOptions.IgnoreCase);

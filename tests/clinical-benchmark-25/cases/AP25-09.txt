@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-09; fictional patient SYNTH-AP25-09; fictional encounter ENC-AP25-09.
+Neurology and seizure treatment reconciliation
+
+CLINICAL CONTEXT:
+A fictional adult attends after a witnessed convulsive event associated with several nights of sleep deprivation. The emergency record documents a single rescue administration, while the present clinic record concerns maintenance therapy. There is no ongoing impaired consciousness, new focal deficit or persistent headache. The patient recalls missing evening tablets but cannot identify which strength was in the travel strip. A previous medication was stopped because of adverse effects, and another option remains only a future discussion. The clinician does not assume that a normal interictal examination excludes epilepsy. Driving restrictions, water safety and supervision during bathing are discussed. The caregiver's description of the event is kept separate from an unverified childhood diagnosis on an imported problem list.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Increase Levetiracetam to 750 mg PO twice daily for 30 days after reconciliation; the earlier 500 mg twice-daily schedule is superseded by this signed instruction.
+Continue Lamotrigine 100 mg PO twice daily for 30 days while reviewing tolerability; this maintenance therapy is separate from the emergency administration.
+Previously received Lorazepam 2 mg IV once in the emergency department yesterday; the single rescue dose is not a new chronic daily prescription.
+Previously took Carbamazepine 200 mg PO twice daily last year and discontinued it after an adverse reaction; it should not appear as concurrent maintenance therapy.
+If a prolonged seizure occurs, use Midazolam by the buccal route under the established rescue protocol; the dose is not reproduced in this note.
+Consider Lacosamide PO after specialist review if events continue despite confirmed adherence; no starting dose or immediate treatment order is documented.
+Continue Folic acid 5 mg PO once daily for 30 days according to the existing neurology plan; the supplement is not a seizure-rescue medication.
+No Phenytoin is prescribed today because the proposed emergency alternative was not used; hypothetical discussion must not be promoted into documented administration.
+
+INVESTIGATIONS AND RESULTS:
+MRI Brain performed last month showed no focal structural lesion; this completed negative finding belongs to imaging and does not exclude all seizure disorders.
+Order EEG next week for outpatient assessment; the appointment has not occurred and there is no new electrical recording result in the current note.
+Order Serum Sodium tomorrow using serum because the prior treatment history warrants review; no result is supplied for this prospective sample.
+Order Liver Function Test tomorrow using serum as a safety review; panel components should not be fabricated as separately resulted investigations.
+Order Serum Creatinine tomorrow using serum before further maintenance adjustment; the note supplies no calculated clearance and no unsupported dose conversion.
+Carbamazepine Level performed last year was below the stated therapeutic range; the old result does not refer to the present maintenance agents.
+Consider CT Brain if a new focal deficit or significant head injury develops; conditional emergency imaging is not a completed clinic investigation.
+
+HANDOVER AND FOLLOW-UP:
+The patient is asked to use one reconciled administration chart and bring the original strips rather than adding tablets from both old and new packets. A rescue medicine is not a standing daily sedative. If further prolonged or clustered seizures occur, emergency review is needed according to the agreed safety plan; the clinic note is not evidence that another rescue dose was actually given. The missing liquid concentration in an old pediatric record must not fill the adult instruction. The current maintenance plan and its gradual adjustment are recorded below. Investigations distinguish completed imaging from planned monitoring, and an appointment for electrical recording does not mean that a new result is available.

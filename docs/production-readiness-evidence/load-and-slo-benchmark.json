@@ -1,0 +1,50 @@
+{
+  "generatedAtUtc": "2026-11-30T06:01:25.524841+00:00",
+  "liveFoundryCalls": 0,
+  "totalConcurrentRequests": 25,
+  "maxParallelism": 8,
+  "wallClockMs": 3012.22,
+  "throughputReqPerSec": 8.3,
+  "errorCount": 0,
+  "latencyMs": {
+    "min": 240.99,
+    "p50": 858,
+    "p95": 1570.69,
+    "p99": 1613.04,
+    "max": 1613.04,
+    "mean": 836.36
+  },
+  "peakWorkingSetMiB": 280.14,
+  "managedHeapDeltaMiB": 32.46,
+  "observabilitySnapshot": {
+    "capturedAtUtc": "2026-11-30T06:01:25.5467954+00:00",
+    "phiLogged": false,
+    "counters": {
+      "notesReceived": 64,
+      "foundryInvocations": 4,
+      "onnxInvocations": 56,
+      "fallbackExecutions": 2,
+      "inferenceFailures": 3,
+      "attributeQuarantines": 5,
+      "partialExtractions": 15,
+      "omissionWarnings": 3,
+      "schemaIncompatibilityBlocks": 0,
+      "duplicateInferencePrevented": 2,
+      "manualReconciliationBlocks": 1,
+      "persistenceFailures": 1,
+      "killSwitchBlocks": 2,
+      "medicationsExtracted": 148,
+      "investigationsExtracted": 107
+    },
+    "latencyMs": {
+      "sampleCount": 56,
+      "p50": 190.15,
+      "p95": 685.19
+    },
+    "killSwitches": {
+      "pauseAllExtractions": false,
+      "disableCloudInference": false,
+      "blockHighRiskLocalFallback": false
+    }
+  }
+}

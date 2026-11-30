@@ -137,7 +137,38 @@ public class IndianOntologyResolver
         ["finasteride"] = new("Finasteride", "RX-FIN-5", "25025"),
         ["moxifloxacin"] = new("Moxifloxacin", "RX-MOX-05", "139462"),
         ["penicillin g"] = new("Penicillin G", "RX-PENG", "7980"),
-        ["penicillin v"] = new("Penicillin V", "RX-PENV", "7984")
+        ["penicillin v"] = new("Penicillin V", "RX-PENV", "7984"),
+
+        // Stage 17 verified NLM RxNorm IN concepts (oncology, inpatient critical care, cardiovascular, antimicrobials)
+        ["rosuvastatin"] = new("Rosuvastatin", "RX-ROS-10", "301542"),
+        ["ceftriaxone"] = new("Ceftriaxone", "RX-CEF-2G", "2193"),
+        ["cytarabine"] = new("Cytarabine", "RX-CYT-100", "3041"),
+        ["daunorubicin"] = new("Daunorubicin", "RX-DAU-60", "3109"),
+        ["posaconazole"] = new("Posaconazole", "RX-POS-300", "282446"),
+        ["oxaliplatin"] = new("Oxaliplatin", "RX-OXA-85", "32592"),
+        ["leucovorin"] = new("Leucovorin", "RX-LEU-400", "6313"),
+        ["folinic acid"] = new("Leucovorin", "RX-LEU-400", "6313"),
+        ["fluorouracil"] = new("Fluorouracil", "RX-5FU-400", "4492"),
+        ["5-fu"] = new("Fluorouracil", "RX-5FU-400", "4492"),
+        ["5-fluorouracil"] = new("Fluorouracil", "RX-5FU-400", "4492"),
+        ["bevacizumab"] = new("Bevacizumab", "RX-BEV-5", "304255"),
+        ["paclitaxel"] = new("Paclitaxel", "RX-PAC-175", "56946"),
+        ["trastuzumab"] = new("Trastuzumab", "RX-TRA-6", "224905"),
+        ["capecitabine"] = new("Capecitabine", "RX-CAP-500", "194000"),
+        ["filgrastim"] = new("Filgrastim", "RX-FIL-300", "68442"),
+        ["meropenem"] = new("Meropenem", "RX-MER-1G", "29561"),
+        ["cefazolin"] = new("Cefazolin", "RX-CFZ-1G", "2180"),
+        ["vancomycin"] = new("Vancomycin", "RX-VAN-1G", "11124"),
+        ["furosemide"] = new("Furosemide", "RX-FUR-40", "4603"),
+        ["frusemide"] = new("Furosemide", "RX-FUR-40", "4603"),
+        ["acyclovir"] = new("Acyclovir", "RX-ACY-400", "281"),
+        ["prednisone"] = new("Prednisone", "RX-PRD-20", "8640"),
+        ["apixaban"] = new("Apixaban", "RX-API-5", "1364430"),
+        ["rivaroxaban"] = new("Rivaroxaban", "RX-RIV-20", "1114195"),
+        ["enoxaparin"] = new("Enoxaparin", "RX-ENO-40", "67108"),
+        ["norepinephrine"] = new("Norepinephrine", "RX-NOR-4", "7512"),
+        ["noradrenaline"] = new("Norepinephrine", "RX-NOR-4", "7512"),
+        ["heparin"] = new("Heparin", "RX-HEP-5000", "5093")
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly FrozenDictionary<string, LabMapping> LabMaster = new Dictionary<string, LabMapping>(StringComparer.OrdinalIgnoreCase)
@@ -276,7 +307,23 @@ public class IndianOntologyResolver
         ["blood culture"] = new("Blood Culture", "LAB-BLD-CS", "600-7", "Blood"),
 
         ["pulmonary function test"] = new("Pulmonary Function Test", "LAB-PFT", "81459-0", null),
-        ["pft"] = new("Pulmonary Function Test", "LAB-PFT", "81459-0", null)
+        ["pft"] = new("Pulmonary Function Test", "LAB-PFT", "81459-0", null),
+
+        // Stage 17 verified Regenstrief LOINC hematology, chemistry & oncology marker entries
+        ["hemoglobin"] = new("Hemoglobin", "LAB-HGB", "718-7", "Blood"),
+        ["haemoglobin"] = new("Hemoglobin", "LAB-HGB", "718-7", "Blood"),
+        ["wbc"] = new("White Blood Cell Count", "LAB-WBC", "26464-8", "Blood"),
+        ["white blood cell count"] = new("White Blood Cell Count", "LAB-WBC", "26464-8", "Blood"),
+        ["leukocyte count"] = new("White Blood Cell Count", "LAB-WBC", "26464-8", "Blood"),
+        ["platelets"] = new("Platelet Count", "LAB-PLT", "26515-7", "Blood"),
+        ["platelet count"] = new("Platelet Count", "LAB-PLT", "26515-7", "Blood"),
+        ["fasting blood sugar"] = new("Fasting Glucose", "LAB-FBS", "1558-6", "Blood"),
+        ["fasting plasma glucose"] = new("Fasting Glucose", "LAB-FBS", "1558-6", "Blood"),
+        ["fasting serum glucose"] = new("Fasting Glucose", "LAB-FBS", "1558-6", "Blood"),
+        ["fbs"] = new("Fasting Glucose", "LAB-FBS", "1558-6", "Blood"),
+        ["serum cea"] = new("Carcinoembryonic Antigen", "LAB-CEA", "2039-6", "Blood"),
+        ["cea"] = new("Carcinoembryonic Antigen", "LAB-CEA", "2039-6", "Blood"),
+        ["carcinoembryonic antigen"] = new("Carcinoembryonic Antigen", "LAB-CEA", "2039-6", "Blood")
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DrugMapping> LearnedDrugs =
@@ -326,13 +373,15 @@ public class IndianOntologyResolver
             semanticStatus, match.RxNormCui, "RxNorm", TerminologyVerification.Version, mappingNote);
     }
 
-    public OntologyMatch ResolveInvestigation(string name)
+    public OntologyMatch ResolveInvestigation(string name, string? explicitSpecimen = null)
     {
         string clean = CleanText(name);
         if (!LabMaster.TryGetValue(clean, out var match) && !LearnedLabs.TryGetValue(clean, out match))
             return new("unmatched", null, null, null, 0, null, "unresolved", null, "LOINC", TerminologyVerification.LoincVersion, "Unlisted investigation mention; routed to OOV quarantine.");
-        bool supported = TerminologyVerification.InvestigationSupported(clean, match.Loinc);
-        var (semanticStatus, mappingNote) = TerminologyVerification.ClassifyInvestigationSemantic(clean, match.Loinc);
+        bool supported = TerminologyVerification.InvestigationSupported(clean, match.Loinc, explicitSpecimen);
+        var (semanticStatus, mappingNote) = supported
+            ? ("exact", $"Verified LOINC {match.Loinc} matches component, specimen, and specificity of '{name}'.")
+            : TerminologyVerification.ClassifyInvestigationSemantic(clean, match.Loinc);
         return new(supported ? "matched" : "uncertain", match.CatalogCode, match.StandardName,
             supported ? match.Loinc : null, supported ? 0.98 : 0.5, match.Specimen,
             semanticStatus, match.Loinc, "LOINC", TerminologyVerification.LoincVersion, mappingNote);

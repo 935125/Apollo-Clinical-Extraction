@@ -9,7 +9,7 @@ public sealed record LocalMedicationAttributes(string? Strength,string? Dose,str
 
 public static class MedicationAttributeExtractor
 {
-    private static readonly Regex Mass = new(@"\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?<unit>mg|mcg|µg|ug|gm|g|mEq|IU|units?)(?<denominator>\s*/\s*(?:\d+(?:\.\d+)?\s*)?(?:m2|m²|kg|mL|L))?(?![\p{L}\p{N}])(?!\s*/)|\b\d+(?:\.\d+)?\s*%",RegexOptions.IgnoreCase | RegexOptions.Compiled,TimeSpan.FromSeconds(1));
+    private static readonly Regex Mass = new(@"\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?<unit>mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?|mL)(?<denominator>\s*/\s*(?:\d+(?:\.\d+)?\s*)?(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|mL|L|hr|h|min))?(?![\p{L}\p{N}])(?!\s*/)|\b\d+(?:\.\d+)?\s*%",RegexOptions.IgnoreCase | RegexOptions.Compiled,TimeSpan.FromSeconds(1));
     private static readonly Regex Quantity = new(@"\b(?:\d+(?:\.\d+)?|1/2|half|one|two|three|four)\s*(?:mL|units?|IU|tablets?|tabs?|capsules?|caps?|puffs?|drops?|vials?|ampoules?|patch(?:es)?|sprays?|sachets?)\b",RegexOptions.IgnoreCase | RegexOptions.Compiled,TimeSpan.FromSeconds(1));
     private static readonly (string Pattern,string Value)[] Routes =
     [
@@ -50,16 +50,18 @@ public static class MedicationAttributeExtractor
         var quantity=quantities.FirstOrDefault(m=>LocalClinicalScope.Has(m.Value,@"\b(?:tablets?|tabs?|capsules?|caps?|puffs?|drops?|vials?|ampoules?|patch(?:es)?|sprays?|sachets?)\b")) ?? quantities.FirstOrDefault();
         var mass=masses.OrderBy(m=>m.Index>=relativeEnd ? m.Index-relativeEnd : entity.Start-range.Start-m.Index-m.Length).FirstOrDefault();
         bool concentration=mass!=null && LocalClinicalScope.Has(mass.Value,@"/\s*(?:\d+(?:\.\d+)?\s*)?(?:mL|L)\b|%");
-        bool based=mass!=null && LocalClinicalScope.Has(mass.Value,@"/\s*(?:kg|m2|m²)\b");
+        bool based=mass!=null && LocalClinicalScope.Has(mass.Value,@"/\s*(?:kg|m2|m²|hr|h|min)\b");
         // A mass alone is an administered dose. Product strength is claimed only with a
         // documented form quantity, concentration, percentage or explicit strength label.
         bool product=mass!=null && !based && (quantity!=null && quantity.Index!=mass.Index || concentration || LocalClinicalScope.Has(scope,@"\bstrength\b"));
         string? strength=product ? Add("strength",mass!.Value.Trim(),mass) : null;
         string? dose=quantity!=null ? Add("dose",quantity.Value.Trim(),quantity) :
             mass!=null && !concentration ? Add("dose",mass.Value.Trim(),mass) : null;
-        string? unit=dose==null ? null : Regex.Match(dose,@"(?:mg|mcg|µg|ug|gm|g|mEq)(?:\s*/\s*(?:m2|m²|kg))?|mL|units?|IU|tablets?|tabs?|capsules?|caps?|puffs?|drops?|vials?|ampoules?|patch(?:es)?|sprays?|sachets?",RegexOptions.IgnoreCase).Value;
+        string? unit=dose==null ? null : Regex.Match(dose,@"(?:mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?|mL)(?:\s*/\s*(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|hr|h|min))?|tablets?|tabs?|capsules?|caps?|puffs?|drops?|vials?|ampoules?|patch(?:es)?|sprays?|sachets?",RegexOptions.IgnoreCase).Value;
+        var dualRoute=Regex.Match(scope,@"\b(?:IV\s*/\s*PO|PO\s*/\s*IV)\b",RegexOptions.IgnoreCase);
         var routeMatches=Routes.Select(r=>(Match:Regex.Match(scope,r.Pattern,RegexOptions.IgnoreCase),r.Value)).Where(r=>r.Match.Success).ToList();
-        string? route=routeMatches.Select(r=>r.Value).Distinct().Count()==1 ? Add("route",routeMatches[0].Value,routeMatches[0].Match) : null;
+        string? route=dualRoute.Success ? Add("route",Regex.Replace(dualRoute.Value.ToUpperInvariant(),@"\s+",""),dualRoute) :
+            routeMatches.Select(r=>r.Value).Distinct().Count()==1 ? Add("route",routeMatches[0].Value,routeMatches[0].Match) : null;
         var interval=Regex.Match(scope,@"\b(?:every\s+(?<hours>\d+)\s+hours|q\s*(?<hours>\d+)\s*h)\b(?:\s+(?:as needed|PRN|SOS))?",RegexOptions.IgnoreCase);
         string? frequency=null;
         if(interval.Success)
@@ -81,8 +83,8 @@ public static class MedicationAttributeExtractor
             LocalClinicalScope.Has(administration.Value,@"continuous") ? "continuous infusion" : administration.Value : null,administration);
         var start=Regex.Match(scope,@"\b(?:from|starting|start on)\s+(?<value>\d{1,2}/\d{1,2}/\d{4})\b",RegexOptions.IgnoreCase);
         var stop=Regex.Match(scope,@"\b(?:until|stop on|through)\s+(?<value>\d{1,2}/\d{1,2}/\d{4})\b",RegexOptions.IgnoreCase);
-        var prn=Regex.Match(scope,@"\b(?:PRN|SOS|as needed|when required)\s+for\s+(?<value>[A-Za-z]+(?:\s+(?!from\b|until\b|for\b)[A-Za-z]+){0,3})",RegexOptions.IgnoreCase);
-        var schedule=Regex.Match(scope,@"\bDays?\s+\d+(?:\s*[-–]\s*\d+)?\b|\b(?:on\s+)?(?:Mondays?|Tuesdays?|Wednesdays?|Thursdays?|Fridays?|Saturdays?|Sundays?)\b|\bmorning\s+and\s+evening\b",RegexOptions.IgnoreCase);
+        var prn=Regex.Match(scope,@"\b(?:PRN|SOS|as needed|when required)\s+for\s+(?<value>[A-Za-z]+(?:/[A-Za-z]+)*(?:\s+(?!from\b|until\b|for\b|max\b)[A-Za-z]+(?:/[A-Za-z]+)*){0,3})",RegexOptions.IgnoreCase);
+        var schedule=Regex.Match(scope,@"\bDays?\s+\d+(?:\s*[-–]\s*\d+)?\b|\b(?:on\s+)?(?:Mondays?|Tuesdays?|Wednesdays?|Thursdays?|Fridays?|Saturdays?|Sundays?)\b|\bmorning\s+and\s+evening\b|\b(?:before|after|with)\s+(?:meals?|breakfast|lunch|dinner|food)\b",RegexOptions.IgnoreCase);
         return new(strength,dose,unit,route,frequency,durationValue,formulation,administrationValue,
             Add("start_timing",start.Success ? start.Groups["value"].Value : null,start),
             Add("stop_timing",stop.Success ? stop.Groups["value"].Value : null,stop),

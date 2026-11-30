@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-24; fictional patient SYNTH-AP25-24; fictional encounter ENC-AP25-24.
+Contradictory clinical instructions requiring abstention
+
+CLINICAL CONTEXT:
+A fictional adult is referred because three unsigned lists disagree about antihypertensive and anticoagulant treatment. One list was typed at a prior visit, another was transcribed by a relative and the third appears in a draft discharge summary. None is clearly identified as the current signed prescription. The person cannot distinguish tablet strengths by appearance and reports following whichever packet was closest at hand. There is no acute chest pain, bleeding, focal weakness or symptomatic hypotension during this review. The clinician explicitly documents uncertainty rather than selecting the most convenient dose. A separate short-term symptomatic plan is clear and can be extracted normally. Two investigation dates also conflict: the appointment card suggests a future examination, while a copied report heading suggests it already occurred. The original report is not available.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Unclear whether Amlodipine is currently taken as 5 mg or 10 mg PO once daily because the unsigned lists conflict; do not select either amount as confirmed.
+Unclear whether Telmisartan is currently taken as 40 mg or 80 mg PO once daily; packet color does not resolve the contradictory written strengths.
+Unclear whether Warfarin is still taken as 2 mg or 3 mg PO each evening; no reliable current dose or restart instruction is authorized.
+Unclear whether Apixaban replaced the older anticoagulant; one unsigned note mentions 5 mg PO twice daily, but current use cannot be confirmed.
+Hold Ibuprofen pending review of the bleeding and renal risks; no dose is documented and the interruption does not establish a prior regular schedule.
+Give Paracetamol 500 mg PO every 8 hours PRN for discomfort for 3 days as the clear short-term instruction; no other analgesic dose should contaminate it.
+Previously took Hydrochlorothiazide 12.5 mg PO once daily last year and stopped after dizziness; that history is separate from the unresolved current lists.
+No Enoxaparin is prescribed while anticoagulant reconciliation is pending; the bridge discussed by the referrer is not a confirmed new order.
+
+INVESTIGATIONS AND RESULTS:
+Unclear whether Echocardiogram was completed yesterday or is booked next week; the conflicting documents do not support a confirmed result or a single definite status.
+Unclear whether INR was collected this week; an undated value of 2.1 appears on a loose sheet and cannot be assigned to a reliable collection date.
+Order CBC tomorrow using whole blood as a definite new recommendation; no completed count is supplied in this encounter.
+Order Serum Creatinine tomorrow using serum; this unambiguous future order should remain extractable despite the surrounding contradictory medication history.
+Order Serum Potassium tomorrow using serum; no result is available and the dose numbers in the medication section are unrelated.
+No CT Brain is ordered in the absence of a new neurological indication; the negated investigation is not proof of a completed scan.
+Consider ECG if new palpitations develop; this conditional plan must not be promoted into an unconditional completed investigation.
+
+HANDOVER AND FOLLOW-UP:
+The pharmacy and referring team are asked to provide a reconciled signed list before long-term renewals. This encounter must preserve both conflicting amounts and the unresolved current status. The absence of a definitive answer is a source-supported abstention, not an invitation to invent a normalized daily dose. The patient receives clear advice to seek urgent care for chest pain, neurological symptoms, significant bleeding or fainting. The family will bring packets and original investigation documents. The clinician does not cancel all prior care; instead, uncertain instructions remain quarantined for verification while the explicitly documented supportive instruction remains usable. A future test must not inherit an unverified completed result from a different dated document.

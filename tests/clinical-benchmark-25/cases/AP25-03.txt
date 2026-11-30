@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-03; fictional patient SYNTH-AP25-03; fictional encounter ENC-AP25-03.
+Colorectal cancer chemotherapy with multiple infusion components
+
+CLINICAL CONTEXT:
+A fictional adult with metastatic colorectal cancer attends for treatment planning after postoperative recovery. Appetite is improving and there is mild fingertip tingling without functional impairment. The surgical wound is closed, but the oncologist wants a final wound review before adding the vascular-targeted agent. The disease discussion distinguishes the regimen name from individual medications and makes no assumption that a protocol acronym itself is a drug. The infusion worksheet contains both a bolus and a prolonged administration of the same antimetabolite. These are separate components of one cycle, not alternative strengths of the platinum agent. A copied appointment header says the visit is next Monday, while the signed scheduling entry says next Tuesday; the date conflict remains open. Performance status is adequate for the discussion, but this note does not independently certify treatment fitness.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Start Oxaliplatin 85 mg/m2 IV over 2 hours on Day 1 every 14 days; cold sensitivity counseling does not change the documented regimen dose.
+Start Leucovorin 400 mg/m2 IV over 2 hours on Day 1 every 14 days; this amount must remain separate from the platinum component.
+Start 5-FU 400 mg/m2 IV bolus on Day 1 followed by 5-FU 2400 mg/m2 continuous IV infusion over 46 hours every 14 days.
+Hold Bevacizumab 5 mg/kg IV every 14 days until the surgeon confirms wound healing; its weight-based dose must not be copied into another agent.
+Give Ondansetron 8 mg IV once before the infusion; subsequent rescue instructions are separate and this premedication is not a forty-six-hour continuous infusion.
+If delayed nausea occurs, take Metoclopramide 10 mg PO up to three times daily for 3 days; do not treat this contingency as scheduled daily therapy.
+Previously took Capecitabine 1000 mg/m2 PO twice daily during an earlier treatment course; that historical course is not being restarted in this encounter.
+No Cetuximab is prescribed because the documented molecular finding does not support that option; its discussion is not an active regimen order.
+
+INVESTIGATIONS AND RESULTS:
+CEA performed last week was 18 ng/mL; this historical marker result belongs to the tumor marker rather than to a nearby renal investigation.
+Order CT Chest Abdomen Pelvis after four cycles for response assessment; imaging has not been performed and no future response finding is documented.
+KRAS Mutation Analysis performed on archived tumor detected a pathogenic variant; this completed molecular finding is distinct from pending interval imaging.
+Order CBC before each cycle using whole blood; the recommendation supplies no new count and should not be marked as a completed investigation.
+Order Serum Creatinine before the first cycle using serum; this is a prospective safety check and not an instruction to calculate undocumented absolute doses.
+Order Liver Function Test before each cycle using serum; collection is planned and no individual analyte result is attached to this panel order.
+Consider Urine Protein only if the deferred vascular-targeted agent is subsequently approved; this conditional safety test has no documented current result.
+
+HANDOVER AND FOLLOW-UP:
+The patient receives a pump-care explanation covering the planned disconnect, line leakage and whom to contact if the device alarms. The oncology nurse documents cold-triggered symptoms separately from hypersensitivity and does not create an allergy label from neuropathy alone. The planned fourteen-day cycle interval applies to the regimen rather than automatically to every supportive tablet. A dose in milligrams per square meter is preserved exactly, and no absolute quantity is derived from the worksheet. New abdominal pain, fever, bleeding or pump malfunction warrants direct review. The molecular report is already available, while the interval imaging remains future work. A deferred biologic is not promoted into an administered treatment.

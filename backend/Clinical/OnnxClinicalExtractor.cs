@@ -55,9 +55,28 @@ public sealed class OnnxClinicalExtractor(IServiceProvider services) : ILocalCli
             InferenceDurationMs: receipt.InferenceDurationMs, ModelMedicationMentions: receipt.ModelMedicationMentions,
             RuleMedicationMentions: receipt.RuleMedicationMentions, RuleInvestigationMentions: receipt.RuleInvestigationMentions);
         (services.GetService<ClinicalResultValidator>() ?? new ClinicalResultValidator()).ValidateLocal(result, source);
-        return Task.FromResult(ClinicalReview.Apply(result with
+        string docComplexity = ClinicalCompletenessEvaluator.ClassifyDocumentComplexity(source);
+        bool capabilityLimited = docComplexity is "high_risk_oncology_chemotherapy" or "complex_inpatient";
+        var reviewed = ClinicalReview.Apply(result, reducedCoverage: true);
+        if (capabilityLimited)
         {
-            ModelMetadata = result.ModelMetadata with
+            var capabilityFlags = reviewed.Medications.Select((m, idx) => idx == 0 && !m.QualityFlags.Contains("PARTIAL_FACT_QUARANTINED")
+                ? m with
+                {
+                    QualityFlags = [.. m.QualityFlags, "CAPABILITY_LIMITED_LOCAL_EXTRACTION", "PARTIAL_FACT_QUARANTINED"],
+                    Findings = [.. m.Findings, new FindingDto("CAPABILITY_LIMITED_LOCAL_EXTRACTION", "warning", "provider", "Complex oncology or inpatient regimen processed by LocalOnnx; complete attribute coverage is not guaranteed and clinician verification against source note is mandatory.")]
+                }
+                : m).ToList();
+            reviewed = reviewed with
+            {
+                Medications = capabilityFlags,
+                ValidationSummary = reviewed.ValidationSummary with { WarningCount = reviewed.ValidationSummary.WarningCount + 1 }
+            };
+        }
+
+        return Task.FromResult(reviewed with
+        {
+            ModelMetadata = reviewed.ModelMetadata with
             {
                 ModelSha256 = OnnxArtifactIntegrity.ModelSha256,
                 TokenizerSha256 = OnnxArtifactIntegrity.TokenizerSha256,
@@ -70,8 +89,11 @@ public sealed class OnnxClinicalExtractor(IServiceProvider services) : ILocalCli
                 TotalTokens = null,
                 EstimatedCostUsd = null,
                 Attempts = [attempt],
-                SchemaValidationStatus = "not_applicable"
+                SchemaValidationStatus = "not_applicable",
+                ClinicalApprovalStatus = "machine_validated_unapproved",
+                DocumentComplexityClass = docComplexity,
+                ExtractionStatus = capabilityLimited ? "partial_capability_limited_requires_clinical_verification" : "completed_requires_review"
             }
-        }, reducedCoverage: true));
+        });
     }
 }

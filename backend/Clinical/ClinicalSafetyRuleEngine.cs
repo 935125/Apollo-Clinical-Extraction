@@ -315,31 +315,107 @@ public partial class ClinicalSafetyRuleEngine
             ));
         }
 
-        var tempMatch = HighFeverRegex().Match(noteText);
-        if (tempMatch.Success && double.TryParse(tempMatch.Groups["val"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double tempC) && tempC >= 38.5)
+        foreach (var pyrexia in TryBindObservedPyrexia(noteText, sections))
         {
-            string tempStr = tempC.ToString("0.#", CultureInfo.InvariantCulture);
-            string pyrexiaTemp = DetermineAlertTemporality(tempMatch.Index, noteText[Math.Max(0, tempMatch.Index - 80)..Math.Min(noteText.Length, tempMatch.Index + tempMatch.Length + 80)]);
+            string tempStr = pyrexia.Value.ToString("0.#", CultureInfo.InvariantCulture);
+            string pyrexiaTemp = DetermineAlertTemporality(pyrexia.StartChar, noteText[Math.Max(0, pyrexia.StartChar - 80)..Math.Min(noteText.Length, pyrexia.EndChar + 80)]);
             string titlePrefix = pyrexiaTemp == "HISTORICAL_ADMISSION_COURSE" ? "Historical Admission Finding — " : "";
             alerts.Add(new ClinicalSafetyAlertDto(
                 AlertId: $"VIT-{Guid.NewGuid():N}"[..12],
                 Severity: "MODERATE",
                 Category: "LAB_ANOMALY",
                 Title: $"{titlePrefix}Significant Pyrexia ({tempStr}°C)",
-                Description: $"Observed data ({pyrexiaTemp}): Temperature = {tempStr}°C (evidence: \"{tempMatch.Value.Trim()}\" at [{tempMatch.Index}..{tempMatch.Index + tempMatch.Length}]). Derived interpretation (configured threshold: Temp >= 38.5°C): High fever documented in {pyrexiaTemp.ToLowerInvariant().Replace('_', ' ')} context.",
+                Description: $"Observed data ({pyrexiaTemp}): Temperature = {tempStr}°C (evidence: \"{pyrexia.Quote}\" at [{pyrexia.StartChar}..{pyrexia.EndChar}]). Derived interpretation (configured threshold: Temp >= 38.5°C): High fever documented in {pyrexiaTemp.ToLowerInvariant().Replace('_', ' ')} context.",
                 InvolvedEntities: [$"Temperature: {tempStr}°C"],
                 Recommendation: "Review the source note and reconcile this finding with a qualified clinician. This extraction does not recommend treatment changes.",
                 AlertType: "DERIVED_CLINICAL_INFERENCE",
                 Temporality: pyrexiaTemp,
                 ThresholdCriterion: "Configured rule threshold: Temperature >= 38.5°C",
                 ObservedFact: $"Temperature = {tempStr}°C",
-                EvidenceQuote: tempMatch.Value.Trim(),
-                StartChar: tempMatch.Index,
-                EndChar: tempMatch.Index + tempMatch.Length
+                EvidenceQuote: pyrexia.Quote,
+                StartChar: pyrexia.StartChar,
+                EndChar: pyrexia.EndChar
             ));
         }
 
         return alerts;
+    }
+
+    private static List<GroundedLabMeasurement> TryBindObservedPyrexia(string noteText, IReadOnlyList<ClinicalSection> sections)
+    {
+        var results = new List<GroundedLabMeasurement>();
+
+        // 1. Check whether current vitals explicitly document normothermia (< 38.0°C)
+        bool hasNormalCurrentVitalsTemp = false;
+        foreach (Match vm in ObservedVitalsTempRegex().Matches(noteText))
+        {
+            if (double.TryParse(vm.Groups["val"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double vTemp) &&
+                vTemp >= 34.0 && vTemp < 38.0)
+            {
+                var (cStart, cEnd) = LocalClinicalScope.Sentence(noteText, vm.Index, vm.Index + vm.Length);
+                string clause = noteText[cStart..cEnd];
+                if (!IsConditionalOrThresholdClause(clause, vm.Index - cStart, vm.Length))
+                    hasNormalCurrentVitalsTemp = true;
+            }
+        }
+
+        // 2. Scan candidate temperature/fever observations, strictly excluding PRN/SOS/if/threshold/negated triggers
+        foreach (Match m in ObservedPyrexiaCandidateRegex().Matches(noteText))
+        {
+            if (!double.TryParse(m.Groups["val"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double tempC) ||
+                tempC < 38.5 || tempC > 43.5)
+            {
+                continue;
+            }
+
+            var (cStart, cEnd) = LocalClinicalScope.Sentence(noteText, m.Index, m.Index + m.Length);
+            string clause = noteText[cStart..cEnd];
+            int relIdx = m.Index - cStart;
+
+            if (IsConditionalOrThresholdClause(clause, relIdx, m.Length))
+                continue;
+
+            var sec = sections.FirstOrDefault(s => m.Index >= s.Start && m.Index < s.End);
+            bool isHistoricalContext = (sec != null && (sec.Code is "CHIEF_COMPLAINT" or "PAST_MEDICAL_HISTORY" ||
+                                        sec.Heading.Contains("Hospital Course", StringComparison.OrdinalIgnoreCase) ||
+                                        sec.Heading.Contains("Presentation", StringComparison.OrdinalIgnoreCase))) ||
+                                       Regex.IsMatch(clause, @"\b(admitted\s+with|prior\s+to\s+discharge|on\s+admission|hospital\s+course|day\s+\d+)\b", RegexOptions.IgnoreCase);
+
+            // If current vitals document normothermia and fever is denied in current exam, never emit a CURRENT_ACTIVE pyrexia alert
+            // unless an explicit high Vitals/Exam temperature is itself documented.
+            bool explicitVitalReading = Regex.IsMatch(m.Value, @"^(?:temp(?:erature)?|tmax)\b", RegexOptions.IgnoreCase);
+            if (hasNormalCurrentVitalsTemp && !isHistoricalContext && !explicitVitalReading)
+                continue;
+
+            results.Add(new GroundedLabMeasurement("Temperature", tempC, "°C", m.Value.Trim(), m.Index, m.Index + m.Length));
+            break; // Emit at most one grounded pyrexia alert per note
+        }
+
+        return results;
+    }
+
+    private static bool IsConditionalOrThresholdClause(string clause, int matchRelIndex, int matchLength)
+    {
+        string matchSlice = clause.Substring(matchRelIndex, Math.Min(matchLength, clause.Length - matchRelIndex));
+        string before = clause[..matchRelIndex];
+
+        // Reject any inequality / threshold comparator inside the match or immediately preceding the value
+        if (Regex.IsMatch(matchSlice, @"[><≥≤]|\b(?:exceed\w*|above|over|below|under|greater\s+than|less\s+than|spikes?)\b", RegexOptions.IgnoreCase))
+            return true;
+
+        // Look back within the sub-clause after the last comma/conjunction (or up to 65 chars) for PRN/conditional/order/negation cues
+        string nearBefore = before.Length > 65 ? before[(before.Length - 65)..] : before;
+        int lastComma = nearBefore.LastIndexOf(',');
+        string subClauseBefore = lastComma >= 0 ? nearBefore[(lastComma + 1)..] : nearBefore;
+
+        if (Regex.IsMatch(subClauseBefore, @"\b(?:if|only\s+if|unless|when|in\s+case\s+of|depending\s+on|should|sos|prn|as\s+needed|when\s+required|for\s+fever|denies|denied|no\s+fever|afebrile|without\s+fever|call\s+if|return\s+if|repeat\b[^,;]*|pending|until)\b|[><≥≤]", RegexOptions.IgnoreCase))
+            return true;
+
+        // Also check broader sentence-leading conditional ("Only if temp spikes...", "Repeat blood cultures only if...")
+        if (Regex.IsMatch(nearBefore, @"\b(?:only\s+if|if|unless|sos|prn|as\s+needed)\b[^,;]*$", RegexOptions.IgnoreCase))
+            return true;
+
+        return false;
     }
 
     /// <summary>
@@ -384,6 +460,11 @@ public partial class ClinicalSafetyRuleEngine
             if (value < minPlausible || value > maxPlausible)
                 continue;
 
+            // Reject conditional/PRN/threshold triggers (e.g., "if K+ > 5.5 mEq/L", "until creatinine < 1.5 mg/dL")
+            var (cStart, cEnd) = LocalClinicalScope.Sentence(noteText, match.Index, match.Index + match.Length);
+            if (IsConditionalOrThresholdClause(noteText[cStart..cEnd], match.Index - cStart, match.Length))
+                continue;
+
             string unit = hasExplicitUnit ? CanonicalizeUnit(unitGroup.Value, defaultUnit) : defaultUnit;
             int start = match.Index;
             int end = match.Index + match.Length;
@@ -424,6 +505,9 @@ public partial class ClinicalSafetyRuleEngine
     [GeneratedRegex(@"^\s*(?:mmHg|bpm|hours?|hrs?|days?|weeks?|months?|years?|%|°C|C\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
     private static partial Regex IncompatibleTrailingUnitRegex();
 
-    [GeneratedRegex(@"(?i)\bfever\s*(?:>|of|is|was|:)?\s*(?<val>\d{2}(?:\.\d+)?)\s*°?\s*c\b", RegexOptions.Compiled)]
-    private static partial Regex HighFeverRegex();
+    [GeneratedRegex(@"(?i)\b(?:temp(?:erature)?|tmax)\s*(?:[:=]|was|is|of)?\s*(?<val>\d{2}(?:\.\d+)?)\s*°?\s*c\b", RegexOptions.Compiled)]
+    private static partial Regex ObservedVitalsTempRegex();
+
+    [GeneratedRegex(@"(?i)\b(?:(?:temp(?:erature)?|tmax)\s*(?:[:=]|was|is|of)?|fever\s+(?:of|is|was)|fever\s*:)\s*(?<val>\d{2}(?:\.\d+)?)\s*°?\s*c\b|\bfever\s+(?<val>\d{2}(?:\.\d+)?)\s*°?\s*c\b", RegexOptions.Compiled)]
+    private static partial Regex ObservedPyrexiaCandidateRegex();
 }

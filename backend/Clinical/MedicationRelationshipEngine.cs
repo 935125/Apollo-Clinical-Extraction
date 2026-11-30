@@ -13,20 +13,42 @@ public static class MedicationRelationshipEngine
     public const string EngineVersion = "stage17-rel-v1";
 
     private static readonly Regex ComponentSegmentRegex = new(
-        @"(?<dose>\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?)(?:\s*/\s*(?:m2|m²|kg))?)" +
-        @"(?<tail>[^,;()\r\n]*?)(?=(?:\b(?:then|followed\s+by)\b|$))",
+        @"(?<dose>\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?|mL)(?:\s*/\s*(?:m2|m²|kg|hr|h|min)(?:\s*/\s*(?:min|hr|h|day|dose))?)?)" +
+        @"(?<tail>[^,;()\r\n]*?)(?=(?:[,;()\r\n]|\b(?:then|followed\s+by)\b|$))",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromSeconds(1));
 
     private static readonly Regex ConditionPhraseRegex = new(
-        @"\b(?<cue>only\s+if|if|unless|when(?!\s+(?:required|needed)\b)|should|in\s+case\s+of|depending\s+on)\s+(?<cond>[^.;\r\n]{3,120})",
+        @"\b(?<cue>only\s+if|if|unless|when(?!\s+(?:required|needed)\b)|in\s+case\s+of|depending\s+on)\s+(?<cond>(?:(?!(?<!\d)[.,](?!\d)|[;\r\n]).){3,120})",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex PrnIndicationConditionRegex = new(
+        @"\b(?<prn>(?:SOS|PRN|as\s+needed|when\s+required)\s+for\s+[A-Za-z0-9/ -]{3,60}?)(?=\s*(?:\(|[,;.\r\n]|$))",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex PendingOrUntilConditionRegex = new(
+        @"\b(?<pend>(?:pending|until)\s+(?:(?!(?<!\d)\.(?!\d)|[,;\r\n]).){3,80})",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex PreProcedureHoldRestartRegex = new(
+        @"\b(?<hold>(?:held|withheld)\b[^;\r\n()]{0,60}?\b(?:prior\s+to|before|for)\s+[^;\r\n()]{2,40}?\b(?:procedure|surgery|dental|endoscopy|colonoscopy|biopsy|operation)\b[^;\r\n()]{0,40}?\b(?:restarting|resum(?:e|ed|ing)|restarted)(?:\s+today|\s+now)?)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromSeconds(1));
 
     private static readonly Regex ClinicalEventRegex = new(
-        @"\b(?<evt>(?:prior\s+to|before|after|following|during|post[- ])\s*(?:Cycle\s*\d+(?:\s*Day\s*\d+)?|chemotherapy|induction|treatment(?:\s+initiation)?|discharge|surgery|procedure|transfusion|meals?|breakfast|dinner)|at\s+\d+[- ]weeks?\s+follow[- ]up)",
+        @"\b(?<evt>(?:prior\s+to|before|after|following|during|post[- ])\s*(?:Cycle\s*\d+(?:\s*Day\s*\d+)?|chemotherapy|induction|treatment(?:\s+initiation)?|discharge|surgery|(?:[A-Za-z]+\s+)?procedure|transfusion|meals?|breakfast|lunch|dinner|food)|at\s+\d+[- ]weeks?\s+follow[- ]up)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromSeconds(1));
+
+    public static bool IsPreProcedureHoldRestarting(string text) =>
+        !string.IsNullOrWhiteSpace(text) && PreProcedureHoldRestartRegex.IsMatch(text);
+
+    public static bool IsHeldPendingLabOrReview(string text) =>
+        !string.IsNullOrWhiteSpace(text) &&
+        Regex.IsMatch(text, @"\b(?:hold|held|withhold)\b[^.;\r\n]*\b(?:pending|until)\b", RegexOptions.IgnoreCase);
 
     /// <summary>
     /// Extracts multi-component administration phases (e.g., 5-FU IV bolus followed by 46h continuous infusion)
@@ -141,12 +163,23 @@ public static class MedicationRelationshipEngine
         if (scopeEnd <= scopeStart || scopeEnd > source.Length)
             return (null, null);
         string slice = source[scopeStart..scopeEnd];
+
+        // Pre-procedure temporary holds that are actively restarting belong in RelatedClinicalEvent, not active conditionality.
+        if (IsPreProcedureHoldRestarting(slice))
+            return (null, null);
+
         var m = ConditionPhraseRegex.Match(slice);
         if (!m.Success)
+            m = PrnIndicationConditionRegex.Match(slice);
+        if (!m.Success)
+            m = PendingOrUntilConditionRegex.Match(slice);
+        if (!m.Success)
             return (null, null);
+
         int s = scopeStart + m.Index;
         int e = s + m.Length;
-        return (m.Value.Trim(), new EvidenceDto(source[s..e], true, s, e));
+        while (e > s && (char.IsWhiteSpace(source[e - 1]) || source[e - 1] is '.' or ',' or ';')) e--;
+        return (source[s..e], new EvidenceDto(source[s..e], true, s, e));
     }
 
     public static (string? EventText, EvidenceDto? Evidence) ExtractRelatedClinicalEvent(string source, int scopeStart, int scopeEnd)
@@ -154,6 +187,25 @@ public static class MedicationRelationshipEngine
         if (scopeEnd <= scopeStart || scopeEnd > source.Length)
             return (null, null);
         string slice = source[scopeStart..scopeEnd];
+
+        var restartMatch = PreProcedureHoldRestartRegex.Match(slice);
+        if (restartMatch.Success)
+        {
+            int rs = scopeStart + restartMatch.Index;
+            int re = rs + restartMatch.Length;
+            while (re > rs && char.IsWhiteSpace(source[re - 1])) re--;
+            return (source[rs..re], new EvidenceDto(source[rs..re], true, rs, re));
+        }
+
+        var pendingMatch = PendingOrUntilConditionRegex.Match(slice);
+        if (pendingMatch.Success && Regex.IsMatch(slice, @"\b(?:hold|held|withhold|do\s+not\s+restart|not\s+restart)\b", RegexOptions.IgnoreCase))
+        {
+            int ps = scopeStart + pendingMatch.Index;
+            int pe = ps + pendingMatch.Length;
+            while (pe > ps && (char.IsWhiteSpace(source[pe - 1]) || source[pe - 1] is '.' or ',' or ';')) pe--;
+            return (source[ps..pe], new EvidenceDto(source[ps..pe], true, ps, pe));
+        }
+
         var m = ClinicalEventRegex.Match(slice);
         if (!m.Success)
             return (null, null);
@@ -163,7 +215,7 @@ public static class MedicationRelationshipEngine
     }
 
     /// <summary>
-    /// Maps validated assertionStatus, action, section, and local clause cues into the 13 canonical Stage 17 Medication Classes.
+    /// Maps validated assertionStatus, action, section, and local clause cues into the canonical Stage 17 Medication Classes.
     /// </summary>
     public static string ClassifyGranularMedicationStatus(
         string validatedAssertionStatus,
@@ -176,7 +228,11 @@ public static class MedicationRelationshipEngine
             "allergy" => "Allergy",
             "negated" => "Negated",
             "discontinued" => "Discontinued",
-            "held" => "Held",
+            "held" => IsHeldPendingLabOrReview(localClause)
+                ? "HeldPendingLabReview"
+                : Regex.IsMatch(localClause, @"\b(?:prior\s+to|before|for)\s+[^.;\r\n]*\b(?:procedure|surgery|dental|contrast|endoscopy|biopsy)\b", RegexOptions.IgnoreCase)
+                    ? "HeldPreProcedure"
+                    : "Held",
             "conditional" => Regex.IsMatch(localClause, @"\b(?:plan(?:ned|ning)?|will\s+start)\b", RegexOptions.IgnoreCase)
                              && !ClinicalScope.Conditional(localClause)
                 ? "Planned"
@@ -188,9 +244,11 @@ public static class MedicationRelationshipEngine
                     ? "AdministeredInpatient"
                     : "Historical",
             "new_order" => "New",
-            "current_medication" => action == "continue" || Regex.IsMatch(localClause, @"\bcontinu(?:e|ed|ing)\b", RegexOptions.IgnoreCase)
-                ? "Continued"
-                : "Current",
+            "current_medication" => IsPreProcedureHoldRestarting(localClause)
+                ? "CurrentRestartingPostProcedureHold"
+                : action == "continue" || Regex.IsMatch(localClause, @"\bcontinu(?:e|ed|ing)\b", RegexOptions.IgnoreCase)
+                    ? "Continued"
+                    : "Current",
             _ => "Uncertain"
         };
     }
@@ -253,16 +311,37 @@ public static class MedicationRelationshipEngine
         return (valueOnly, unit, relevantDate);
     }
 
-    public static string NormalizeMicroAndSuperscript(string input) =>
-        input.Replace('\u03BC', 'u')
-             .Replace('\u00B5', 'u')
-             .Replace("ug", "mcg", StringComparison.OrdinalIgnoreCase)
-             .Replace("m²", "m2", StringComparison.Ordinal)
-             .Replace('\u00A0', ' ');
+    public static string ClassifyDoseCategory(string? strength, string? dose, string? doseUnit)
+    {
+        string combined = $"{dose ?? ""} {doseUnit ?? ""}".Trim();
+        if (Regex.IsMatch(combined, @"\b(?:mcg|mg|µg|μg|ug|units?|IU|mL)\s*/\s*(?:kg\s*/\s*(?:min|hr|h)|hr|h|min)\b", RegexOptions.IgnoreCase))
+            return "infusion_rate";
+        if (Regex.IsMatch(combined, @"/\s*(?:m2|m²)\b", RegexOptions.IgnoreCase))
+            return "bsa_based_dose";
+        if (Regex.IsMatch(combined, @"/\s*kg\b", RegexOptions.IgnoreCase))
+            return "weight_based_dose";
+        if (!string.IsNullOrWhiteSpace(dose))
+            return Regex.IsMatch(dose, @"\b(?:tablets?|tabs?|capsules?|caps?|puffs?|drops?|sachets?)\b", RegexOptions.IgnoreCase)
+                ? "prescribed_form_dose"
+                : "administered_dose";
+        if (!string.IsNullOrWhiteSpace(strength))
+            return "product_strength_only";
+        return "undocumented";
+    }
+
+    public static string NormalizeMicroAndSuperscript(string input)
+    {
+        string step = input
+            .Replace('\u03BC', 'u')
+            .Replace('\u00B5', 'u')
+            .Replace("m²", "m2", StringComparison.Ordinal)
+            .Replace('\u00A0', ' ');
+        return Regex.Replace(step, @"(?<=\d\s*)ug\b|\bug(?=\s*/)", "mcg", RegexOptions.IgnoreCase);
+    }
 
     private static string? ExtractUnit(string dose)
     {
-        var m = Regex.Match(dose, @"(?:mg|mcg|ug|gm|g|mEq|IU|units?)(?:\s*/\s*(?:m2|kg))?", RegexOptions.IgnoreCase);
+        var m = Regex.Match(dose, @"(?:mg|mcg|ug|gm|g|mEq|IU|units?|mL)(?:\s*/\s*(?:m2|kg|hr|h|min)(?:\s*/\s*(?:min|hr|h|day|dose))?)?", RegexOptions.IgnoreCase);
         return m.Success ? Regex.Replace(m.Value, @"\s+", "") : null;
     }
 

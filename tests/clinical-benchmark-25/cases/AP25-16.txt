@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-16; fictional patient SYNTH-AP25-16; fictional encounter ENC-AP25-16.
+Severe infection and antimicrobial stewardship
+
+CLINICAL CONTEXT:
+A fictional inpatient is reviewed after bacteremia associated with a complicated soft-tissue infection. Fever and inflammatory symptoms have improved after drainage, and there is no current shock or new organ failure. An outside referral names a broad agent, while the hospital susceptibility report supports a narrower choice. Several similarly named medicines appear in the combined timeline because the initial regimen changed twice before final identification. The note records those changes explicitly rather than assuming all listed agents continue together. The wound is improving but still requires dressing review. A microbiology report has both preliminary and final timestamps; the final interpretation supersedes the preliminary susceptibility comment without changing when the specimen was collected. There is no evidence of a new pulmonary source.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Previously received Cefotaxime 2 g IV every 8 hours during initial treatment; it was stopped when the preliminary report required a different approach.
+Stop Cefepime 2 g IV every 8 hours after final susceptibility review today; its similar spelling does not make it equivalent to the active cephalosporin.
+Start Cefazolin 2 g IV every 8 hours for 14 days after drainage and infection-service review; this is the current culture-directed regimen.
+Previously received Meropenem 1 g IV every 8 hours for 2 days during instability; the completed escalation is not continued in the narrowed plan.
+If a new resistant isolate is confirmed, consider Ceftazidime-avibactam IV after specialist review; dose and duration remain unspecified rather than inferred.
+Continue Paracetamol 650 mg PO every 8 hours PRN for discomfort for 3 days; symptom relief is separate from the antimicrobial schedule.
+Hold Methotrexate 15 mg PO once weekly during the acute infection until the rheumatology team documents a restart decision; do not convert weekly dosing to daily.
+No Linezolid is prescribed because current gram-positive coverage is adequate; discussing an alternative does not establish a second active regimen.
+
+INVESTIGATIONS AND RESULTS:
+Blood Culture performed before treatment grew methicillin-susceptible Staphylococcus aureus; the final identity and susceptibility belong to this blood sample.
+Wound Culture performed at drainage grew the same susceptible organism; this separate specimen supports source assessment but is not a repeat blood result.
+Blood Culture performed after drainage showed no growth; the follow-up negative occurrence remains distinct from the original positive culture.
+Order CBC tomorrow using whole blood for toxicity and response review; the planned count has no result in this recommendation.
+Order Serum Creatinine tomorrow using serum before further renal-dose review; no undocumented clearance or replacement dose should be calculated.
+Echocardiogram performed yesterday showed no vegetation; the completed negative result does not erase the documented bloodstream infection.
+Consider MRI Spine if new focal back pain develops; this symptom-triggered investigation is not an already performed study or a confirmed new diagnosis.
+
+HANDOVER AND FOLLOW-UP:
+The infection team reviews source control, route and intended stop date. The patient understands why a narrower agent can be the active treatment after a severe presentation. A possible escalation remains conditional on a new clinical problem or a revised result, rather than a standing second prescription. The nursing handover must use the current signed chart and preserve the distinctions between near-matching drug names. The response to drainage does not itself prove that every positive culture represents the same anatomical infection. New systemic symptoms, spreading erythema or recurrent purulent drainage require reassessment. The plan avoids a fabricated oral step-down dose, and an old packet does not establish that it was ever administered during this admission.

@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-04; fictional patient SYNTH-AP25-04; fictional encounter ENC-AP25-04.
+Intensive care sepsis with culture-directed changes
+
+CLINICAL CONTEXT:
+A fictional intensive-care patient was admitted with fever, hypotension and confusion after an obstructed urinary infection. Initial resuscitation preceded the final microbiology report. The present note is written during improvement: the person is awake, perfusion has recovered and urine output is returning. The original emergency treatment list is copied in one section, while a later signed decision narrows antimicrobial cover. Those entries are chronological observations, not two simultaneous current plans. A central line remains in place for short-term support; there is no new focal pulmonary finding. The initial lactate was elevated and the later value improved. Neither value alone determines the duration of treatment. The bedside discussion separates temporary support, completed emergency administrations and today's continuing therapy.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Previously received Piperacillin-tazobactam 4.5 g IV every 6 hours during initial empiric treatment; this regimen was stopped after the susceptibility report was reviewed.
+Stop Vancomycin 1 g IV every 12 hours today because the documented isolate does not require additional gram-positive cover; the old chart is superseded.
+Start Ceftriaxone 2 g IV once daily for 7 days after source control and culture review; duration remains subject to the signed specialist reassessment.
+Continue Norepinephrine 0.04 mcg/kg/min IV continuous infusion while titrating to the documented perfusion goal; no fixed absolute infusion quantity is calculated here.
+Hold Metformin 500 mg PO twice daily during critical illness and renal instability; it is not being administered through the current intravenous line.
+Give Paracetamol 1 g IV every 8 hours PRN for fever-related discomfort; PRN use does not establish that every available dose was administered.
+Continue Pantoprazole 40 mg IV once daily while the documented stress-ulcer indication persists; review the indication when the patient leaves critical care.
+No Meropenem is started because the current susceptibility-guided narrower agent is appropriate; a possible escalation discussion is not an active prescription.
+
+INVESTIGATIONS AND RESULTS:
+Blood Culture performed at admission grew susceptible Escherichia coli; the final result belongs to the blood specimen and not to the adjacent respiratory sample.
+Urine Culture performed at admission grew the same susceptible organism; the source association is documented but does not replace blood-culture evidence.
+Serum Lactate performed on arrival was 4.6 mmol/L; the elevated admission measurement is historical and must retain its own time point.
+Serum Lactate performed this morning was 1.8 mmol/L; this repeated investigation has a separate result and should not overwrite the admission occurrence.
+Order Serum Creatinine tomorrow using serum to reassess organ recovery; the note does not supply a result for this future measurement.
+Order CBC tomorrow using whole blood; the planned count is not evidence that the admission count has been repeated already.
+Consider Chest X-ray if oxygen requirement increases; no chest image is ordered unconditionally and no completed radiology result is supplied for this contingency.
+
+HANDOVER AND FOLLOW-UP:
+The nurse is asked to reconcile pump settings with the current signed prescription at handover because the previous shift's sheet still lists the higher rate. No dose should transfer from the vasopressor to an antimicrobial. The family understands that organism identification does not by itself prove every sampled site is infected. Sampling time and final reporting time differ. A new fever, reduced output or recurrent hypotension requires renewed assessment rather than automatic reactivation of the original broad regimen. The dose review remains the responsibility of the critical-care and infection teams. Discharge tablets have not been prescribed, and a historical inpatient administration must not become a take-home medicine.

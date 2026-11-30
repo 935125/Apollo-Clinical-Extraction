@@ -20,7 +20,8 @@ public sealed class ExtractionWorkflow(
     ILogger<ExtractionWorkflow> logger,
     FoundryCircuitBreaker circuit,
     SyntheticDataPrivacyPolicy privacyPolicy,
-    IInferenceExecutionLedger? executionLedger = null)
+    IInferenceExecutionLedger? executionLedger = null,
+    IHostEnvironment? hostEnvironment = null)
 {
     private readonly IInferenceExecutionLedger _ledger = executionLedger ?? new InMemoryInferenceExecutionLedger();
 
@@ -34,6 +35,12 @@ public sealed class ExtractionWorkflow(
         ExtractionPrivacyContext? privacyContext = null)
     {
         ct.ThrowIfCancellationRequested();
+        ClinicalObservability.RecordNoteReceived();
+        if (extractionOptions.Value.PauseAllExtractions)
+        {
+            ClinicalObservability.RecordKillSwitchBlock();
+            throw new ClinicalExtractionException("EXTRACTION_PAUSED_BY_OPERATOR", 503, "Clinical extraction processing is paused by operator kill switch. Signed notes remain safely queued.");
+        }
         if (string.IsNullOrWhiteSpace(noteText))
             throw new ClinicalExtractionException("EMPTY_NOTE_TEXT", 400, "A clinical note is required.");
         if (noteText.Length > 65536)
@@ -61,23 +68,19 @@ public sealed class ExtractionWorkflow(
             }
         }
 
-        // Mandatory Stage 16 preflight: verify database connectivity & schema compatibility BEFORE any provider call.
-        await repository.VerifySchemaCompatibilityAsync(ct);
+        // Mandatory Stage 16/17 preflight: verify database connectivity & schema compatibility BEFORE any provider call.
+        try
+        {
+            await repository.VerifySchemaCompatibilityAsync(ct);
+        }
+        catch (StorageSchemaIncompatibleException)
+        {
+            ClinicalObservability.RecordSchemaIncompatibility();
+            throw;
+        }
 
         Guid resolvedExtractionGuid = durableExtractionId ?? Guid.NewGuid();
         string extractionId = resolvedExtractionGuid.ToString("D");
-
-        if (durableExtractionId.HasValue)
-        {
-            var alreadyPersisted = await repository.GetExtractionAsync(extractionId, ct);
-            if (alreadyPersisted != null)
-                return alreadyPersisted;
-        }
-
-        string validationMode = inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(extractionOptions.Value.ValidationMode, "Strict", StringComparison.OrdinalIgnoreCase)
-            ? "FactLevelResilient"
-            : "Strict";
 
         var identity = InferenceExecutionIdentity.Create(
             resolvedExtractionGuid,
@@ -91,6 +94,25 @@ public sealed class ExtractionWorkflow(
             FoundryClinicalExtractor.CurrentPromptVersion,
             ClinicalResultValidator.ValidatorVersion);
 
+        if (durableExtractionId.HasValue)
+        {
+            var alreadyPersisted = await repository.GetExtractionAsync(extractionId, ct);
+            if (alreadyPersisted != null)
+            {
+                ClinicalObservability.RecordDuplicateInferencePrevented();
+                if (primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _ledger.MarkCompletedAsync(identity.ExecutionKey, alreadyPersisted.ModelMetadata.FinalExecutedProvider ?? "MicrosoftFoundry", CancellationToken.None);
+                }
+                return alreadyPersisted;
+            }
+        }
+
+        string validationMode = inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(extractionOptions.Value.ValidationMode, "Strict", StringComparison.OrdinalIgnoreCase)
+            ? "FactLevelResilient"
+            : "Strict";
+
         var watch = Stopwatch.StartNew();
         ClinicalExtractionResponse accepted;
         FoundryExtraction? capturedAzure = null;
@@ -100,6 +122,7 @@ public sealed class ExtractionWorkflow(
         {
             if (ProviderRoutingPolicy.DirectLocalFault(extractionOptions.Value) is string localFault)
                 throw new ClinicalExtractionException(localFault, 503, "Direct LocalOnnx requires an explicit authorized offline or isolated-test selection.");
+            ClinicalObservability.RecordProviderInvocation("LocalOnnx", isFallback: false);
             accepted = await local.ExtractAsync(noteText, correlationId, privacyDecision.AllowSyntheticIdentifiers, ct);
             accepted = accepted with
             {
@@ -124,6 +147,19 @@ public sealed class ExtractionWorkflow(
         }
         else
         {
+            if (extractionOptions.Value.DisableCloudInference)
+            {
+                ClinicalObservability.RecordKillSwitchBlock();
+                var killFailure = new FoundryAttemptException(
+                    "AZURE_UNAVAILABLE",
+                    new("foundry", options.Value.TargetModel, options.Value.EffectiveDeployment, "blocked_kill_switch", "CLOUD_INFERENCE_DISABLED_BY_OPERATOR", 0, false, HttpAttempts: 0, CorrelationId: correlationId));
+                if (!options.Value.AllowLocalFallback || !string.Equals(extractionOptions.Value.FallbackProvider, "LocalOnnx", StringComparison.OrdinalIgnoreCase))
+                    throw new ClinicalExtractionException("CLOUD_INFERENCE_DISABLED_BY_OPERATOR", 503, "Cloud inference is disabled by operator kill switch and local fallback is disabled.");
+                bool allowKillFallbackSynthetic = privacyPolicy.Evaluate(privacyContext, "LocalOnnx").AllowSyntheticIdentifiers;
+                accepted = await Fallback(noteText, correlationId, killFailure, allowKillFallbackSynthetic, identity.ExecutionKey, ct);
+                goto FinalizeExtraction;
+            }
+
             FoundryExtraction? azure = null;
             string? configurationFault = ProviderRoutingPolicy.ConfigurationFault(options.Value);
             if (configurationFault != null)
@@ -137,36 +173,42 @@ public sealed class ExtractionWorkflow(
             switch (reservation.Decision)
             {
                 case LedgerReservationDecision.AlreadyCompleted:
+                    ClinicalObservability.RecordDuplicateInferencePrevented();
                     var completed = await repository.GetExtractionAsync(extractionId, ct);
                     if (completed != null)
                         return completed;
                     throw new ClinicalExtractionException("EXTRACTION_RECORD_MISSING", 503, "Execution ledger marked completed, but persisted extraction record was not found.");
 
                 case LedgerReservationDecision.BlockedTerminalRejection:
+                    ClinicalObservability.RecordDuplicateInferencePrevented();
                     throw new ClinicalExtractionException(
                         reservation.LastErrorCode ?? "AZURE_INVALID_EVIDENCE",
                         422,
                         "Prior execution for this clinical event failed strict source validation; automatic re-inference is blocked.");
 
                 case LedgerReservationDecision.BlockedConcurrentInFlight:
+                    ClinicalObservability.RecordDuplicateInferencePrevented();
                     throw new ClinicalExtractionException(
                         "INFERENCE_ALREADY_IN_FLIGHT",
                         409,
                         "Another worker holds an active inference lease for this clinical event.");
 
                 case LedgerReservationDecision.BlockedManualReconciliationRequired:
+                    ClinicalObservability.RecordManualReconciliationBlock();
                     throw new ClinicalExtractionException(
                         "MANUAL_RECONCILIATION_REQUIRED",
                         409,
                         "A prior provider request had an unknown completion outcome; automatic paid re-inference is blocked pending operator reconciliation.");
 
                 case LedgerReservationDecision.BlockedBudgetExceeded:
+                    ClinicalObservability.RecordDuplicateInferencePrevented();
                     throw new ClinicalExtractionException(
                         "INFERENCE_BUDGET_EXCEEDED",
                         429,
                         "Configured provider call budget for this extraction job has been exhausted.");
 
                 case LedgerReservationDecision.ResumeFromStagedResponse:
+                    ClinicalObservability.RecordDuplicateInferencePrevented();
                     recoveredFromStaged = true;
                     azure = reservation.StagedResponse!;
                     capturedAzure = azure;
@@ -190,6 +232,7 @@ public sealed class ExtractionWorkflow(
 
                     using var invocation = FoundryInvocationContext.Begin(correlationId);
                     await _ledger.MarkInferenceInFlightAsync(identity.ExecutionKey, ct);
+                    ClinicalObservability.RecordProviderInvocation("MicrosoftFoundry", isFallback: false);
                     azure = await foundry.ExtractAsync(noteText, ct);
                     capturedAzure = azure;
                     await _ledger.RecordResponseReceivedAsync(identity.ExecutionKey, "MicrosoftFoundry", azure, CancellationToken.None);
@@ -294,12 +337,16 @@ public sealed class ExtractionWorkflow(
             catch (OperationCanceledException) { circuit.Success(); throw; }
         }
 
+        FinalizeExtraction:
         ct.ThrowIfCancellationRequested();
         bool anyIncomplete = accepted.ValidationSummary.Audit?.PartiallyAcceptedEntities > 0
-            || accepted.ValidationSummary.Audit?.RemovedAttributesCount > 0;
-        string finalExtractionStatus = anyIncomplete
-            ? "completed_partial_requires_clinical_verification"
-            : "completed_requires_review";
+            || accepted.ValidationSummary.Audit?.RemovedAttributesCount > 0
+            || accepted.Medications.Any(m => m.QualityFlags.Contains("PARTIAL_FACT_QUARANTINED"));
+        string finalExtractionStatus = accepted.ModelMetadata.ExtractionStatus is "partial_capability_limited_requires_clinical_verification"
+            ? "partial_capability_limited_requires_clinical_verification"
+            : anyIncomplete
+                ? "completed_partial_requires_clinical_verification"
+                : "completed_requires_review";
 
         accepted = accepted with
         {
@@ -339,13 +386,22 @@ public sealed class ExtractionWorkflow(
         }
         catch (Exception ex)
         {
+            ClinicalObservability.RecordPersistenceFailure();
             if (primaryProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase))
                 await _ledger.RecordPersistenceFailureAsync(identity.ExecutionKey, "PERSISTENCE_FAILED", CancellationToken.None);
             logger.LogError("Persistence failed for {ExtractionId}; error type {ErrorType}", extractionId, ex.GetType().Name);
             throw new PersistenceFailureException();
         }
 
-        if (extractionOptions.Value.EnableSyntheticDiagnosticCapture)
+        ClinicalObservability.RecordCompletedExtraction(
+            accepted.ExecutionDurationMs,
+            accepted.Medications.Count,
+            accepted.Investigations.Count,
+            accepted.ValidationSummary.Audit?.RemovedAttributesCount ?? 0,
+            anyIncomplete,
+            accepted.ValidationSummary.Audit?.CompletenessWarningsCount ?? 0);
+
+        if (extractionOptions.Value.EnableSyntheticDiagnosticCapture && (hostEnvironment == null || hostEnvironment.IsDevelopment()))
         {
             TryWriteSyntheticDiagnosticCapture(accepted, capturedAzure, quarantine);
         }
@@ -401,12 +457,22 @@ public sealed class ExtractionWorkflow(
         CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        ClinicalObservability.RecordInferenceFailure();
         if (!ProviderRoutingPolicy.AllowsFallback(failure, options.Value, extractionOptions.Value))
             throw ProviderRoutingPolicy.Reject(failure);
+        if (extractionOptions.Value.BlockHighRiskLocalFallback &&
+            ClinicalCompletenessEvaluator.ClassifyDocumentComplexity(source) == "high_risk_oncology_chemotherapy")
+        {
+            throw new ClinicalExtractionException(
+                "HIGH_RISK_FALLBACK_BLOCKED",
+                422,
+                "LocalOnnx fallback is blocked by clinical safety policy for high-risk oncology chemotherapy regimens; manual clinician review is required.");
+        }
         logger.LogWarning("Eligible Foundry failure; executing verified fallback: {Reason}", failure.Reason);
 
         try
         {
+            ClinicalObservability.RecordProviderInvocation("LocalOnnx", isFallback: true);
             var result = await local.ExtractAsync(source, correlationId, allowVerifiedSyntheticIdentifiers, ct);
             if (result.ValidationSummary.HasErrors)
                 throw new ClinicalExtractionException("ONNX_VALIDATION_REJECTED", 422, "Fallback output requires clinical review and was not accepted.");

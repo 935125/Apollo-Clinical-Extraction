@@ -42,13 +42,37 @@ public record NormalizationDto(
 
 public record AttributeEvidenceDto(string Field, string Value, EvidenceDto Evidence);
 
+public record MedicationAdministrationComponentDto(
+    [property: JsonPropertyName("componentIndex")] int ComponentIndex,
+    [property: JsonPropertyName("phase")] string Phase,
+    [property: JsonPropertyName("dose")] string Dose,
+    [property: JsonPropertyName("doseUnit")] string? DoseUnit,
+    [property: JsonPropertyName("route")] string? Route,
+    [property: JsonPropertyName("frequency")] string? Frequency,
+    [property: JsonPropertyName("duration")] string? Duration,
+    [property: JsonPropertyName("evidence")] EvidenceDto Evidence
+);
+
+public record ClinicalRelationshipLinkDto(
+    [property: JsonPropertyName("relationType")] string RelationType,
+    [property: JsonPropertyName("sourceNodeId")] string SourceNodeId,
+    [property: JsonPropertyName("targetFieldOrNode")] string TargetFieldOrNode,
+    [property: JsonPropertyName("value")] string Value,
+    [property: JsonPropertyName("evidence")] EvidenceDto? Evidence,
+    [property: JsonPropertyName("status")] string Status = "verified"
+);
+
 /// <summary>Additive, source-grounded local details; legacy assertionStatus retains its existing meaning.</summary>
 public record ClinicalEntityContextDto(
     string Assertion, string Temporality, string Section, int SourceStart, int SourceEnd,
     string DetectionMethod, double? RawNerScore, string MentionStatus,
     List<AttributeEvidenceDto> Attributes,
     string? Administration = null, string? StartTiming = null, string? StopTiming = null,
-    string? PrnIndication = null, string? AdministrationSchedule = null);
+    string? PrnIndication = null, string? AdministrationSchedule = null,
+    List<MedicationAdministrationComponentDto>? AdministrationComponents = null,
+    List<ClinicalRelationshipLinkDto>? RelationshipLinks = null,
+    string? GranularAssertionClass = null, string? DoseCategory = null,
+    string? VerificationOutcome = null, string? ResultUnit = null, string? RelevantDate = null);
 
 public record EntityProvenanceDto(
     [property: JsonPropertyName("origin")] string Origin,
@@ -143,7 +167,9 @@ public record ModelMetadataDto(
     [property: JsonPropertyName("validatorVersion")] string? ValidatorVersion = null,
     [property: JsonPropertyName("validationMode")] string? ValidationMode = null,
     [property: JsonPropertyName("executionKey")] string? ExecutionKey = null,
-    [property: JsonPropertyName("recoveredFromStagedResponse")] bool? RecoveredFromStagedResponse = null
+    [property: JsonPropertyName("recoveredFromStagedResponse")] bool? RecoveredFromStagedResponse = null,
+    [property: JsonPropertyName("clinicalApprovalStatus")] string? ClinicalApprovalStatus = "machine_validated_unapproved",
+    [property: JsonPropertyName("documentComplexityClass")] string? DocumentComplexityClass = null
 );
 
 public record ProviderAttemptDto(
@@ -187,6 +213,89 @@ public record QuarantinedFactRecordDto(
     [property: JsonPropertyName("sourceEnd")] int? SourceEnd = null
 );
 
+public record CompletenessItemClassificationDto(
+    [property: JsonPropertyName("entityType")] string EntityType,
+    [property: JsonPropertyName("entityName")] string EntityName,
+    [property: JsonPropertyName("field")] string Field,
+    [property: JsonPropertyName("classification")] string Classification,
+    [property: JsonPropertyName("detail")] string Detail
+);
+
+public record SecondaryCandidateCoverageDto(
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("mention")] string Mention,
+    [property: JsonPropertyName("section")] string Section,
+    [property: JsonPropertyName("startChar")] int StartChar,
+    [property: JsonPropertyName("endChar")] int EndChar,
+    [property: JsonPropertyName("disagreementType")] string DisagreementType,
+    [property: JsonPropertyName("resolution")] string Resolution
+);
+
+public record ClinicalCompletenessReportDto(
+    [property: JsonPropertyName("completenessStatus")] string CompletenessStatus,
+    [property: JsonPropertyName("documentComplexityClass")] string DocumentComplexityClass,
+    [property: JsonPropertyName("inputTruncated")] bool InputTruncated,
+    [property: JsonPropertyName("sectionsDetectedCount")] int SectionsDetectedCount,
+    [property: JsonPropertyName("sectionsWithEntitiesCount")] int SectionsWithEntitiesCount,
+    [property: JsonPropertyName("sectionsProcessed")] List<string> SectionsProcessed,
+    [property: JsonPropertyName("secondaryMedicationCandidatesCount")] int SecondaryMedicationCandidatesCount,
+    [property: JsonPropertyName("secondaryInvestigationCandidatesCount")] int SecondaryInvestigationCandidatesCount,
+    [property: JsonPropertyName("confirmedOmissionsCount")] int ConfirmedOmissionsCount,
+    [property: JsonPropertyName("crossSectionConflictsCount")] int CrossSectionConflictsCount,
+    [property: JsonPropertyName("secondaryDisagreements")] List<SecondaryCandidateCoverageDto> SecondaryDisagreements,
+    [property: JsonPropertyName("slotClassifications")] List<CompletenessItemClassificationDto> SlotClassifications
+);
+
+public record MedicationFactNodeDto(
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("mention")] string Mention,
+    [property: JsonPropertyName("normalizedIngredient")] string? NormalizedIngredient,
+    [property: JsonPropertyName("documentedBrand")] string? DocumentedBrand,
+    [property: JsonPropertyName("section")] string Section,
+    [property: JsonPropertyName("assertionClass")] string AssertionClass,
+    [property: JsonPropertyName("temporalStatus")] string TemporalStatus,
+    [property: JsonPropertyName("doseCategory")] string DoseCategory,
+    [property: JsonPropertyName("strength")] string? Strength,
+    [property: JsonPropertyName("dose")] string? Dose,
+    [property: JsonPropertyName("doseUnit")] string? DoseUnit,
+    [property: JsonPropertyName("route")] string? Route,
+    [property: JsonPropertyName("frequency")] string? Frequency,
+    [property: JsonPropertyName("duration")] string? Duration,
+    [property: JsonPropertyName("conditionality")] string? Conditionality,
+    [property: JsonPropertyName("relatedClinicalEvent")] string? RelatedClinicalEvent,
+    [property: JsonPropertyName("verificationOutcome")] string VerificationOutcome,
+    [property: JsonPropertyName("normalizationStatus")] string NormalizationStatus,
+    [property: JsonPropertyName("completenessStatus")] string CompletenessStatus,
+    [property: JsonPropertyName("evidence")] EvidenceDto Evidence,
+    [property: JsonPropertyName("administrationComponents")] List<MedicationAdministrationComponentDto> AdministrationComponents,
+    [property: JsonPropertyName("relationships")] List<ClinicalRelationshipLinkDto> Relationships
+);
+
+public record InvestigationFactNodeDto(
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("specimen")] string? Specimen,
+    [property: JsonPropertyName("method")] string? Method,
+    [property: JsonPropertyName("intentClass")] string IntentClass,
+    [property: JsonPropertyName("temporalStatus")] string TemporalStatus,
+    [property: JsonPropertyName("conditionality")] string? Conditionality,
+    [property: JsonPropertyName("resultStatus")] string ResultStatus,
+    [property: JsonPropertyName("resultValue")] string? ResultValue,
+    [property: JsonPropertyName("resultUnit")] string? ResultUnit,
+    [property: JsonPropertyName("relevantDate")] string? RelevantDate,
+    [property: JsonPropertyName("verificationOutcome")] string VerificationOutcome,
+    [property: JsonPropertyName("normalizationStatus")] string NormalizationStatus,
+    [property: JsonPropertyName("evidence")] EvidenceDto Evidence
+);
+
+public record ClinicalFactGraphDto(
+    [property: JsonPropertyName("graphVersion")] string GraphVersion,
+    [property: JsonPropertyName("medicationFacts")] List<MedicationFactNodeDto> MedicationFacts,
+    [property: JsonPropertyName("investigationFacts")] List<InvestigationFactNodeDto> InvestigationFacts,
+    [property: JsonPropertyName("crossEntityLinks")] List<ClinicalRelationshipLinkDto> CrossEntityLinks
+);
+
 public record ValidationAuditSummaryDto(
     [property: JsonPropertyName("validatorVersion")] string ValidatorVersion,
     [property: JsonPropertyName("validationMode")] string ValidationMode,
@@ -200,7 +309,9 @@ public record ValidationAuditSummaryDto(
     [property: JsonPropertyName("rejectedEntitiesCount")] int RejectedEntitiesCount,
     [property: JsonPropertyName("unresolvedTerminologyCount")] int UnresolvedTerminologyCount,
     [property: JsonPropertyName("completenessWarningsCount")] int CompletenessWarningsCount,
-    [property: JsonPropertyName("quarantinedFacts")] List<QuarantinedFactRecordDto> QuarantinedFacts
+    [property: JsonPropertyName("quarantinedFacts")] List<QuarantinedFactRecordDto> QuarantinedFacts,
+    [property: JsonPropertyName("completeness")] ClinicalCompletenessReportDto? Completeness = null,
+    [property: JsonPropertyName("factGraph")] ClinicalFactGraphDto? FactGraph = null
 );
 
 public record ValidationSummaryDto(

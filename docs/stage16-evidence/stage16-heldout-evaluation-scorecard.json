@@ -1,5 +1,5 @@
 {
-  "evaluatedAtUtc": "2026-11-27T06:29:25.461252+00:00",
+  "evaluatedAtUtc": "2026-11-30T06:01:35.0996278+00:00",
   "datasetClassification": "Stage 16 separate held-out synthetic engineering benchmark (10 multi-domain cases; not clinician-adjudicated ground truth)",
   "paidFoundryCalls": 0,
   "stage15FrozenBenchmarkModified": false,
@@ -17,8 +17,8 @@
     "completeInstructionExactCount": 22,
     "completeInstructionAccuracyPct": 100,
     "evidenceSpanVerifiedCount": 22,
-    "terminologyExactRxNormCount": 7,
-    "terminologyCoveragePct": 31.82
+    "terminologyExactRxNormCount": 18,
+    "terminologyCoveragePct": 81.82
   },
   "investigations": {
     "referenceTotal": 15,
@@ -33,7 +33,7 @@
     "timingCorrectCount": 15,
     "timingAccuracyPct": 100,
     "evidenceSpanVerifiedCount": 15,
-    "terminologyExactLoincCount": 5,
-    "terminologyCoveragePct": 33.33
+    "terminologyExactLoincCount": 7,
+    "terminologyCoveragePct": 46.67
   }
 }

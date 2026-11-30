@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-11; fictional patient SYNTH-AP25-11; fictional encounter ENC-AP25-11.
+Liver disease and gastroenterology follow-up
+
+CLINICAL CONTEXT:
+A fictional adult with chronic liver disease is reviewed after a prior admission for fluid retention and transient confusion. Today the person is oriented, eating small regular meals and walking with family support. There is no active hematemesis, melena, fever or tense abdominal pain. An imported discharge page lists a sedating medication that the family stopped after excessive drowsiness. The current note does not instruct automatic renewal of every inpatient medicine. Fluid balance, bowel pattern and orthostatic symptoms are discussed together. A prior endoscopic procedure is documented as completed, while a possible future intervention depends on recurrent symptoms. The family asks whether a normal conversation today proves that the earlier neurocognitive problem never occurred; the clinician preserves both time points.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Continue Lactulose 15 mL PO three times daily for 14 days with bowel-pattern review; the volume is not a strength in milligrams and should remain attached to this medicine.
+Continue Rifaximin 550 mg PO twice daily for 30 days according to the signed liver-service plan; it is not a newly prescribed intravenous antibiotic.
+Continue Spironolactone 50 mg PO once daily for 7 days pending electrolyte review; this dose must not be borrowed by the adjacent loop diuretic.
+Continue Furosemide 20 mg PO once daily for 7 days with weight and symptom monitoring; the short review interval is not an indefinite treatment duration.
+Hold Carvedilol 3.125 mg PO twice daily during symptomatic low pressure; restart requires a documented review rather than automatic resumption at discharge.
+Previously received Ceftriaxone 1 g IV once daily for 5 days during the prior bleeding admission; the course is historical and is not continued at home.
+Previously took Diazepam 5 mg PO at bedtime and stopped it after excessive sedation; the old packet must not create a current sleeping prescription.
+No Ibuprofen is prescribed for abdominal discomfort because of renal and bleeding risks; this explicit avoidance is not evidence of ongoing analgesic therapy.
+
+INVESTIGATIONS AND RESULTS:
+Upper GI Endoscopy performed during the prior admission showed varices that were treated; the exact procedure date is uncertain between two copied documents.
+Order Liver Function Test next week using serum; no future bilirubin or enzyme values are documented in the recommendation paragraph.
+Order Serum Sodium in 3 days using serum during diuretic reassessment; the planned result must not inherit a value from another analyte.
+Order Serum Potassium in 3 days using serum; this separate electrolyte order has no current numeric result supplied in the note.
+Ultrasound Abdomen performed last month showed moderate ascites and a nodular liver contour; these completed narrative findings belong to the historical examination.
+Consider Diagnostic Paracentesis if fever or new abdominal pain develops; the procedure is conditional and no ascitic-fluid result is documented.
+No repeat Upper GI Endoscopy is ordered today while stable; this negated occurrence remains distinct from the historical completed procedure of the same name.
+
+HANDOVER AND FOLLOW-UP:
+The treating service requests a symptom and stool diary rather than an unsupervised increase in all medicines. The person understands that a contingency plan for recurrent bleeding requires emergency assessment, not self-treatment from an old packet. Quantitative fluid advice is recorded by the clinical team elsewhere and should not be fabricated from tablet strengths. The history contains two dates for the prior procedure, so the date remains uncertain until the report is checked. No procedure is assumed completed because consent was discussed. Follow-up should include original reports, current packets and the caregiver's observations. New confusion, fever, bleeding or rapidly increasing abdominal distension requires urgent contact with the service.

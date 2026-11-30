@@ -213,6 +213,8 @@ app.MapDevelopmentOpenApi();
 
 app.MapGet("/v1/routing", (IConfiguration config, IHostEnvironment environment, IOptions<ExtractionOptions> extraction, IOptions<FoundryOptions> foundry) =>
     Results.Ok(ProviderDiagnostics.Snapshot(config, environment, extraction.Value, foundry.Value))).AllowAnonymous();
+app.MapGet("/v1/metrics/clinical", (IOptions<ExtractionOptions> extraction) =>
+    Results.Ok(ClinicalObservability.Snapshot(extraction.Value))).AllowAnonymous();
 app.MapGet("/v1/health", () => Results.Ok(new { status = "healthy", version = "2.1.0-dotnet" })).AllowAnonymous();
 app.MapGet("/api/v1/ping", () => Results.Ok(new { status = "active", timestamp = DateTime.UtcNow })).AllowAnonymous();
 
@@ -535,6 +537,7 @@ app.MapPost("/api/v1/extractions/{id}/reviews", async (
 app.MapGet("/api/v1/extractions/{id}/fhir", async (
     string id,
     [FromQuery] string? patientId,
+    [FromQuery] string? profile,
     IExtractionRepository repo,
     CancellationToken ct) =>
 {
@@ -549,7 +552,9 @@ app.MapGet("/api/v1/extractions/{id}/fhir", async (
         );
     }
 
-    var bundle = FhirR4Mapper.ToMedicationRequestAndDiagnosticReportBundle(extraction, patientId);
+    var bundle = string.Equals(profile, "clinical-semantic", StringComparison.OrdinalIgnoreCase)
+        ? FhirR4Mapper.ToClinicalInteroperabilityBundle(extraction, patientId)
+        : FhirR4Mapper.ToMedicationRequestAndDiagnosticReportBundle(extraction, patientId);
     return Results.Ok(bundle);
 });
 

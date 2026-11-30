@@ -46,6 +46,8 @@ public partial class PosologyBinder
     {
         string clauseText = ClinicalScope.AttributesForEntity(noteText, drugStart, drugEnd, otherDrugSpans);
         int relativeDrugStart = clauseText.IndexOf(noteText[drugStart..drugEnd], StringComparison.Ordinal);
+        if (relativeDrugStart < 0)
+            return new BoundPosology(null, null, null, null, null, null);
         int relativeDrugEnd = relativeDrugStart + drugEnd - drugStart;
 
         // An unrecognized adjacent drug must still terminate attribute scope. Accepted
@@ -131,10 +133,10 @@ public partial class PosologyBinder
         return match.Success ? match.Value.Trim().ToLowerInvariant() : null;
     }
 
-    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|µg|μg|ug|gm|g|mEq)(?:\s*/\s*\d+(?:\.\d+)?\s*(?:mL|L))?\b(?!\s*/\s*(?:m2|m²|kg)\b)|\b\d+(?:\.\d+)?\s*%", RegexOptions.Compiled)]
+    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?:mg|mcg|µg|μg|ug|gm|g|mEq)(?:\s*/\s*\d+(?:\.\d+)?\s*(?:mL|L))?\b(?!\s*/\s*(?:m2|m²|kg|hr|h|min)\b)|\b\d+(?:\.\d+)?\s*%", RegexOptions.Compiled)]
     private static partial Regex StrengthRegex();
 
-    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g)\s*/\s*(?:m2|m²|kg)(?:/(?:day|dose))?\b", RegexOptions.Compiled)]
+    [GeneratedRegex(@"(?i)\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|gm|g|units?|iu|mL)\s*/\s*(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b", RegexOptions.Compiled)]
     private static partial Regex RelativeAdministeredDoseRegex();
 
     [GeneratedRegex(@"(?i)\b(?:\d+(?:\.\d+)?|1/2|half|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:mL|units?|iu|tablets?|tabs?|capsules?|caps?|puffs?|drops?|sachets?|vials?|ampoules?|patch(?:es)?|sprays?|teaspoons?|tsp|tbsp)\b", RegexOptions.Compiled)]

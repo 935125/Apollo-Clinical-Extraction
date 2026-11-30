@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-12; fictional patient SYNTH-AP25-12; fictional encounter ENC-AP25-12.
+Postoperative surgical discharge
+
+CLINICAL CONTEXT:
+A fictional adult is preparing for discharge after uncomplicated surgery for an intra-abdominal inflammatory condition. The person is afebrile, walking independently, tolerating a light diet and passing urine normally. The wound has a dry dressing without spreading erythema. The operative record and inpatient chart are available, but only the signed discharge section defines take-home treatment. An anesthesia medicine appears in the copied operation summary and is deliberately retained as a historical administration. The family asks whether every intravenous medicine requires an oral replacement; the surgical team explains that this is not the documented plan. Mild movement-related discomfort persists without progressive abdominal distension, vomiting or new shortness of breath. The discharge date and the operation date are different clinical time points.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Previously received Propofol 120 mg IV once during anesthesia at surgery; the completed administration is not a discharge medicine or a standing infusion.
+Previously received Fentanyl 100 mcg IV once intraoperatively; the microgram bolus must not contaminate the dose of an oral take-home analgesic.
+Stop Cefuroxime 1.5 g IV every 8 hours at discharge after the completed inpatient course; no automatic oral substitute is authorized by this entry.
+Start Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; this is a discharge instruction distinct from the intraoperative medications.
+Start Pantoprazole 40 mg PO once daily for 5 days while the documented short-term indication persists; do not infer an indefinite renewal.
+If constipation occurs, take Lactulose 15 mL PO at bedtime for 3 days; this conditional volume instruction is not scheduled routine therapy.
+Previously received Enoxaparin 40 mg subcutaneously once daily during admission; no post-discharge continuation is prescribed in the current note.
+No Amoxicillin-clavulanate is prescribed at discharge because the current course is complete and there is no new indication for an additional antimicrobial.
+
+INVESTIGATIONS AND RESULTS:
+CBC performed yesterday showed a stable postoperative trend; no specific count is documented and a numerical result must not be fabricated.
+Serum Creatinine performed yesterday was 0.9 mg/dL; this result belongs to the renal measurement and not to the wound examination.
+Histopathology performed on the surgical specimen showed inflammatory change without malignancy; this completed narrative result is separate from future wound surveillance.
+Consider Wound Culture if purulent discharge develops; the specimen would be wound material and no culture has been performed on the currently dry incision.
+Consider Ultrasound Abdomen if pain worsens after clinical reassessment; this contingent imaging plan is not a completed postoperative examination.
+No CT Abdomen is ordered for the current improving course; a negated radiology mention must not be displayed as a scheduled investigation.
+Order CBC in 7 days using whole blood if fever or persistent fatigue develops; the conditional repeat should not inherit the prior trend as its own result.
+
+HANDOVER AND FOLLOW-UP:
+The nurse reviews the finite duration of each take-home instruction and asks the patient to avoid combining duplicate pain preparations from the household supply. Wound care, mobilization and return precautions are discussed in detail. A home dose is not inferred from an intraoperative bolus, and a prophylactic inpatient injection is not silently converted into a long-term prescription. The person should seek review for worsening pain, fever, persistent vomiting, new drainage or spreading redness. The follow-up clinic will inspect the wound and reconcile any outside medicines. A future specimen should only be collected if the documented indication develops; the current clean wound does not itself establish an infection or a positive culture.

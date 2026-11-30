@@ -291,6 +291,126 @@
                                        "active":  true,
                                        "name":  "levetiracetam",
                                        "termType":  "IN"
+                                   },
+                        "301542":  {
+                                       "active":  true,
+                                       "name":  "rosuvastatin",
+                                       "termType":  "IN"
+                                   },
+                        "2193":    {
+                                       "active":  true,
+                                       "name":  "ceftriaxone",
+                                       "termType":  "IN"
+                                   },
+                        "3041":    {
+                                       "active":  true,
+                                       "name":  "cytarabine",
+                                       "termType":  "IN"
+                                   },
+                        "3109":    {
+                                       "active":  true,
+                                       "name":  "daunorubicin",
+                                       "termType":  "IN"
+                                   },
+                        "282446":  {
+                                       "active":  true,
+                                       "name":  "posaconazole",
+                                       "termType":  "IN"
+                                   },
+                        "32592":   {
+                                       "active":  true,
+                                       "name":  "oxaliplatin",
+                                       "termType":  "IN"
+                                   },
+                        "6313":    {
+                                       "active":  true,
+                                       "name":  "leucovorin",
+                                       "termType":  "IN"
+                                   },
+                        "4492":    {
+                                       "active":  true,
+                                       "name":  "fluorouracil",
+                                       "termType":  "IN"
+                                   },
+                        "304255":  {
+                                       "active":  true,
+                                       "name":  "bevacizumab",
+                                       "termType":  "IN"
+                                   },
+                        "56946":   {
+                                       "active":  true,
+                                       "name":  "paclitaxel",
+                                       "termType":  "IN"
+                                   },
+                        "224905":  {
+                                       "active":  true,
+                                       "name":  "trastuzumab",
+                                       "termType":  "IN"
+                                   },
+                        "194000":  {
+                                       "active":  true,
+                                       "name":  "capecitabine",
+                                       "termType":  "IN"
+                                   },
+                        "68442":   {
+                                       "active":  true,
+                                       "name":  "filgrastim",
+                                       "termType":  "IN"
+                                   },
+                        "29561":   {
+                                       "active":  true,
+                                       "name":  "meropenem",
+                                       "termType":  "IN"
+                                   },
+                        "2180":    {
+                                       "active":  true,
+                                       "name":  "cefazolin",
+                                       "termType":  "IN"
+                                   },
+                        "11124":   {
+                                       "active":  true,
+                                       "name":  "vancomycin",
+                                       "termType":  "IN"
+                                   },
+                        "4603":    {
+                                       "active":  true,
+                                       "name":  "furosemide",
+                                       "termType":  "IN"
+                                   },
+                        "281":     {
+                                       "active":  true,
+                                       "name":  "acyclovir",
+                                       "termType":  "IN"
+                                   },
+                        "8640":    {
+                                       "active":  true,
+                                       "name":  "prednisone",
+                                       "termType":  "IN"
+                                   },
+                        "1364430": {
+                                       "active":  true,
+                                       "name":  "apixaban",
+                                       "termType":  "IN"
+                                   },
+                        "1114195": {
+                                       "active":  true,
+                                       "name":  "rivaroxaban",
+                                       "termType":  "IN"
+                                   },
+                        "67108":   {
+                                       "active":  true,
+                                       "name":  "enoxaparin",
+                                       "termType":  "IN"
+                                   },
+                        "7512":    {
+                                       "active":  true,
+                                       "name":  "norepinephrine",
+                                       "termType":  "IN"
+                                   },
+                        "5093":    {
+                                       "active":  true,
+                                       "name":  "heparin",
+                                       "termType":  "IN"
                                    }
                     },
     "investigations":  {
@@ -471,6 +591,31 @@
                                       },
                            "36643-5":  {
                                            "display":  "XR Chest 2 Views",
+                                           "exists":  true,
+                                           "version":  "2.83"
+                                       },
+                           "718-7":    {
+                                           "display":  "Hemoglobin [Mass/volume] in Blood",
+                                           "exists":  true,
+                                           "version":  "2.83"
+                                       },
+                           "26464-8":  {
+                                           "display":  "Leukocytes [#/volume] in Blood",
+                                           "exists":  true,
+                                           "version":  "2.83"
+                                       },
+                           "26515-7":  {
+                                           "display":  "Platelets [#/volume] in Blood",
+                                           "exists":  true,
+                                           "version":  "2.83"
+                                       },
+                           "1558-6":   {
+                                           "display":  "Fasting glucose [Mass/volume] in Serum or Plasma",
+                                           "exists":  true,
+                                           "version":  "2.83"
+                                       },
+                           "2039-6":   {
+                                           "display":  "Carcinoembryonic Ag [Mass/volume] in Serum or Plasma",
                                            "exists":  true,
                                            "version":  "2.83"
                                        }

@@ -171,23 +171,28 @@ internal static class StagedPayloadProtector
 {
     private static readonly byte[] FallbackProcessKey = RandomNumberGenerator.GetBytes(32);
 
-    private static byte[] ResolveKey(string? configuredMaterial)
+    private static IReadOnlyList<byte[]> ResolveKeyRing(string? configuredMaterial)
     {
         if (string.IsNullOrWhiteSpace(configuredMaterial))
-            return FallbackProcessKey;
-        return SHA256.HashData(Encoding.UTF8.GetBytes("Apollo.Stage16.LedgerKey:" + configuredMaterial));
+            return [FallbackProcessKey];
+        var segments = configuredMaterial
+            .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(s => s.Length > 0)
+            .Select(s => SHA256.HashData(Encoding.UTF8.GetBytes("Apollo.Stage16.LedgerKey:" + s)))
+            .ToList();
+        return segments.Count > 0 ? segments : [FallbackProcessKey];
     }
 
     public static byte[] Seal(FoundryExtraction extraction, string executionKey, string? keyMaterial)
     {
-        byte[] key = ResolveKey(keyMaterial);
+        byte[] primaryKey = ResolveKeyRing(keyMaterial)[0];
         byte[] plaintext = JsonSerializer.SerializeToUtf8Bytes(extraction, ClinicalCandidateJson.Options);
         byte[] nonce = RandomNumberGenerator.GetBytes(12);
         byte[] tag = new byte[16];
         byte[] ciphertext = new byte[plaintext.Length];
         byte[] aad = Encoding.UTF8.GetBytes(executionKey);
 
-        using var aes = new AesGcm(key, 16);
+        using var aes = new AesGcm(primaryKey, 16);
         aes.Encrypt(nonce, plaintext, ciphertext, tag, aad);
 
         byte[] envelope = new byte[1 + nonce.Length + tag.Length + ciphertext.Length];
@@ -203,16 +208,26 @@ internal static class StagedPayloadProtector
         if (envelope == null || envelope.Length < 1 + 12 + 16 || envelope[0] != 1)
             return null;
 
-        byte[] key = ResolveKey(keyMaterial);
         byte[] nonce = envelope.AsSpan(1, 12).ToArray();
         byte[] tag = envelope.AsSpan(13, 16).ToArray();
         byte[] ciphertext = envelope.AsSpan(29).ToArray();
-        byte[] plaintext = new byte[ciphertext.Length];
         byte[] aad = Encoding.UTF8.GetBytes(executionKey);
 
-        using var aes = new AesGcm(key, 16);
-        aes.Decrypt(nonce, ciphertext, tag, plaintext, aad);
-        return JsonSerializer.Deserialize<FoundryExtraction>(plaintext, ClinicalCandidateJson.Options);
+        foreach (byte[] candidateKey in ResolveKeyRing(keyMaterial))
+        {
+            byte[] plaintext = new byte[ciphertext.Length];
+            try
+            {
+                using var aes = new AesGcm(candidateKey, 16);
+                aes.Decrypt(nonce, ciphertext, tag, plaintext, aad);
+                return JsonSerializer.Deserialize<FoundryExtraction>(plaintext, ClinicalCandidateJson.Options);
+            }
+            catch (CryptographicException)
+            {
+                // Try next rotated key in ring
+            }
+        }
+        return null;
     }
 }
 
@@ -309,6 +324,19 @@ public sealed class InMemoryInferenceExecutionLedger(TimeProvider? clock = null,
                     entry.CallsCompleted,
                     null,
                     entry.LastError));
+            }
+
+            if (entry.State == InferenceLifecycleStates.InferenceReserved)
+            {
+                if (entry.LeaseUntil.HasValue && entry.LeaseUntil.Value > now)
+                {
+                    return Task.FromResult(new LedgerReservationOutcome(
+                        LedgerReservationDecision.BlockedConcurrentInFlight,
+                        entry.State,
+                        entry.CallsRequested,
+                        entry.CallsCompleted));
+                }
+                // Lease expired before MarkInferenceInFlightAsync (callsRequested == 0 -> crash before inference): safe to reclaim.
             }
 
             if (entry.State == InferenceLifecycleStates.InferenceInFlight)
@@ -601,6 +629,16 @@ public sealed class SqlInferenceExecutionLedger(
                     "STAGED_RESPONSE_UNAVAILABLE");
             }
 
+            if (state == InferenceLifecycleStates.InferenceReserved)
+            {
+                if (existingLease.HasValue && existingLease.Value > now)
+                {
+                    await tx.CommitAsync(ct);
+                    return new LedgerReservationOutcome(LedgerReservationDecision.BlockedConcurrentInFlight, state, callsReq, callsComp);
+                }
+                // Lease expired before MarkInferenceInFlightAsync (callsReq == 0 -> crash before inference): safe to reclaim below.
+            }
+
             if (state == InferenceLifecycleStates.InferenceInFlight)
             {
                 if (existingLease.HasValue && existingLease.Value > now)
@@ -671,7 +709,8 @@ public sealed class SqlInferenceExecutionLedger(
             SET lifecycle_state = 'INFERENCE_IN_FLIGHT',
                 provider_calls_requested = provider_calls_requested + 1,
                 updated_at = @now
-            WHERE execution_key = @key;
+            WHERE execution_key = @key
+              AND lifecycle_state NOT IN ('COMPLETED', 'VALIDATION_REJECTED');
             """, ct,
             ("key", executionKey),
             ("now", _clock.GetUtcNow()));

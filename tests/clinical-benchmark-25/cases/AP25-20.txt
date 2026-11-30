@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-20; fictional patient SYNTH-AP25-20; fictional encounter ENC-AP25-20.
+Rheumatology and immunosuppression safety screening
+
+CLINICAL CONTEXT:
+A fictional adult with inflammatory polyarthritis is reviewed for persistent morning stiffness and functional difficulty despite an established disease-modifying regimen. There is no current fever, productive cough or active skin infection. The patient brings a weekly organizer that contains a tablet in every daily compartment, creating concern about misunderstanding the weekly medicine. The clinician immediately separates the intended prescription from possible administration error and asks the pharmacy to verify the dispensing history. A biological option is discussed because symptoms remain active, but treatment cannot begin before safety review. Prior treatment failure and a temporary interruption are recorded independently. Joint swelling is present without a newly documented extra-articular complication. The encounter does not establish that screening consent equals a completed negative infection evaluation.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Hold Methotrexate 15 mg PO once weekly until the possible administration error is reviewed; weekly intent must not be converted into an authorized daily schedule.
+Continue Folic acid 5 mg PO once weekly on the day after the disease-modifying tablet according to the reconciled plan; preserve this relative timing relationship.
+Continue Hydroxychloroquine 200 mg PO once daily for 30 days pending review; no patient-specific weight-based maximum is calculated from this note.
+Start Prednisolone 5 mg PO once daily for 7 days as a short bridge; the stated duration does not authorize indefinite daily treatment.
+Previously took Sulfasalazine 500 mg PO twice daily and stopped after intolerance; the historical trial is not resumed during this encounter.
+If infection screening and specialist approval are satisfactory, consider Adalimumab subcutaneously; no starting dose or administration date is authorized by this discussion.
+Give Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; the rescue schedule is not the dosing frequency of the weekly therapy.
+No Etanercept is prescribed today because biological selection remains unresolved; the alternative must not be displayed as an additional active injection.
+
+INVESTIGATIONS AND RESULTS:
+Order CBC today using whole blood because of possible medication misadministration; there is no current count in this recommendation paragraph.
+Order Liver Function Test today using serum for toxicity review; the prospective panel must not inherit a prior normal result.
+Order Serum Creatinine today using serum before further disease-modifying treatment; no undocumented dose adjustment is calculated by the extractor.
+Order Hepatitis B Surface Antigen before any biological therapy using serum; the planned screening investigation has no result yet.
+Order Quantiferon TB Gold before any biological therapy using blood; this screening request does not establish a confirmed infection or a completed negative result.
+Chest X-ray performed last year was unremarkable; the historical image does not prove that current pre-treatment screening has been completed.
+Consider MRI Hand if the inflammatory examination remains equivocal after follow-up; this conditional imaging discussion is not a performed study.
+
+HANDOVER AND FOLLOW-UP:
+The patient demonstrates the revised weekly schedule and understands that a similarly colored supplement is taken on a different day. The team documents both the intended plan and unresolved actual exposure, rather than assuming perfect adherence. New fever, mouth ulcers, unexpected bruising or breathlessness requires urgent review. No future biological dose is inferred from a product leaflet. The steroid bridge has a finite short-term instruction; it should not become a permanent dose solely because an older letter listed it. Previous infectious screening results remain historical and do not automatically satisfy a new pre-treatment review. The planned follow-up includes original dispensing records and the completed safety investigations before any new immunosuppressive agent is authorized.

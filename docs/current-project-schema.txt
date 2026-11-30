@@ -1,0 +1,539 @@
+APOLLO CLINICAL EXTRACTION PLATFORM
+DATABASE SCHEMA - FORMATTED TEXT REFERENCE
+=========================================
+
+Date:       2026-11-30
+Database:   PostgreSQL with pgvector
+Tables:     21 defined in application migrations V0002 through V0010
+Schema:     Normally public; unqualified identifiers follow the configured search_path
+Source:     docs/current-project-schema.sql and backend/db/platform/migrations/
+Scope:      Source-derived schema; the running database was not queried.
+
+HOW DATA IS STORED
+------------------
+Patient -> Encounter -> Note -> Immutable note version
+                                  |
+                                  +-> Signed-note outbox event
+                                  |
+                                  +-> Extraction link -> Extraction run
+                                                           |
+                                                           +-> Medication rows
+                                                           +-> Investigation rows
+                                                           +-> Quarantine items
+                                                           +-> Review audit entries
+
+Signing a note stores the new note snapshot and its outbox event in one
+transaction. Background processing performs extraction and saves its results.
+For example, one extraction with three medications and two investigations
+stores one extraction_runs row, three extracted_medications rows and two
+extracted_investigations rows. The children reference the same extraction_id.
+
+STORAGE CONVENTIONS
+-------------------
+uuid             Identifier.
+text             String or full clinical note text.
+integer / int    Whole number.
+double precision Decimal numeric value, e.g. confidence or execution duration.
+boolean          True/false.
+timestamptz      Timestamp with time zone.
+jsonb            Structured JSON metadata, evidence-related details or arrays.
+bytea            Binary data, including stored attachments.
+vector(64)       64-dimensional embedding for similarity search.
+
+Required = Yes means NOT NULL or part of a primary key.
+PRIMARY KEY identifies a row; REFERENCES defines a database foreign key.
+Composite primary/foreign keys are listed under table constraints.
+DEFAULT, UNIQUE, CHECK and REFERENCES clauses appear in the Details column.
+Later additive migrations have been merged into each table's column list.
+No real patient data, connection strings or credentials are included.
+
+TABLE DIRECTORY
+---------------
+ 1. emr_patients
+ 2. emr_encounters
+ 3. emr_doctors
+ 4. emr_encounter_assignments
+ 5. emr_sessions
+ 6. emr_security_events
+ 7. emr_notes
+ 8. emr_note_versions
+ 9. emr_attachments
+10. emr_version_attachments
+11. emr_outbox_events
+12. emr_processed_messages
+13. emr_extraction_links
+14. extraction_runs
+15. extracted_medications
+16. extracted_investigations
+17. oov_quarantine_items
+18. entity_review_audit
+19. inference_execution_ledger
+20. platform_schema_migrations
+21. active_learning_feedback
+
+===================================================================================================================
+01. emr_patients
+Synthetic patient references.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+reference                     text               Yes       UNIQUE
+synthetic                     boolean            Yes       CHECK (synthetic = true)
+
+===================================================================================================================
+02. emr_encounters
+Patient visits and encounter context.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+reference                     text               Yes       UNIQUE
+patient_id                    uuid               Yes       REFERENCES emr_patients
+encounter_date                timestamptz        Yes       
+context                       text               Yes       
+created_at                    timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+03. emr_doctors
+Doctor/reviewer/administrator accounts and password hashes.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+login                         text               Yes       UNIQUE
+display_name                  text               Yes       
+role                          text               Yes       CHECK (role IN ('Doctor','ClinicalReviewer','Administrator'))
+password_hash                 text               Yes       
+failed_attempts               int                Yes       DEFAULT 0
+locked_until                  timestamptz        No        
+enabled                       boolean            Yes       DEFAULT true
+created_at                    timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+04. emr_encounter_assignments
+Many-to-many association between encounters and authorized doctors.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+encounter_id                  uuid               Yes       REFERENCES emr_encounters
+doctor_id                     uuid               Yes       REFERENCES emr_doctors
+
+Table constraints:
+  PRIMARY KEY(encounter_id,doctor_id)
+
+===================================================================================================================
+05. emr_sessions
+Doctor login sessions, expiry and revocation.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+doctor_id                     uuid               Yes       REFERENCES emr_doctors
+expires_at                    timestamptz        Yes       
+revoked_at                    timestamptz        No        
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_emr_sessions_expiry ON emr_sessions(expires_at);
+
+===================================================================================================================
+06. emr_security_events
+Immutable security event records.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+doctor_id                     uuid               No        REFERENCES emr_doctors
+event_type                    text               Yes       
+occurred_at                   timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+07. emr_notes
+Current mutable note text, author, status and version counter.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+encounter_id                  uuid               Yes       REFERENCES emr_encounters
+author_id                     uuid               Yes       REFERENCES emr_doctors
+current_version               int                Yes       CHECK(current_version > 0)
+status                        text               Yes       CHECK(status IN ('Draft','Signed'))
+draft_text                    text               Yes       CHECK(length(draft_text) BETWEEN 1 AND 65536)
+created_at                    timestamptz        Yes       DEFAULT now()
+updated_at                    timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+08. emr_note_versions
+Immutable snapshots of each note version and exact source-text hash.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+note_id                       uuid               Yes       REFERENCES emr_notes
+version                       int                Yes       CHECK(version > 0)
+author_id                     uuid               Yes       REFERENCES emr_doctors
+encounter_id                  uuid               Yes       REFERENCES emr_encounters
+source_text                   text               Yes       CHECK(length(source_text) BETWEEN 1 AND 65536)
+source_hash                   text               Yes       CHECK(length(source_hash)=64)
+signed_at                     timestamptz        No        
+created_at                    timestamptz        Yes       DEFAULT now()
+
+Table constraints:
+  PRIMARY KEY(note_id,version)
+
+===================================================================================================================
+09. emr_attachments
+Immutable attachment bytes and file metadata, limited to 20 MiB per file.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+id                            uuid               Yes       PRIMARY KEY
+note_id                       uuid               Yes       REFERENCES emr_notes
+file_name                     text               Yes       
+content                       bytea              Yes       CHECK(octet_length(content) <= 20971520)
+content_hash                  text               Yes       
+created_at                    timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+10. emr_version_attachments
+Associates attachments with specific immutable note versions.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+note_id                       uuid               Yes       
+version                       int                Yes       
+attachment_id                 uuid               Yes       REFERENCES emr_attachments
+
+Table constraints:
+  FOREIGN KEY(note_id,version) REFERENCES emr_note_versions
+  PRIMARY KEY(note_id,version,attachment_id)
+
+===================================================================================================================
+11. emr_outbox_events
+Durable signed-note events, publication retries and processing status.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+event_id                      uuid               Yes       PRIMARY KEY
+event_type                    text               Yes       CHECK(event_type='ClinicalNoteSigned')
+schema_version                int                Yes       CHECK(schema_version=1)
+note_id                       uuid               Yes       
+note_version                  int                Yes       
+correlation_id                uuid               Yes       UNIQUE
+occurred_at                   timestamptz        Yes       DEFAULT now()
+publication_status            text               Yes       DEFAULT 'Pending Publication' CHECK(publication_status IN ('Pending
+                                                           Publication','Publishing','Published','Failed'))
+attempt_count                 int                Yes       DEFAULT 0
+next_retry_at                 timestamptz        Yes       DEFAULT now()
+lease_id                      uuid               No        
+lease_until                   timestamptz        No        
+last_error                    text               No        
+published_at                  timestamptz        No        
+processing_status             text               Yes       DEFAULT 'Pending Publication' CHECK(processing_status IN ('Pending
+                                                           Publication','Queued','Processing','Needs Review','Completed','Failed'))
+processing_attempts           int                Yes       DEFAULT 0
+processing_error              text               No        
+
+Table constraints:
+  FOREIGN KEY(note_id,note_version) REFERENCES emr_note_versions
+  UNIQUE(note_id,note_version)
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_emr_outbox_pending ON emr_outbox_events(next_retry_at) WHERE published_at IS NULL;
+
+===================================================================================================================
+12. emr_processed_messages
+Records events whose processing has completed.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+event_id                      uuid               Yes       PRIMARY KEY REFERENCES emr_outbox_events
+completed_at                  timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+13. emr_extraction_links
+Connects the exact note version and event to its extraction result.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+note_id                       uuid               Yes       
+note_version                  int                Yes       
+event_id                      uuid               Yes       UNIQUE REFERENCES emr_outbox_events
+extraction_id                 uuid               Yes       UNIQUE REFERENCES extraction_runs
+created_at                    timestamptz        Yes       DEFAULT now()
+
+Table constraints:
+  FOREIGN KEY(note_id,note_version) REFERENCES emr_note_versions
+  PRIMARY KEY(note_id,note_version)
+
+===================================================================================================================
+14. extraction_runs
+One extraction result, input text, provider metadata and validation results.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+extraction_id                 uuid               Yes       PRIMARY KEY
+correlation_id                text               Yes       
+patient_id                    text               No        
+encounter_id                  text               No        
+note_text                     text               No        
+char_length                   integer            Yes       DEFAULT 0
+schema_version                text               Yes       DEFAULT '1.0.0'
+extracted_at                  timestamptz        Yes       DEFAULT now()
+execution_duration_ms         double precision   Yes       DEFAULT 0
+adapter_type                  text               Yes       
+model_deployment              text               Yes       
+prompt_version                text               Yes       
+prompt_tokens                 integer            No        
+completion_tokens             integer            No        
+total_tokens                  integer            No        
+estimated_cost_usd            double precision   No        
+has_errors                    boolean            Yes       DEFAULT false
+error_count                   integer            Yes       DEFAULT 0
+warning_count                 integer            Yes       DEFAULT 0
+sections_json                 jsonb              Yes       DEFAULT '[]'::jsonb
+note_embedding                vector(64)         No        
+safety_alerts_json            JSONB              Yes       DEFAULT '[]'::jsonb
+source_type                   text               Yes       DEFAULT 'text'
+source_file_name              text               No        
+saved_at                      timestamptz        No        
+provider_metadata             jsonb              No        
+validation_dimensions_json    jsonb              No        
+validation_audit_json         jsonb              No        
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_extraction_runs_extracted_at ON extraction_runs (extracted_at DESC);
+  CREATE INDEX IF NOT EXISTS ix_extraction_runs_embedding_hnsw ON extraction_runs USING hnsw (note_embedding vector_cosine_ops);
+
+===================================================================================================================
+15. extracted_medications
+One row per extracted medication, with evidence and normalization.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+medication_id                 uuid               Yes       PRIMARY KEY
+extraction_id                 uuid               Yes       REFERENCES extraction_runs(extraction_id) ON DELETE CASCADE
+name                          text               Yes       
+strength                      text               No        
+dose                          text               No        
+route                         text               No        
+frequency                     text               No        
+duration                      text               No        
+formulation                   text               No        
+instructions                  text               No        
+assertion_status              text               Yes       
+evidence_quote                text               Yes       
+evidence_verified             boolean            Yes       DEFAULT true
+evidence_start                integer            No        
+evidence_end                  integer            No        
+normalization_status          text               Yes       
+matched_code                  text               No        
+display_name                  text               No        
+confidence                    double precision   Yes       DEFAULT 0
+quality_flags_json            jsonb              Yes       DEFAULT '[]'::jsonb
+findings_json                 jsonb              Yes       DEFAULT '[]'::jsonb
+dose_unit                     text               No        
+action                        text               No        
+origin                        text               No        
+provenance_json               jsonb              No        
+normalization_json            jsonb              No        
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_extracted_medications_extraction_id ON extracted_medications (extraction_id);
+
+===================================================================================================================
+16. extracted_investigations
+One row per extracted investigation, with evidence and normalization.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+investigation_id              uuid               Yes       PRIMARY KEY
+extraction_id                 uuid               Yes       REFERENCES extraction_runs(extraction_id) ON DELETE CASCADE
+name                          text               Yes       
+timing                        text               No        
+specimen                      text               No        
+assertion_status              text               Yes       
+status                        text               Yes       DEFAULT 'preliminary'
+evidence_quote                text               Yes       
+evidence_verified             boolean            Yes       DEFAULT true
+evidence_start                integer            No        
+evidence_end                  integer            No        
+normalization_status          text               Yes       
+matched_code                  text               No        
+display_name                  text               No        
+confidence                    double precision   Yes       DEFAULT 0
+quality_flags_json            jsonb              Yes       DEFAULT '[]'::jsonb
+findings_json                 jsonb              Yes       DEFAULT '[]'::jsonb
+origin                        text               No        
+provenance_json               jsonb              No        
+normalization_json            jsonb              No        
+clinical_category             text               No        
+method                        text               No        
+result_value                  text               No        
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_extracted_investigations_extraction_id ON extracted_investigations (extraction_id);
+
+===================================================================================================================
+17. oov_quarantine_items
+Unmapped or low-confidence mentions and their review/mapping state.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+quarantine_id                 uuid               Yes       PRIMARY KEY
+extraction_id                 uuid               No        REFERENCES extraction_runs(extraction_id) ON DELETE CASCADE
+category                      text               Yes       
+mention                       text               Yes       
+normalized_mention            text               Yes       
+confidence                    double precision   Yes       DEFAULT 0
+reason                        text               Yes       DEFAULT 'fail_closed_oov'
+start_char                    integer            No        
+end_char                      integer            No        
+scrubbed_context              text               Yes       
+review_status                 text               Yes       DEFAULT 'pending' CHECK (review_status IN ('pending', 'approved', 'rejected'))
+mapped_code                   text               No        
+mapped_display                text               No        
+reviewer_notes                text               No        
+created_at                    timestamptz        Yes       DEFAULT now()
+reviewed_at                   timestamptz        No        
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_oov_quarantine_items_status ON oov_quarantine_items (review_status, created_at DESC);
+
+===================================================================================================================
+18. entity_review_audit
+Versioned reviewer decisions, original snapshots and corrections.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+review_id                     uuid               Yes       PRIMARY KEY
+extraction_id                 uuid               Yes       REFERENCES extraction_runs(extraction_id) ON DELETE CASCADE
+entity_type                   text               Yes       CHECK (entity_type IN ('MEDICATION', 'INVESTIGATION'))
+entity_index                  integer            Yes       CHECK (entity_index >= 0)
+review_status                 text               Yes       
+original_json                 jsonb              Yes       
+corrected_json                jsonb              No        
+evidence_json                 jsonb              Yes       
+review_action                 text               Yes       
+reviewer_identity             text               Yes       
+auth_mode                     text               Yes       
+review_comment                text               No        
+reviewed_at                   timestamptz        Yes       DEFAULT now()
+version_number                integer            Yes       CHECK (version_number > 0)
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_entity_review_version ON entity_review_audit(extraction_id, entity_type, entity_index, version_number);
+
+===================================================================================================================
+19. inference_execution_ledger
+Durable AI execution state, leases, token counts and recovery payload.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+execution_key                 text               Yes       PRIMARY KEY
+extraction_id                 uuid               Yes       
+event_id                      uuid               No        
+note_id                       uuid               No        
+note_version                  integer            No        
+correlation_id                text               Yes       
+source_hash                   text               Yes       CHECK (length(source_hash) = 64)
+requested_provider            text               Yes       
+executed_provider             text               No        
+model_deployment              text               No        
+prompt_version                text               Yes       
+validator_version             text               Yes       
+lifecycle_state               text               Yes       CHECK (lifecycle_state IN ( 'RECEIVED', 'PREFLIGHT_VALIDATED',
+                                                           'INFERENCE_RESERVED', 'INFERENCE_IN_FLIGHT', 'RESPONSE_RECEIVED', 'VALIDATED',
+                                                           'PERSISTED', 'COMPLETED', 'VALIDATION_REJECTED', 'SAFE_QUARANTINED',
+                                                           'RETRYABLE_PRE_INFERENCE_FAILURE', 'PERSISTENCE_RECOVERY_REQUIRED',
+                                                           'INFERENCE_OUTCOME_UNKNOWN', 'MANUAL_RECONCILIATION_REQUIRED',
+                                                           'BLOCKED_SCHEMA_INCOMPATIBLE', 'BLOCKED_BUDGET_EXCEEDED' ))
+provider_calls_requested      integer            Yes       DEFAULT 0 CHECK (provider_calls_requested >= 0)
+provider_calls_completed      integer            Yes       DEFAULT 0 CHECK (provider_calls_completed >= 0)
+prompt_tokens                 integer            No        
+completion_tokens             integer            No        
+total_tokens                  integer            No        
+last_error_code               text               No        
+encrypted_candidate_payload   bytea              No        
+lease_owner                   text               No        
+lease_until                   timestamptz        No        
+created_at                    timestamptz        Yes       DEFAULT now()
+updated_at                    timestamptz        Yes       DEFAULT now()
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_inference_ledger_event_id ON inference_execution_ledger (event_id) WHERE event_id IS NOT NULL;
+  CREATE INDEX IF NOT EXISTS ix_inference_ledger_extraction_id ON inference_execution_ledger (extraction_id);
+
+===================================================================================================================
+20. platform_schema_migrations
+Applied schema version tracking; V0010 creates this table.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+version                       text               Yes       PRIMARY KEY
+description                   text               Yes       
+applied_at                    timestamptz        Yes       DEFAULT now()
+
+===================================================================================================================
+21. active_learning_feedback
+Migration-defined feedback table; current service uses memory/optional file exports.
+-------------------------------------------------------------------------------------------------------------------
+Column                        Data type          Required  Details
+-------------------------------------------------------------------------------------------------------------------
+feedback_id                   uuid               Yes       PRIMARY KEY
+quarantine_id                 uuid               Yes       REFERENCES oov_quarantine_items(quarantine_id) ON DELETE CASCADE
+category                      text               Yes       
+mention                       text               Yes       
+normalized_mention            text               Yes       
+mapped_code                   text               Yes       
+mapped_display                text               Yes       
+scrubbed_context              text               Yes       
+prompt_exemplar               text               Yes       
+created_at                    timestamptz        Yes       DEFAULT now()
+
+Explicit indexes (primary/unique constraints also create supporting indexes):
+  CREATE INDEX IF NOT EXISTS ix_active_learning_feedback_created_at ON active_learning_feedback (created_at DESC);
+
+RELATIONSHIP NOTES
+==================
+- emr_patients -> emr_encounters: one patient can have many encounters.
+- emr_encounters -> emr_notes: one encounter can have many notes.
+- emr_notes -> emr_note_versions: one note can have many immutable versions.
+- emr_note_versions has composite primary key (note_id, version).
+- emr_outbox_events uniquely identifies a signed note version.
+- emr_extraction_links uses (note_id, note_version) as its primary key and
+  uniquely associates an event_id and extraction_id with that version.
+- extraction_runs -> extracted_medications / extracted_investigations:
+  one extraction can contain many medication and investigation rows.
+- Medication, investigation, quarantine and review-audit extraction foreign keys
+  specify ON DELETE CASCADE in the migrations.
+- inference_execution_ledger.extraction_id, event_id and note_id are logical
+  associations; the migration does not declare foreign keys for these columns.
+- extraction_runs.patient_id and encounter_id are nullable text, not foreign keys.
+  The current SaveAsync INSERT does not populate them. Portal identity comes
+  through emr_extraction_links -> emr_note_versions -> emr_encounters -> emr_patients.
+
+IMMUTABILITY AND SERVICE BEHAVIOR
+================================
+The V0009 migration adds database triggers rejecting UPDATE/DELETE on:
+  emr_note_versions
+  emr_version_attachments
+  emr_attachments
+  emr_security_events
+  emr_processed_messages
+  emr_extraction_links
+
+V0008 grants the runtime identity SELECT/INSERT on entity_review_audit and revokes
+UPDATE/DELETE/TRUNCATE. Full privileges, trigger functions, data backfills and
+deployment behavior remain defined by the original migrations.
+
+active_learning_feedback exists in the migrations, but the current
+ActiveLearningFeedbackService maintains its history and exemplars in memory.
+File exports are optional and require explicit output paths.
+
+EARLIER DESIGN AND SEPARATE FIXTURES
+====================================
+V0001 defines additional terminology.*, cx.* and audit.* tables from the earlier
+platform design. They are outside this current application schema reference.
+backend/db/emr-simulator/ defines a separate development/test EMR fixture.
+
+This text is a readable schema reference, not a deployment script.

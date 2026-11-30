@@ -1,0 +1,35 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-25; fictional patient SYNTH-AP25-25; fictional encounter ENC-AP25-25.
+Maximum-difficulty mixed oncology and infection case
+
+CLINICAL CONTEXT:
+A fictional adult with metastatic colorectal cancer, chronic kidney impairment, diabetes and a remote thrombotic event is reviewed after a febrile admission between chemotherapy cycles. The source merges an oncology worksheet, an infection-service note and a patient-reported home list. Body weight is 62 kg and recorded body surface area is 1.68 m2, but neither value authorizes an undocumented absolute dose calculation. The previous cycle included a prolonged pump component. The next cycle is deferred pending recovery, while an antibiotic has already been narrowed after cultures. A copied header gives a discharge date before the documented last fever; this discrepancy remains unresolved. The patient has mild distal tingling and reduced appetite without active bleeding or shock. An allergy history is explicit and must not become a new antimicrobial order.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Penicillin is listed as an allergy after a prior immediate reaction; this is not active treatment and no re-exposure is ordered in the mixed recommendation.
+Hold Oxaliplatin 85 mg/m2 IV over 2 hours on Day 1 every 14 days until infection recovery; do not calculate an absolute dose from recorded BSA.
+Hold Leucovorin 400 mg/m2 IV over 2 hours on Day 1 every 14 days pending cycle clearance; its amount must not transfer to the adjacent cytotoxic agent.
+Hold 5-FU 400 mg/m2 IV bolus on Day 1 followed by 5-FU 2400 mg/m2 continuous IV infusion over 46 hours every 14 days until oncology clearance.
+Hold Bevacizumab 5 mg/kg IV every 14 days pending wound and bleeding-risk review; the weight-based instruction is not the antimetabolite infusion amount.
+Previously received Cefotaxime 2 g IV every 8 hours for initial empiric treatment; that earlier agent was stopped after the final susceptibility review.
+Start Ceftriaxone 2 g IV once daily for 7 days as the narrowed active treatment; its similar name does not make the historical cephalosporin current.
+Hold Metformin 500 mg PO twice daily during poor intake and renal instability; the patient-reported home packet does not establish present administration.
+If fever recurs after urgent assessment, consider Cefepime IV under infection-service review; no new dose or duration is authorized by this contingency.
+Previously took Capecitabine 1000 mg/m2 PO twice daily during an earlier treatment line; the historical course is not the current pump-based regimen.
+If progression is confirmed after recovery, consider Irinotecan IV as a future alternative; no patient-specific dose or immediate switch is documented.
+Continue Apixaban 2.5 mg PO twice daily for 14 days after the documented specialist review; this clearly stated instruction remains separate from held oncologic treatment.
+
+INVESTIGATIONS AND RESULTS:
+Serum Creatinine performed on admission was 2.0 mg/dL; this historical value retains its own occurrence rather than overwriting the later recovery sample.
+Serum Creatinine performed this morning was 1.4 mg/dL; the improved value belongs to this repeated renal test and not to a tumor marker.
+Order Serum Creatinine tomorrow using serum before reassessing interrupted medicines; no future result or calculated clearance is documented.
+CBC performed this morning showed neutropenia; the qualitative finding is not an invented absolute count and does not itself authorize a new chemotherapy cycle.
+Order CBC in 3 days using whole blood before cycle review; the planned count must not inherit the qualitative finding from the completed sample.
+Blood Culture performed before antibiotics grew susceptible Escherichia coli; this result belongs to the blood specimen and the initial collection time.
+CEA performed last month was 26 ng/mL; the marker value must not be associated with renal testing or a chemotherapy dose.
+KRAS Mutation Analysis performed on archived tumor detected a pathogenic variant; the completed molecular finding is distinct from a future response scan.
+Order CT Chest Abdomen Pelvis after infection recovery for disease reassessment; no future response finding or definite appointment date is documented.
+Consider Bone Marrow Aspiration if cytopenias persist after recovery; the conditional invasive investigation is not completed and has no documented result.
+
+HANDOVER AND FOLLOW-UP:
+The oncologist asks the team to preserve current, held, discontinued and hypothetical therapies separately. Similar drug names occur in the antimicrobial timeline, and the pump component appears far from the initial regimen heading. The nurse will verify the infusion worksheet before any treatment resumes. The family is taught to seek urgent review for fever, bleeding, pump malfunction, worsening breathlessness or inability to drink. Qualitative molecular findings and repeated laboratory values have distinct evidence. An old home packet does not cancel a current interruption. A future oncology alternative is a discussion rather than an administered regimen. The document intentionally leaves the conflicting date, missing restart date and unsupported absolute dose unresolved, while retaining the source-supported relative doses and component schedules.

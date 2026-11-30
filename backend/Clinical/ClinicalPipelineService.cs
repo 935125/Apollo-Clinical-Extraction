@@ -334,18 +334,19 @@ public partial class ClinicalPipelineService
         if (_localOptions.IsUpgraded)
             return new UpgradedClinicalPipeline(_onnxEngine).Process(request, correlationId, receipt, cancellationToken);
 
-        // 2. Sections
-        var sections = _contextEngine.SegmentSections(request.NoteText);
+        // 2. Unified Stage 17 Clinical Section Detection (aligned with Foundry validator & CandidateV2)
+        var sections = ClinicalSectionDetector.Detect(request.NoteText);
         var sectionDtos = sections.Select(s => new SectionSpanDto(s.Code, s.Heading, s.Start, s.End)).ToList();
 
         // 3. Collect & Filter Spans (Stopword filtering + Fail-closed >= 0.85 + Section-aware Labs)
         var validSpans = CollectAndFilterSpans(request.NoteText, sections, receipt);
 
-        // 4. PosologyBinder runs strictly AFTER stopword/confidence filtering
+        // 4. PosologyBinder & AssertionClassifier run strictly AFTER stopword/confidence filtering
         var allEntitySpans = validSpans.Where(s => s.Category is "MEDICATION" or "INVESTIGATION" or "LAB" or "LAB_TEST").Select(s => (Start: s.StartChar, End: s.EndChar)).ToList();
-        var otherDrugSpans = validSpans
-            .Where(s => s.Category.Equals("MEDICATION", StringComparison.OrdinalIgnoreCase))
-            .Select(s => (s.StartChar, s.EndChar))
+        var medOnlyEntitySpans = validSpans.Where(s => s.Category == "MEDICATION").Select(s => (Start: s.StartChar, End: s.EndChar)).ToList();
+        var localEntitySpans = validSpans
+            .Where(s => s.Category is "MEDICATION" or "INVESTIGATION" or "LAB" or "LAB_TEST")
+            .Select(s => new LocalEntitySpan(s.Category == "MEDICATION" ? "MEDICATION" : "INVESTIGATION", s.StartChar, s.EndChar, s.Text, s.Confidence, s.Origin ?? "onnx"))
             .ToList();
 
         var medications = new List<ExtractedMedicationDto>();
@@ -359,7 +360,7 @@ public partial class ClinicalPipelineService
 
             if (span.Category.Equals("MEDICATION", StringComparison.OrdinalIgnoreCase))
             {
-                var bound = _posologyBinder.Bind(request.NoteText, span.StartChar, span.EndChar, allEntitySpans);
+                var bound = _posologyBinder.Bind(request.NoteText, span.StartChar, span.EndChar, medOnlyEntitySpans);
                 var normMatch = _ontologyResolver.ResolveMedication(span.Text, bound.Strength);
 
                 var qualityFlags = new List<string>();
@@ -382,21 +383,76 @@ public partial class ClinicalPipelineService
                     warningCount++;
                 }
 
-                string line = ClinicalScope.ForEntity(request.NoteText, span.StartChar, span.EndChar, allEntitySpans);
-                line = string.Join(" ", line.Split('\n').Where(l => l.Contains(span.Text, StringComparison.OrdinalIgnoreCase)));
-                var evidence = GetLineEvidence(request.NoteText, span.StartChar, span.EndChar);
-                string assertionStatus = DetermineMedicationAssertionStatus(assertion, line);
+                var localSpan = new LocalEntitySpan("MEDICATION", span.StartChar, span.EndChar, span.Text, span.Confidence, span.Origin ?? "onnx");
+                var attrRange = LocalClinicalScope.Attributes(request.NoteText, localSpan, localEntitySpans);
+                string attrSlice = request.NoteText[attrRange.Start..attrRange.End].Trim();
+                string assertionScope = LocalClinicalScope.AssertionScope(request.NoteText, localSpan, localEntitySpans);
+                var evidence = new EvidenceDto(attrSlice.Length > 0 ? attrSlice : GetLineEvidence(request.NoteText, span.StartChar, span.EndChar).Quote,
+                    true,
+                    attrSlice.Length > 0 ? attrRange.Start + request.NoteText[attrRange.Start..attrRange.End].IndexOf(attrSlice, StringComparison.Ordinal) : span.StartChar,
+                    attrSlice.Length > 0 ? attrRange.Start + request.NoteText[attrRange.Start..attrRange.End].IndexOf(attrSlice, StringComparison.Ordinal) + attrSlice.Length : span.EndChar);
+                var richAssertion = ClinicalAssertionClassifier.Classify(request.NoteText, localSpan, localEntitySpans, sections);
+                string assertionStatus = richAssertion.LegacyStatus != "uncertain"
+                    ? richAssertion.LegacyStatus
+                    : DetermineMedicationAssertionStatus(assertion, assertionScope);
                 string medOrigin = span.Origin ?? "ONNX_EXTRACTED";
+                var extractedAttrs = MedicationAttributeExtractor.Extract(request.NoteText, localSpan, localEntitySpans);
+                var adminComponents = MedicationRelationshipEngine.ExtractAdministrationComponents(request.NoteText, attrRange.Start, attrRange.End, span.EndChar);
+                string secCode = _contextEngine.DetermineSection(span.StartChar, sections);
+                string? doseUnit = ClinicalScope.DoseUnit(bound.Dose)
+                    ?? (bound.Dose != null && Regex.Match(bound.Dose, @"(?:mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?|mL)(?:\s*/\s*(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|hr|h|min))?", RegexOptions.IgnoreCase) is { Success: true } um ? Regex.Replace(um.Value, @"\s+", "") : null);
+
+                if (adminComponents.Count >= 2 && !qualityFlags.Contains("MULTI_COMPONENT_REGIMEN"))
+                {
+                    qualityFlags.Add("MULTI_COMPONENT_REGIMEN");
+                    findings.Add(new FindingDto("MULTI_COMPONENT_REGIMEN", "warning", "dose", "Multiple sequential administration components detected; verify each component against source instructions."));
+                    warningCount++;
+                }
+
+                string actionCode = ClinicalScope.Action(assertionScope);
+                string granularClass = MedicationRelationshipEngine.ClassifyGranularMedicationStatus(assertionStatus, actionCode, secCode, assertionScope);
+                var medModifications = new List<string> { "Posology attributes and assertionStatus derived by deterministic C# rules" };
+                if (MedicationRelationshipEngine.IsPreProcedureHoldRestarting(attrSlice))
+                    medModifications.Add("[PRE_PROCEDURE_HOLD_RESTART] Home medication held pre-procedure and restarting.");
+                else if (assertionStatus == "held" && MedicationRelationshipEngine.IsHeldPendingLabOrReview(attrSlice))
+                    medModifications.Add("[HELD_PENDING_LAB_REVIEW] Medication held pending laboratory/clinical review.");
+
+                var medContext = new ClinicalEntityContextDto(
+                    Assertion: richAssertion.Assertion,
+                    Temporality: richAssertion.Temporality,
+                    Section: secCode,
+                    SourceStart: span.StartChar,
+                    SourceEnd: span.EndChar,
+                    DetectionMethod: medOrigin,
+                    RawNerScore: span.Confidence,
+                    MentionStatus: "accepted_local_mention",
+                    Attributes: extractedAttrs.Evidence,
+                    Administration: extractedAttrs.Administration,
+                    StartTiming: extractedAttrs.StartTiming,
+                    StopTiming: extractedAttrs.StopTiming,
+                    PrnIndication: extractedAttrs.PrnIndication,
+                    AdministrationSchedule: extractedAttrs.Schedule,
+                    AdministrationComponents: adminComponents.Count > 0 ? adminComponents : null,
+                    GranularAssertionClass: granularClass,
+                    DoseCategory: MedicationRelationshipEngine.ClassifyDoseCategory(bound.Strength, bound.Dose, doseUnit),
+                    VerificationOutcome: adminComponents.Count >= 2 ? "RequiresClinicalVerification" : "Verified");
+
+                bool keepLocalInstructions = adminComponents.Count >= 2
+                    || actionCode is "increase" or "decrease"
+                    || MedicationRelationshipEngine.IsPreProcedureHoldRestarting(attrSlice)
+                    || MedicationRelationshipEngine.IsHeldPendingLabOrReview(attrSlice)
+                    || extractedAttrs.Schedule != null
+                    || Regex.IsMatch(attrSlice, @"\bthen\b|\bfollowed\s+by\b|\bday\s*\d|\bas needed\b|\bprn\b|\bsos\b|\bweekly\b|\bif\b|\bpending\b|\buntil\b", RegexOptions.IgnoreCase);
 
                 medications.Add(new ExtractedMedicationDto(
                     Name: span.Text,
                     Strength: bound.Strength,
                     Dose: bound.Dose,
-                    Route: bound.Route,
+                    Route: extractedAttrs.Route ?? bound.Route,
                     Frequency: bound.Frequency,
                     Duration: bound.Duration,
                     Formulation: bound.Formulation,
-                    Instructions: ClinicalScope.Action(line) is "increase" or "decrease" || Regex.IsMatch(line, @"\bthen\b|\bday\s*\d|\bas needed\b|\bprn\b|\bsos\b|\bweekly\b", RegexOptions.IgnoreCase) ? line.Trim() : null,
+                    Instructions: keepLocalInstructions ? attrSlice : null,
                     AssertionStatus: assertionStatus,
                     Evidence: evidence,
                     QualityFlags: qualityFlags,
@@ -412,16 +468,17 @@ public partial class ClinicalPipelineService
                         TerminologyVersion: normMatch.TerminologyVersion,
                         MappingNote: normMatch.MappingNote
                     ),
-                    DoseUnit: ClinicalScope.DoseUnit(bound.Dose),
-                    Action: assertionStatus == "negated" ? "none" : ClinicalScope.Action(line),
+                    DoseUnit: doseUnit,
+                    Action: assertionStatus == "negated" ? "none" : actionCode,
                     Origin: medOrigin,
                     Provenance: new EntityProvenanceDto(
                         Origin: medOrigin,
                         Provider: "onnx",
                         RuleModified: true,
-                        Modifications: ["Posology bound deterministically via PosologyBinder"],
+                        Modifications: medModifications,
                         UncertaintyReason: normMatch.Status != "matched" ? normMatch.MappingNote : null,
-                        Quarantined: normMatch.Status != "matched")
+                        Quarantined: normMatch.Status != "matched",
+                        ClinicalContext: medContext)
                 ));
             }
             else if (span.Category.Equals("LAB", StringComparison.OrdinalIgnoreCase) ||
@@ -441,20 +498,44 @@ public partial class ClinicalPipelineService
 
                 string line = ClinicalScope.ForEntity(request.NoteText, span.StartChar, span.EndChar, allEntitySpans);
                 line = string.Join(" ", line.Split('\n').Where(l => l.Contains(span.Text, StringComparison.OrdinalIgnoreCase)));
-                bool hasResultValue = LabNumericResultRegex().IsMatch(line);
-                string obsStatus = hasResultValue ? "final" : "preliminary";
-
-                string assertionStatus = ClinicalScope.Negated(line.Replace("rule out", "", StringComparison.OrdinalIgnoreCase)) ? "negated" :
-                    assertion.Temporality == ClinicalTemporality.Historical || (hasResultValue && !Regex.IsMatch(line, @"\b(?:order|obtain|check|send|advise)\b", RegexOptions.IgnoreCase)) ? "historical" :
-                    ClinicalScope.Conditional(line) ? "conditional" : "new_order";
+                var invLocalSpan = new LocalEntitySpan("INVESTIGATION", span.StartChar, span.EndChar, span.Text, span.Confidence, span.Origin ?? "onnx");
+                bool hasResultValue = FoundryClinicalSupport.HasResult(request.NoteText, invLocalSpan, localEntitySpans);
+                string? resultValue = hasResultValue ? FoundryClinicalSupport.DocumentedResult(request.NoteText, invLocalSpan, localEntitySpans) : null;
+                var richInvAssertion = FoundryClinicalSupport.InvestigationAssertion(request.NoteText, invLocalSpan, localEntitySpans, sections);
+                string assertionStatus = richInvAssertion.LegacyStatus != "uncertain"
+                    ? richInvAssertion.LegacyStatus
+                    : (ClinicalScope.Negated(line.Replace("rule out", "", StringComparison.OrdinalIgnoreCase)) ? "negated" :
+                        assertion.Temporality == ClinicalTemporality.Historical || (hasResultValue && !Regex.IsMatch(line, @"\b(?:order|obtain|check|send|advise|repeat)\b", RegexOptions.IgnoreCase)) ? "historical" :
+                        ClinicalScope.Conditional(line) ? "conditional" : "new_order");
+                string obsStatus = hasResultValue && assertionStatus == "historical" ? "final" : "preliminary";
+                string? specimen = LocalClinicalAttributes.Specimen(span.Text, ClinicalScope.AttributesForEntity(request.NoteText, span.StartChar, span.EndChar, allEntitySpans));
+                if (specimen != null && normMatch.Status != "matched")
+                    normMatch = _ontologyResolver.ResolveInvestigation(span.Text, specimen);
 
                 string? loincOrCode = normMatch.StandardId;
                 string invOrigin = span.Origin ?? "RULE_EXTRACTED";
+                string? invTiming = LocalClinicalAttributes.Timing(request.NoteText, span.StartChar, span.EndChar, allEntitySpans);
+                string invSecCode = _contextEngine.DetermineSection(span.StartChar, sections);
+                var (_, resUnit, relDate) = MedicationRelationshipEngine.ParseInvestigationResultDetails(resultValue, invTiming, line);
+                var invContext = new ClinicalEntityContextDto(
+                    Assertion: richInvAssertion.Assertion,
+                    Temporality: richInvAssertion.Temporality,
+                    Section: invSecCode,
+                    SourceStart: span.StartChar,
+                    SourceEnd: span.EndChar,
+                    DetectionMethod: invOrigin,
+                    RawNerScore: span.Confidence,
+                    MentionStatus: "accepted_local_mention",
+                    Attributes: [],
+                    GranularAssertionClass: MedicationRelationshipEngine.ClassifyGranularInvestigationStatus(assertionStatus, obsStatus, hasResultValue, invSecCode, line),
+                    VerificationOutcome: "Verified",
+                    ResultUnit: resUnit,
+                    RelevantDate: relDate);
 
                 investigations.Add(new ExtractedInvestigationDto(
                     Name: span.Text,
-                    Timing: LocalClinicalAttributes.Timing(request.NoteText, span.StartChar, span.EndChar, allEntitySpans),
-                    Specimen: LocalClinicalAttributes.Specimen(span.Text, ClinicalScope.AttributesForEntity(request.NoteText, span.StartChar, span.EndChar, allEntitySpans)),
+                    Timing: invTiming,
+                    Specimen: specimen,
                     AssertionStatus: assertionStatus,
                     Evidence: GetLineEvidence(request.NoteText, span.StartChar, span.EndChar),
                     QualityFlags: qualityFlags,
@@ -474,6 +555,7 @@ public partial class ClinicalPipelineService
                     DisplayName: normMatch.DisplayName,
                     Status: obsStatus,
                     ClinicalCategory: ClinicalResultValidator.ClassifyInvestigationCategory(span.Text),
+                    ResultValue: resultValue,
                     Origin: invOrigin,
                     Provenance: new EntityProvenanceDto(
                         Origin: invOrigin,
@@ -481,13 +563,46 @@ public partial class ClinicalPipelineService
                         RuleModified: true,
                         Modifications: ["Investigation entity, timing, explicit specimen and category derived by C# rules"],
                         UncertaintyReason: normMatch.Status != "matched" ? normMatch.MappingNote : null,
-                        Quarantined: normMatch.Status != "matched")
+                        Quarantined: normMatch.Status != "matched",
+                        ClinicalContext: invContext)
                 ));
             }
         }
 
-        // 5. Evaluate Clinical Safety & Drug Interaction Rules
-        var safetyAlerts = _safetyEngine.Evaluate(request.NoteText, medications, investigations);
+        // 5. Evaluate Clinical Safety, Completeness & Fact Graph
+        var completenessCheck = ClinicalResultValidator.CheckSourceCompleteness(request.NoteText, sections, medications, investigations);
+        var safetyAlerts = new List<ClinicalSafetyAlertDto>([.. _safetyEngine.Evaluate(request.NoteText, medications, investigations), .. completenessCheck.Alerts]);
+        var (completenessReport, factGraph) = ClinicalCompletenessEvaluator.EvaluateAndBuildGraph(
+            request.NoteText,
+            sections,
+            medications,
+            investigations,
+            [],
+            completenessCheck.Findings);
+        var dimensions = ClinicalResultValidator.BuildValidationDimensions(
+            medications,
+            investigations,
+            [],
+            completenessCheck.Findings,
+            safetyAlerts,
+            0);
+        int unresolvedCount = medications.Count(m => m.Normalization.Status != "matched") + investigations.Count(i => i.Normalization.Status != "matched");
+        var localAudit = new ValidationAuditSummaryDto(
+            ValidatorVersion: ClinicalResultValidator.ValidatorVersion,
+            ValidationMode: "LocalDeterministic",
+            StrictValidationPassed: errorCount == 0,
+            DetectedCandidates: medications.Count + investigations.Count,
+            AcceptedEntities: medications.Count + investigations.Count,
+            PartiallyAcceptedEntities: 0,
+            RuleCorrectedEntities: 0,
+            RemovedAttributesCount: 0,
+            QuarantinedEntitiesCount: 0,
+            RejectedEntitiesCount: 0,
+            UnresolvedTerminologyCount: unresolvedCount,
+            CompletenessWarningsCount: completenessCheck.Findings.Count,
+            QuarantinedFacts: [],
+            Completeness: completenessReport,
+            FactGraph: factGraph);
 
         // 6. Generate 64-dimensional L2-normalized semantic vector embedding for pgvector retrieval
         var embedding = ClinicalEmbeddingGenerator.GenerateEmbedding(request.NoteText);
@@ -512,7 +627,11 @@ public partial class ClinicalPipelineService
                 InferenceExecuted: receipt.WindowsExecuted > 0,
                 ExecutionMode: receipt.ExecutionMode,
                 ReviewCandidates: receipt.ReviewCandidates,
-                LocalPipelineVersion: "Legacy"
+                LocalPipelineVersion: "Legacy",
+                ValidatorVersion: ClinicalResultValidator.ValidatorVersion,
+                ValidationMode: "LocalDeterministic",
+                ClinicalApprovalStatus: "machine_validated_unapproved",
+                DocumentComplexityClass: completenessReport.DocumentComplexityClass
             ),
             Preprocessed: new PreprocessedDto(
                 CharLength: request.NoteText.Length,
@@ -523,7 +642,9 @@ public partial class ClinicalPipelineService
             ValidationSummary: new ValidationSummaryDto(
                 HasErrors: errorCount > 0,
                 ErrorCount: errorCount,
-                WarningCount: warningCount
+                WarningCount: warningCount + completenessCheck.Findings.Count,
+                Dimensions: dimensions,
+                Audit: localAudit
             ),
             SafetyAlerts: safetyAlerts,
             Embedding: embedding,

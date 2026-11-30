@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-01; fictional patient SYNTH-AP25-01; fictional encounter ENC-AP25-01.
+Complex outpatient diabetes and hypertension
+
+CLINICAL CONTEXT:
+An entirely fictional adult attends the metabolic clinic after several weeks of variable home readings. The morning values were recorded before breakfast whereas the evening values were often taken immediately after eating. There is no vomiting, confusion, chest discomfort or new focal weakness. Examination shows a comfortable person with preserved hydration, intact foot skin and reduced vibration perception at the toes. The spouse brings a recently purchased packet and an older handwritten list. These sources disagree because the person sometimes skips the midday meal when working away from home. A previous episode of sweating followed taking tablets without food; no emergency admission occurred. The clinician separates intended treatment from reported adherence rather than accepting either list as an accurate prescription. The present encounter is outpatient follow-up and does not document an acute metabolic emergency.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Continue Metformin 500 mg tablets, 1 tablet PO twice daily with meals for 30 days; reported adherence is inconsistent and must remain distinct from this instruction.
+Increase Amlodipine to 10 mg PO once daily for 30 days because home pressure remains elevated; the previous 5 mg daily instruction is superseded.
+Continue Telmisartan 40 mg PO once daily for 30 days; do not borrow the adjacent drug dose when transcribing the combined treatment list.
+Hold Empagliflozin 10 mg PO once daily during the current poor-intake illness; restart only after clinician review confirms normal eating and hydration.
+Previously took Glimepiride 2 mg PO each morning last year; it was discontinued after recurrent symptomatic low readings and is not a new prescription.
+If fasting readings remain above the agreed threshold after review, consider Insulin glargine subcutaneously at bedtime; the starting dose is deliberately not documented.
+Continue Atorvastatin 20 mg PO at bedtime for 30 days; the packet brand differs from the handwritten list but the generic identity is clear.
+No Ibuprofen is prescribed for the intermittent back discomfort because of renal risk; the family is advised against unsupervised over-the-counter purchase.
+
+INVESTIGATIONS AND RESULTS:
+HbA1c performed yesterday was 8.7%; this is a completed result and should not become an additional medication instruction or a future appointment.
+Order Fasting Blood Sugar tomorrow using a fasting blood specimen; there is no result yet and the order is independent of the earlier home readings.
+Order Serum Creatinine tomorrow using serum before reassessing the temporary interruption; the historical value in the old list must not replace the pending measurement.
+Order Serum Potassium tomorrow using serum; no result is documented and a laboratory threshold in the counseling section is not a completed test.
+Order Urine Albumin Creatinine Ratio next week using a spot urine specimen; collection has been advised but has not yet occurred.
+Lipid Profile performed six months ago showed elevated triglycerides; the narrative supplies no numerical result and no repeat panel is ordered today.
+Consider ECG only if recurrent palpitations develop; the conditional investigation is not recorded as performed during this asymptomatic clinic visit.
+
+HANDOVER AND FOLLOW-UP:
+The patient initially says every morning tablet is taken, but later describes missing the first agent three days each week because of abdominal discomfort. This conflict remains unresolved. The revised instructions below are today's decisions; older exposure and temporary interruption remain separate facts. The nurse asks for packet photographs at the next visit and a diary linking meal times, symptoms and home readings. The family can explain the distinction between a standing daily instruction and a contingency plan. No medication quantity is derived from body weight. Reassessment should occur sooner for poor oral intake, symptomatic low readings or progressive dizziness. The treating team must verify the dispensing list before renewing long-term supplies.

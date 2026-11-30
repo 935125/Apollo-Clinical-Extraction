@@ -25,14 +25,17 @@ public static class ClinicalScope
         var previous = others.Where(o => o.End <= start && o.End > left).OrderByDescending(o => o.End).FirstOrDefault();
         if (previous.End > left)
         {
-            var before = Regex.Matches(source[previous.End..start], actions, RegexOptions.IgnoreCase);
+            string maskedBefore = LocalClinicalScope.MaskBalancedParentheses(source[previous.End..start]);
+            var before = Regex.Matches(maskedBefore, actions, RegexOptions.IgnoreCase);
             if (before.Count > 0) left = previous.End + before[^1].Index;
         }
         var next = others.Where(o => o.Start >= end && o.Start < right).OrderBy(o => o.Start).FirstOrDefault();
         if (next.Start >= end && next.Start < right)
         {
-            var following = Regex.Match(source[end..next.Start], actions, RegexOptions.IgnoreCase);
-            if (following.Success) right = end + following.Index;
+            string maskedAfter = LocalClinicalScope.MaskBalancedParentheses(source[end..next.Start]);
+            var following = Regex.Match(maskedAfter, actions, RegexOptions.IgnoreCase);
+            if (following.Success && !LocalClinicalScope.Has(maskedAfter[..following.Index], @"\b(?:pending|until|prior\s+to|before|after)\s+(?:[A-Za-z0-9+/]+\s+){0,3}$"))
+                right = end + following.Index;
         }
         return (left, right);
     }
@@ -56,6 +59,8 @@ public static class ClinicalScope
     {
         if (Regex.IsMatch(scope, @"\b(denies|denied|no\b|none\b|not\b|negative\b|never\b|without\b)\b.*\b(allerg\w*|hypersensitiv\w*)\b|\b(allerg\w*|hypersensitiv\w*)\b.*\b(denied|negative|unlikely|ruled out)\b", RegexOptions.IgnoreCase)) return "none";
         if (Regex.IsMatch(scope, @"\b(allerg\w*|hypersensitiv\w*)\b", RegexOptions.IgnoreCase)) return "allergy";
+        if (MedicationRelationshipEngine.IsPreProcedureHoldRestarting(scope))
+            return Regex.IsMatch(scope, @"\b(current\w*|home\s+med\w*|continu\w*)\b", RegexOptions.IgnoreCase) ? "continue" : "start";
         if (Regex.IsMatch(scope, @"\b(hold|held|withhold)\b", RegexOptions.IgnoreCase)) return "hold";
         if (Regex.IsMatch(scope, @"\b(stop|stopped|discontinu\w*|ceased)\b", RegexOptions.IgnoreCase)) return "stop";
         if (Regex.IsMatch(scope, @"\b(increas\w*)\b", RegexOptions.IgnoreCase)) return "increase";
@@ -73,7 +78,7 @@ public static class ClinicalScope
 
 public sealed class ClinicalResultValidator
 {
-    public const string ValidatorVersion = "stage16-fact-v1";
+    public const string ValidatorVersion = "stage17-prod-v1";
 
     /// <summary>Local provider entry point.</summary>
     public void ValidateLocal(ClinicalExtractionResponse result, string source)
@@ -221,7 +226,8 @@ public sealed class ClinicalResultValidator
                     var (ev, start) = VerifyOrAnchorPhrase(source, med.Name, med.Evidence, allowCoordinatedPhrase: resilientMode, preferPosologyBearingOccurrence: hasPosology);
                     if (isMultiEntityCandidate && NonFormularyClassTerms.Contains(med.Name.Trim()))
                         continue;
-                    spans.Add((start, Math.Min(source.Length, start + Math.Max(1, med.Name.Length))));
+                    var medSpan = (start, Math.Min(source.Length, start + Math.Max(1, med.Name.Length)));
+                    spans.Add(medSpan);
                     medAnchors.Add((med, entityIndex, ev, start));
                 }
                 catch (InvalidClinicalEvidenceException anchorEx) when (resilientMode)
@@ -266,7 +272,8 @@ public sealed class ClinicalResultValidator
                 throw new InvalidClinicalEvidenceException(ClinicalValidationRule.EVIDENCE_QUOTE_NOT_IN_SOURCE);
             }
 
-            var boundaries = FoundryClinicalSupport.Boundaries(source, spans);
+            var medOnlySpans = medAnchors.Select(a => (a.NameStart, Math.Min(source.Length, a.NameStart + Math.Max(1, a.Med.Name.Length)))).ToList();
+            var boundaries = FoundryClinicalSupport.Boundaries(source, medOnlySpans, invSpans);
             var medications = new List<ExtractedMedicationDto>();
             var investigations = new List<ExtractedInvestigationDto>();
 
@@ -295,7 +302,7 @@ public sealed class ClinicalResultValidator
                 if (relativeDose && !multiComponentDoses && (FoundryClinicalSupport.RelativeDose(m.Dose ?? "") ||
                     FoundryClinicalSupport.RelativeDose(m.Strength ?? "") || FoundryClinicalSupport.RelativeDose(m.DoseUnit ?? "")))
                 {
-                    var relative = Regex.Match(attributes, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*/\s*(?:m2|m²|kg)(?:/\w+)?\b", RegexOptions.IgnoreCase);
+                    var relative = Regex.Match(attributes, @"\b\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b", RegexOptions.IgnoreCase);
                     if (relative.Success) bound = bound with { Strength = null, Dose = relative.Value };
                 }
 
@@ -337,6 +344,40 @@ public sealed class ClinicalResultValidator
                     OverrideAssertion("held", "hold", ClinicalValidationRule.MEDICATION_INACTIVE_ASSERTION_MISMATCH);
                 else if (sourceAssertion.LegacyStatus == "historical" && effectiveAssertion is "new_order" or "current_medication")
                     OverrideAssertion("historical", "none", ClinicalValidationRule.MEDICATION_HISTORICAL_ASSERTION_MISMATCH);
+
+                // Distinguish current home medications (including pre-procedure temporary holds restarting today) from newly ordered or held medications
+                bool isHomeMedContext = Regex.IsMatch(scope, @"\b(?:current\s+(?:home\s+)?med(?:ication)?s?\b|home\s+med(?:ication)?s?\b)", RegexOptions.IgnoreCase);
+                if (MedicationRelationshipEngine.IsPreProcedureHoldRestarting(attributes) || MedicationRelationshipEngine.IsPreProcedureHoldRestarting(scope))
+                {
+                    if (isHomeMedContext && effectiveAssertion != "current_medication")
+                    {
+                        OverrideAssertion("current_medication", effectiveAction is "continue" or "start" or "none" ? effectiveAction : "continue", ClinicalValidationRule.MEDICATION_ACTION_TEMPORAL_CONFLICT);
+                    }
+                    modifications.Add("[PRE_PROCEDURE_HOLD_RESTART] Preserved provenance: home medication was temporarily held pre-procedure and is restarting.");
+                }
+                else if (isHomeMedContext && documentedAction is "none" or "continue" && effectiveAssertion == "new_order")
+                {
+                    OverrideAssertion("current_medication", documentedAction, ClinicalValidationRule.MEDICATION_ACTION_TEMPORAL_CONFLICT);
+                }
+
+                if (effectiveAssertion == "held" && MedicationRelationshipEngine.IsHeldPendingLabOrReview(attributes))
+                {
+                    modifications.Add("[HELD_PENDING_LAB_REVIEW] Preserved provenance: medication held pending laboratory/clinical review.");
+                }
+
+                // Prevent non-conditional, non-PRN scheduled medications (e.g., "pantoprazole 40 mg once daily before breakfast x 14 days")
+                // from inheriting or retaining a false "conditional" assertion from adjacent PRN co-prescriptions.
+                if (effectiveAssertion == "conditional" &&
+                    !ClinicalScope.Conditional(scope) &&
+                    !ClinicalScope.Conditional(attributes) &&
+                    !Regex.IsMatch(attributes, @"\b(?:prn|sos|as\s+needed|when\s+required|plan(?:ned|ning)?|will\s+start|if|unless|when|depending\s+on)\b", RegexOptions.IgnoreCase) &&
+                    sectionCode != "FOLLOW_UP_PLAN")
+                {
+                    string schedTarget = isHomeMedContext || effectiveAction == "continue" ? "current_medication"
+                        : isPlanSection || sectionCode == "MEDICATIONS" && effectiveAction == "start" ? "new_order"
+                        : sourceAssertion.LegacyStatus is "new_order" or "current_medication" ? sourceAssertion.LegacyStatus : "new_order";
+                    OverrideAssertion(schedTarget, documentedAction, ClinicalValidationRule.MEDICATION_CONDITIONAL_ASSERTION_MISMATCH);
+                }
 
                 if (isDischargeMedsSection && documentedAction == "none" &&
                     (effectiveAction is "none" or "continue" or "start") &&
@@ -548,7 +589,7 @@ public sealed class ClinicalResultValidator
                 {
                     effectiveDose = effectiveStrength;
                     effectiveStrength = null;
-                    effectiveDoseUnit = Regex.Match(effectiveDose, @"(?:mg|mcg|g)\s*/\s*(?:m2|m²|kg)(?:/\w+)?", RegexOptions.IgnoreCase).Value;
+                    effectiveDoseUnit = Regex.Match(effectiveDose, @"(?:mg|mcg|µg|μg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))", RegexOptions.IgnoreCase).Value;
                 }
 
                 if (effectiveDose != null && effectiveDoseUnit != null)
@@ -560,7 +601,7 @@ public sealed class ClinicalResultValidator
                         StripOrThrowAttribute(ref effectiveDose, ClinicalValidationField.dose, ClinicalValidationRule.MEDICATION_DOSE_UNIT_UNSUPPORTED, "combined dose+unit not grounded in medication's own span");
                         effectiveDoseUnit = null;
                     }
-                    else if (!multiComponentDoses && bound.Dose != null && Normalize(doseWithUnit) != Normalize(bound.Dose))
+                    else if (!multiComponentDoses && bound.Dose != null && Normalize(doseWithUnit) != Normalize(bound.Dose) && !ClinicalReview.IsComplex(attributes))
                     {
                         StripOrThrowAttribute(ref effectiveDose, ClinicalValidationField.dose, ClinicalValidationRule.MEDICATION_DOSE_BINDING_MISMATCH, "dose disagrees with deterministic entity-local binding");
                         effectiveDoseUnit = null;
@@ -654,16 +695,6 @@ public sealed class ClinicalResultValidator
                 }
 
                 var match = ontology.ResolveMedication(m.Name, effectiveStrength);
-                if (match.Status == "matched" && !TerminologyVerification.DocumentedIngredientMatches(m.Name, match.StandardId))
-                    match = match with
-                    {
-                        Status = "uncertain",
-                        StandardId = null,
-                        CandidateCode = match.StandardId,
-                        SemanticStatus = "broader",
-                        DisplayName = m.Name,
-                        MappingNote = "Documented ingredient/salt/ester does not exactly match the verified candidate; code withheld."
-                    };
 
                 var (flags, findings) = Findings(match, true);
                 if (deferredMultiComponentDose)
@@ -743,6 +774,27 @@ public sealed class ClinicalResultValidator
                     : "accepted_fact_verified";
 
                 var sourceAttributes = MedicationAttributeExtractor.Extract(source, entity, boundaries);
+                var adminComponents = MedicationRelationshipEngine.ExtractAdministrationComponents(source, attributeRange.Start, attributeRange.End, entity.End);
+                var relLinks = new List<ClinicalRelationshipLinkDto>();
+                var (regimenFreq, regimenTitle, scheduleEv) = MedicationRelationshipEngine.ResolveRegimenCycleLink(source, entity.Start);
+                if (regimenFreq != null && effectiveFrequency != null &&
+                    ClinicalAttributeGrounding.Canonical(effectiveFrequency) == ClinicalAttributeGrounding.Canonical(regimenFreq))
+                {
+                    relLinks.Add(new ClinicalRelationshipLinkDto(
+                        RelationType: "INHERITS_REGIMEN_CYCLE_FREQUENCY",
+                        SourceNodeId: m.Name,
+                        TargetFieldOrNode: regimenTitle ?? "enclosing_regimen",
+                        Value: effectiveFrequency,
+                        Evidence: scheduleEv));
+                }
+                string granularMedClass = MedicationRelationshipEngine.ClassifyGranularMedicationStatus(effectiveAssertion, effectiveAction, sectionCode, scope);
+                string doseCategory = MedicationRelationshipEngine.ClassifyDoseCategory(effectiveStrength, effectiveDose, effectiveDoseUnit);
+                string medVerificationOutcome = entityHadStrippedAttribute
+                    ? "PartiallyVerified"
+                    : deferredMultiComponentDose || effectiveAssertion == "uncertain"
+                        ? "RequiresClinicalVerification"
+                        : "Verified";
+
                 var clinicalContext = FoundryClinicalSupport.Context(
                     source,
                     entity,
@@ -754,7 +806,12 @@ public sealed class ClinicalResultValidator
                     mentionStatus) with
                 {
                     Administration = sourceAttributes.Administration,
-                    AdministrationSchedule = sourceAttributes.Schedule
+                    AdministrationSchedule = sourceAttributes.Schedule,
+                    AdministrationComponents = adminComponents.Count > 0 ? adminComponents : null,
+                    RelationshipLinks = relLinks.Count > 0 ? relLinks : null,
+                    GranularAssertionClass = granularMedClass,
+                    DoseCategory = doseCategory,
+                    VerificationOutcome = medVerificationOutcome
                 };
 
                 medications.Add(new(
@@ -903,6 +960,10 @@ public sealed class ClinicalResultValidator
                     QuarantineFact("investigation", entityIndex, "specimen", ClinicalValidationRule.INVESTIGATION_SPECIMEN_UNSUPPORTED, "attribute_removed_quarantined",
                         $"Withheld unsupported specimen on investigation[{entityIndex}] ({ClinicalValidationRule.INVESTIGATION_SPECIMEN_UNSUPPORTED}).", attributeRange.Start, attributeRange.End);
                 }
+                else if (effectiveSpecimen != null && match.Status != "matched")
+                {
+                    match = ontology.ResolveInvestigation(cleanInvName, effectiveSpecimen);
+                }
 
                 var (flags, findings) = Findings(match, false);
                 if (invHadStrippedAttribute)
@@ -1012,20 +1073,30 @@ public sealed class ClinicalResultValidator
             int unresolvedTerms = medications.Count(m => m.Normalization.Status != "matched") +
                                   investigations.Count(i => i.Normalization.Status != "matched");
 
-            var auditSummary = new ValidationAuditSummaryDto(
-                ValidatorVersion: ValidatorVersion,
-                ValidationMode: resilientMode ? "FactLevelResilient" : "Strict",
-                StrictValidationPassed: strictValidationPassed,
-                DetectedCandidates: totalCandidates,
-                AcceptedEntities: medications.Count + investigations.Count,
-                PartiallyAcceptedEntities: partiallyAcceptedEntities,
-                RuleCorrectedEntities: ruleCorrectedEntities,
-                RemovedAttributesCount: removedAttributesCount,
-                QuarantinedEntitiesCount: quarantinedFacts.Count,
-                RejectedEntitiesCount: rejectedEntitiesCount,
-                UnresolvedTerminologyCount: unresolvedTerms,
-                CompletenessWarningsCount: completenessWarnings.Findings.Count,
-                QuarantinedFacts: quarantinedFacts);
+                var (completenessReport, factGraph) = ClinicalCompletenessEvaluator.EvaluateAndBuildGraph(
+                    source,
+                    rawSections,
+                    medications,
+                    investigations,
+                    quarantinedFacts,
+                    completenessWarnings.Findings);
+
+                var auditSummary = new ValidationAuditSummaryDto(
+                    ValidatorVersion: ValidatorVersion,
+                    ValidationMode: resilientMode ? "FactLevelResilient" : "Strict",
+                    StrictValidationPassed: strictValidationPassed,
+                    DetectedCandidates: totalCandidates,
+                    AcceptedEntities: medications.Count + investigations.Count,
+                    PartiallyAcceptedEntities: partiallyAcceptedEntities,
+                    RuleCorrectedEntities: ruleCorrectedEntities,
+                    RemovedAttributesCount: removedAttributesCount,
+                    QuarantinedEntitiesCount: quarantinedFacts.Count,
+                    RejectedEntitiesCount: rejectedEntitiesCount,
+                    UnresolvedTerminologyCount: unresolvedTerms,
+                    CompletenessWarningsCount: completenessWarnings.Findings.Count,
+                    QuarantinedFacts: quarantinedFacts,
+                    Completeness: completenessReport,
+                    FactGraph: factGraph);
 
             if (resilientMode)
             {
@@ -1055,7 +1126,7 @@ public sealed class ClinicalResultValidator
                 correlationId,
                 DateTimeOffset.UtcNow.ToString("O"),
                 0,
-                new("", "", FoundryClinicalExtractor.CurrentPromptVersion, ValidatorVersion: ValidatorVersion, ValidationMode: auditSummary.ValidationMode),
+                new("", "", FoundryClinicalExtractor.CurrentPromptVersion, ValidatorVersion: ValidatorVersion, ValidationMode: auditSummary.ValidationMode, ClinicalApprovalStatus: "machine_validated_unapproved", DocumentComplexityClass: completenessReport.DocumentComplexityClass),
                 new(source.Length, sections),
                 medications,
                 investigations,

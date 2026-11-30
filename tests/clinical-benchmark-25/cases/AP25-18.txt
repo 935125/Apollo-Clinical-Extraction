@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-18; fictional patient SYNTH-AP25-18; fictional encounter ENC-AP25-18.
+Endocrinology and thyroid disease with inconsistent use
+
+CLINICAL CONTEXT:
+A fictional adult attends endocrine review for fatigue, palpitations and an inconsistent thyroid-replacement history. The person alternates between two old packet strengths, sometimes doubles a missed dose without advice and cannot reconstruct the previous fortnight accurately. There is no chest pain, syncope or acute confusion. Examination is stable without marked tremor or a new neck mass. The clinician does not infer a single reliable current daily amount from the contradictory packet history. A prior antithyroid course belongs to a different phase of illness and is not being resumed today. The signed plan below standardizes future administration, while the actual recent exposure remains uncertain. Historical imaging is available, but a future repeat decision depends on a clinical indication rather than the mere presence of an old report.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Decrease Levothyroxine to 75 mcg PO once daily for 42 days as the new standardized instruction; the prior alternating amounts are not simultaneous current orders.
+Previously took Thyronorm 100 mcg PO on some mornings according to the packet history; actual frequency is uncertain and this brand is documented as levothyroxine.
+Previously took Carbimazole 5 mg PO once daily during an earlier hyperthyroid phase; it was discontinued and is not restarted at this review.
+Continue Propranolol 10 mg PO twice daily for 7 days pending symptom review; the short course is separate from the longer replacement reassessment interval.
+Continue Calcium carbonate 500 mg PO once daily for 30 days, separated from the replacement tablet by 4 hours; the spacing instruction must retain its relationship.
+Continue Ferrous sulfate 200 mg PO once daily for 30 days, also separated from the replacement tablet by 4 hours; no elemental amount is calculated.
+If palpitations persist, consider Bisoprolol PO only after review of the existing beta-blocker; no second beta-blocker dose is authorized by this discussion.
+No Liothyronine is prescribed because combination treatment is not indicated in the present plan; the discussed name must not become an active prescription.
+
+INVESTIGATIONS AND RESULTS:
+TSH performed last week was 0.08 mIU/L; the completed result reflects the uncertain previous exposure rather than the newly standardized dose.
+Free T4 performed last week was 1.9 ng/dL; this distinct analyte must not inherit the numeric value or units of the adjacent thyroid result.
+Order TSH in 6 weeks using serum after a consistent administration period; the repeat occurrence has no result yet and remains future.
+Order Free T4 in 6 weeks using serum; the prospective order must remain separate from the already completed measurement of the same analyte.
+Thyroid Ultrasound performed two years ago showed a small stable nodule; the historical image does not establish a new imaging appointment.
+ECG performed today showed sinus rhythm; this completed finding belongs to the current symptom assessment and is not a medication administration.
+Consider Thyroid Ultrasound if a new neck finding develops; this conditional repeat is neither scheduled unconditionally nor already performed.
+
+HANDOVER AND FOLLOW-UP:
+The patient receives an administration chart that separates the replacement tablet from supplements and meals. A brand is reconciled with its documented generic identity, but the old and new packets must not become two simultaneous prescriptions. The dose change is prospective; it does not rewrite the prior laboratory result as though the new amount had already been taken for weeks. The person is asked to bring all packets and avoid self-adjustment until reviewed. Worsening palpitations, fainting or chest symptoms warrants prompt assessment. The uncertainty about adherence remains part of the record. No exact cumulative exposure, missed-dose replacement scheme or numerical laboratory target is invented by the extraction system.

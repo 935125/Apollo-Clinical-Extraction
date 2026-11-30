@@ -1,0 +1,28 @@
+SYNTHETIC CLINICAL RECOMMENDATION
+Case AP25-17; fictional patient SYNTH-AP25-17; fictional encounter ENC-AP25-17.
+Oncology with multiple treatment lines
+
+CLINICAL CONTEXT:
+A fictional adult with metastatic lung adenocarcinoma attends after interval progression on a previous systemic treatment. Performance status has declined modestly but the person remains independent in basic activities. There is no new focal neurological deficit or severe resting breathlessness. The record includes an earlier platinum combination, a discontinued maintenance agent and a current targeted treatment selected after molecular testing. A future alternative is discussed for contingency planning but is not prescribed during this visit. The patient asks whether the presence of several regimen names means all are intended together. The oncologist explains the treatment-line chronology and distinguishes evidence of prior exposure from the present signed plan. A copied radiology date conflicts with the summary heading, so the original report is requested.
+
+MEDICATION RECONCILIATION AND RECOMMENDATIONS:
+Previously received Carboplatin AUC 5 IV every 21 days for 4 cycles during first-line treatment; no milligram conversion is supplied in this historical summary.
+Previously received Pemetrexed 500 mg/m2 IV every 21 days for 4 cycles with the earlier combination; that exposure is not concurrent current treatment.
+Stop Pembrolizumab 200 mg IV every 21 days after the documented progression review; the discontinued schedule should not remain an active infusion order.
+Continue Osimertinib 80 mg PO once daily for 30 days according to the present molecularly directed plan; this is the active treatment line.
+If progression on the current treatment is confirmed, consider Docetaxel IV after multidisciplinary review; the future option has no authorized dose in this note.
+Continue Folic acid 5 mg PO once daily for 14 days during reconciliation of the recent prior regimen support; it does not establish ongoing cytotoxic treatment.
+Give Loperamide 2 mg PO PRN for diarrhea under the oncology supportive-care plan; no additional duration or maximum amount is supplied here.
+No Erlotinib is prescribed because it was discussed as a historical alternative; the similar targeted-therapy class does not make it a second active medicine.
+
+INVESTIGATIONS AND RESULTS:
+EGFR Mutation Analysis performed on tumor detected an exon 19 deletion; the completed molecular finding supports the treatment discussion but is not a radiology result.
+CT Chest performed at the recent reassessment showed interval progression; the exact report date remains uncertain between the copied header and summary.
+Order MRI Brain next week for staging reassessment; imaging has not yet occurred and there is no new intracranial finding documented.
+Order CBC in 14 days using whole blood while assessing treatment tolerance; the planned count has no measured result in this encounter.
+Order Liver Function Test in 14 days using serum; no future transaminase values should be invented from the historical treatment narrative.
+CEA performed last month was 32 ng/mL; the tumor-marker concentration belongs to that historical occurrence and not to a future imaging appointment.
+Consider Tissue Biopsy if progression remains uncertain after review; the conditional procedure has not been performed and no new resistance result exists.
+
+HANDOVER AND FOLLOW-UP:
+The discussion includes symptom burden, treatment goals and the need for reassessment if tolerance worsens. The current oral therapy is not combined automatically with the older cytotoxic medicines. A possible future switch depends on progression confirmation and multidisciplinary review. The patient is asked to bring the original packets and the full pathology addendum. No body-surface-area quantity is converted to a total dose in this narrative. Fever, marked diarrhea, new dyspnea or severe rash warrants prompt assessment. Historical toxicity belongs to the drug and treatment line described, rather than transferring to every later agent. The remaining uncertainty about report timing should be visible, and a molecular result should not become a medication dose or a radiological response finding.

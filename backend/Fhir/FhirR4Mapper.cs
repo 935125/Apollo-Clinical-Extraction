@@ -445,19 +445,61 @@ public class FhirR4Mapper
             if (med.AssertionStatus.Equals("negated", StringComparison.OrdinalIgnoreCase))
                 continue;
 
+            bool isHistoricalOrInpatient = med.AssertionStatus.Equals("historical", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "AdministeredInpatient", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "HistoricalPrior", StringComparison.OrdinalIgnoreCase);
+
+            string dosageText = med.Instructions ?? $"{med.Dose} {med.Route} {med.Frequency} {med.Duration}".Trim();
+            var rxCoding = med.Normalization.MatchedCode != null && System.Text.RegularExpressions.Regex.IsMatch(med.Normalization.MatchedCode, @"^\d+$") ? new[]
+            {
+                new Dictionary<string, object?>
+                {
+                    ["system"] = "http://www.nlm.nih.gov/research/umls/rxnorm",
+                    ["code"] = med.Normalization.MatchedCode,
+                    ["display"] = med.Normalization.DisplayName ?? med.Name
+                }
+            } : Array.Empty<Dictionary<string, object?>>();
+
+            if (isHistoricalOrInpatient)
+            {
+                string medStmtId = $"medstmt-{Guid.NewGuid():N}";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = $"urn:uuid:{medStmtId}",
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "MedicationStatement",
+                        ["id"] = medStmtId,
+                        ["status"] = "completed",
+                        ["medicationCodeableConcept"] = new Dictionary<string, object?>
+                        {
+                            ["text"] = med.Name,
+                            ["coding"] = rxCoding
+                        },
+                        ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                        ["dosage"] = new[]
+                        {
+                            new Dictionary<string, object?>
+                            {
+                                ["text"] = dosageText,
+                                ["route"] = med.Route != null ? new Dictionary<string, object?> { ["text"] = med.Route } : null
+                            }
+                        }
+                    }
+                });
+                continue;
+            }
+
             string status = med.AssertionStatus.Equals("discontinued", StringComparison.OrdinalIgnoreCase)
                 ? "stopped"
-                : med.AssertionStatus.Equals("historical", StringComparison.OrdinalIgnoreCase)
-                    ? "completed"
-                    : med.AssertionStatus.Equals("held", StringComparison.OrdinalIgnoreCase) ? "on-hold"
-                    : med.AssertionStatus is "conditional" or "uncertain" || med.QualityFlags.Contains("COMPLEX_REGIMEN_REVIEW") ? "draft" : "active";
+                : med.AssertionStatus.Equals("held", StringComparison.OrdinalIgnoreCase) ? "on-hold"
+                : med.AssertionStatus is "conditional" or "uncertain" || med.QualityFlags.Contains("COMPLEX_REGIMEN_REVIEW") ? "draft" : "active";
 
             string intent = med.AssertionStatus.Equals("new_order", StringComparison.OrdinalIgnoreCase)
                 ? "order"
                 : "plan";
 
             string medReqId = $"medreq-{Guid.NewGuid():N}";
-            string dosageText = med.Instructions ?? $"{med.Dose} {med.Route} {med.Frequency} {med.Duration}".Trim();
 
             var medReq = new Dictionary<string, object?>
             {
@@ -468,15 +510,7 @@ public class FhirR4Mapper
                 ["medicationCodeableConcept"] = new Dictionary<string, object?>
                 {
                     ["text"] = med.Name,
-                    ["coding"] = med.Normalization.MatchedCode != null && System.Text.RegularExpressions.Regex.IsMatch(med.Normalization.MatchedCode, @"^\d+$") ? new[]
-                    {
-                        new Dictionary<string, object?>
-                        {
-                            ["system"] = "http://www.nlm.nih.gov/research/umls/rxnorm",
-                            ["code"] = med.Normalization.MatchedCode,
-                            ["display"] = med.Normalization.DisplayName ?? med.Name
-                        }
-                    } : Array.Empty<Dictionary<string, object?>>()
+                    ["coding"] = rxCoding
                 },
                 ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
                 ["dosageInstruction"] = new[]
@@ -507,6 +541,7 @@ public class FhirR4Mapper
 
             string diagId = $"diagreport-{Guid.NewGuid():N}";
             string? loincCode = inv.MatchedCode ?? inv.Normalization.MatchedCode;
+            var (catCode, catDisplay) = ClassifyDiagnosticCategory(inv.Name, inv.Specimen);
 
             var diagReport = new Dictionary<string, object?>
             {
@@ -522,8 +557,8 @@ public class FhirR4Mapper
                             new Dictionary<string, object?>
                             {
                                 ["system"] = "http://terminology.hl7.org/CodeSystem/v2-0074",
-                                ["code"] = "LAB",
-                                ["display"] = "Laboratory"
+                                ["code"] = catCode,
+                                ["display"] = catDisplay
                             }
                         }
                     }
@@ -542,7 +577,8 @@ public class FhirR4Mapper
                     } : Array.Empty<Dictionary<string, object?>>()
                 },
                 ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
-                ["effectiveDateTime"] = extraction.ExtractedAt
+                ["effectiveDateTime"] = extraction.ExtractedAt,
+                ["conclusion"] = inv.ResultValue
             };
 
             entries.Add(new Dictionary<string, object?>
@@ -560,5 +596,323 @@ public class FhirR4Mapper
             ["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:sszzz"),
             ["entry"] = entries
         };
+    }
+
+    public static Dictionary<string, object?> ToClinicalInteroperabilityBundle(
+        ClinicalExtractionResponse extraction,
+        string? patientId = null)
+    {
+        string subjectRef = !string.IsNullOrWhiteSpace(patientId) ? $"Patient/{patientId}" : "urn:uuid:patient-subject";
+        var entries = new List<Dictionary<string, object?>>();
+        var targetReferences = new List<Dictionary<string, object?>>();
+
+        string docRefId = $"docref-{extraction.ExtractionId}";
+        entries.Add(new Dictionary<string, object?>
+        {
+            ["fullUrl"] = $"urn:uuid:{docRefId}",
+            ["resource"] = new Dictionary<string, object?>
+            {
+                ["resourceType"] = "DocumentReference",
+                ["id"] = docRefId,
+                ["status"] = "current",
+                ["docStatus"] = "preliminary",
+                ["type"] = new Dictionary<string, object?> { ["text"] = "Clinical Note Extraction Source" },
+                ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                ["date"] = extraction.ExtractedAt,
+                ["description"] = $"Machine-extracted clinical summary ({extraction.ModelMetadata.ClinicalApprovalStatus ?? "machine_validated_unapproved"})"
+            }
+        });
+        targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{docRefId}" });
+
+        foreach (var med in extraction.Medications)
+        {
+            if (med.AssertionStatus.Equals("negated", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "Negated", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var rxCoding = med.Normalization.MatchedCode != null && System.Text.RegularExpressions.Regex.IsMatch(med.Normalization.MatchedCode, @"^\d+$")
+                ? new[]
+                {
+                    new Dictionary<string, object?>
+                    {
+                        ["system"] = "http://www.nlm.nih.gov/research/umls/rxnorm",
+                        ["code"] = med.Normalization.MatchedCode,
+                        ["display"] = med.Normalization.DisplayName ?? med.Name
+                    }
+                }
+                : Array.Empty<Dictionary<string, object?>>();
+
+            string dosageText = med.Instructions ?? $"{med.Dose} {med.Route} {med.Frequency} {med.Duration}".Trim();
+
+            if (med.AssertionStatus.Equals("allergy", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "AllergyReaction", StringComparison.OrdinalIgnoreCase))
+            {
+                string allergyId = $"allergy-{Guid.NewGuid():N}";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = $"urn:uuid:{allergyId}",
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "AllergyIntolerance",
+                        ["id"] = allergyId,
+                        ["verificationStatus"] = new Dictionary<string, object?>
+                        {
+                            ["coding"] = new[] { new Dictionary<string, object?> { ["system"] = "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification", ["code"] = "unconfirmed" } }
+                        },
+                        ["type"] = "allergy",
+                        ["code"] = new Dictionary<string, object?> { ["text"] = med.Name, ["coding"] = rxCoding },
+                        ["patient"] = new Dictionary<string, object?> { ["reference"] = subjectRef }
+                    }
+                });
+                targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{allergyId}" });
+                continue;
+            }
+
+            bool isInpatientAdmin = string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "AdministeredInpatient", StringComparison.OrdinalIgnoreCase)
+                || (med.AssertionStatus.Equals("historical", StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(med.Provenance?.ClinicalContext?.Section, "HOSPITAL_COURSE", StringComparison.OrdinalIgnoreCase));
+
+            if (isInpatientAdmin)
+            {
+                string adminId = $"medadmin-{Guid.NewGuid():N}";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = $"urn:uuid:{adminId}",
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "MedicationAdministration",
+                        ["id"] = adminId,
+                        ["status"] = "completed",
+                        ["medicationCodeableConcept"] = new Dictionary<string, object?> { ["text"] = med.Name, ["coding"] = rxCoding },
+                        ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                        ["dosage"] = new Dictionary<string, object?>
+                        {
+                            ["text"] = dosageText,
+                            ["route"] = med.Route != null ? new Dictionary<string, object?> { ["text"] = med.Route } : null
+                        }
+                    }
+                });
+                targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{adminId}" });
+                continue;
+            }
+
+            bool isStatement = med.AssertionStatus.Equals("historical", StringComparison.OrdinalIgnoreCase)
+                || med.AssertionStatus.Equals("current_medication", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "HistoricalPrior", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(med.Provenance?.ClinicalContext?.GranularAssertionClass, "ContinuedCurrent", StringComparison.OrdinalIgnoreCase);
+
+            if (isStatement)
+            {
+                string stmtId = $"medstmt-{Guid.NewGuid():N}";
+                string stmtStatus = med.AssertionStatus.Equals("historical", StringComparison.OrdinalIgnoreCase) ? "completed" : "active";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = $"urn:uuid:{stmtId}",
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "MedicationStatement",
+                        ["id"] = stmtId,
+                        ["status"] = stmtStatus,
+                        ["medicationCodeableConcept"] = new Dictionary<string, object?> { ["text"] = med.Name, ["coding"] = rxCoding },
+                        ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                        ["derivedFrom"] = new[] { new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{docRefId}" } },
+                        ["dosage"] = new[]
+                        {
+                            new Dictionary<string, object?>
+                            {
+                                ["text"] = dosageText,
+                                ["route"] = med.Route != null ? new Dictionary<string, object?> { ["text"] = med.Route } : null
+                            }
+                        }
+                    }
+                });
+                targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{stmtId}" });
+                continue;
+            }
+
+            string reqId = $"medreq-{Guid.NewGuid():N}";
+            string reqStatus = med.AssertionStatus.Equals("discontinued", StringComparison.OrdinalIgnoreCase)
+                ? "stopped"
+                : med.AssertionStatus.Equals("held", StringComparison.OrdinalIgnoreCase)
+                    ? "on-hold"
+                    : "draft"; // Unapproved machine-extracted proposal — never auto-promoted to active executable order.
+
+            entries.Add(new Dictionary<string, object?>
+            {
+                ["fullUrl"] = $"urn:uuid:{reqId}",
+                ["resource"] = new Dictionary<string, object?>
+                {
+                    ["resourceType"] = "MedicationRequest",
+                    ["id"] = reqId,
+                    ["status"] = reqStatus,
+                    ["intent"] = "proposal",
+                    ["medicationCodeableConcept"] = new Dictionary<string, object?> { ["text"] = med.Name, ["coding"] = rxCoding },
+                    ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                    ["supportingInformation"] = new[] { new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{docRefId}" } },
+                    ["dosageInstruction"] = new[]
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["text"] = dosageText,
+                            ["route"] = med.Route != null ? new Dictionary<string, object?> { ["text"] = med.Route } : null,
+                            ["timing"] = med.Frequency != null ? new Dictionary<string, object?>
+                            {
+                                ["code"] = new Dictionary<string, object?> { ["text"] = med.Frequency }
+                            } : null
+                        }
+                    }
+                }
+            });
+            targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{reqId}" });
+        }
+
+        foreach (var inv in extraction.Investigations)
+        {
+            if (inv.AssertionStatus.Equals("negated", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(inv.Provenance?.ClinicalContext?.GranularAssertionClass, "Negated", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string? loincCode = inv.MatchedCode ?? inv.Normalization.MatchedCode;
+            var loincCoding = loincCode != null
+                ? new[]
+                {
+                    new Dictionary<string, object?>
+                    {
+                        ["system"] = "http://loinc.org",
+                        ["code"] = loincCode,
+                        ["display"] = inv.DisplayName ?? inv.Normalization.DisplayName ?? inv.Name
+                    }
+                }
+                : Array.Empty<Dictionary<string, object?>>();
+
+            bool isOrderedOrPlanned = inv.AssertionStatus is "new_order" or "planned" or "conditional"
+                || inv.Provenance?.ClinicalContext?.GranularAssertionClass is "Ordered" or "Planned" or "Conditional";
+
+            if (isOrderedOrPlanned && string.IsNullOrWhiteSpace(inv.ResultValue))
+            {
+                string svcId = $"svcreq-{Guid.NewGuid():N}";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = $"urn:uuid:{svcId}",
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "ServiceRequest",
+                        ["id"] = svcId,
+                        ["status"] = "draft",
+                        ["intent"] = "proposal",
+                        ["code"] = new Dictionary<string, object?> { ["text"] = inv.Name, ["coding"] = loincCoding },
+                        ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                        ["occurrenceString"] = inv.Timing,
+                        ["supportingInfo"] = new[] { new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{docRefId}" } }
+                    }
+                });
+                targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{svcId}" });
+                continue;
+            }
+
+            string? obsRef = null;
+            if (!string.IsNullOrWhiteSpace(inv.ResultValue))
+            {
+                string obsId = $"obs-{Guid.NewGuid():N}";
+                obsRef = $"urn:uuid:{obsId}";
+                entries.Add(new Dictionary<string, object?>
+                {
+                    ["fullUrl"] = obsRef,
+                    ["resource"] = new Dictionary<string, object?>
+                    {
+                        ["resourceType"] = "Observation",
+                        ["id"] = obsId,
+                        ["status"] = "preliminary",
+                        ["code"] = new Dictionary<string, object?> { ["text"] = inv.Name, ["coding"] = loincCoding },
+                        ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                        ["valueString"] = inv.ResultValue,
+                        ["derivedFrom"] = new[] { new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{docRefId}" } }
+                    }
+                });
+                targetReferences.Add(new Dictionary<string, object?> { ["reference"] = obsRef });
+            }
+
+            string diagId = $"diagreport-{Guid.NewGuid():N}";
+            var (catCode, catDisplay) = ClassifyDiagnosticCategory(inv.Name, inv.Specimen);
+            entries.Add(new Dictionary<string, object?>
+            {
+                ["fullUrl"] = $"urn:uuid:{diagId}",
+                ["resource"] = new Dictionary<string, object?>
+                {
+                    ["resourceType"] = "DiagnosticReport",
+                    ["id"] = diagId,
+                    ["status"] = "preliminary",
+                    ["category"] = new[]
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["coding"] = new[]
+                            {
+                                new Dictionary<string, object?>
+                                {
+                                    ["system"] = "http://terminology.hl7.org/CodeSystem/v2-0074",
+                                    ["code"] = catCode,
+                                    ["display"] = catDisplay
+                                }
+                            }
+                        }
+                    },
+                    ["code"] = new Dictionary<string, object?> { ["text"] = inv.Name, ["coding"] = loincCoding },
+                    ["subject"] = new Dictionary<string, object?> { ["reference"] = subjectRef },
+                    ["result"] = obsRef != null ? new[] { new Dictionary<string, object?> { ["reference"] = obsRef } } : Array.Empty<Dictionary<string, object?>>(),
+                    ["conclusion"] = inv.ResultValue
+                }
+            });
+            targetReferences.Add(new Dictionary<string, object?> { ["reference"] = $"urn:uuid:{diagId}" });
+        }
+
+        string provId = $"prov-{extraction.ExtractionId}";
+        entries.Add(new Dictionary<string, object?>
+        {
+            ["fullUrl"] = $"urn:uuid:{provId}",
+            ["resource"] = new Dictionary<string, object?>
+            {
+                ["resourceType"] = "Provenance",
+                ["id"] = provId,
+                ["target"] = targetReferences,
+                ["recorded"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:sszzz"),
+                ["policy"] = new[] { "urn:apollo:clinical-extraction:machine-validated-unapproved" },
+                ["agent"] = new[]
+                {
+                    new Dictionary<string, object?>
+                    {
+                        ["who"] = new Dictionary<string, object?>
+                        {
+                            ["display"] = $"{extraction.ModelMetadata.FinalExecutedProvider ?? extraction.ModelMetadata.Provider ?? "LocalOnnx"}:{extraction.ModelMetadata.Model ?? extraction.ModelMetadata.ModelDeployment} ({extraction.ModelMetadata.ValidatorVersion ?? "validator"})"
+                        }
+                    }
+                }
+            }
+        });
+
+        return new Dictionary<string, object?>
+        {
+            ["resourceType"] = "Bundle",
+            ["type"] = "collection",
+            ["id"] = $"bundle-semantic-{extraction.ExtractionId}",
+            ["timestamp"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:sszzz"),
+            ["entry"] = entries
+        };
+    }
+
+    private static (string Code, string Display) ClassifyDiagnosticCategory(string name, string? specimen)
+    {
+        string combined = $"{name} {specimen}".ToLowerInvariant();
+        if (System.Text.RegularExpressions.Regex.IsMatch(combined, @"\b(ct|mri|x-ray|xray|cxr|ultrasound|usg|echocardiogram|echo|pet|mammogram|radiograph|imaging)\b"))
+            return ("RAD", "Radiology");
+        if (System.Text.RegularExpressions.Regex.IsMatch(combined, @"\b(culture|sensitivity|gram\s+stain|microbiolog)\b"))
+            return ("MB", "Microbiology");
+        if (System.Text.RegularExpressions.Regex.IsMatch(combined, @"\b(karyotype|cytogenetic|fish|flt3|npm1|kras|nras|braf|mutation|molecular|sequencing)\b"))
+            return ("CG", "Cytogenetics");
+        return ("LAB", "Laboratory");
     }
 }

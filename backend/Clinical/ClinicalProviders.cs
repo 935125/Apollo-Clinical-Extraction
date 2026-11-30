@@ -27,6 +27,12 @@ public sealed class ExtractionOptions
     public string ValidationMode { get; set; } = "FactLevelResilient";
     public int MaxFoundryCallsPerJob { get; set; } = 1;
     public int LedgerLeaseSeconds { get; set; } = 180;
+    /// <summary>Operational kill switch: pauses all new extraction processing (returns 503) while retaining signed EMR notes in outbox.</summary>
+    public bool PauseAllExtractions { get; set; } = false;
+    /// <summary>Operational kill switch: disables outbound Microsoft Foundry cloud calls immediately without restarting unrelated hospital services.</summary>
+    public bool DisableCloudInference { get; set; } = false;
+    /// <summary>Operational safety gate: when true, blocks LocalOnnx fallback on high-risk oncology chemotherapy regimens rather than returning partial fallback output.</summary>
+    public bool BlockHighRiskLocalFallback { get; set; } = false;
 }
 
 public sealed class FoundryOptions

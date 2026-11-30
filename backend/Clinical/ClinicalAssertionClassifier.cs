@@ -26,7 +26,7 @@ public static class ClinicalAssertionClassifier
         string preceding = mention < 0 ? scope : scope[..mention];
         string following = mention < 0 ? "" : scope[(mention + entity.Text.Length)..];
 
-        bool negated = LocalClinicalScope.Has(preceding, @"\b(?:no|not|never|denies|denied|avoid|without)\s+(?:(?:taking|receiving|prescribed|started|start|repeat|order|known|documented|drug|allergy|allergies|allergic|plan|plans|to|a|an|the|on|use|of|currently|any)\s+){0,6}[ :\-]*$") ||
+        bool negated = LocalClinicalScope.Has(preceding, @"\b(?:no|not|never|denies|denied|avoid|without)\s+(?:(?:further|additional|other|more|taking|receiving|prescribed|started|start|repeat|order|known|documented|drug|allergy|allergies|allergic|plan|plans|to|a|an|the|on|use|of|currently|any)\s+){0,6}[ :\-]*$") ||
             LocalClinicalScope.Has(following, @"^\s*(?:(?:was|is|has|were|are|therapy|treatment|course)\s+){0,2}(?:not\s+(?:started|prescribed|taking|required|indicated|ordered|planned|performed)|(?:allergy|use)\s+(?:is\s+)?(?:denied|ruled out))\b") ||
             LocalClinicalScope.Has(following, @"\b(?:not|never)\s+(?:(?:to\s+be|be|being)\s+)?(?:prescribed|started|taking|administered|receiving|given|required|ordered|indicated|planned|performed)\b") || H(@"\bno longer taking\b");
         if (negated) return A("negated", "negated", "unspecified");
@@ -48,15 +48,21 @@ public static class ClinicalAssertionClassifier
         {
             if (H(@"\b(?:completed|finished|finishing)\b[^.;\n]*\b(?:course|treatment|therapy|adjuvant|cycles?|in\s+[A-Za-z]+\s+\d{4})\b|\b(?:course|treatment|therapy|adjuvant)\b[^.;\n]*\b(?:completed|finished|finishing)\b|\bsuccessfully treated\b"))
                 return A("completed_course", "historical", "past");
+            if (MedicationRelationshipEngine.IsPreProcedureHoldRestarting(scope))
+                return A("current_restarting_post_hold", "current_medication", "current", "continue");
             if (old) return A("historical", "historical", "past");
             if (H(@"\b(?:withheld|withhold|hold|held)\b")) return A("held", "held", "current", "hold");
             if (section == "DISCONTINUED_MEDICATIONS" || LocalClinicalScope.Has(Regex.Replace(scope, @"\bthen\s+(?:stop|cease|discontinue)\b", "", RegexOptions.IgnoreCase), @"\b(?:discontinu\w*|stop(?:ped)?|ceased)\b"))
                 return A("discontinued", "discontinued", "past", "stop");
             if (H(@"\b(?:planned|planning|will start)\b") || section == "FOLLOW_UP_PLAN") return A("planned", "conditional", "future");
+            if (H(@"\b(?:current\s+(?:home\s+)?med(?:ication)?s?|home\s+med(?:ication)?s?)\b"))
+                return A("current", "current_medication", "current", "none");
             if (H(@"\b(?:continu(?:e|es|ed|ing))\b")) return A("continued", "current_medication", "current", "continue");
+            if (section == "HOSPITAL_COURSE" && !H(@"\b(?:discharge\s+on|continue\s+at\s+home)\b"))
+                return A("administered_inpatient", "historical", "past");
             if (H(@"\b(?:start(?:ed)?|initiat\w*|prescrib\w*|add(?:ed)?|give|administer|increase|decrease)\b"))
                 return A("new", "new_order", "current", H(@"\bincrease\b") ? "increase" : H(@"\bdecrease\b") ? "decrease" : "start");
-            if (section == "HOSPITAL_COURSE" || H(@"\b(?:received|administered|was given|managed with)\b")) return A("historical", "historical", "past");
+            if (H(@"\b(?:received|administered|was given|managed with)\b")) return A("historical", "historical", "past");
             if (entity.CatalogMatch == "unresolved" && !H(@"\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|mL|IU|units?)\b") && !H(@"\b(?:takes|taking|on)\b"))
                 return A("uncertain", "uncertain", "unspecified");
             if (section is "MEDICATIONS" or "CHEMOTHERAPY" or "CURRENT_TREATMENT" || H(@"\b(?:takes|taking|on)\b") ||

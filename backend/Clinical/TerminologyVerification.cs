@@ -17,7 +17,16 @@ public static class TerminologyVerification
     public static string LoincSource => Snapshot.RootElement.GetProperty("loincSource").GetString()!;
     public static string LoincVersion => "2.83";
     private static string Ingredient(string value) => string.Join("/", value.ToLowerInvariant().Split('/')
-        .Select(v => Regex.Replace(v.Trim(), @"\s+", " ").Replace("paracetamol", "acetaminophen").Replace("salbutamol", "albuterol"))
+        .Select(v => Regex.Replace(v.Trim(), @"\s+", " ") switch
+        {
+            "paracetamol" => "acetaminophen",
+            "salbutamol" => "albuterol",
+            "5-fu" or "5-fluorouracil" or "5 fluorouracil" => "fluorouracil",
+            "folinic acid" => "leucovorin",
+            "frusemide" => "furosemide",
+            "noradrenaline" => "norepinephrine",
+            var other => other
+        })
         .Order(StringComparer.Ordinal));
     public static bool CodeExists(string category, string? code)
     {
@@ -123,11 +132,14 @@ public static class TerminologyVerification
             term.GetProperty("active").GetBoolean() && term.GetProperty("termType").GetString() is "IN" or "MIN" &&
             Ingredient(mention) == Ingredient(term.GetProperty("name").GetString()!);
     }
-    public static bool InvestigationSupported(string mention, string code)
+    public static bool InvestigationSupported(string mention, string code, string? explicitSpecimen = null)
     {
         if (!Snapshot.RootElement.GetProperty("investigations").TryGetProperty(code, out var term) || !term.GetProperty("exists").GetBoolean()) return false;
+        string clean = mention.Trim().ToLowerInvariant();
+        string spec = (explicitSpecimen ?? "").Trim().ToLowerInvariant();
+        bool serumOrPlasma = spec is "serum" or "plasma" or "serum/plasma";
         // Only these reviewed concept/mention pairs carry no extra method, view, posture, lead-count, analyte, or system assumption.
-        return (code, mention.Trim().ToLowerInvariant()) switch
+        return (code, clean) switch
         {
             ("24558-9", "ultrasound abdomen" or "usg abdomen") => true,
             ("11524-6", "ecg" or "ekg" or "electrocardiogram") => true,
@@ -135,16 +147,26 @@ public static class TerminologyVerification
             ("600-7", "blood culture" or "blood culture & sensitivity") => true,
             ("24356-8", "complete urine examination" or "cue" or "urinalysis") => true,
             ("2160-0", "serum creatinine" or "plasma creatinine") => true,
+            ("2160-0", "creatinine") when serumOrPlasma => true,
             ("2823-3", "serum potassium" or "plasma potassium" or "serum k+") => true,
+            ("2823-3", "potassium" or "k+") when serumOrPlasma => true,
             ("2951-2", "serum sodium" or "plasma sodium" or "serum na+") => true,
+            ("2951-2", "sodium" or "na+") when serumOrPlasma => true,
             ("24648-8", "chest x-ray pa upright" or "chest x-ray (pa upright)") => true,
             ("4548-4", "hba1c" or "hemoglobin a1c" or "glycated hemoglobin") => true,
             ("24326-1", "serum electrolytes" or "electrolytes") => true,
             ("3084-1", "serum uric acid") => true,
             ("2857-1", "serum psa") => true,
             ("3016-3", "serum tsh") => true,
+            ("3016-3", "tsh" or "thyroid stimulating hormone") when serumOrPlasma => true,
             ("3024-7", "serum free t4") => true,
             ("58410-2", "cbc panel - blood by automated count" or "complete blood count automated" or "automated cbc" or "cbc automated") => true,
+            ("718-7", "hemoglobin" or "haemoglobin" or "blood hemoglobin") => true,
+            ("26464-8", "wbc" or "white blood cell count" or "leukocyte count") => true,
+            ("26515-7", "platelets" or "platelet count") => true,
+            ("1558-6", "fasting plasma glucose" or "fasting serum glucose" or "fasting blood sugar" or "fbs") => true,
+            ("2039-6", "serum cea" or "plasma cea") => true,
+            ("2039-6", "cea" or "carcinoembryonic antigen") when serumOrPlasma => true,
             _ => false
         };
     }
