@@ -1,0 +1,1005 @@
+{
+  "caseId": "AP25-23",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-23; fictional patient SYNTH-AP25-23; fictional encounter ENC-AP25-23.\nAbbreviation-heavy Indian hospital recommendations\n\nCLINICAL CONTEXT:\nAn entirely fictional OP review concerns an adult with longstanding metabolic disease, stable coronary disease and treated thyroid dysfunction. The referral uses mixed English abbreviations and brand names, and the person brings strips with generic ingredients printed in small type. BP and meal timing were recorded inconsistently, but there is no current chest pain, focal weakness or symptomatic low glucose. The clinician documents generic equivalents where known rather than guessing an ingredient from a brand alone. OD means once daily in this context and is not a right-eye route. BD and HS remain frequency expressions rather than drug names. A copied inpatient heading is retained for historical exposure only; it does not convert today's oral recommendations into intravenous treatment. The final page is signed after packet reconciliation.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nRx Continue Glycomet (Metformin) 500 mg, 1 tab PO BD x 30 days with meals; the documented generic equivalent is explicit rather than guessed from the brand.\nRx Continue Ecosprin (Aspirin) 75 mg, 1 tab PO OD x 30 days after food; OD here is a daily frequency and not an ophthalmic route.\nRx Continue Telma (Telmisartan) 40 mg, 1 tab PO OD x 30 days; retain the generic association without importing another strip strength.\nRx Continue Thyronorm (Levothyroxine) 50 mcg, 1 tab PO OD x 30 days before breakfast; micrograms must not become milligrams during shorthand expansion.\nRx Continue Atorva (Atorvastatin) 20 mg, 1 tab PO HS x 30 days; the bedtime frequency belongs to this packet and is not a new drug.\nRx Give Dolo (Paracetamol) 650 mg, 1 tab PO SOS for pain x 3 days; SOS is as-needed use and does not establish a scheduled dose.\nRx Hold Jardiance (Empagliflozin) 10 mg PO OD pending review after poor intake; the old home list does not cancel the current hold.\nPast IP: Previously received Ceftriaxone 1 g IV OD x 3 days during an old admission; this abbreviated historical entry is not an OP prescription.\n\nINVESTIGATIONS AND RESULTS:\nOld rpt: HbA1c performed last month was 7.9%; the historical percentage is not the tablet dose in the adjacent OP recommendation.\nAdv Order FBS tomorrow using fasting blood; the abbreviation is explicitly documented as Fasting Blood Sugar and no result is available yet.\nAdv Order PPBS tomorrow using post-meal blood; the abbreviation is explicitly documented as Postprandial Blood Sugar and is a future investigation.\nAdv Order RFT next week using serum; the abbreviation means Renal Function Test and individual panel components have no separate documented results.\nAdv Order TSH in 6 weeks using serum; the planned thyroid measurement should not inherit the historical metabolic percentage.\nOld rpt: ECG performed last visit showed sinus rhythm; this completed tracing is separate from the future laboratory collection plan.\nNo CXR is ordered today while asymptomatic; CXR means Chest X-ray and the negated shorthand should not become a completed image.\n\nHANDOVER AND FOLLOW-UP:\nCounseling uses the same timing language as the reconciled chart so the patient can identify morning, evening and bedtime instructions. The family is asked to bring any combination tablets before substituting them because a similar brand suffix can contain a different ingredient. A PRN instruction remains conditional on symptoms, while a held medicine should not be resumed simply because it appears on an old strip. The follow-up paper lists future tests alongside old results; those statuses must remain separate. New chest discomfort, fainting or poor intake requires earlier review. No tablet count or ingredient is inferred for an unidentified combination brand, and the note does not claim that shorthand resolves all ambiguity.\n",
+  "sourceSha256": "6b450efa3ad92179ce52b990087b6b2d3dd22d0879781de73c2b095d9efe888e",
+  "wordCount": 610,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-23-M1",
+      "name": "Metformin",
+      "aliases": [
+        "Metformin",
+        "Glycomet"
+      ],
+      "mention": "Glycomet",
+      "mentionEvidence": {
+        "quote": "Glycomet",
+        "start": 1096,
+        "end": 1104,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Continue Glycomet (Metformin) 500 mg, 1 tab PO BD x 30 days with meals; the documented generic equivalent is explicit rather than guessed from the brand.",
+        "start": 1084,
+        "end": 1240,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "500 mg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1125,
+            "end": 1130,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1117,
+            "end": 1123,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1131,
+            "end": 1133,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1139,
+            "end": 1146,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M2",
+      "name": "Aspirin",
+      "aliases": [
+        "Aspirin",
+        "Ecosprin"
+      ],
+      "mention": "Ecosprin",
+      "mentionEvidence": {
+        "quote": "Ecosprin",
+        "start": 1253,
+        "end": 1261,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Continue Ecosprin (Aspirin) 75 mg, 1 tab PO OD x 30 days after food; OD here is a daily frequency and not an ophthalmic route.",
+        "start": 1241,
+        "end": 1370,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "75 mg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1279,
+            "end": 1284,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "75 mg",
+          "evidence": {
+            "quote": "75 mg",
+            "start": 1272,
+            "end": 1277,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1285,
+            "end": 1287,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1293,
+            "end": 1300,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M3",
+      "name": "Telmisartan",
+      "aliases": [
+        "Telmisartan",
+        "Telma"
+      ],
+      "mention": "Telma",
+      "mentionEvidence": {
+        "quote": "Telma",
+        "start": 1383,
+        "end": 1388,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Continue Telma (Telmisartan) 40 mg, 1 tab PO OD x 30 days; retain the generic association without importing another strip strength.",
+        "start": 1371,
+        "end": 1505,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "40 mg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1410,
+            "end": 1415,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "40 mg",
+          "evidence": {
+            "quote": "40 mg",
+            "start": 1403,
+            "end": 1408,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1416,
+            "end": 1418,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1424,
+            "end": 1431,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M4",
+      "name": "Levothyroxine",
+      "aliases": [
+        "Levothyroxine",
+        "Thyronorm"
+      ],
+      "mention": "Thyronorm",
+      "mentionEvidence": {
+        "quote": "Thyronorm",
+        "start": 1518,
+        "end": 1527,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Continue Thyronorm (Levothyroxine) 50 mcg, 1 tab PO OD x 30 days before breakfast; micrograms must not become milligrams during shorthand expansion.",
+        "start": 1506,
+        "end": 1657,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "50 mcg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1552,
+            "end": 1557,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "50 mcg",
+          "evidence": {
+            "quote": "50 mcg",
+            "start": 1544,
+            "end": 1550,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1558,
+            "end": 1560,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1566,
+            "end": 1573,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M5",
+      "name": "Atorvastatin",
+      "aliases": [
+        "Atorvastatin",
+        "Atorva"
+      ],
+      "mention": "Atorva",
+      "mentionEvidence": {
+        "quote": "Atorva",
+        "start": 1670,
+        "end": 1676,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Continue Atorva (Atorvastatin) 20 mg, 1 tab PO HS x 30 days; the bedtime frequency belongs to this packet and is not a new drug.",
+        "start": 1658,
+        "end": 1789,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "20 mg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1699,
+            "end": 1704,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "20 mg",
+          "evidence": {
+            "quote": "20 mg",
+            "start": 1692,
+            "end": 1697,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1705,
+            "end": 1707,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1713,
+            "end": 1720,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M6",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Dolo",
+      "mentionEvidence": {
+        "quote": "Dolo",
+        "start": 1798,
+        "end": 1802,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Give Dolo (Paracetamol) 650 mg, 1 tab PO SOS for pain x 3 days; SOS is as-needed use and does not establish a scheduled dose.",
+        "start": 1790,
+        "end": 1918,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "1 tab",
+        "strength": "650 mg",
+        "doseUnit": "tablet",
+        "route": "PO",
+        "frequency": "PRN",
+        "duration": "3 days",
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 tab",
+          "evidence": {
+            "quote": "1 tab",
+            "start": 1825,
+            "end": 1830,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "strength",
+          "value": "650 mg",
+          "evidence": {
+            "quote": "650 mg",
+            "start": 1817,
+            "end": 1823,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1831,
+            "end": 1833,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 1849,
+            "end": 1855,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M7",
+      "name": "Empagliflozin",
+      "aliases": [
+        "Empagliflozin",
+        "Jardiance"
+      ],
+      "mention": "Jardiance",
+      "mentionEvidence": {
+        "quote": "Jardiance",
+        "start": 1927,
+        "end": 1936,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Rx Hold Jardiance (Empagliflozin) 10 mg PO OD pending review after poor intake; the old home list does not cancel the current hold.",
+        "start": 1919,
+        "end": 2050,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "10 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "10 mg",
+          "evidence": {
+            "quote": "10 mg",
+            "start": 1953,
+            "end": 1958,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1956,
+            "end": 1958,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1959,
+            "end": 1961,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-23-M8",
+      "name": "Ceftriaxone",
+      "aliases": [
+        "Ceftriaxone"
+      ],
+      "mention": "Ceftriaxone",
+      "mentionEvidence": {
+        "quote": "Ceftriaxone",
+        "start": 2080,
+        "end": 2091,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Past IP: Previously received Ceftriaxone 1 g IV OD x 3 days during an old admission; this abbreviated historical entry is not an OP prescription.",
+        "start": 2051,
+        "end": 2196,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "1 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "once daily",
+        "duration": "3 days",
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 g",
+          "evidence": {
+            "quote": "1 g",
+            "start": 2092,
+            "end": 2095,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 2094,
+            "end": 2095,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2096,
+            "end": 2098,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 2104,
+            "end": 2110,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-23-I1",
+      "name": "HbA1c",
+      "aliases": [
+        "HbA1c"
+      ],
+      "mention": "HbA1c",
+      "mentionEvidence": {
+        "quote": "HbA1c",
+        "start": 2235,
+        "end": 2240,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Old rpt: HbA1c performed last month was 7.9%; the historical percentage is not the tablet dose in the adjacent OP recommendation.",
+        "start": 2226,
+        "end": 2355,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "7.9%"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 2251,
+            "end": 2261,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "7.9%",
+          "evidence": {
+            "quote": "7.9%",
+            "start": 2266,
+            "end": 2270,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-23-I2",
+      "name": "Fasting Blood Sugar",
+      "aliases": [
+        "Fasting Blood Sugar",
+        "FBS"
+      ],
+      "mention": "FBS",
+      "mentionEvidence": {
+        "quote": "FBS",
+        "start": 2366,
+        "end": 2369,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Adv Order FBS tomorrow using fasting blood; the abbreviation is explicitly documented as Fasting Blood Sugar and no result is available yet.",
+        "start": 2356,
+        "end": 2496,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "fasting blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2370,
+            "end": 2378,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "fasting blood",
+          "evidence": {
+            "quote": "fasting blood",
+            "start": 2385,
+            "end": 2398,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-23-I3",
+      "name": "Postprandial Blood Sugar",
+      "aliases": [
+        "Postprandial Blood Sugar",
+        "PPBS"
+      ],
+      "mention": "PPBS",
+      "mentionEvidence": {
+        "quote": "PPBS",
+        "start": 2507,
+        "end": 2511,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Adv Order PPBS tomorrow using post-meal blood; the abbreviation is explicitly documented as Postprandial Blood Sugar and is a future investigation.",
+        "start": 2497,
+        "end": 2644,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "post-meal blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2512,
+            "end": 2520,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "post-meal blood",
+          "evidence": {
+            "quote": "post-meal blood",
+            "start": 2527,
+            "end": 2542,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-23-I4",
+      "name": "Renal Function Test",
+      "aliases": [
+        "Renal Function Test",
+        "RFT"
+      ],
+      "mention": "RFT",
+      "mentionEvidence": {
+        "quote": "RFT",
+        "start": 2655,
+        "end": 2658,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Adv Order RFT next week using serum; the abbreviation means Renal Function Test and individual panel components have no separate documented results.",
+        "start": 2645,
+        "end": 2793,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2659,
+            "end": 2668,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2675,
+            "end": 2680,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-23-I5",
+      "name": "TSH",
+      "aliases": [
+        "TSH"
+      ],
+      "mention": "TSH",
+      "mentionEvidence": {
+        "quote": "TSH",
+        "start": 2804,
+        "end": 2807,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Adv Order TSH in 6 weeks using serum; the planned thyroid measurement should not inherit the historical metabolic percentage.",
+        "start": 2794,
+        "end": 2919,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 6 weeks",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 6 weeks",
+          "evidence": {
+            "quote": "in 6 weeks",
+            "start": 2808,
+            "end": 2818,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2825,
+            "end": 2830,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-23-I6",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 2929,
+        "end": 2932,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Old rpt: ECG performed last visit showed sinus rhythm; this completed tracing is separate from the future laboratory collection plan.",
+        "start": 2920,
+        "end": 3053,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "sinus rhythm"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "sinus rhythm",
+          "evidence": {
+            "quote": "sinus rhythm",
+            "start": 2961,
+            "end": 2973,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-23-I7",
+      "name": "Chest X-ray",
+      "aliases": [
+        "Chest X-ray",
+        "CXR"
+      ],
+      "mention": "CXR",
+      "mentionEvidence": {
+        "quote": "CXR",
+        "start": 3057,
+        "end": 3060,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No CXR is ordered today while asymptomatic; CXR means Chest X-ray and the negated shorthand should not become a completed image.",
+        "start": 3054,
+        "end": 3182,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": "today",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 3072,
+            "end": 3077,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}

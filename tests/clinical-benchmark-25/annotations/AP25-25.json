@@ -1,0 +1,1388 @@
+{
+  "caseId": "AP25-25",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-25; fictional patient SYNTH-AP25-25; fictional encounter ENC-AP25-25.\nMaximum-difficulty mixed oncology and infection case\n\nCLINICAL CONTEXT:\nA fictional adult with metastatic colorectal cancer, chronic kidney impairment, diabetes and a remote thrombotic event is reviewed after a febrile admission between chemotherapy cycles. The source merges an oncology worksheet, an infection-service note and a patient-reported home list. Body weight is 62 kg and recorded body surface area is 1.68 m2, but neither value authorizes an undocumented absolute dose calculation. The previous cycle included a prolonged pump component. The next cycle is deferred pending recovery, while an antibiotic has already been narrowed after cultures. A copied header gives a discharge date before the documented last fever; this discrepancy remains unresolved. The patient has mild distal tingling and reduced appetite without active bleeding or shock. An allergy history is explicit and must not become a new antimicrobial order.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nPenicillin is listed as an allergy after a prior immediate reaction; this is not active treatment and no re-exposure is ordered in the mixed recommendation.\nHold Oxaliplatin 85 mg/m2 IV over 2 hours on Day 1 every 14 days until infection recovery; do not calculate an absolute dose from recorded BSA.\nHold Leucovorin 400 mg/m2 IV over 2 hours on Day 1 every 14 days pending cycle clearance; its amount must not transfer to the adjacent cytotoxic agent.\nHold 5-FU 400 mg/m2 IV bolus on Day 1 followed by 5-FU 2400 mg/m2 continuous IV infusion over 46 hours every 14 days until oncology clearance.\nHold Bevacizumab 5 mg/kg IV every 14 days pending wound and bleeding-risk review; the weight-based instruction is not the antimetabolite infusion amount.\nPreviously received Cefotaxime 2 g IV every 8 hours for initial empiric treatment; that earlier agent was stopped after the final susceptibility review.\nStart Ceftriaxone 2 g IV once daily for 7 days as the narrowed active treatment; its similar name does not make the historical cephalosporin current.\nHold Metformin 500 mg PO twice daily during poor intake and renal instability; the patient-reported home packet does not establish present administration.\nIf fever recurs after urgent assessment, consider Cefepime IV under infection-service review; no new dose or duration is authorized by this contingency.\nPreviously took Capecitabine 1000 mg/m2 PO twice daily during an earlier treatment line; the historical course is not the current pump-based regimen.\nIf progression is confirmed after recovery, consider Irinotecan IV as a future alternative; no patient-specific dose or immediate switch is documented.\nContinue Apixaban 2.5 mg PO twice daily for 14 days after the documented specialist review; this clearly stated instruction remains separate from held oncologic treatment.\n\nINVESTIGATIONS AND RESULTS:\nSerum Creatinine performed on admission was 2.0 mg/dL; this historical value retains its own occurrence rather than overwriting the later recovery sample.\nSerum Creatinine performed this morning was 1.4 mg/dL; the improved value belongs to this repeated renal test and not to a tumor marker.\nOrder Serum Creatinine tomorrow using serum before reassessing interrupted medicines; no future result or calculated clearance is documented.\nCBC performed this morning showed neutropenia; the qualitative finding is not an invented absolute count and does not itself authorize a new chemotherapy cycle.\nOrder CBC in 3 days using whole blood before cycle review; the planned count must not inherit the qualitative finding from the completed sample.\nBlood Culture performed before antibiotics grew susceptible Escherichia coli; this result belongs to the blood specimen and the initial collection time.\nCEA performed last month was 26 ng/mL; the marker value must not be associated with renal testing or a chemotherapy dose.\nKRAS Mutation Analysis performed on archived tumor detected a pathogenic variant; the completed molecular finding is distinct from a future response scan.\nOrder CT Chest Abdomen Pelvis after infection recovery for disease reassessment; no future response finding or definite appointment date is documented.\nConsider Bone Marrow Aspiration if cytopenias persist after recovery; the conditional invasive investigation is not completed and has no documented result.\n\nHANDOVER AND FOLLOW-UP:\nThe oncologist asks the team to preserve current, held, discontinued and hypothetical therapies separately. Similar drug names occur in the antimicrobial timeline, and the pump component appears far from the initial regimen heading. The nurse will verify the infusion worksheet before any treatment resumes. The family is taught to seek urgent review for fever, bleeding, pump malfunction, worsening breathlessness or inability to drink. Qualitative molecular findings and repeated laboratory values have distinct evidence. An old home packet does not cancel a current interruption. A future oncology alternative is a discussion rather than an administered regimen. The document intentionally leaves the conflicting date, missing restart date and unsupported absolute dose unresolved, while retaining the source-supported relative doses and component schedules.\n",
+  "sourceSha256": "bda281ffea074fafd59c5b937f0f4de5d2d2e8fe54d2843c4028538e102f62a8",
+  "wordCount": 779,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-25-M1",
+      "name": "Penicillin",
+      "aliases": [
+        "Penicillin"
+      ],
+      "mention": "Penicillin",
+      "mentionEvidence": {
+        "quote": "Penicillin",
+        "start": 1100,
+        "end": 1110,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Penicillin is listed as an allergy after a prior immediate reaction; this is not active treatment and no re-exposure is ordered in the mixed recommendation.",
+        "start": 1100,
+        "end": 1256,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "allergy",
+      "temporality": "past",
+      "intent": "allergy",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M2",
+      "name": "Oxaliplatin",
+      "aliases": [
+        "Oxaliplatin"
+      ],
+      "mention": "Oxaliplatin",
+      "mentionEvidence": {
+        "quote": "Oxaliplatin",
+        "start": 1262,
+        "end": 1273,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Oxaliplatin 85 mg/m2 IV over 2 hours on Day 1 every 14 days until infection recovery; do not calculate an absolute dose from recorded BSA.",
+        "start": 1257,
+        "end": 1400,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "85 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "IV",
+        "frequency": "every 14 days",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "85 mg/m2",
+          "evidence": {
+            "quote": "85 mg/m2",
+            "start": 1274,
+            "end": 1282,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 1277,
+            "end": 1282,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1283,
+            "end": 1285,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 14 days",
+          "evidence": {
+            "quote": "every 14 days",
+            "start": 1308,
+            "end": 1321,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M3",
+      "name": "Leucovorin",
+      "aliases": [
+        "Leucovorin"
+      ],
+      "mention": "Leucovorin",
+      "mentionEvidence": {
+        "quote": "Leucovorin",
+        "start": 1406,
+        "end": 1416,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Leucovorin 400 mg/m2 IV over 2 hours on Day 1 every 14 days pending cycle clearance; its amount must not transfer to the adjacent cytotoxic agent.",
+        "start": 1401,
+        "end": 1552,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "400 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "IV",
+        "frequency": "every 14 days",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "400 mg/m2",
+          "evidence": {
+            "quote": "400 mg/m2",
+            "start": 1417,
+            "end": 1426,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 1421,
+            "end": 1426,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1427,
+            "end": 1429,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 14 days",
+          "evidence": {
+            "quote": "every 14 days",
+            "start": 1452,
+            "end": 1465,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M4",
+      "name": "Fluorouracil",
+      "aliases": [
+        "Fluorouracil",
+        "5-FU",
+        "5-fluorouracil"
+      ],
+      "mention": "5-FU",
+      "mentionEvidence": {
+        "quote": "5-FU",
+        "start": 1558,
+        "end": 1562,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold 5-FU 400 mg/m2 IV bolus on Day 1 followed by 5-FU 2400 mg/m2 continuous IV infusion over 46 hours every 14 days until oncology clearance.",
+        "start": 1553,
+        "end": 1695,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "400 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "IV",
+        "frequency": "continuous IV infusion",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "400 mg/m2",
+          "evidence": {
+            "quote": "400 mg/m2",
+            "start": 1563,
+            "end": 1572,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 1567,
+            "end": 1572,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1573,
+            "end": 1575,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "continuous IV infusion",
+          "evidence": {
+            "quote": "continuous IV infusion",
+            "start": 1619,
+            "end": 1641,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": [
+        {
+          "componentIndex": 0,
+          "dose": "400 mg/m2",
+          "evidence": {
+            "quote": "400 mg/m2",
+            "start": 1563,
+            "end": 1572,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "componentIndex": 1,
+          "dose": "2400 mg/m2",
+          "evidence": {
+            "quote": "2400 mg/m2",
+            "start": 1608,
+            "end": 1618,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ]
+    },
+    {
+      "entityId": "AP25-25-M5",
+      "name": "Bevacizumab",
+      "aliases": [
+        "Bevacizumab"
+      ],
+      "mention": "Bevacizumab",
+      "mentionEvidence": {
+        "quote": "Bevacizumab",
+        "start": 1701,
+        "end": 1712,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Bevacizumab 5 mg/kg IV every 14 days pending wound and bleeding-risk review; the weight-based instruction is not the antimetabolite infusion amount.",
+        "start": 1696,
+        "end": 1849,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "5 mg/kg",
+        "strength": null,
+        "doseUnit": "mg/kg",
+        "route": "IV",
+        "frequency": "every 14 days",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg/kg",
+          "evidence": {
+            "quote": "5 mg/kg",
+            "start": 1713,
+            "end": 1720,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/kg",
+          "evidence": {
+            "quote": "mg/kg",
+            "start": 1715,
+            "end": 1720,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1721,
+            "end": 1723,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 14 days",
+          "evidence": {
+            "quote": "every 14 days",
+            "start": 1724,
+            "end": 1737,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M6",
+      "name": "Cefotaxime",
+      "aliases": [
+        "Cefotaxime"
+      ],
+      "mention": "Cefotaxime",
+      "mentionEvidence": {
+        "quote": "Cefotaxime",
+        "start": 1870,
+        "end": 1880,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Cefotaxime 2 g IV every 8 hours for initial empiric treatment; that earlier agent was stopped after the final susceptibility review.",
+        "start": 1850,
+        "end": 2002,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "2 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 8 hours",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 g",
+          "evidence": {
+            "quote": "2 g",
+            "start": 1881,
+            "end": 1884,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1883,
+            "end": 1884,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1885,
+            "end": 1887,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 1888,
+            "end": 1901,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M7",
+      "name": "Ceftriaxone",
+      "aliases": [
+        "Ceftriaxone"
+      ],
+      "mention": "Ceftriaxone",
+      "mentionEvidence": {
+        "quote": "Ceftriaxone",
+        "start": 2009,
+        "end": 2020,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Ceftriaxone 2 g IV once daily for 7 days as the narrowed active treatment; its similar name does not make the historical cephalosporin current.",
+        "start": 2003,
+        "end": 2152,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "2 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 g",
+          "evidence": {
+            "quote": "2 g",
+            "start": 2021,
+            "end": 2024,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 2023,
+            "end": 2024,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2025,
+            "end": 2027,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 2028,
+            "end": 2038,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 2043,
+            "end": 2049,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M8",
+      "name": "Metformin",
+      "aliases": [
+        "Metformin",
+        "Glycomet"
+      ],
+      "mention": "Metformin",
+      "mentionEvidence": {
+        "quote": "Metformin",
+        "start": 2158,
+        "end": 2167,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Metformin 500 mg PO twice daily during poor intake and renal instability; the patient-reported home packet does not establish present administration.",
+        "start": 2153,
+        "end": 2307,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 2168,
+            "end": 2174,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2172,
+            "end": 2174,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2175,
+            "end": 2177,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 2178,
+            "end": 2189,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M9",
+      "name": "Cefepime",
+      "aliases": [
+        "Cefepime"
+      ],
+      "mention": "Cefepime",
+      "mentionEvidence": {
+        "quote": "Cefepime",
+        "start": 2358,
+        "end": 2366,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If fever recurs after urgent assessment, consider Cefepime IV under infection-service review; no new dose or duration is authorized by this contingency.",
+        "start": 2308,
+        "end": 2460,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2367,
+            "end": 2369,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M10",
+      "name": "Capecitabine",
+      "aliases": [
+        "Capecitabine"
+      ],
+      "mention": "Capecitabine",
+      "mentionEvidence": {
+        "quote": "Capecitabine",
+        "start": 2477,
+        "end": 2489,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Capecitabine 1000 mg/m2 PO twice daily during an earlier treatment line; the historical course is not the current pump-based regimen.",
+        "start": 2461,
+        "end": 2610,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "1000 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1000 mg/m2",
+          "evidence": {
+            "quote": "1000 mg/m2",
+            "start": 2490,
+            "end": 2500,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 2495,
+            "end": 2500,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2501,
+            "end": 2503,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 2504,
+            "end": 2515,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M11",
+      "name": "Irinotecan",
+      "aliases": [
+        "Irinotecan"
+      ],
+      "mention": "Irinotecan",
+      "mentionEvidence": {
+        "quote": "Irinotecan",
+        "start": 2664,
+        "end": 2674,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If progression is confirmed after recovery, consider Irinotecan IV as a future alternative; no patient-specific dose or immediate switch is documented.",
+        "start": 2611,
+        "end": 2762,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2675,
+            "end": 2677,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-25-M12",
+      "name": "Apixaban",
+      "aliases": [
+        "Apixaban"
+      ],
+      "mention": "Apixaban",
+      "mentionEvidence": {
+        "quote": "Apixaban",
+        "start": 2772,
+        "end": 2780,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Apixaban 2.5 mg PO twice daily for 14 days after the documented specialist review; this clearly stated instruction remains separate from held oncologic treatment.",
+        "start": 2763,
+        "end": 2934,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "2.5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2.5 mg",
+          "evidence": {
+            "quote": "2.5 mg",
+            "start": 2781,
+            "end": 2787,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2785,
+            "end": 2787,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2788,
+            "end": 2790,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 2791,
+            "end": 2802,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 2807,
+            "end": 2814,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-25-I1",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2964,
+        "end": 2980,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Serum Creatinine performed on admission was 2.0 mg/dL; this historical value retains its own occurrence rather than overwriting the later recovery sample.",
+        "start": 2964,
+        "end": 3118,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "2.0 mg/dL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "2.0 mg/dL",
+          "evidence": {
+            "quote": "2.0 mg/dL",
+            "start": 3008,
+            "end": 3017,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I2",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 3119,
+        "end": 3135,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Serum Creatinine performed this morning was 1.4 mg/dL; the improved value belongs to this repeated renal test and not to a tumor marker.",
+        "start": 3119,
+        "end": 3255,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "this morning",
+        "specimen": null,
+        "result": "1.4 mg/dL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "this morning",
+          "evidence": {
+            "quote": "this morning",
+            "start": 3146,
+            "end": 3158,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "1.4 mg/dL",
+          "evidence": {
+            "quote": "1.4 mg/dL",
+            "start": 3163,
+            "end": 3172,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I3",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 3262,
+        "end": 3278,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine tomorrow using serum before reassessing interrupted medicines; no future result or calculated clearance is documented.",
+        "start": 3256,
+        "end": 3397,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 3279,
+            "end": 3287,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3294,
+            "end": 3299,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I4",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 3398,
+        "end": 3401,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "CBC performed this morning showed neutropenia; the qualitative finding is not an invented absolute count and does not itself authorize a new chemotherapy cycle.",
+        "start": 3398,
+        "end": 3558,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "this morning",
+        "specimen": null,
+        "result": "neutropenia"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "this morning",
+          "evidence": {
+            "quote": "this morning",
+            "start": 3412,
+            "end": 3424,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "neutropenia",
+          "evidence": {
+            "quote": "neutropenia",
+            "start": 3432,
+            "end": 3443,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I5",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 3565,
+        "end": 3568,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC in 3 days using whole blood before cycle review; the planned count must not inherit the qualitative finding from the completed sample.",
+        "start": 3559,
+        "end": 3703,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 3 days",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 3 days",
+          "evidence": {
+            "quote": "in 3 days",
+            "start": 3569,
+            "end": 3578,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 3585,
+            "end": 3596,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I6",
+      "name": "Blood Culture",
+      "aliases": [
+        "Blood Culture"
+      ],
+      "mention": "Blood Culture",
+      "mentionEvidence": {
+        "quote": "Blood Culture",
+        "start": 3704,
+        "end": 3717,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Blood Culture performed before antibiotics grew susceptible Escherichia coli; this result belongs to the blood specimen and the initial collection time.",
+        "start": 3704,
+        "end": 3856,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "susceptible Escherichia coli"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "susceptible Escherichia coli",
+          "evidence": {
+            "quote": "susceptible Escherichia coli",
+            "start": 3752,
+            "end": 3780,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I7",
+      "name": "CEA",
+      "aliases": [
+        "CEA"
+      ],
+      "mention": "CEA",
+      "mentionEvidence": {
+        "quote": "CEA",
+        "start": 3857,
+        "end": 3860,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "CEA performed last month was 26 ng/mL; the marker value must not be associated with renal testing or a chemotherapy dose.",
+        "start": 3857,
+        "end": 3978,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "26 ng/mL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 3871,
+            "end": 3881,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "26 ng/mL",
+          "evidence": {
+            "quote": "26 ng/mL",
+            "start": 3886,
+            "end": 3894,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-25-I8",
+      "name": "KRAS Mutation Analysis",
+      "aliases": [
+        "KRAS Mutation Analysis"
+      ],
+      "mention": "KRAS Mutation Analysis",
+      "mentionEvidence": {
+        "quote": "KRAS Mutation Analysis",
+        "start": 3979,
+        "end": 4001,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "KRAS Mutation Analysis performed on archived tumor detected a pathogenic variant; the completed molecular finding is distinct from a future response scan.",
+        "start": 3979,
+        "end": 4133,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "a pathogenic variant"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "a pathogenic variant",
+          "evidence": {
+            "quote": "a pathogenic variant",
+            "start": 4039,
+            "end": 4059,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "molecular"
+    },
+    {
+      "entityId": "AP25-25-I9",
+      "name": "CT Chest Abdomen Pelvis",
+      "aliases": [
+        "CT Chest Abdomen Pelvis"
+      ],
+      "mention": "CT Chest Abdomen Pelvis",
+      "mentionEvidence": {
+        "quote": "CT Chest Abdomen Pelvis",
+        "start": 4140,
+        "end": 4163,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CT Chest Abdomen Pelvis after infection recovery for disease reassessment; no future response finding or definite appointment date is documented.",
+        "start": 4134,
+        "end": 4285,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-25-I10",
+      "name": "Bone Marrow Aspiration",
+      "aliases": [
+        "Bone Marrow Aspiration"
+      ],
+      "mention": "Bone Marrow Aspiration",
+      "mentionEvidence": {
+        "quote": "Bone Marrow Aspiration",
+        "start": 4295,
+        "end": 4317,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Bone Marrow Aspiration if cytopenias persist after recovery; the conditional invasive investigation is not completed and has no documented result.",
+        "start": 4286,
+        "end": 4441,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    }
+  ]
+}

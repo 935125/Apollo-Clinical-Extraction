@@ -1,0 +1,1017 @@
+{
+  "caseId": "AP25-02",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-02; fictional patient SYNTH-AP25-02; fictional encounter ENC-AP25-02.\nAcute myeloid leukemia induction therapy\n\nCLINICAL CONTEXT:\nA fictional hematology inpatient has newly diagnosed acute myeloid leukemia with a documented FLT3 alteration. Induction began after consent and discussion of infectious, cardiac and bleeding risks. The person is fatigued but alert, with oral soreness and scattered bruising. There is no active major bleeding, new oxygen requirement or shock. Nursing documentation distinguishes the treatment-day count from calendar dates; an imported header is one day behind the signed administration chart. The charted regimen is authoritative for what has actually been administered, while the forward plan remains conditional on organ function and specialist review. The central line is functioning and there is no local erythema. A low cell count during the expected nadir should not be interpreted as a fresh diagnosis or an instruction to repeat induction automatically.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nStart Cytarabine 100 mg/m2 continuous IV infusion on Days 1-7 as the induction component; no patient-specific absolute milligram dose is supplied in this note.\nStart Daunorubicin 60 mg/m2 IV push once daily on Days 1-3; this administration duration belongs to this agent rather than the adjacent continuous infusion.\nPlan Midostaurin 50 mg PO twice daily on Days 8-21 only after interaction review; hold if the specialist documents significant QT prolongation.\nContinue Posaconazole 300 mg PO once daily for antifungal prophylaxis after the already completed loading schedule; loading doses are not repeated in this recommendation.\nContinue Acyclovir 400 mg PO twice daily for antiviral prophylaxis while immunosuppressed; this is a supportive medicine rather than a cytotoxic regimen component.\nContinue Allopurinol 300 mg PO once daily for 7 days during initial tumor-lysis surveillance; later duration depends on the treating team assessment.\nIf fever develops, give Cefepime 2 g IV every 8 hours after immediate clinical assessment; this contingency is not evidence that treatment has already started.\nPreviously received Ondansetron 8 mg IV once before the first infusion yesterday; the administration is historical and should not become an indefinite standing infusion.\n\nINVESTIGATIONS AND RESULTS:\nBone Marrow Aspiration performed before induction demonstrated excess blasts; this completed diagnostic procedure must not be confused with the planned response assessment.\nOrder Bone Marrow Biopsy on Day 21 for response assessment; the appointment has not occurred and the result is intentionally not available.\nOrder CBC daily during the expected nadir using whole blood; repeated monitoring does not mean the historical admission count is the current result.\nOrder Serum Potassium every morning using serum during lysis surveillance; no new numeric concentration is documented in the recommendation paragraph.\nOrder Serum Creatinine daily using serum until metabolic stability is documented; this instruction does not authorize any calculated renal dose substitution.\nECG performed yesterday showed QTc 442 ms; it is a documented completed tracing and not proof that a future tracing has already occurred.\nOrder Blood Culture if temperature reaches the locally defined febrile-neutropenia threshold; the specimen should be blood and there is no culture result yet.\n\nHANDOVER AND FOLLOW-UP:\nThe pharmacy review emphasizes interaction assessment before the targeted agent and prophylactic medicines overlap. No unsupported absolute dose should be calculated from the body-surface-area value in the nursing worksheet. Each infusion component retains its own duration, and a seven-day continuous infusion is different from three daily pushes. The patient asks whether all medicines stop together at discharge; this is specifically not the documented plan. Fever, new dyspnea, mucosal bleeding or inability to swallow requires urgent review by the treating service. The date discrepancy is preserved in the record pending reconciliation rather than silently resolved by the extractor. The following laboratory and marrow entries contain both completed findings and future monitoring.\n",
+  "sourceSha256": "042b51aef552eb4d95b0f19d730ddd629ff33097549fa557ccf2afd8b45434e9",
+  "wordCount": 607,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-02-M1",
+      "name": "Cytarabine",
+      "aliases": [
+        "Cytarabine"
+      ],
+      "mention": "Cytarabine",
+      "mentionEvidence": {
+        "quote": "Cytarabine",
+        "start": 1092,
+        "end": 1102,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Cytarabine 100 mg/m2 continuous IV infusion on Days 1-7 as the induction component; no patient-specific absolute milligram dose is supplied in this note.",
+        "start": 1086,
+        "end": 1245,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "100 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "IV",
+        "frequency": "continuous IV infusion",
+        "duration": "Days 1-7",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mg/m2",
+          "evidence": {
+            "quote": "100 mg/m2",
+            "start": 1103,
+            "end": 1112,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 1107,
+            "end": 1112,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1124,
+            "end": 1126,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "continuous IV infusion",
+          "evidence": {
+            "quote": "continuous IV infusion",
+            "start": 1113,
+            "end": 1135,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "Days 1-7",
+          "evidence": {
+            "quote": "Days 1-7",
+            "start": 1139,
+            "end": 1147,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M2",
+      "name": "Daunorubicin",
+      "aliases": [
+        "Daunorubicin"
+      ],
+      "mention": "Daunorubicin",
+      "mentionEvidence": {
+        "quote": "Daunorubicin",
+        "start": 1252,
+        "end": 1264,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Daunorubicin 60 mg/m2 IV push once daily on Days 1-3; this administration duration belongs to this agent rather than the adjacent continuous infusion.",
+        "start": 1246,
+        "end": 1402,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "60 mg/m2",
+        "strength": null,
+        "doseUnit": "mg/m2",
+        "route": "IV push",
+        "frequency": "once daily",
+        "duration": "Days 1-3",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "60 mg/m2",
+          "evidence": {
+            "quote": "60 mg/m2",
+            "start": 1265,
+            "end": 1273,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/m2",
+          "evidence": {
+            "quote": "mg/m2",
+            "start": 1268,
+            "end": 1273,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV push",
+          "evidence": {
+            "quote": "IV push",
+            "start": 1274,
+            "end": 1281,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1282,
+            "end": 1292,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "Days 1-3",
+          "evidence": {
+            "quote": "Days 1-3",
+            "start": 1296,
+            "end": 1304,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M3",
+      "name": "Midostaurin",
+      "aliases": [
+        "Midostaurin"
+      ],
+      "mention": "Midostaurin",
+      "mentionEvidence": {
+        "quote": "Midostaurin",
+        "start": 1408,
+        "end": 1419,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Plan Midostaurin 50 mg PO twice daily on Days 8-21 only after interaction review; hold if the specialist documents significant QT prolongation.",
+        "start": 1403,
+        "end": 1546,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": "50 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "Days 8-21",
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "50 mg",
+          "evidence": {
+            "quote": "50 mg",
+            "start": 1420,
+            "end": 1425,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1423,
+            "end": 1425,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1426,
+            "end": 1428,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1429,
+            "end": 1440,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "Days 8-21",
+          "evidence": {
+            "quote": "Days 8-21",
+            "start": 1444,
+            "end": 1453,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M4",
+      "name": "Posaconazole",
+      "aliases": [
+        "Posaconazole"
+      ],
+      "mention": "Posaconazole",
+      "mentionEvidence": {
+        "quote": "Posaconazole",
+        "start": 1556,
+        "end": 1568,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Posaconazole 300 mg PO once daily for antifungal prophylaxis after the already completed loading schedule; loading doses are not repeated in this recommendation.",
+        "start": 1547,
+        "end": 1717,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "300 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "300 mg",
+          "evidence": {
+            "quote": "300 mg",
+            "start": 1569,
+            "end": 1575,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1573,
+            "end": 1575,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1576,
+            "end": 1578,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1579,
+            "end": 1589,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M5",
+      "name": "Acyclovir",
+      "aliases": [
+        "Acyclovir"
+      ],
+      "mention": "Acyclovir",
+      "mentionEvidence": {
+        "quote": "Acyclovir",
+        "start": 1727,
+        "end": 1736,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Acyclovir 400 mg PO twice daily for antiviral prophylaxis while immunosuppressed; this is a supportive medicine rather than a cytotoxic regimen component.",
+        "start": 1718,
+        "end": 1881,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "400 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "400 mg",
+          "evidence": {
+            "quote": "400 mg",
+            "start": 1737,
+            "end": 1743,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1741,
+            "end": 1743,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1744,
+            "end": 1746,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1747,
+            "end": 1758,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M6",
+      "name": "Allopurinol",
+      "aliases": [
+        "Allopurinol"
+      ],
+      "mention": "Allopurinol",
+      "mentionEvidence": {
+        "quote": "Allopurinol",
+        "start": 1891,
+        "end": 1902,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Allopurinol 300 mg PO once daily for 7 days during initial tumor-lysis surveillance; later duration depends on the treating team assessment.",
+        "start": 1882,
+        "end": 2031,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "300 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "300 mg",
+          "evidence": {
+            "quote": "300 mg",
+            "start": 1903,
+            "end": 1909,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1907,
+            "end": 1909,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1910,
+            "end": 1912,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1913,
+            "end": 1923,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1928,
+            "end": 1934,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M7",
+      "name": "Cefepime",
+      "aliases": [
+        "Cefepime"
+      ],
+      "mention": "Cefepime",
+      "mentionEvidence": {
+        "quote": "Cefepime",
+        "start": 2056,
+        "end": 2064,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If fever develops, give Cefepime 2 g IV every 8 hours after immediate clinical assessment; this contingency is not evidence that treatment has already started.",
+        "start": 2032,
+        "end": 2191,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": "2 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 8 hours",
+        "duration": null,
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 g",
+          "evidence": {
+            "quote": "2 g",
+            "start": 2065,
+            "end": 2068,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 2051,
+            "end": 2052,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2069,
+            "end": 2071,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 2072,
+            "end": 2085,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-02-M8",
+      "name": "Ondansetron",
+      "aliases": [
+        "Ondansetron"
+      ],
+      "mention": "Ondansetron",
+      "mentionEvidence": {
+        "quote": "Ondansetron",
+        "start": 2212,
+        "end": 2223,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Ondansetron 8 mg IV once before the first infusion yesterday; the administration is historical and should not become an indefinite standing infusion.",
+        "start": 2192,
+        "end": 2361,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "8 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "8 mg",
+          "evidence": {
+            "quote": "8 mg",
+            "start": 2224,
+            "end": 2228,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2226,
+            "end": 2228,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2229,
+            "end": 2231,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-02-I1",
+      "name": "Bone Marrow Aspiration",
+      "aliases": [
+        "Bone Marrow Aspiration"
+      ],
+      "mention": "Bone Marrow Aspiration",
+      "mentionEvidence": {
+        "quote": "Bone Marrow Aspiration",
+        "start": 2391,
+        "end": 2413,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Bone Marrow Aspiration performed before induction demonstrated excess blasts; this completed diagnostic procedure must not be confused with the planned response assessment.",
+        "start": 2391,
+        "end": 2563,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "excess blasts"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "excess blasts",
+          "evidence": {
+            "quote": "excess blasts",
+            "start": 2454,
+            "end": 2467,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-02-I2",
+      "name": "Bone Marrow Biopsy",
+      "aliases": [
+        "Bone Marrow Biopsy"
+      ],
+      "mention": "Bone Marrow Biopsy",
+      "mentionEvidence": {
+        "quote": "Bone Marrow Biopsy",
+        "start": 2570,
+        "end": 2588,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Bone Marrow Biopsy on Day 21 for response assessment; the appointment has not occurred and the result is intentionally not available.",
+        "start": 2564,
+        "end": 2703,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "on Day 21",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "on Day 21",
+          "evidence": {
+            "quote": "on Day 21",
+            "start": 2589,
+            "end": 2598,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-02-I3",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2710,
+        "end": 2713,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC daily during the expected nadir using whole blood; repeated monitoring does not mean the historical admission count is the current result.",
+        "start": 2704,
+        "end": 2852,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "daily",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "daily",
+          "evidence": {
+            "quote": "daily",
+            "start": 2714,
+            "end": 2719,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2752,
+            "end": 2763,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-02-I4",
+      "name": "Serum Potassium",
+      "aliases": [
+        "Serum Potassium"
+      ],
+      "mention": "Serum Potassium",
+      "mentionEvidence": {
+        "quote": "Serum Potassium",
+        "start": 2859,
+        "end": 2874,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Potassium every morning using serum during lysis surveillance; no new numeric concentration is documented in the recommendation paragraph.",
+        "start": 2853,
+        "end": 3003,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "every morning",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "every morning",
+          "evidence": {
+            "quote": "every morning",
+            "start": 2875,
+            "end": 2888,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2895,
+            "end": 2900,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-02-I5",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 3010,
+        "end": 3026,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine daily using serum until metabolic stability is documented; this instruction does not authorize any calculated renal dose substitution.",
+        "start": 3004,
+        "end": 3161,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "daily",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "daily",
+          "evidence": {
+            "quote": "daily",
+            "start": 3027,
+            "end": 3032,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3039,
+            "end": 3044,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-02-I6",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 3162,
+        "end": 3165,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "ECG performed yesterday showed QTc 442 ms; it is a documented completed tracing and not proof that a future tracing has already occurred.",
+        "start": 3162,
+        "end": 3299,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "QTc 442 ms"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 3176,
+            "end": 3185,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "QTc 442 ms",
+          "evidence": {
+            "quote": "QTc 442 ms",
+            "start": 3193,
+            "end": 3203,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-02-I7",
+      "name": "Blood Culture",
+      "aliases": [
+        "Blood Culture"
+      ],
+      "mention": "Blood Culture",
+      "mentionEvidence": {
+        "quote": "Blood Culture",
+        "start": 3306,
+        "end": 3319,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Blood Culture if temperature reaches the locally defined febrile-neutropenia threshold; the specimen should be blood and there is no culture result yet.",
+        "start": 3300,
+        "end": 3458,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    }
+  ]
+}

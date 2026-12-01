@@ -1,0 +1,182 @@
+{
+  "benchmarkId": "apollo-adversarial-25-v1",
+  "protocol": "Source and labels frozen before first benchmark execution; preserve hashes; no extractor output used.",
+  "manifestSha256": "341f7c6fde4d843d1d42c85ded521f5beb814094276fccdf70d33fde2d248905",
+  "annotations": [
+    {
+      "caseId": "AP25-01",
+      "file": "annotations/AP25-01.json",
+      "sha256": "05143b17ef13053f107c16c8f70c2864620ea0303400e61abd363d1d4a0e81f3",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-02",
+      "file": "annotations/AP25-02.json",
+      "sha256": "8482e6c7f44baf2231d893fb117b94250bdeecde3990bfe44fd96bb7bbae60fa",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-03",
+      "file": "annotations/AP25-03.json",
+      "sha256": "53039989d65df1023f777054c61d6256989fe269a030d7b82fa5534623ac098f",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-04",
+      "file": "annotations/AP25-04.json",
+      "sha256": "32e974513ecd59a28903fd5ac477e881f2745c3528e16e4175b0faae396504df",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-05",
+      "file": "annotations/AP25-05.json",
+      "sha256": "12c45397e2755d7c0500e7447e2bdb51aedaf4253782abd119cb3b33ce728e7a",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-06",
+      "file": "annotations/AP25-06.json",
+      "sha256": "b1a2322f98cb04327b2007c51d1ceeacb8e0e627da1ca3f2b4e49ff5ca2db4ca",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-07",
+      "file": "annotations/AP25-07.json",
+      "sha256": "95b742910e2792d1301175ed60e3f9dcff7bc344c8a839c71979b8ac307b133c",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-08",
+      "file": "annotations/AP25-08.json",
+      "sha256": "8c79b0523749e08e522c99410d6896b9c2d329f11d9e699ec4c3595a68f67922",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-09",
+      "file": "annotations/AP25-09.json",
+      "sha256": "f2ea40907f1425bd383fa82a69cc18cdb974ecefff9415e94fc0300e5f0b21a8",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-10",
+      "file": "annotations/AP25-10.json",
+      "sha256": "e42e27eb74a320c53c40013044e931a2bf0e0670ad2b56e7a18d9c8e8457f433",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-11",
+      "file": "annotations/AP25-11.json",
+      "sha256": "1372258a051f581aaf152a1e152839abd1e6cce531107355aa5694ba1aa5c9c6",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-12",
+      "file": "annotations/AP25-12.json",
+      "sha256": "65970193c1065d7b74e8be2b2bdb7873a7e3cbf81ce1499f8ec0294cd78a3d66",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-13",
+      "file": "annotations/AP25-13.json",
+      "sha256": "3325193af61a6e16f81722879118d41e1af52846b1ad6e44ea7af9fa22bbaec9",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-14",
+      "file": "annotations/AP25-14.json",
+      "sha256": "1c57107a394423ec020cd8ce62b489ee7859840948c72a147e543a16397dd3d9",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-15",
+      "file": "annotations/AP25-15.json",
+      "sha256": "abe02d00774fa3568e0684335eb50bf33018d81d4cfdb41c994994ea46a00a0e",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-16",
+      "file": "annotations/AP25-16.json",
+      "sha256": "57feffbfd270871bd63147d3df14abf0414948c7d724c0b85080e22fc9b83485",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-17",
+      "file": "annotations/AP25-17.json",
+      "sha256": "ab553d4a6e311223251459fe50adb023c9a021e0015fced8da16b677ea41f8ba",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-18",
+      "file": "annotations/AP25-18.json",
+      "sha256": "9f31e7303182d9d87845603fd2e1823f388b713fd91641445516de26d5858ba8",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-19",
+      "file": "annotations/AP25-19.json",
+      "sha256": "eccefd2911e69ab172f4b800142393faf6468ae21e60cbc8b256d9ecf245a805",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-20",
+      "file": "annotations/AP25-20.json",
+      "sha256": "0738b43dd96edc87a15d842b313c9f9a2b8fa676414d4b01bee4262d9c8239b9",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-21",
+      "file": "annotations/AP25-21.json",
+      "sha256": "a9cbaf583acec4bb730c7d36e156d6b58569fd7f29fd138c3bd5437312df119c",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-22",
+      "file": "annotations/AP25-22.json",
+      "sha256": "3a45fbc40d5078bcde0e4a2d327c2ad6d353bd6fdc671194dedee385985d8e27",
+      "medications": 9,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-23",
+      "file": "annotations/AP25-23.json",
+      "sha256": "231a12bb64cc5f3dbb7f3f99f25c5e11781afc00bcfaefcf0e643010ccebf6c5",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-24",
+      "file": "annotations/AP25-24.json",
+      "sha256": "32f49c053372b509be9c2894a7b02fffb3ea7237c56a04b9557eded60b50783c",
+      "medications": 8,
+      "investigations": 7
+    },
+    {
+      "caseId": "AP25-25",
+      "file": "annotations/AP25-25.json",
+      "sha256": "2079b5984b00eabc63cbdecd6f298e68fad7e2976ae92a72e0f1d584c21858fb",
+      "medications": 12,
+      "investigations": 10
+    }
+  ]
+}

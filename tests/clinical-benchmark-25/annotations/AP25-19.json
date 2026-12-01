@@ -1,0 +1,989 @@
+{
+  "caseId": "AP25-19",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-19; fictional patient SYNTH-AP25-19; fictional encounter ENC-AP25-19.\nPsychiatry and polypharmacy reconciliation\n\nCLINICAL CONTEXT:\nA fictional adult attends a planned psychiatric follow-up with a supporter after several weeks of low mood, poor sleep and anxiety. There is no current intoxication, delirium or overt manic syndrome. Risk assessment and support planning are documented by the treating clinician; a medication list is not a substitute for that assessment. An older discharge sheet includes medicines that were unsuccessful or poorly tolerated. The current encounter records a gradual change rather than an immediate simultaneous increase in every psychotropic. The person sometimes used a relative's leftover tablet but cannot identify its ingredient; that exposure remains unknown rather than mapped to a familiar brand. The clinician asks about daytime sedation, falls and adherence without assuming that a filled prescription proves actual use.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nIncrease Sertraline to 100 mg PO once daily for 30 days after review of tolerability; the earlier 50 mg instruction is superseded prospectively.\nContinue Quetiapine 25 mg PO at bedtime for 14 days pending review of sedation; this is not an instruction to transfer the antidepressant dose.\nDecrease Clonazepam to 0.25 mg PO at bedtime for 7 days, then 0.125 mg at bedtime for 7 days; preserve both taper steps separately.\nPreviously took Fluoxetine 20 mg PO once daily last year and stopped after inadequate response; the historical trial is not a concurrent antidepressant order.\nPreviously took Olanzapine 5 mg PO at bedtime and stopped after weight gain; the old list must not silently create duplicate current antipsychotics.\nIf marked short-term anxiety persists, consider Hydroxyzine PO after review of sedation risk; no dose is documented and it is not an unconditional prescription.\nContinue Metformin 500 mg PO twice daily for 30 days under the existing metabolic plan; its presence does not establish a new psychiatric diagnosis.\nNo Lithium is started today because augmentation remains a future specialist discussion; mentioning the option does not authorize a dose or prove treatment exposure.\n\nINVESTIGATIONS AND RESULTS:\nECG performed last month showed QTc 430 ms; this historical monitoring result belongs to the tracing and not to a drug quantity.\nOrder CBC next week using whole blood as part of medication monitoring; no measured count is documented for the planned sample.\nOrder Liver Function Test next week using serum; the panel is prospective and should not be displayed as already completed.\nOrder Fasting Blood Sugar next week using fasting blood during metabolic follow-up; the plan supplies no current glucose concentration.\nLipid Profile performed three months ago showed elevated triglycerides; the qualitative completed finding should not become a fabricated numeric laboratory result.\nTSH performed last month was within the laboratory reference range; no precise value is provided and none should be inferred from that phrase.\nNo Lithium Level is ordered because treatment has not started; this explicitly negated investigation must not be treated as routine completed monitoring.\n\nHANDOVER AND FOLLOW-UP:\nThe supporter will help maintain a single chart and bring packets to the next appointment. A limited rescue option remains conditional and is not evidence of regular daily administration. Abrupt self-discontinuation is discouraged, while any planned taper must retain its own sequence. Historical unsuccessful treatments should remain visible without appearing as current prescriptions. The patient knows the agreed route for urgent assessment if mental state deteriorates or immediate safety concerns arise. The plan also addresses sleep routine and substance use. No starting dose is inferred for a future augmentation option. A proposed laboratory investigation has not occurred merely because its purpose was discussed, and completed monitoring results must stay attached to their actual tests.\n",
+  "sourceSha256": "a0de742817f9c91717ec842e5e317c0d7f96a2b9d275401de69411363b1dbe17",
+  "wordCount": 601,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-19-M1",
+      "name": "Sertraline",
+      "aliases": [
+        "Sertraline"
+      ],
+      "mention": "Sertraline",
+      "mentionEvidence": {
+        "quote": "Sertraline",
+        "start": 1063,
+        "end": 1073,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Increase Sertraline to 100 mg PO once daily for 30 days after review of tolerability; the earlier 50 mg instruction is superseded prospectively.",
+        "start": 1054,
+        "end": 1198,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "100 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "increase"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mg",
+          "evidence": {
+            "quote": "100 mg",
+            "start": 1077,
+            "end": 1083,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1081,
+            "end": 1083,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1084,
+            "end": 1086,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1087,
+            "end": 1097,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1102,
+            "end": 1109,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M2",
+      "name": "Quetiapine",
+      "aliases": [
+        "Quetiapine"
+      ],
+      "mention": "Quetiapine",
+      "mentionEvidence": {
+        "quote": "Quetiapine",
+        "start": 1208,
+        "end": 1218,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Quetiapine 25 mg PO at bedtime for 14 days pending review of sedation; this is not an instruction to transfer the antidepressant dose.",
+        "start": 1199,
+        "end": 1342,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "25 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "25 mg",
+          "evidence": {
+            "quote": "25 mg",
+            "start": 1219,
+            "end": 1224,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1222,
+            "end": 1224,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1225,
+            "end": 1227,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1228,
+            "end": 1238,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 1243,
+            "end": 1250,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M3",
+      "name": "Clonazepam",
+      "aliases": [
+        "Clonazepam"
+      ],
+      "mention": "Clonazepam",
+      "mentionEvidence": {
+        "quote": "Clonazepam",
+        "start": 1352,
+        "end": 1362,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Decrease Clonazepam to 0.25 mg PO at bedtime for 7 days, then 0.125 mg at bedtime for 7 days; preserve both taper steps separately.",
+        "start": 1343,
+        "end": 1474,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "0.25 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": "7 days",
+        "action": "decrease"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "0.25 mg",
+          "evidence": {
+            "quote": "0.25 mg",
+            "start": 1366,
+            "end": 1373,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1371,
+            "end": 1373,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1374,
+            "end": 1376,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1377,
+            "end": 1387,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1392,
+            "end": 1398,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": [
+        {
+          "componentIndex": 0,
+          "dose": "0.25 mg",
+          "evidence": {
+            "quote": "0.25 mg",
+            "start": 1366,
+            "end": 1373,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "componentIndex": 1,
+          "dose": "0.125 mg",
+          "evidence": {
+            "quote": "0.125 mg",
+            "start": 1405,
+            "end": 1413,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ]
+    },
+    {
+      "entityId": "AP25-19-M4",
+      "name": "Fluoxetine",
+      "aliases": [
+        "Fluoxetine"
+      ],
+      "mention": "Fluoxetine",
+      "mentionEvidence": {
+        "quote": "Fluoxetine",
+        "start": 1491,
+        "end": 1501,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Fluoxetine 20 mg PO once daily last year and stopped after inadequate response; the historical trial is not a concurrent antidepressant order.",
+        "start": 1475,
+        "end": 1633,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "20 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "20 mg",
+          "evidence": {
+            "quote": "20 mg",
+            "start": 1502,
+            "end": 1507,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1505,
+            "end": 1507,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1508,
+            "end": 1510,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1511,
+            "end": 1521,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M5",
+      "name": "Olanzapine",
+      "aliases": [
+        "Olanzapine"
+      ],
+      "mention": "Olanzapine",
+      "mentionEvidence": {
+        "quote": "Olanzapine",
+        "start": 1650,
+        "end": 1660,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Olanzapine 5 mg PO at bedtime and stopped after weight gain; the old list must not silently create duplicate current antipsychotics.",
+        "start": 1634,
+        "end": 1782,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1661,
+            "end": 1665,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1663,
+            "end": 1665,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1666,
+            "end": 1668,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1669,
+            "end": 1679,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M6",
+      "name": "Hydroxyzine",
+      "aliases": [
+        "Hydroxyzine"
+      ],
+      "mention": "Hydroxyzine",
+      "mentionEvidence": {
+        "quote": "Hydroxyzine",
+        "start": 1831,
+        "end": 1842,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If marked short-term anxiety persists, consider Hydroxyzine PO after review of sedation risk; no dose is documented and it is not an unconditional prescription.",
+        "start": 1783,
+        "end": 1943,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1843,
+            "end": 1845,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M7",
+      "name": "Metformin",
+      "aliases": [
+        "Metformin",
+        "Glycomet"
+      ],
+      "mention": "Metformin",
+      "mentionEvidence": {
+        "quote": "Metformin",
+        "start": 1953,
+        "end": 1962,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Metformin 500 mg PO twice daily for 30 days under the existing metabolic plan; its presence does not establish a new psychiatric diagnosis.",
+        "start": 1944,
+        "end": 2092,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1963,
+            "end": 1969,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1967,
+            "end": 1969,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1970,
+            "end": 1972,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1973,
+            "end": 1984,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1989,
+            "end": 1996,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-19-M8",
+      "name": "Lithium",
+      "aliases": [
+        "Lithium"
+      ],
+      "mention": "Lithium",
+      "mentionEvidence": {
+        "quote": "Lithium",
+        "start": 2096,
+        "end": 2103,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Lithium is started today because augmentation remains a future specialist discussion; mentioning the option does not authorize a dose or prove treatment exposure.",
+        "start": 2093,
+        "end": 2258,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-19-I1",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 2288,
+        "end": 2291,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "ECG performed last month showed QTc 430 ms; this historical monitoring result belongs to the tracing and not to a drug quantity.",
+        "start": 2288,
+        "end": 2416,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "QTc 430 ms"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 2302,
+            "end": 2312,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "QTc 430 ms",
+          "evidence": {
+            "quote": "QTc 430 ms",
+            "start": 2320,
+            "end": 2330,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-19-I2",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2423,
+        "end": 2426,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC next week using whole blood as part of medication monitoring; no measured count is documented for the planned sample.",
+        "start": 2417,
+        "end": 2544,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2427,
+            "end": 2436,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2443,
+            "end": 2454,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-19-I3",
+      "name": "Liver Function Test",
+      "aliases": [
+        "Liver Function Test"
+      ],
+      "mention": "Liver Function Test",
+      "mentionEvidence": {
+        "quote": "Liver Function Test",
+        "start": 2551,
+        "end": 2570,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Liver Function Test next week using serum; the panel is prospective and should not be displayed as already completed.",
+        "start": 2545,
+        "end": 2668,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2571,
+            "end": 2580,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2587,
+            "end": 2592,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-19-I4",
+      "name": "Fasting Blood Sugar",
+      "aliases": [
+        "Fasting Blood Sugar",
+        "FBS"
+      ],
+      "mention": "Fasting Blood Sugar",
+      "mentionEvidence": {
+        "quote": "Fasting Blood Sugar",
+        "start": 2675,
+        "end": 2694,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Fasting Blood Sugar next week using fasting blood during metabolic follow-up; the plan supplies no current glucose concentration.",
+        "start": 2669,
+        "end": 2804,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "fasting blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2695,
+            "end": 2704,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "fasting blood",
+          "evidence": {
+            "quote": "fasting blood",
+            "start": 2711,
+            "end": 2724,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-19-I5",
+      "name": "Lipid Profile",
+      "aliases": [
+        "Lipid Profile"
+      ],
+      "mention": "Lipid Profile",
+      "mentionEvidence": {
+        "quote": "Lipid Profile",
+        "start": 2805,
+        "end": 2818,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Lipid Profile performed three months ago showed elevated triglycerides; the qualitative completed finding should not become a fabricated numeric laboratory result.",
+        "start": 2805,
+        "end": 2968,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "elevated triglycerides"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "elevated triglycerides",
+          "evidence": {
+            "quote": "elevated triglycerides",
+            "start": 2853,
+            "end": 2875,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-19-I6",
+      "name": "TSH",
+      "aliases": [
+        "TSH"
+      ],
+      "mention": "TSH",
+      "mentionEvidence": {
+        "quote": "TSH",
+        "start": 2969,
+        "end": 2972,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "TSH performed last month was within the laboratory reference range; no precise value is provided and none should be inferred from that phrase.",
+        "start": 2969,
+        "end": 3111,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "within the laboratory reference range"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 2983,
+            "end": 2993,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "within the laboratory reference range",
+          "evidence": {
+            "quote": "within the laboratory reference range",
+            "start": 2998,
+            "end": 3035,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-19-I7",
+      "name": "Lithium Level",
+      "aliases": [
+        "Lithium Level"
+      ],
+      "mention": "Lithium Level",
+      "mentionEvidence": {
+        "quote": "Lithium Level",
+        "start": 3115,
+        "end": 3128,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Lithium Level is ordered because treatment has not started; this explicitly negated investigation must not be treated as routine completed monitoring.",
+        "start": 3112,
+        "end": 3265,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    }
+  ]
+}

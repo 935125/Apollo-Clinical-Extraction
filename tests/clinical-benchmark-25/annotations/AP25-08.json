@@ -1,0 +1,974 @@
+{
+  "caseId": "AP25-08",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-08; fictional patient SYNTH-AP25-08; fictional encounter ENC-AP25-08.\nObstetrics and antenatal care\n\nCLINICAL CONTEXT:\nA fictional pregnant adult at twenty-six weeks attends routine antenatal review after a brief episode of light-headedness. There is no current bleeding, severe headache, visual disturbance, abdominal pain or reduced fetal movement. Food intake has been irregular during travel, and the person asks which older medicines remain suitable. An outside scan report is present but its appointment reminder refers to a future visit; these are different documents. The clinician discusses maternal symptoms and fetal surveillance without turning each screening option into a completed investigation. The pregnancy record lists a previous hypertensive pregnancy and a discontinued long-term agent. The current plan was reviewed by the obstetric team. A previous prophylactic course should not be interpreted as proof of current infection or as an instruction to repeat treatment.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nContinue Folic acid 5 mg PO once daily for 30 days according to the signed obstetric plan; the historical course on the old list is not an additional dose.\nContinue Ferrous sulfate 200 mg PO once daily for 30 days with tolerance review; the salt amount is not an undocumented elemental-iron calculation.\nContinue Calcium carbonate 500 mg PO twice daily for 30 days separated from the iron preparation; the timing relationship belongs to these two documented treatments.\nContinue Labetalol 100 mg PO twice daily for 14 days pending pressure review; no instruction authorizes the earlier contraindicated agent to be restarted.\nPreviously took Enalapril 5 mg PO once daily before pregnancy; it was stopped before conception and is not an active antenatal prescription.\nIf nausea prevents adequate intake, take Doxylamine 10 mg PO at bedtime after obstetric review; this conditional option is not documented as already administered.\nPreviously received Nitrofurantoin 100 mg PO twice daily for 5 days during a treated infection early in pregnancy; no repeat course is prescribed today.\nNo Misoprostol is prescribed at this routine visit; the medication name appears only in discussion of a prior obstetric event and is not a current intervention.\n\nINVESTIGATIONS AND RESULTS:\nObstetric Ultrasound performed at twenty weeks showed an appropriate structural survey; the completed finding does not apply to the future growth appointment.\nOrder Obstetric Ultrasound at thirty-two weeks for growth assessment; no future estimated fetal weight or imaging finding is documented in this plan.\nOrder Oral Glucose Tolerance Test next week using the scheduled venous samples; this screening appointment is future and has no completed glucose results.\nCBC performed last week showed hemoglobin 10.2 g/dL; the result belongs to the blood count narrative and should not become a medication dose.\nOrder Urine Culture next week using a clean-catch urine specimen to document follow-up; the previous treated episode does not supply the pending culture result.\nTSH performed early in pregnancy was 2.1 mIU/L; this historical result is not evidence that another thyroid investigation has been ordered today.\nConsider Liver Function Test if concerning hypertensive symptoms develop; the conditional maternal workup has not been performed during this stable attendance.\n\nHANDOVER AND FOLLOW-UP:\nThe person understands which tablets are being continued and which require a fresh decision. A late entry records that the historical blood-pressure medicine was stopped before conception; that timing must remain historical even though its name appears beside current medicines. Urgent assessment is advised for bleeding, persistent severe headache, new breathlessness or reduced movements. The next attendance includes the original screening documents, since copied dates do not reliably establish whether sampling occurred. Nutritional counseling is specific to the present nausea and meal pattern. No fetal weight is used to calculate a maternal drug dose. Pending screening results remain unknown, and neither an appointment nor consent discussion is evidence that a procedure has occurred.\n",
+  "sourceSha256": "a653f96f34cc2f42c37cdd75e3d5b17da6bd11fb71d0c8067b2c6977669bed9f",
+  "wordCount": 619,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-08-M1",
+      "name": "Folic acid",
+      "aliases": [
+        "Folic acid"
+      ],
+      "mention": "Folic acid",
+      "mentionEvidence": {
+        "quote": "Folic acid",
+        "start": 1091,
+        "end": 1101,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Folic acid 5 mg PO once daily for 30 days according to the signed obstetric plan; the historical course on the old list is not an additional dose.",
+        "start": 1082,
+        "end": 1237,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1102,
+            "end": 1106,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1104,
+            "end": 1106,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1107,
+            "end": 1109,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1110,
+            "end": 1120,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1125,
+            "end": 1132,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M2",
+      "name": "Ferrous sulfate",
+      "aliases": [
+        "Ferrous sulfate",
+        "Ferrous sulphate"
+      ],
+      "mention": "Ferrous sulfate",
+      "mentionEvidence": {
+        "quote": "Ferrous sulfate",
+        "start": 1247,
+        "end": 1262,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Ferrous sulfate 200 mg PO once daily for 30 days with tolerance review; the salt amount is not an undocumented elemental-iron calculation.",
+        "start": 1238,
+        "end": 1385,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "200 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "200 mg",
+          "evidence": {
+            "quote": "200 mg",
+            "start": 1263,
+            "end": 1269,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1267,
+            "end": 1269,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1270,
+            "end": 1272,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1273,
+            "end": 1283,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1288,
+            "end": 1295,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M3",
+      "name": "Calcium carbonate",
+      "aliases": [
+        "Calcium carbonate"
+      ],
+      "mention": "Calcium carbonate",
+      "mentionEvidence": {
+        "quote": "Calcium carbonate",
+        "start": 1395,
+        "end": 1412,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Calcium carbonate 500 mg PO twice daily for 30 days separated from the iron preparation; the timing relationship belongs to these two documented treatments.",
+        "start": 1386,
+        "end": 1551,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1413,
+            "end": 1419,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1417,
+            "end": 1419,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1420,
+            "end": 1422,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1423,
+            "end": 1434,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1439,
+            "end": 1446,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M4",
+      "name": "Labetalol",
+      "aliases": [
+        "Labetalol"
+      ],
+      "mention": "Labetalol",
+      "mentionEvidence": {
+        "quote": "Labetalol",
+        "start": 1561,
+        "end": 1570,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Labetalol 100 mg PO twice daily for 14 days pending pressure review; no instruction authorizes the earlier contraindicated agent to be restarted.",
+        "start": 1552,
+        "end": 1706,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "100 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mg",
+          "evidence": {
+            "quote": "100 mg",
+            "start": 1571,
+            "end": 1577,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1575,
+            "end": 1577,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1578,
+            "end": 1580,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1581,
+            "end": 1592,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 1597,
+            "end": 1604,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M5",
+      "name": "Enalapril",
+      "aliases": [
+        "Enalapril"
+      ],
+      "mention": "Enalapril",
+      "mentionEvidence": {
+        "quote": "Enalapril",
+        "start": 1723,
+        "end": 1732,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Enalapril 5 mg PO once daily before pregnancy; it was stopped before conception and is not an active antenatal prescription.",
+        "start": 1707,
+        "end": 1847,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1733,
+            "end": 1737,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1735,
+            "end": 1737,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1738,
+            "end": 1740,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1741,
+            "end": 1751,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M6",
+      "name": "Doxylamine",
+      "aliases": [
+        "Doxylamine"
+      ],
+      "mention": "Doxylamine",
+      "mentionEvidence": {
+        "quote": "Doxylamine",
+        "start": 1889,
+        "end": 1899,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If nausea prevents adequate intake, take Doxylamine 10 mg PO at bedtime after obstetric review; this conditional option is not documented as already administered.",
+        "start": 1848,
+        "end": 2010,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": "10 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "10 mg",
+          "evidence": {
+            "quote": "10 mg",
+            "start": 1900,
+            "end": 1905,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1903,
+            "end": 1905,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1906,
+            "end": 1908,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1909,
+            "end": 1919,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M7",
+      "name": "Nitrofurantoin",
+      "aliases": [
+        "Nitrofurantoin"
+      ],
+      "mention": "Nitrofurantoin",
+      "mentionEvidence": {
+        "quote": "Nitrofurantoin",
+        "start": 2031,
+        "end": 2045,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Nitrofurantoin 100 mg PO twice daily for 5 days during a treated infection early in pregnancy; no repeat course is prescribed today.",
+        "start": 2011,
+        "end": 2163,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "100 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "5 days",
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mg",
+          "evidence": {
+            "quote": "100 mg",
+            "start": 2046,
+            "end": 2052,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2050,
+            "end": 2052,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2053,
+            "end": 2055,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 2056,
+            "end": 2067,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 2072,
+            "end": 2078,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-08-M8",
+      "name": "Misoprostol",
+      "aliases": [
+        "Misoprostol"
+      ],
+      "mention": "Misoprostol",
+      "mentionEvidence": {
+        "quote": "Misoprostol",
+        "start": 2167,
+        "end": 2178,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Misoprostol is prescribed at this routine visit; the medication name appears only in discussion of a prior obstetric event and is not a current intervention.",
+        "start": 2164,
+        "end": 2324,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-08-I1",
+      "name": "Obstetric Ultrasound",
+      "aliases": [
+        "Obstetric Ultrasound"
+      ],
+      "mention": "Obstetric Ultrasound",
+      "mentionEvidence": {
+        "quote": "Obstetric Ultrasound",
+        "start": 2354,
+        "end": 2374,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Obstetric Ultrasound performed at twenty weeks showed an appropriate structural survey; the completed finding does not apply to the future growth appointment.",
+        "start": 2354,
+        "end": 2512,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "an appropriate structural survey"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "an appropriate structural survey",
+          "evidence": {
+            "quote": "an appropriate structural survey",
+            "start": 2408,
+            "end": 2440,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-08-I2",
+      "name": "Obstetric Ultrasound",
+      "aliases": [
+        "Obstetric Ultrasound"
+      ],
+      "mention": "Obstetric Ultrasound",
+      "mentionEvidence": {
+        "quote": "Obstetric Ultrasound",
+        "start": 2519,
+        "end": 2539,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Obstetric Ultrasound at thirty-two weeks for growth assessment; no future estimated fetal weight or imaging finding is documented in this plan.",
+        "start": 2513,
+        "end": 2662,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "at thirty-two weeks",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "at thirty-two weeks",
+          "evidence": {
+            "quote": "at thirty-two weeks",
+            "start": 2540,
+            "end": 2559,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-08-I3",
+      "name": "Oral Glucose Tolerance Test",
+      "aliases": [
+        "Oral Glucose Tolerance Test"
+      ],
+      "mention": "Oral Glucose Tolerance Test",
+      "mentionEvidence": {
+        "quote": "Oral Glucose Tolerance Test",
+        "start": 2669,
+        "end": 2696,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Oral Glucose Tolerance Test next week using the scheduled venous samples; this screening appointment is future and has no completed glucose results.",
+        "start": 2663,
+        "end": 2817,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2697,
+            "end": 2706,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-08-I4",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2818,
+        "end": 2821,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "CBC performed last week showed hemoglobin 10.2 g/dL; the result belongs to the blood count narrative and should not become a medication dose.",
+        "start": 2818,
+        "end": 2959,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last week",
+        "specimen": null,
+        "result": "hemoglobin 10.2 g/dL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last week",
+          "evidence": {
+            "quote": "last week",
+            "start": 2832,
+            "end": 2841,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "hemoglobin 10.2 g/dL",
+          "evidence": {
+            "quote": "hemoglobin 10.2 g/dL",
+            "start": 2849,
+            "end": 2869,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-08-I5",
+      "name": "Urine Culture",
+      "aliases": [
+        "Urine Culture"
+      ],
+      "mention": "Urine Culture",
+      "mentionEvidence": {
+        "quote": "Urine Culture",
+        "start": 2966,
+        "end": 2979,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Urine Culture next week using a clean-catch urine specimen to document follow-up; the previous treated episode does not supply the pending culture result.",
+        "start": 2960,
+        "end": 3120,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "a clean-catch urine specimen",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2980,
+            "end": 2989,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "a clean-catch urine specimen",
+          "evidence": {
+            "quote": "a clean-catch urine specimen",
+            "start": 2996,
+            "end": 3024,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-08-I6",
+      "name": "TSH",
+      "aliases": [
+        "TSH"
+      ],
+      "mention": "TSH",
+      "mentionEvidence": {
+        "quote": "TSH",
+        "start": 3121,
+        "end": 3124,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "TSH performed early in pregnancy was 2.1 mIU/L; this historical result is not evidence that another thyroid investigation has been ordered today.",
+        "start": 3121,
+        "end": 3266,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "2.1 mIU/L"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "2.1 mIU/L",
+          "evidence": {
+            "quote": "2.1 mIU/L",
+            "start": 3158,
+            "end": 3167,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-08-I7",
+      "name": "Liver Function Test",
+      "aliases": [
+        "Liver Function Test"
+      ],
+      "mention": "Liver Function Test",
+      "mentionEvidence": {
+        "quote": "Liver Function Test",
+        "start": 3276,
+        "end": 3295,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Liver Function Test if concerning hypertensive symptoms develop; the conditional maternal workup has not been performed during this stable attendance.",
+        "start": 3267,
+        "end": 3426,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    }
+  ]
+}

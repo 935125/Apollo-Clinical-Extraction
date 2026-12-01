@@ -1,0 +1,924 @@
+{
+  "caseId": "AP25-12",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-12; fictional patient SYNTH-AP25-12; fictional encounter ENC-AP25-12.\nPostoperative surgical discharge\n\nCLINICAL CONTEXT:\nA fictional adult is preparing for discharge after uncomplicated surgery for an intra-abdominal inflammatory condition. The person is afebrile, walking independently, tolerating a light diet and passing urine normally. The wound has a dry dressing without spreading erythema. The operative record and inpatient chart are available, but only the signed discharge section defines take-home treatment. An anesthesia medicine appears in the copied operation summary and is deliberately retained as a historical administration. The family asks whether every intravenous medicine requires an oral replacement; the surgical team explains that this is not the documented plan. Mild movement-related discomfort persists without progressive abdominal distension, vomiting or new shortness of breath. The discharge date and the operation date are different clinical time points.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nPreviously received Propofol 120 mg IV once during anesthesia at surgery; the completed administration is not a discharge medicine or a standing infusion.\nPreviously received Fentanyl 100 mcg IV once intraoperatively; the microgram bolus must not contaminate the dose of an oral take-home analgesic.\nStop Cefuroxime 1.5 g IV every 8 hours at discharge after the completed inpatient course; no automatic oral substitute is authorized by this entry.\nStart Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; this is a discharge instruction distinct from the intraoperative medications.\nStart Pantoprazole 40 mg PO once daily for 5 days while the documented short-term indication persists; do not infer an indefinite renewal.\nIf constipation occurs, take Lactulose 15 mL PO at bedtime for 3 days; this conditional volume instruction is not scheduled routine therapy.\nPreviously received Enoxaparin 40 mg subcutaneously once daily during admission; no post-discharge continuation is prescribed in the current note.\nNo Amoxicillin-clavulanate is prescribed at discharge because the current course is complete and there is no new indication for an additional antimicrobial.\n\nINVESTIGATIONS AND RESULTS:\nCBC performed yesterday showed a stable postoperative trend; no specific count is documented and a numerical result must not be fabricated.\nSerum Creatinine performed yesterday was 0.9 mg/dL; this result belongs to the renal measurement and not to the wound examination.\nHistopathology performed on the surgical specimen showed inflammatory change without malignancy; this completed narrative result is separate from future wound surveillance.\nConsider Wound Culture if purulent discharge develops; the specimen would be wound material and no culture has been performed on the currently dry incision.\nConsider Ultrasound Abdomen if pain worsens after clinical reassessment; this contingent imaging plan is not a completed postoperative examination.\nNo CT Abdomen is ordered for the current improving course; a negated radiology mention must not be displayed as a scheduled investigation.\nOrder CBC in 7 days using whole blood if fever or persistent fatigue develops; the conditional repeat should not inherit the prior trend as its own result.\n\nHANDOVER AND FOLLOW-UP:\nThe nurse reviews the finite duration of each take-home instruction and asks the patient to avoid combining duplicate pain preparations from the household supply. Wound care, mobilization and return precautions are discussed in detail. A home dose is not inferred from an intraoperative bolus, and a prophylactic inpatient injection is not silently converted into a long-term prescription. The person should seek review for worsening pain, fever, persistent vomiting, new drainage or spreading redness. The follow-up clinic will inspect the wound and reconcile any outside medicines. A future specimen should only be collected if the documented indication develops; the current clean wound does not itself establish an infection or a positive culture.\n",
+  "sourceSha256": "7eda31ce22a98a33a4ace80aba7b4ab6f2803aacfd62bdd0c65c4de7c9382090",
+  "wordCount": 588,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-12-M1",
+      "name": "Propofol",
+      "aliases": [
+        "Propofol"
+      ],
+      "mention": "Propofol",
+      "mentionEvidence": {
+        "quote": "Propofol",
+        "start": 1102,
+        "end": 1110,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Propofol 120 mg IV once during anesthesia at surgery; the completed administration is not a discharge medicine or a standing infusion.",
+        "start": 1082,
+        "end": 1236,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "120 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "120 mg",
+          "evidence": {
+            "quote": "120 mg",
+            "start": 1111,
+            "end": 1117,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1115,
+            "end": 1117,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1118,
+            "end": 1120,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M2",
+      "name": "Fentanyl",
+      "aliases": [
+        "Fentanyl"
+      ],
+      "mention": "Fentanyl",
+      "mentionEvidence": {
+        "quote": "Fentanyl",
+        "start": 1257,
+        "end": 1265,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Fentanyl 100 mcg IV once intraoperatively; the microgram bolus must not contaminate the dose of an oral take-home analgesic.",
+        "start": 1237,
+        "end": 1381,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "100 mcg",
+        "strength": null,
+        "doseUnit": "mcg",
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mcg",
+          "evidence": {
+            "quote": "100 mcg",
+            "start": 1266,
+            "end": 1273,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mcg",
+          "evidence": {
+            "quote": "mcg",
+            "start": 1270,
+            "end": 1273,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1274,
+            "end": 1276,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M3",
+      "name": "Cefuroxime",
+      "aliases": [
+        "Cefuroxime"
+      ],
+      "mention": "Cefuroxime",
+      "mentionEvidence": {
+        "quote": "Cefuroxime",
+        "start": 1387,
+        "end": 1397,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Stop Cefuroxime 1.5 g IV every 8 hours at discharge after the completed inpatient course; no automatic oral substitute is authorized by this entry.",
+        "start": 1382,
+        "end": 1529,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "discontinued",
+      "temporality": "past",
+      "intent": "discontinued",
+      "attributes": {
+        "dose": "1.5 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 8 hours",
+        "duration": null,
+        "action": "stop"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1.5 g",
+          "evidence": {
+            "quote": "1.5 g",
+            "start": 1398,
+            "end": 1403,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1402,
+            "end": 1403,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1404,
+            "end": 1406,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 1407,
+            "end": 1420,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M4",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Paracetamol",
+      "mentionEvidence": {
+        "quote": "Paracetamol",
+        "start": 1536,
+        "end": 1547,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; this is a discharge instruction distinct from the intraoperative medications.",
+        "start": 1530,
+        "end": 1674,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "650 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "every 8 hours",
+        "duration": "5 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "650 mg",
+          "evidence": {
+            "quote": "650 mg",
+            "start": 1548,
+            "end": 1554,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1552,
+            "end": 1554,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1555,
+            "end": 1557,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 1558,
+            "end": 1571,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 1589,
+            "end": 1595,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M5",
+      "name": "Pantoprazole",
+      "aliases": [
+        "Pantoprazole"
+      ],
+      "mention": "Pantoprazole",
+      "mentionEvidence": {
+        "quote": "Pantoprazole",
+        "start": 1681,
+        "end": 1693,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Pantoprazole 40 mg PO once daily for 5 days while the documented short-term indication persists; do not infer an indefinite renewal.",
+        "start": 1675,
+        "end": 1813,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "40 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "5 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "40 mg",
+          "evidence": {
+            "quote": "40 mg",
+            "start": 1694,
+            "end": 1699,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1697,
+            "end": 1699,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1700,
+            "end": 1702,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1703,
+            "end": 1713,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 1718,
+            "end": 1724,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M6",
+      "name": "Lactulose",
+      "aliases": [
+        "Lactulose"
+      ],
+      "mention": "Lactulose",
+      "mentionEvidence": {
+        "quote": "Lactulose",
+        "start": 1843,
+        "end": 1852,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If constipation occurs, take Lactulose 15 mL PO at bedtime for 3 days; this conditional volume instruction is not scheduled routine therapy.",
+        "start": 1814,
+        "end": 1954,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": "15 mL",
+        "strength": null,
+        "doseUnit": "mL",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": "3 days",
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "15 mL",
+          "evidence": {
+            "quote": "15 mL",
+            "start": 1853,
+            "end": 1858,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mL",
+          "evidence": {
+            "quote": "mL",
+            "start": 1856,
+            "end": 1858,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1859,
+            "end": 1861,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1862,
+            "end": 1872,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 1877,
+            "end": 1883,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M7",
+      "name": "Enoxaparin",
+      "aliases": [
+        "Enoxaparin"
+      ],
+      "mention": "Enoxaparin",
+      "mentionEvidence": {
+        "quote": "Enoxaparin",
+        "start": 1975,
+        "end": 1985,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Enoxaparin 40 mg subcutaneously once daily during admission; no post-discharge continuation is prescribed in the current note.",
+        "start": 1955,
+        "end": 2101,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "40 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "subcutaneously",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "40 mg",
+          "evidence": {
+            "quote": "40 mg",
+            "start": 1986,
+            "end": 1991,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1989,
+            "end": 1991,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "subcutaneously",
+          "evidence": {
+            "quote": "subcutaneously",
+            "start": 1992,
+            "end": 2006,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 2007,
+            "end": 2017,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-12-M8",
+      "name": "Amoxicillin-clavulanate",
+      "aliases": [
+        "Amoxicillin-clavulanate"
+      ],
+      "mention": "Amoxicillin-clavulanate",
+      "mentionEvidence": {
+        "quote": "Amoxicillin-clavulanate",
+        "start": 2105,
+        "end": 2128,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Amoxicillin-clavulanate is prescribed at discharge because the current course is complete and there is no new indication for an additional antimicrobial.",
+        "start": 2102,
+        "end": 2258,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-12-I1",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2288,
+        "end": 2291,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "CBC performed yesterday showed a stable postoperative trend; no specific count is documented and a numerical result must not be fabricated.",
+        "start": 2288,
+        "end": 2427,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "a stable postoperative trend"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2302,
+            "end": 2311,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "a stable postoperative trend",
+          "evidence": {
+            "quote": "a stable postoperative trend",
+            "start": 2319,
+            "end": 2347,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-12-I2",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2428,
+        "end": 2444,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Serum Creatinine performed yesterday was 0.9 mg/dL; this result belongs to the renal measurement and not to the wound examination.",
+        "start": 2428,
+        "end": 2558,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "0.9 mg/dL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2455,
+            "end": 2464,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "0.9 mg/dL",
+          "evidence": {
+            "quote": "0.9 mg/dL",
+            "start": 2469,
+            "end": 2478,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-12-I3",
+      "name": "Histopathology",
+      "aliases": [
+        "Histopathology"
+      ],
+      "mention": "Histopathology",
+      "mentionEvidence": {
+        "quote": "Histopathology",
+        "start": 2559,
+        "end": 2573,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Histopathology performed on the surgical specimen showed inflammatory change without malignancy; this completed narrative result is separate from future wound surveillance.",
+        "start": 2559,
+        "end": 2731,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "inflammatory change without malignancy"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "inflammatory change without malignancy",
+          "evidence": {
+            "quote": "inflammatory change without malignancy",
+            "start": 2616,
+            "end": 2654,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-12-I4",
+      "name": "Wound Culture",
+      "aliases": [
+        "Wound Culture"
+      ],
+      "mention": "Wound Culture",
+      "mentionEvidence": {
+        "quote": "Wound Culture",
+        "start": 2741,
+        "end": 2754,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Wound Culture if purulent discharge develops; the specimen would be wound material and no culture has been performed on the currently dry incision.",
+        "start": 2732,
+        "end": 2888,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-12-I5",
+      "name": "Ultrasound Abdomen",
+      "aliases": [
+        "Ultrasound Abdomen"
+      ],
+      "mention": "Ultrasound Abdomen",
+      "mentionEvidence": {
+        "quote": "Ultrasound Abdomen",
+        "start": 2898,
+        "end": 2916,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Ultrasound Abdomen if pain worsens after clinical reassessment; this contingent imaging plan is not a completed postoperative examination.",
+        "start": 2889,
+        "end": 3036,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-12-I6",
+      "name": "CT Abdomen",
+      "aliases": [
+        "CT Abdomen"
+      ],
+      "mention": "CT Abdomen",
+      "mentionEvidence": {
+        "quote": "CT Abdomen",
+        "start": 3040,
+        "end": 3050,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No CT Abdomen is ordered for the current improving course; a negated radiology mention must not be displayed as a scheduled investigation.",
+        "start": 3037,
+        "end": 3175,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-12-I7",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 3182,
+        "end": 3185,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC in 7 days using whole blood if fever or persistent fatigue develops; the conditional repeat should not inherit the prior trend as its own result.",
+        "start": 3176,
+        "end": 3331,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 7 days",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 7 days",
+          "evidence": {
+            "quote": "in 7 days",
+            "start": 3186,
+            "end": 3195,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 3202,
+            "end": 3213,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    }
+  ]
+}

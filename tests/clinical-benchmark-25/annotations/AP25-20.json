@@ -1,0 +1,938 @@
+{
+  "caseId": "AP25-20",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-20; fictional patient SYNTH-AP25-20; fictional encounter ENC-AP25-20.\nRheumatology and immunosuppression safety screening\n\nCLINICAL CONTEXT:\nA fictional adult with inflammatory polyarthritis is reviewed for persistent morning stiffness and functional difficulty despite an established disease-modifying regimen. There is no current fever, productive cough or active skin infection. The patient brings a weekly organizer that contains a tablet in every daily compartment, creating concern about misunderstanding the weekly medicine. The clinician immediately separates the intended prescription from possible administration error and asks the pharmacy to verify the dispensing history. A biological option is discussed because symptoms remain active, but treatment cannot begin before safety review. Prior treatment failure and a temporary interruption are recorded independently. Joint swelling is present without a newly documented extra-articular complication. The encounter does not establish that screening consent equals a completed negative infection evaluation.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nHold Methotrexate 15 mg PO once weekly until the possible administration error is reviewed; weekly intent must not be converted into an authorized daily schedule.\nContinue Folic acid 5 mg PO once weekly on the day after the disease-modifying tablet according to the reconciled plan; preserve this relative timing relationship.\nContinue Hydroxychloroquine 200 mg PO once daily for 30 days pending review; no patient-specific weight-based maximum is calculated from this note.\nStart Prednisolone 5 mg PO once daily for 7 days as a short bridge; the stated duration does not authorize indefinite daily treatment.\nPreviously took Sulfasalazine 500 mg PO twice daily and stopped after intolerance; the historical trial is not resumed during this encounter.\nIf infection screening and specialist approval are satisfactory, consider Adalimumab subcutaneously; no starting dose or administration date is authorized by this discussion.\nGive Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; the rescue schedule is not the dosing frequency of the weekly therapy.\nNo Etanercept is prescribed today because biological selection remains unresolved; the alternative must not be displayed as an additional active injection.\n\nINVESTIGATIONS AND RESULTS:\nOrder CBC today using whole blood because of possible medication misadministration; there is no current count in this recommendation paragraph.\nOrder Liver Function Test today using serum for toxicity review; the prospective panel must not inherit a prior normal result.\nOrder Serum Creatinine today using serum before further disease-modifying treatment; no undocumented dose adjustment is calculated by the extractor.\nOrder Hepatitis B Surface Antigen before any biological therapy using serum; the planned screening investigation has no result yet.\nOrder Quantiferon TB Gold before any biological therapy using blood; this screening request does not establish a confirmed infection or a completed negative result.\nChest X-ray performed last year was unremarkable; the historical image does not prove that current pre-treatment screening has been completed.\nConsider MRI Hand if the inflammatory examination remains equivocal after follow-up; this conditional imaging discussion is not a performed study.\n\nHANDOVER AND FOLLOW-UP:\nThe patient demonstrates the revised weekly schedule and understands that a similarly colored supplement is taken on a different day. The team documents both the intended plan and unresolved actual exposure, rather than assuming perfect adherence. New fever, mouth ulcers, unexpected bruising or breathlessness requires urgent review. No future biological dose is inferred from a product leaflet. The steroid bridge has a finite short-term instruction; it should not become a permanent dose solely because an older letter listed it. Previous infectious screening results remain historical and do not automatically satisfy a new pre-treatment review. The planned follow-up includes original dispensing records and the completed safety investigations before any new immunosuppressive agent is authorized.\n",
+  "sourceSha256": "b26fc5ba6d2fd72a048c8bb48c6e151a85ee425f2283b6b8c88a21ab572621d6",
+  "wordCount": 589,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-20-M1",
+      "name": "Methotrexate",
+      "aliases": [
+        "Methotrexate"
+      ],
+      "mention": "Methotrexate",
+      "mentionEvidence": {
+        "quote": "Methotrexate",
+        "start": 1166,
+        "end": 1178,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Methotrexate 15 mg PO once weekly until the possible administration error is reviewed; weekly intent must not be converted into an authorized daily schedule.",
+        "start": 1161,
+        "end": 1323,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "15 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once weekly",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "15 mg",
+          "evidence": {
+            "quote": "15 mg",
+            "start": 1179,
+            "end": 1184,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1182,
+            "end": 1184,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1185,
+            "end": 1187,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once weekly",
+          "evidence": {
+            "quote": "once weekly",
+            "start": 1188,
+            "end": 1199,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M2",
+      "name": "Folic acid",
+      "aliases": [
+        "Folic acid"
+      ],
+      "mention": "Folic acid",
+      "mentionEvidence": {
+        "quote": "Folic acid",
+        "start": 1333,
+        "end": 1343,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Folic acid 5 mg PO once weekly on the day after the disease-modifying tablet according to the reconciled plan; preserve this relative timing relationship.",
+        "start": 1324,
+        "end": 1487,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once weekly",
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1344,
+            "end": 1348,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1346,
+            "end": 1348,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1349,
+            "end": 1351,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once weekly",
+          "evidence": {
+            "quote": "once weekly",
+            "start": 1352,
+            "end": 1363,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M3",
+      "name": "Hydroxychloroquine",
+      "aliases": [
+        "Hydroxychloroquine"
+      ],
+      "mention": "Hydroxychloroquine",
+      "mentionEvidence": {
+        "quote": "Hydroxychloroquine",
+        "start": 1497,
+        "end": 1515,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Hydroxychloroquine 200 mg PO once daily for 30 days pending review; no patient-specific weight-based maximum is calculated from this note.",
+        "start": 1488,
+        "end": 1635,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "200 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "200 mg",
+          "evidence": {
+            "quote": "200 mg",
+            "start": 1516,
+            "end": 1522,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1520,
+            "end": 1522,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1523,
+            "end": 1525,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1526,
+            "end": 1536,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1541,
+            "end": 1548,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M4",
+      "name": "Prednisolone",
+      "aliases": [
+        "Prednisolone"
+      ],
+      "mention": "Prednisolone",
+      "mentionEvidence": {
+        "quote": "Prednisolone",
+        "start": 1642,
+        "end": 1654,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Prednisolone 5 mg PO once daily for 7 days as a short bridge; the stated duration does not authorize indefinite daily treatment.",
+        "start": 1636,
+        "end": 1770,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1655,
+            "end": 1659,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1657,
+            "end": 1659,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1660,
+            "end": 1662,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1663,
+            "end": 1673,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1678,
+            "end": 1684,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M5",
+      "name": "Sulfasalazine",
+      "aliases": [
+        "Sulfasalazine"
+      ],
+      "mention": "Sulfasalazine",
+      "mentionEvidence": {
+        "quote": "Sulfasalazine",
+        "start": 1787,
+        "end": 1800,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Sulfasalazine 500 mg PO twice daily and stopped after intolerance; the historical trial is not resumed during this encounter.",
+        "start": 1771,
+        "end": 1912,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1801,
+            "end": 1807,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1805,
+            "end": 1807,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1808,
+            "end": 1810,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1811,
+            "end": 1822,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M6",
+      "name": "Adalimumab",
+      "aliases": [
+        "Adalimumab"
+      ],
+      "mention": "Adalimumab",
+      "mentionEvidence": {
+        "quote": "Adalimumab",
+        "start": 1987,
+        "end": 1997,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If infection screening and specialist approval are satisfactory, consider Adalimumab subcutaneously; no starting dose or administration date is authorized by this discussion.",
+        "start": 1913,
+        "end": 2087,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "subcutaneously",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "subcutaneously",
+          "evidence": {
+            "quote": "subcutaneously",
+            "start": 1998,
+            "end": 2012,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M7",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Paracetamol",
+      "mentionEvidence": {
+        "quote": "Paracetamol",
+        "start": 2093,
+        "end": 2104,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Give Paracetamol 650 mg PO every 8 hours PRN for pain for 5 days; the rescue schedule is not the dosing frequency of the weekly therapy.",
+        "start": 2088,
+        "end": 2224,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "650 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "every 8 hours",
+        "duration": "5 days",
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "650 mg",
+          "evidence": {
+            "quote": "650 mg",
+            "start": 2105,
+            "end": 2111,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2109,
+            "end": 2111,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2112,
+            "end": 2114,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 2115,
+            "end": 2128,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 2146,
+            "end": 2152,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-20-M8",
+      "name": "Etanercept",
+      "aliases": [
+        "Etanercept"
+      ],
+      "mention": "Etanercept",
+      "mentionEvidence": {
+        "quote": "Etanercept",
+        "start": 2228,
+        "end": 2238,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Etanercept is prescribed today because biological selection remains unresolved; the alternative must not be displayed as an additional active injection.",
+        "start": 2225,
+        "end": 2380,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-20-I1",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2416,
+        "end": 2419,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC today using whole blood because of possible medication misadministration; there is no current count in this recommendation paragraph.",
+        "start": 2410,
+        "end": 2553,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "today",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 2420,
+            "end": 2425,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2432,
+            "end": 2443,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-20-I2",
+      "name": "Liver Function Test",
+      "aliases": [
+        "Liver Function Test"
+      ],
+      "mention": "Liver Function Test",
+      "mentionEvidence": {
+        "quote": "Liver Function Test",
+        "start": 2560,
+        "end": 2579,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Liver Function Test today using serum for toxicity review; the prospective panel must not inherit a prior normal result.",
+        "start": 2554,
+        "end": 2680,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "today",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 2580,
+            "end": 2585,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2592,
+            "end": 2597,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-20-I3",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2687,
+        "end": 2703,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine today using serum before further disease-modifying treatment; no undocumented dose adjustment is calculated by the extractor.",
+        "start": 2681,
+        "end": 2829,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "today",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 2704,
+            "end": 2709,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2716,
+            "end": 2721,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-20-I4",
+      "name": "Hepatitis B Surface Antigen",
+      "aliases": [
+        "Hepatitis B Surface Antigen"
+      ],
+      "mention": "Hepatitis B Surface Antigen",
+      "mentionEvidence": {
+        "quote": "Hepatitis B Surface Antigen",
+        "start": 2836,
+        "end": 2863,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Hepatitis B Surface Antigen before any biological therapy using serum; the planned screening investigation has no result yet.",
+        "start": 2830,
+        "end": 2961,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2900,
+            "end": 2905,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-20-I5",
+      "name": "Quantiferon TB Gold",
+      "aliases": [
+        "Quantiferon TB Gold"
+      ],
+      "mention": "Quantiferon TB Gold",
+      "mentionEvidence": {
+        "quote": "Quantiferon TB Gold",
+        "start": 2968,
+        "end": 2987,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Quantiferon TB Gold before any biological therapy using blood; this screening request does not establish a confirmed infection or a completed negative result.",
+        "start": 2962,
+        "end": 3126,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": "blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "specimen",
+          "value": "blood",
+          "evidence": {
+            "quote": "blood",
+            "start": 3024,
+            "end": 3029,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-20-I6",
+      "name": "Chest X-ray",
+      "aliases": [
+        "Chest X-ray",
+        "CXR"
+      ],
+      "mention": "Chest X-ray",
+      "mentionEvidence": {
+        "quote": "Chest X-ray",
+        "start": 3127,
+        "end": 3138,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Chest X-ray performed last year was unremarkable; the historical image does not prove that current pre-treatment screening has been completed.",
+        "start": 3127,
+        "end": 3269,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "unremarkable"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "unremarkable",
+          "evidence": {
+            "quote": "unremarkable",
+            "start": 3163,
+            "end": 3175,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-20-I7",
+      "name": "MRI Hand",
+      "aliases": [
+        "MRI Hand"
+      ],
+      "mention": "MRI Hand",
+      "mentionEvidence": {
+        "quote": "MRI Hand",
+        "start": 3279,
+        "end": 3287,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider MRI Hand if the inflammatory examination remains equivocal after follow-up; this conditional imaging discussion is not a performed study.",
+        "start": 3270,
+        "end": 3416,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}

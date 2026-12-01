@@ -1,0 +1,1008 @@
+{
+  "caseId": "AP25-05",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-05; fictional patient SYNTH-AP25-05; fictional encounter ENC-AP25-05.\nCardiology and anticoagulation after bleeding\n\nCLINICAL CONTEXT:\nA fictional adult with atrial fibrillation and a remote coronary intervention is reviewed after self-limited gastrointestinal bleeding. There is no ongoing chest pain, syncope or hemodynamic compromise today. The discharge sheet from another fictional facility contains a triple-antithrombotic list, but the current cardiology recommendation intentionally differs. A partner confirms that yesterday's evening anticoagulant dose was omitted, although the pill organizer cannot establish earlier adherence. The person has mild exertional limitation and ankle swelling without a new resting oxygen requirement. Bleeding risk and thromboembolic risk were discussed together; this conversation does not prove consent to restart every historical agent. The date on an old prescription is illegible, so its apparent recency cannot establish current use.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nHold Apixaban 5 mg PO twice daily while bleeding is reassessed; any restart requires the treating cardiologist to confirm that the temporary contraindication has resolved.\nStop Aspirin 75 mg PO once daily today after specialist review of the remote intervention history; the older combined list should not override this decision.\nContinue Clopidogrel 75 mg PO once daily for 14 days pending the planned multidisciplinary review; the indication and duration should remain attached to this agent.\nIncrease Bisoprolol to 2.5 mg PO once daily for 30 days; do not copy the larger diuretic quantity from the adjacent treatment line.\nContinue Furosemide 20 mg PO each morning for 7 days with symptom review; this short course does not define the duration of anticoagulation.\nContinue Atorvastatin 40 mg PO at bedtime for 30 days as secondary prevention; no additional lipid-lowering drug is authorized by this sentence.\nPreviously took Warfarin 3 mg PO each evening several years ago; the historical exposure is not an instruction to combine two anticoagulants now.\nIf the current anticoagulant cannot be resumed, consider Enoxaparin subcutaneously after hematology review; no dose or treatment duration has been authorized.\n\nINVESTIGATIONS AND RESULTS:\nECG performed today showed atrial fibrillation with a controlled ventricular response; this completed observation does not supply a drug administration timestamp.\nEchocardiogram performed last month showed mildly reduced systolic function; no numerical ejection fraction is documented and none should be fabricated.\nOrder CBC tomorrow using whole blood to assess interval hemoglobin; the future test should not be labeled completed merely because bleeding was discussed.\nOrder Serum Creatinine tomorrow using serum before medication reassessment; no calculated renal clearance is supplied in this recommendation note.\nINR performed during the remote treatment period was 2.4; this is historical and must not be associated with the currently held direct anticoagulant.\nConsider Upper GI Endoscopy if bleeding recurs after urgent specialist assessment; this is a conditional procedure rather than an examination already performed.\nOrder Serum Potassium in 7 days using serum during diuretic follow-up; the result and any replacement instruction are deliberately absent.\n\nHANDOVER AND FOLLOW-UP:\nThe care team distinguishes a temporary hold from permanent discontinuation and from a proposed future restart. Exact renal function, current bleeding status and the signed clinician plan must be checked before a dose is authorized. The patient is asked to bring all packets and the procedure report, but no new intervention is scheduled solely because a leaflet mentions one. Orthostatic symptoms should prompt earlier assessment. The follow-up diary will record pulse, blood pressure, symptoms and actual administration times. The unresolved adherence history remains explicitly uncertain. A hypothetical anticoagulant alternative must not be displayed as an additional simultaneous treatment or as proof of therapeutic equivalence.\n",
+  "sourceSha256": "113944d5429317cca5840908841f36274795a8064588509b928d3795746a2d46",
+  "wordCount": 581,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-05-M1",
+      "name": "Apixaban",
+      "aliases": [
+        "Apixaban"
+      ],
+      "mention": "Apixaban",
+      "mentionEvidence": {
+        "quote": "Apixaban",
+        "start": 1079,
+        "end": 1087,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Apixaban 5 mg PO twice daily while bleeding is reassessed; any restart requires the treating cardiologist to confirm that the temporary contraindication has resolved.",
+        "start": 1074,
+        "end": 1245,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1088,
+            "end": 1092,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1090,
+            "end": 1092,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1093,
+            "end": 1095,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1096,
+            "end": 1107,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M2",
+      "name": "Aspirin",
+      "aliases": [
+        "Aspirin",
+        "Ecosprin"
+      ],
+      "mention": "Aspirin",
+      "mentionEvidence": {
+        "quote": "Aspirin",
+        "start": 1251,
+        "end": 1258,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Stop Aspirin 75 mg PO once daily today after specialist review of the remote intervention history; the older combined list should not override this decision.",
+        "start": 1246,
+        "end": 1403,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "discontinued",
+      "temporality": "past",
+      "intent": "discontinued",
+      "attributes": {
+        "dose": "75 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "stop"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "75 mg",
+          "evidence": {
+            "quote": "75 mg",
+            "start": 1259,
+            "end": 1264,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1262,
+            "end": 1264,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1265,
+            "end": 1267,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1268,
+            "end": 1278,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M3",
+      "name": "Clopidogrel",
+      "aliases": [
+        "Clopidogrel"
+      ],
+      "mention": "Clopidogrel",
+      "mentionEvidence": {
+        "quote": "Clopidogrel",
+        "start": 1413,
+        "end": 1424,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Clopidogrel 75 mg PO once daily for 14 days pending the planned multidisciplinary review; the indication and duration should remain attached to this agent.",
+        "start": 1404,
+        "end": 1568,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "75 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "75 mg",
+          "evidence": {
+            "quote": "75 mg",
+            "start": 1425,
+            "end": 1430,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1428,
+            "end": 1430,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1431,
+            "end": 1433,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1434,
+            "end": 1444,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 1449,
+            "end": 1456,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M4",
+      "name": "Bisoprolol",
+      "aliases": [
+        "Bisoprolol"
+      ],
+      "mention": "Bisoprolol",
+      "mentionEvidence": {
+        "quote": "Bisoprolol",
+        "start": 1578,
+        "end": 1588,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Increase Bisoprolol to 2.5 mg PO once daily for 30 days; do not copy the larger diuretic quantity from the adjacent treatment line.",
+        "start": 1569,
+        "end": 1700,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "2.5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "increase"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2.5 mg",
+          "evidence": {
+            "quote": "2.5 mg",
+            "start": 1592,
+            "end": 1598,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1596,
+            "end": 1598,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1599,
+            "end": 1601,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1602,
+            "end": 1612,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1617,
+            "end": 1624,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M5",
+      "name": "Furosemide",
+      "aliases": [
+        "Furosemide"
+      ],
+      "mention": "Furosemide",
+      "mentionEvidence": {
+        "quote": "Furosemide",
+        "start": 1710,
+        "end": 1720,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Furosemide 20 mg PO each morning for 7 days with symptom review; this short course does not define the duration of anticoagulation.",
+        "start": 1701,
+        "end": 1841,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "20 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "each morning",
+        "duration": "7 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "20 mg",
+          "evidence": {
+            "quote": "20 mg",
+            "start": 1721,
+            "end": 1726,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1724,
+            "end": 1726,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1727,
+            "end": 1729,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "each morning",
+          "evidence": {
+            "quote": "each morning",
+            "start": 1730,
+            "end": 1742,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1747,
+            "end": 1753,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M6",
+      "name": "Atorvastatin",
+      "aliases": [
+        "Atorvastatin",
+        "Atorva"
+      ],
+      "mention": "Atorvastatin",
+      "mentionEvidence": {
+        "quote": "Atorvastatin",
+        "start": 1851,
+        "end": 1863,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Atorvastatin 40 mg PO at bedtime for 30 days as secondary prevention; no additional lipid-lowering drug is authorized by this sentence.",
+        "start": 1842,
+        "end": 1986,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "40 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "40 mg",
+          "evidence": {
+            "quote": "40 mg",
+            "start": 1864,
+            "end": 1869,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1867,
+            "end": 1869,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1870,
+            "end": 1872,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1873,
+            "end": 1883,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1888,
+            "end": 1895,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M7",
+      "name": "Warfarin",
+      "aliases": [
+        "Warfarin"
+      ],
+      "mention": "Warfarin",
+      "mentionEvidence": {
+        "quote": "Warfarin",
+        "start": 2003,
+        "end": 2011,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Warfarin 3 mg PO each evening several years ago; the historical exposure is not an instruction to combine two anticoagulants now.",
+        "start": 1987,
+        "end": 2132,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "3 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "each evening",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "3 mg",
+          "evidence": {
+            "quote": "3 mg",
+            "start": 2012,
+            "end": 2016,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2014,
+            "end": 2016,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2017,
+            "end": 2019,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "each evening",
+          "evidence": {
+            "quote": "each evening",
+            "start": 2020,
+            "end": 2032,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-05-M8",
+      "name": "Enoxaparin",
+      "aliases": [
+        "Enoxaparin"
+      ],
+      "mention": "Enoxaparin",
+      "mentionEvidence": {
+        "quote": "Enoxaparin",
+        "start": 2190,
+        "end": 2200,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If the current anticoagulant cannot be resumed, consider Enoxaparin subcutaneously after hematology review; no dose or treatment duration has been authorized.",
+        "start": 2133,
+        "end": 2291,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "subcutaneously",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "subcutaneously",
+          "evidence": {
+            "quote": "subcutaneously",
+            "start": 2201,
+            "end": 2215,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-05-I1",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 2321,
+        "end": 2324,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "ECG performed today showed atrial fibrillation with a controlled ventricular response; this completed observation does not supply a drug administration timestamp.",
+        "start": 2321,
+        "end": 2483,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "today",
+        "specimen": null,
+        "result": "atrial fibrillation with a controlled ventricular response"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 2335,
+            "end": 2340,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "atrial fibrillation with a controlled ventricular response",
+          "evidence": {
+            "quote": "atrial fibrillation with a controlled ventricular response",
+            "start": 2348,
+            "end": 2406,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-05-I2",
+      "name": "Echocardiogram",
+      "aliases": [
+        "Echocardiogram",
+        "Echocardiography"
+      ],
+      "mention": "Echocardiogram",
+      "mentionEvidence": {
+        "quote": "Echocardiogram",
+        "start": 2484,
+        "end": 2498,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Echocardiogram performed last month showed mildly reduced systolic function; no numerical ejection fraction is documented and none should be fabricated.",
+        "start": 2484,
+        "end": 2636,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "mildly reduced systolic function"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 2509,
+            "end": 2519,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "mildly reduced systolic function",
+          "evidence": {
+            "quote": "mildly reduced systolic function",
+            "start": 2527,
+            "end": 2559,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-05-I3",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2643,
+        "end": 2646,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC tomorrow using whole blood to assess interval hemoglobin; the future test should not be labeled completed merely because bleeding was discussed.",
+        "start": 2637,
+        "end": 2791,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2647,
+            "end": 2655,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2662,
+            "end": 2673,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-05-I4",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2798,
+        "end": 2814,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine tomorrow using serum before medication reassessment; no calculated renal clearance is supplied in this recommendation note.",
+        "start": 2792,
+        "end": 2938,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2815,
+            "end": 2823,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2830,
+            "end": 2835,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-05-I5",
+      "name": "INR",
+      "aliases": [
+        "INR"
+      ],
+      "mention": "INR",
+      "mentionEvidence": {
+        "quote": "INR",
+        "start": 2939,
+        "end": 2942,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "INR performed during the remote treatment period was 2.4; this is historical and must not be associated with the currently held direct anticoagulant.",
+        "start": 2939,
+        "end": 3088,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "2.4"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "2.4",
+          "evidence": {
+            "quote": "2.4",
+            "start": 2992,
+            "end": 2995,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-05-I6",
+      "name": "Upper GI Endoscopy",
+      "aliases": [
+        "Upper GI Endoscopy"
+      ],
+      "mention": "Upper GI Endoscopy",
+      "mentionEvidence": {
+        "quote": "Upper GI Endoscopy",
+        "start": 3098,
+        "end": 3116,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Upper GI Endoscopy if bleeding recurs after urgent specialist assessment; this is a conditional procedure rather than an examination already performed.",
+        "start": 3089,
+        "end": 3249,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-05-I7",
+      "name": "Serum Potassium",
+      "aliases": [
+        "Serum Potassium"
+      ],
+      "mention": "Serum Potassium",
+      "mentionEvidence": {
+        "quote": "Serum Potassium",
+        "start": 3256,
+        "end": 3271,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Potassium in 7 days using serum during diuretic follow-up; the result and any replacement instruction are deliberately absent.",
+        "start": 3250,
+        "end": 3388,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 7 days",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 7 days",
+          "evidence": {
+            "quote": "in 7 days",
+            "start": 3272,
+            "end": 3281,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3288,
+            "end": 3293,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    }
+  ]
+}

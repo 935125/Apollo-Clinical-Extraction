@@ -1,0 +1,958 @@
+{
+  "caseId": "AP25-18",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-18; fictional patient SYNTH-AP25-18; fictional encounter ENC-AP25-18.\nEndocrinology and thyroid disease with inconsistent use\n\nCLINICAL CONTEXT:\nA fictional adult attends endocrine review for fatigue, palpitations and an inconsistent thyroid-replacement history. The person alternates between two old packet strengths, sometimes doubles a missed dose without advice and cannot reconstruct the previous fortnight accurately. There is no chest pain, syncope or acute confusion. Examination is stable without marked tremor or a new neck mass. The clinician does not infer a single reliable current daily amount from the contradictory packet history. A prior antithyroid course belongs to a different phase of illness and is not being resumed today. The signed plan below standardizes future administration, while the actual recent exposure remains uncertain. Historical imaging is available, but a future repeat decision depends on a clinical indication rather than the mere presence of an old report.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nDecrease Levothyroxine to 75 mcg PO once daily for 42 days as the new standardized instruction; the prior alternating amounts are not simultaneous current orders.\nPreviously took Thyronorm 100 mcg PO on some mornings according to the packet history; actual frequency is uncertain and this brand is documented as levothyroxine.\nPreviously took Carbimazole 5 mg PO once daily during an earlier hyperthyroid phase; it was discontinued and is not restarted at this review.\nContinue Propranolol 10 mg PO twice daily for 7 days pending symptom review; the short course is separate from the longer replacement reassessment interval.\nContinue Calcium carbonate 500 mg PO once daily for 30 days, separated from the replacement tablet by 4 hours; the spacing instruction must retain its relationship.\nContinue Ferrous sulfate 200 mg PO once daily for 30 days, also separated from the replacement tablet by 4 hours; no elemental amount is calculated.\nIf palpitations persist, consider Bisoprolol PO only after review of the existing beta-blocker; no second beta-blocker dose is authorized by this discussion.\nNo Liothyronine is prescribed because combination treatment is not indicated in the present plan; the discussed name must not become an active prescription.\n\nINVESTIGATIONS AND RESULTS:\nTSH performed last week was 0.08 mIU/L; the completed result reflects the uncertain previous exposure rather than the newly standardized dose.\nFree T4 performed last week was 1.9 ng/dL; this distinct analyte must not inherit the numeric value or units of the adjacent thyroid result.\nOrder TSH in 6 weeks using serum after a consistent administration period; the repeat occurrence has no result yet and remains future.\nOrder Free T4 in 6 weeks using serum; the prospective order must remain separate from the already completed measurement of the same analyte.\nThyroid Ultrasound performed two years ago showed a small stable nodule; the historical image does not establish a new imaging appointment.\nECG performed today showed sinus rhythm; this completed finding belongs to the current symptom assessment and is not a medication administration.\nConsider Thyroid Ultrasound if a new neck finding develops; this conditional repeat is neither scheduled unconditionally nor already performed.\n\nHANDOVER AND FOLLOW-UP:\nThe patient receives an administration chart that separates the replacement tablet from supplements and meals. A brand is reconciled with its documented generic identity, but the old and new packets must not become two simultaneous prescriptions. The dose change is prospective; it does not rewrite the prior laboratory result as though the new amount had already been taken for weeks. The person is asked to bring all packets and avoid self-adjustment until reviewed. Worsening palpitations, fainting or chest symptoms warrants prompt assessment. The uncertainty about adherence remains part of the record. No exact cumulative exposure, missed-dose replacement scheme or numerical laboratory target is invented by the extraction system.\n",
+  "sourceSha256": "a428e3cbe3dfa4c4c7babcb823b771249e822860353e534050fb7e394549562f",
+  "wordCount": 608,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-18-M1",
+      "name": "Levothyroxine",
+      "aliases": [
+        "Levothyroxine",
+        "Thyronorm"
+      ],
+      "mention": "Levothyroxine",
+      "mentionEvidence": {
+        "quote": "Levothyroxine",
+        "start": 1100,
+        "end": 1113,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Decrease Levothyroxine to 75 mcg PO once daily for 42 days as the new standardized instruction; the prior alternating amounts are not simultaneous current orders.",
+        "start": 1091,
+        "end": 1253,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "75 mcg",
+        "strength": null,
+        "doseUnit": "mcg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "42 days",
+        "action": "decrease"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "75 mcg",
+          "evidence": {
+            "quote": "75 mcg",
+            "start": 1117,
+            "end": 1123,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mcg",
+          "evidence": {
+            "quote": "mcg",
+            "start": 1120,
+            "end": 1123,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1124,
+            "end": 1126,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1127,
+            "end": 1137,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "42 days",
+          "evidence": {
+            "quote": "42 days",
+            "start": 1142,
+            "end": 1149,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M2",
+      "name": "Levothyroxine",
+      "aliases": [
+        "Levothyroxine",
+        "Thyronorm"
+      ],
+      "mention": "Thyronorm",
+      "mentionEvidence": {
+        "quote": "Thyronorm",
+        "start": 1270,
+        "end": 1279,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Thyronorm 100 mcg PO on some mornings according to the packet history; actual frequency is uncertain and this brand is documented as levothyroxine.",
+        "start": 1254,
+        "end": 1417,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "100 mcg",
+        "strength": null,
+        "doseUnit": "mcg",
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "100 mcg",
+          "evidence": {
+            "quote": "100 mcg",
+            "start": 1280,
+            "end": 1287,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mcg",
+          "evidence": {
+            "quote": "mcg",
+            "start": 1284,
+            "end": 1287,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1288,
+            "end": 1290,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M3",
+      "name": "Carbimazole",
+      "aliases": [
+        "Carbimazole"
+      ],
+      "mention": "Carbimazole",
+      "mentionEvidence": {
+        "quote": "Carbimazole",
+        "start": 1434,
+        "end": 1445,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Carbimazole 5 mg PO once daily during an earlier hyperthyroid phase; it was discontinued and is not restarted at this review.",
+        "start": 1418,
+        "end": 1559,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 1446,
+            "end": 1450,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1448,
+            "end": 1450,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1451,
+            "end": 1453,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1454,
+            "end": 1464,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M4",
+      "name": "Propranolol",
+      "aliases": [
+        "Propranolol"
+      ],
+      "mention": "Propranolol",
+      "mentionEvidence": {
+        "quote": "Propranolol",
+        "start": 1569,
+        "end": 1580,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Propranolol 10 mg PO twice daily for 7 days pending symptom review; the short course is separate from the longer replacement reassessment interval.",
+        "start": 1560,
+        "end": 1716,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "10 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "7 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "10 mg",
+          "evidence": {
+            "quote": "10 mg",
+            "start": 1581,
+            "end": 1586,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1584,
+            "end": 1586,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1587,
+            "end": 1589,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1590,
+            "end": 1601,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1606,
+            "end": 1612,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M5",
+      "name": "Calcium carbonate",
+      "aliases": [
+        "Calcium carbonate"
+      ],
+      "mention": "Calcium carbonate",
+      "mentionEvidence": {
+        "quote": "Calcium carbonate",
+        "start": 1726,
+        "end": 1743,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Calcium carbonate 500 mg PO once daily for 30 days, separated from the replacement tablet by 4 hours; the spacing instruction must retain its relationship.",
+        "start": 1717,
+        "end": 1881,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1744,
+            "end": 1750,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1748,
+            "end": 1750,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1751,
+            "end": 1753,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1754,
+            "end": 1764,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1769,
+            "end": 1776,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M6",
+      "name": "Ferrous sulfate",
+      "aliases": [
+        "Ferrous sulfate",
+        "Ferrous sulphate"
+      ],
+      "mention": "Ferrous sulfate",
+      "mentionEvidence": {
+        "quote": "Ferrous sulfate",
+        "start": 1891,
+        "end": 1906,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Ferrous sulfate 200 mg PO once daily for 30 days, also separated from the replacement tablet by 4 hours; no elemental amount is calculated.",
+        "start": 1882,
+        "end": 2030,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "200 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "200 mg",
+          "evidence": {
+            "quote": "200 mg",
+            "start": 1907,
+            "end": 1913,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1911,
+            "end": 1913,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1914,
+            "end": 1916,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1917,
+            "end": 1927,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1932,
+            "end": 1939,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M7",
+      "name": "Bisoprolol",
+      "aliases": [
+        "Bisoprolol"
+      ],
+      "mention": "Bisoprolol",
+      "mentionEvidence": {
+        "quote": "Bisoprolol",
+        "start": 2065,
+        "end": 2075,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If palpitations persist, consider Bisoprolol PO only after review of the existing beta-blocker; no second beta-blocker dose is authorized by this discussion.",
+        "start": 2031,
+        "end": 2188,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2076,
+            "end": 2078,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-18-M8",
+      "name": "Liothyronine",
+      "aliases": [
+        "Liothyronine"
+      ],
+      "mention": "Liothyronine",
+      "mentionEvidence": {
+        "quote": "Liothyronine",
+        "start": 2192,
+        "end": 2204,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Liothyronine is prescribed because combination treatment is not indicated in the present plan; the discussed name must not become an active prescription.",
+        "start": 2189,
+        "end": 2345,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-18-I1",
+      "name": "TSH",
+      "aliases": [
+        "TSH"
+      ],
+      "mention": "TSH",
+      "mentionEvidence": {
+        "quote": "TSH",
+        "start": 2375,
+        "end": 2378,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "TSH performed last week was 0.08 mIU/L; the completed result reflects the uncertain previous exposure rather than the newly standardized dose.",
+        "start": 2375,
+        "end": 2517,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last week",
+        "specimen": null,
+        "result": "0.08 mIU/L"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last week",
+          "evidence": {
+            "quote": "last week",
+            "start": 2389,
+            "end": 2398,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "0.08 mIU/L",
+          "evidence": {
+            "quote": "0.08 mIU/L",
+            "start": 2403,
+            "end": 2413,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-18-I2",
+      "name": "Free T4",
+      "aliases": [
+        "Free T4"
+      ],
+      "mention": "Free T4",
+      "mentionEvidence": {
+        "quote": "Free T4",
+        "start": 2518,
+        "end": 2525,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Free T4 performed last week was 1.9 ng/dL; this distinct analyte must not inherit the numeric value or units of the adjacent thyroid result.",
+        "start": 2518,
+        "end": 2658,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last week",
+        "specimen": null,
+        "result": "1.9 ng/dL"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last week",
+          "evidence": {
+            "quote": "last week",
+            "start": 2536,
+            "end": 2545,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "1.9 ng/dL",
+          "evidence": {
+            "quote": "1.9 ng/dL",
+            "start": 2550,
+            "end": 2559,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-18-I3",
+      "name": "TSH",
+      "aliases": [
+        "TSH"
+      ],
+      "mention": "TSH",
+      "mentionEvidence": {
+        "quote": "TSH",
+        "start": 2665,
+        "end": 2668,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order TSH in 6 weeks using serum after a consistent administration period; the repeat occurrence has no result yet and remains future.",
+        "start": 2659,
+        "end": 2793,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 6 weeks",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 6 weeks",
+          "evidence": {
+            "quote": "in 6 weeks",
+            "start": 2669,
+            "end": 2679,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2686,
+            "end": 2691,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-18-I4",
+      "name": "Free T4",
+      "aliases": [
+        "Free T4"
+      ],
+      "mention": "Free T4",
+      "mentionEvidence": {
+        "quote": "Free T4",
+        "start": 2800,
+        "end": 2807,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Free T4 in 6 weeks using serum; the prospective order must remain separate from the already completed measurement of the same analyte.",
+        "start": 2794,
+        "end": 2934,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 6 weeks",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 6 weeks",
+          "evidence": {
+            "quote": "in 6 weeks",
+            "start": 2808,
+            "end": 2818,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2825,
+            "end": 2830,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-18-I5",
+      "name": "Thyroid Ultrasound",
+      "aliases": [
+        "Thyroid Ultrasound"
+      ],
+      "mention": "Thyroid Ultrasound",
+      "mentionEvidence": {
+        "quote": "Thyroid Ultrasound",
+        "start": 2935,
+        "end": 2953,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Thyroid Ultrasound performed two years ago showed a small stable nodule; the historical image does not establish a new imaging appointment.",
+        "start": 2935,
+        "end": 3074,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "a small stable nodule"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "a small stable nodule",
+          "evidence": {
+            "quote": "a small stable nodule",
+            "start": 2985,
+            "end": 3006,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-18-I6",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 3075,
+        "end": 3078,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "ECG performed today showed sinus rhythm; this completed finding belongs to the current symptom assessment and is not a medication administration.",
+        "start": 3075,
+        "end": 3220,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "today",
+        "specimen": null,
+        "result": "sinus rhythm"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 3089,
+            "end": 3094,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "sinus rhythm",
+          "evidence": {
+            "quote": "sinus rhythm",
+            "start": 3102,
+            "end": 3114,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-18-I7",
+      "name": "Thyroid Ultrasound",
+      "aliases": [
+        "Thyroid Ultrasound"
+      ],
+      "mention": "Thyroid Ultrasound",
+      "mentionEvidence": {
+        "quote": "Thyroid Ultrasound",
+        "start": 3230,
+        "end": 3248,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Thyroid Ultrasound if a new neck finding develops; this conditional repeat is neither scheduled unconditionally nor already performed.",
+        "start": 3221,
+        "end": 3364,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}

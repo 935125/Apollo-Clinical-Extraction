@@ -1,0 +1,960 @@
+{
+  "caseId": "AP25-04",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-04; fictional patient SYNTH-AP25-04; fictional encounter ENC-AP25-04.\nIntensive care sepsis with culture-directed changes\n\nCLINICAL CONTEXT:\nA fictional intensive-care patient was admitted with fever, hypotension and confusion after an obstructed urinary infection. Initial resuscitation preceded the final microbiology report. The present note is written during improvement: the person is awake, perfusion has recovered and urine output is returning. The original emergency treatment list is copied in one section, while a later signed decision narrows antimicrobial cover. Those entries are chronological observations, not two simultaneous current plans. A central line remains in place for short-term support; there is no new focal pulmonary finding. The initial lactate was elevated and the later value improved. Neither value alone determines the duration of treatment. The bedside discussion separates temporary support, completed emergency administrations and today's continuing therapy.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nPreviously received Piperacillin-tazobactam 4.5 g IV every 6 hours during initial empiric treatment; this regimen was stopped after the susceptibility report was reviewed.\nStop Vancomycin 1 g IV every 12 hours today because the documented isolate does not require additional gram-positive cover; the old chart is superseded.\nStart Ceftriaxone 2 g IV once daily for 7 days after source control and culture review; duration remains subject to the signed specialist reassessment.\nContinue Norepinephrine 0.04 mcg/kg/min IV continuous infusion while titrating to the documented perfusion goal; no fixed absolute infusion quantity is calculated here.\nHold Metformin 500 mg PO twice daily during critical illness and renal instability; it is not being administered through the current intravenous line.\nGive Paracetamol 1 g IV every 8 hours PRN for fever-related discomfort; PRN use does not establish that every available dose was administered.\nContinue Pantoprazole 40 mg IV once daily while the documented stress-ulcer indication persists; review the indication when the patient leaves critical care.\nNo Meropenem is started because the current susceptibility-guided narrower agent is appropriate; a possible escalation discussion is not an active prescription.\n\nINVESTIGATIONS AND RESULTS:\nBlood Culture performed at admission grew susceptible Escherichia coli; the final result belongs to the blood specimen and not to the adjacent respiratory sample.\nUrine Culture performed at admission grew the same susceptible organism; the source association is documented but does not replace blood-culture evidence.\nSerum Lactate performed on arrival was 4.6 mmol/L; the elevated admission measurement is historical and must retain its own time point.\nSerum Lactate performed this morning was 1.8 mmol/L; this repeated investigation has a separate result and should not overwrite the admission occurrence.\nOrder Serum Creatinine tomorrow using serum to reassess organ recovery; the note does not supply a result for this future measurement.\nOrder CBC tomorrow using whole blood; the planned count is not evidence that the admission count has been repeated already.\nConsider Chest X-ray if oxygen requirement increases; no chest image is ordered unconditionally and no completed radiology result is supplied for this contingency.\n\nHANDOVER AND FOLLOW-UP:\nThe nurse is asked to reconcile pump settings with the current signed prescription at handover because the previous shift's sheet still lists the higher rate. No dose should transfer from the vasopressor to an antimicrobial. The family understands that organism identification does not by itself prove every sampled site is infected. Sampling time and final reporting time differ. A new fever, reduced output or recurrent hypotension requires renewed assessment rather than automatic reactivation of the original broad regimen. The dose review remains the responsibility of the critical-care and infection teams. Discharge tablets have not been prescribed, and a historical inpatient administration must not become a take-home medicine.\n",
+  "sourceSha256": "351158b33948f55e40c2ce581443d73719050fe9757b75babff01cfab55218ca",
+  "wordCount": 587,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-04-M1",
+      "name": "Piperacillin-tazobactam",
+      "aliases": [
+        "Piperacillin-tazobactam"
+      ],
+      "mention": "Piperacillin-tazobactam",
+      "mentionEvidence": {
+        "quote": "Piperacillin-tazobactam",
+        "start": 1107,
+        "end": 1130,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Piperacillin-tazobactam 4.5 g IV every 6 hours during initial empiric treatment; this regimen was stopped after the susceptibility report was reviewed.",
+        "start": 1087,
+        "end": 1258,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "4.5 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 6 hours",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "4.5 g",
+          "evidence": {
+            "quote": "4.5 g",
+            "start": 1131,
+            "end": 1136,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1135,
+            "end": 1136,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1137,
+            "end": 1139,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 6 hours",
+          "evidence": {
+            "quote": "every 6 hours",
+            "start": 1140,
+            "end": 1153,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M2",
+      "name": "Vancomycin",
+      "aliases": [
+        "Vancomycin"
+      ],
+      "mention": "Vancomycin",
+      "mentionEvidence": {
+        "quote": "Vancomycin",
+        "start": 1264,
+        "end": 1274,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Stop Vancomycin 1 g IV every 12 hours today because the documented isolate does not require additional gram-positive cover; the old chart is superseded.",
+        "start": 1259,
+        "end": 1411,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "discontinued",
+      "temporality": "past",
+      "intent": "discontinued",
+      "attributes": {
+        "dose": "1 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 12 hours",
+        "duration": null,
+        "action": "stop"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 g",
+          "evidence": {
+            "quote": "1 g",
+            "start": 1275,
+            "end": 1278,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1277,
+            "end": 1278,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1279,
+            "end": 1281,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 12 hours",
+          "evidence": {
+            "quote": "every 12 hours",
+            "start": 1282,
+            "end": 1296,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M3",
+      "name": "Ceftriaxone",
+      "aliases": [
+        "Ceftriaxone"
+      ],
+      "mention": "Ceftriaxone",
+      "mentionEvidence": {
+        "quote": "Ceftriaxone",
+        "start": 1418,
+        "end": 1429,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Ceftriaxone 2 g IV once daily for 7 days after source control and culture review; duration remains subject to the signed specialist reassessment.",
+        "start": 1412,
+        "end": 1563,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "2 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 g",
+          "evidence": {
+            "quote": "2 g",
+            "start": 1430,
+            "end": 1433,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1432,
+            "end": 1433,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1434,
+            "end": 1436,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1437,
+            "end": 1447,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1452,
+            "end": 1458,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M4",
+      "name": "Norepinephrine",
+      "aliases": [
+        "Norepinephrine",
+        "Noradrenaline"
+      ],
+      "mention": "Norepinephrine",
+      "mentionEvidence": {
+        "quote": "Norepinephrine",
+        "start": 1573,
+        "end": 1587,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Norepinephrine 0.04 mcg/kg/min IV continuous infusion while titrating to the documented perfusion goal; no fixed absolute infusion quantity is calculated here.",
+        "start": 1564,
+        "end": 1732,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "0.04 mcg/kg/min",
+        "strength": null,
+        "doseUnit": "mcg/kg/min",
+        "route": "IV",
+        "frequency": null,
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "0.04 mcg/kg/min",
+          "evidence": {
+            "quote": "0.04 mcg/kg/min",
+            "start": 1588,
+            "end": 1603,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mcg/kg/min",
+          "evidence": {
+            "quote": "mcg/kg/min",
+            "start": 1593,
+            "end": 1603,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1604,
+            "end": 1606,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M5",
+      "name": "Metformin",
+      "aliases": [
+        "Metformin",
+        "Glycomet"
+      ],
+      "mention": "Metformin",
+      "mentionEvidence": {
+        "quote": "Metformin",
+        "start": 1738,
+        "end": 1747,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Metformin 500 mg PO twice daily during critical illness and renal instability; it is not being administered through the current intravenous line.",
+        "start": 1733,
+        "end": 1883,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1748,
+            "end": 1754,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1752,
+            "end": 1754,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1755,
+            "end": 1757,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1758,
+            "end": 1769,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M6",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Paracetamol",
+      "mentionEvidence": {
+        "quote": "Paracetamol",
+        "start": 1889,
+        "end": 1900,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Give Paracetamol 1 g IV every 8 hours PRN for fever-related discomfort; PRN use does not establish that every available dose was administered.",
+        "start": 1884,
+        "end": 2026,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "1 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "every 8 hours",
+        "duration": null,
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 g",
+          "evidence": {
+            "quote": "1 g",
+            "start": 1901,
+            "end": 1904,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1903,
+            "end": 1904,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1905,
+            "end": 1907,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 1908,
+            "end": 1921,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M7",
+      "name": "Pantoprazole",
+      "aliases": [
+        "Pantoprazole"
+      ],
+      "mention": "Pantoprazole",
+      "mentionEvidence": {
+        "quote": "Pantoprazole",
+        "start": 2036,
+        "end": 2048,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Pantoprazole 40 mg IV once daily while the documented stress-ulcer indication persists; review the indication when the patient leaves critical care.",
+        "start": 2027,
+        "end": 2184,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "40 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "IV",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "40 mg",
+          "evidence": {
+            "quote": "40 mg",
+            "start": 2049,
+            "end": 2054,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2052,
+            "end": 2054,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 2055,
+            "end": 2057,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 2058,
+            "end": 2068,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-04-M8",
+      "name": "Meropenem",
+      "aliases": [
+        "Meropenem"
+      ],
+      "mention": "Meropenem",
+      "mentionEvidence": {
+        "quote": "Meropenem",
+        "start": 2188,
+        "end": 2197,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Meropenem is started because the current susceptibility-guided narrower agent is appropriate; a possible escalation discussion is not an active prescription.",
+        "start": 2185,
+        "end": 2345,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-04-I1",
+      "name": "Blood Culture",
+      "aliases": [
+        "Blood Culture"
+      ],
+      "mention": "Blood Culture",
+      "mentionEvidence": {
+        "quote": "Blood Culture",
+        "start": 2375,
+        "end": 2388,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Blood Culture performed at admission grew susceptible Escherichia coli; the final result belongs to the blood specimen and not to the adjacent respiratory sample.",
+        "start": 2375,
+        "end": 2537,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "susceptible Escherichia coli"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "status",
+          "value": "final",
+          "evidence": {
+            "quote": "final",
+            "start": 2451,
+            "end": 2456,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "susceptible Escherichia coli",
+          "evidence": {
+            "quote": "susceptible Escherichia coli",
+            "start": 2417,
+            "end": 2445,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I2",
+      "name": "Urine Culture",
+      "aliases": [
+        "Urine Culture"
+      ],
+      "mention": "Urine Culture",
+      "mentionEvidence": {
+        "quote": "Urine Culture",
+        "start": 2538,
+        "end": 2551,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Urine Culture performed at admission grew the same susceptible organism; the source association is documented but does not replace blood-culture evidence.",
+        "start": 2538,
+        "end": 2692,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "the same susceptible organism"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "the same susceptible organism",
+          "evidence": {
+            "quote": "the same susceptible organism",
+            "start": 2580,
+            "end": 2609,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I3",
+      "name": "Serum Lactate",
+      "aliases": [
+        "Serum Lactate"
+      ],
+      "mention": "Serum Lactate",
+      "mentionEvidence": {
+        "quote": "Serum Lactate",
+        "start": 2693,
+        "end": 2706,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Serum Lactate performed on arrival was 4.6 mmol/L; the elevated admission measurement is historical and must retain its own time point.",
+        "start": 2693,
+        "end": 2828,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "on arrival",
+        "specimen": null,
+        "result": "4.6 mmol/L"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "on arrival",
+          "evidence": {
+            "quote": "on arrival",
+            "start": 2717,
+            "end": 2727,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "4.6 mmol/L",
+          "evidence": {
+            "quote": "4.6 mmol/L",
+            "start": 2732,
+            "end": 2742,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I4",
+      "name": "Serum Lactate",
+      "aliases": [
+        "Serum Lactate"
+      ],
+      "mention": "Serum Lactate",
+      "mentionEvidence": {
+        "quote": "Serum Lactate",
+        "start": 2829,
+        "end": 2842,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Serum Lactate performed this morning was 1.8 mmol/L; this repeated investigation has a separate result and should not overwrite the admission occurrence.",
+        "start": 2829,
+        "end": 2982,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "this morning",
+        "specimen": null,
+        "result": "1.8 mmol/L"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "this morning",
+          "evidence": {
+            "quote": "this morning",
+            "start": 2853,
+            "end": 2865,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "1.8 mmol/L",
+          "evidence": {
+            "quote": "1.8 mmol/L",
+            "start": 2870,
+            "end": 2880,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I5",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2989,
+        "end": 3005,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine tomorrow using serum to reassess organ recovery; the note does not supply a result for this future measurement.",
+        "start": 2983,
+        "end": 3117,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 3006,
+            "end": 3014,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3021,
+            "end": 3026,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I6",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 3124,
+        "end": 3127,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC tomorrow using whole blood; the planned count is not evidence that the admission count has been repeated already.",
+        "start": 3118,
+        "end": 3241,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 3128,
+            "end": 3136,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 3143,
+            "end": 3154,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-04-I7",
+      "name": "Chest X-ray",
+      "aliases": [
+        "Chest X-ray",
+        "CXR"
+      ],
+      "mention": "Chest X-ray",
+      "mentionEvidence": {
+        "quote": "Chest X-ray",
+        "start": 3251,
+        "end": 3262,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Chest X-ray if oxygen requirement increases; no chest image is ordered unconditionally and no completed radiology result is supplied for this contingency.",
+        "start": 3242,
+        "end": 3405,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}

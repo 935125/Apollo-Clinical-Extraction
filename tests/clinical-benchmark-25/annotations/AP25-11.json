@@ -1,0 +1,992 @@
+{
+  "caseId": "AP25-11",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-11; fictional patient SYNTH-AP25-11; fictional encounter ENC-AP25-11.\nLiver disease and gastroenterology follow-up\n\nCLINICAL CONTEXT:\nA fictional adult with chronic liver disease is reviewed after a prior admission for fluid retention and transient confusion. Today the person is oriented, eating small regular meals and walking with family support. There is no active hematemesis, melena, fever or tense abdominal pain. An imported discharge page lists a sedating medication that the family stopped after excessive drowsiness. The current note does not instruct automatic renewal of every inpatient medicine. Fluid balance, bowel pattern and orthostatic symptoms are discussed together. A prior endoscopic procedure is documented as completed, while a possible future intervention depends on recurrent symptoms. The family asks whether a normal conversation today proves that the earlier neurocognitive problem never occurred; the clinician preserves both time points.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nContinue Lactulose 15 mL PO three times daily for 14 days with bowel-pattern review; the volume is not a strength in milligrams and should remain attached to this medicine.\nContinue Rifaximin 550 mg PO twice daily for 30 days according to the signed liver-service plan; it is not a newly prescribed intravenous antibiotic.\nContinue Spironolactone 50 mg PO once daily for 7 days pending electrolyte review; this dose must not be borrowed by the adjacent loop diuretic.\nContinue Furosemide 20 mg PO once daily for 7 days with weight and symptom monitoring; the short review interval is not an indefinite treatment duration.\nHold Carvedilol 3.125 mg PO twice daily during symptomatic low pressure; restart requires a documented review rather than automatic resumption at discharge.\nPreviously received Ceftriaxone 1 g IV once daily for 5 days during the prior bleeding admission; the course is historical and is not continued at home.\nPreviously took Diazepam 5 mg PO at bedtime and stopped it after excessive sedation; the old packet must not create a current sleeping prescription.\nNo Ibuprofen is prescribed for abdominal discomfort because of renal and bleeding risks; this explicit avoidance is not evidence of ongoing analgesic therapy.\n\nINVESTIGATIONS AND RESULTS:\nUpper GI Endoscopy performed during the prior admission showed varices that were treated; the exact procedure date is uncertain between two copied documents.\nOrder Liver Function Test next week using serum; no future bilirubin or enzyme values are documented in the recommendation paragraph.\nOrder Serum Sodium in 3 days using serum during diuretic reassessment; the planned result must not inherit a value from another analyte.\nOrder Serum Potassium in 3 days using serum; this separate electrolyte order has no current numeric result supplied in the note.\nUltrasound Abdomen performed last month showed moderate ascites and a nodular liver contour; these completed narrative findings belong to the historical examination.\nConsider Diagnostic Paracentesis if fever or new abdominal pain develops; the procedure is conditional and no ascitic-fluid result is documented.\nNo repeat Upper GI Endoscopy is ordered today while stable; this negated occurrence remains distinct from the historical completed procedure of the same name.\n\nHANDOVER AND FOLLOW-UP:\nThe treating service requests a symptom and stool diary rather than an unsupervised increase in all medicines. The person understands that a contingency plan for recurrent bleeding requires emergency assessment, not self-treatment from an old packet. Quantitative fluid advice is recorded by the clinical team elsewhere and should not be fabricated from tablet strengths. The history contains two dates for the prior procedure, so the date remains uncertain until the report is checked. No procedure is assumed completed because consent was discussed. Follow-up should include original reports, current packets and the caregiver's observations. New confusion, fever, bleeding or rapidly increasing abdominal distension requires urgent contact with the service.\n",
+  "sourceSha256": "510ea36085caa955ba242e3afe599e5026a0a576a0f92aa66c0c1eb9baf5aaf9",
+  "wordCount": 605,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-11-M1",
+      "name": "Lactulose",
+      "aliases": [
+        "Lactulose"
+      ],
+      "mention": "Lactulose",
+      "mentionEvidence": {
+        "quote": "Lactulose",
+        "start": 1071,
+        "end": 1080,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Lactulose 15 mL PO three times daily for 14 days with bowel-pattern review; the volume is not a strength in milligrams and should remain attached to this medicine.",
+        "start": 1062,
+        "end": 1234,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "15 mL",
+        "strength": null,
+        "doseUnit": "mL",
+        "route": "PO",
+        "frequency": "three times daily",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "15 mL",
+          "evidence": {
+            "quote": "15 mL",
+            "start": 1081,
+            "end": 1086,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mL",
+          "evidence": {
+            "quote": "mL",
+            "start": 1084,
+            "end": 1086,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1087,
+            "end": 1089,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "three times daily",
+          "evidence": {
+            "quote": "three times daily",
+            "start": 1090,
+            "end": 1107,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 1112,
+            "end": 1119,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M2",
+      "name": "Rifaximin",
+      "aliases": [
+        "Rifaximin"
+      ],
+      "mention": "Rifaximin",
+      "mentionEvidence": {
+        "quote": "Rifaximin",
+        "start": 1244,
+        "end": 1253,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Rifaximin 550 mg PO twice daily for 30 days according to the signed liver-service plan; it is not a newly prescribed intravenous antibiotic.",
+        "start": 1235,
+        "end": 1384,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "550 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "30 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "550 mg",
+          "evidence": {
+            "quote": "550 mg",
+            "start": 1254,
+            "end": 1260,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1258,
+            "end": 1260,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1261,
+            "end": 1263,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1264,
+            "end": 1275,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "30 days",
+          "evidence": {
+            "quote": "30 days",
+            "start": 1280,
+            "end": 1287,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M3",
+      "name": "Spironolactone",
+      "aliases": [
+        "Spironolactone"
+      ],
+      "mention": "Spironolactone",
+      "mentionEvidence": {
+        "quote": "Spironolactone",
+        "start": 1394,
+        "end": 1408,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Spironolactone 50 mg PO once daily for 7 days pending electrolyte review; this dose must not be borrowed by the adjacent loop diuretic.",
+        "start": 1385,
+        "end": 1529,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "50 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "50 mg",
+          "evidence": {
+            "quote": "50 mg",
+            "start": 1409,
+            "end": 1414,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1412,
+            "end": 1414,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1415,
+            "end": 1417,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1418,
+            "end": 1428,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1433,
+            "end": 1439,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M4",
+      "name": "Furosemide",
+      "aliases": [
+        "Furosemide"
+      ],
+      "mention": "Furosemide",
+      "mentionEvidence": {
+        "quote": "Furosemide",
+        "start": 1539,
+        "end": 1549,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Furosemide 20 mg PO once daily for 7 days with weight and symptom monitoring; the short review interval is not an indefinite treatment duration.",
+        "start": 1530,
+        "end": 1683,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "20 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "7 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "20 mg",
+          "evidence": {
+            "quote": "20 mg",
+            "start": 1550,
+            "end": 1555,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1553,
+            "end": 1555,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1556,
+            "end": 1558,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1559,
+            "end": 1569,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "7 days",
+          "evidence": {
+            "quote": "7 days",
+            "start": 1574,
+            "end": 1580,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M5",
+      "name": "Carvedilol",
+      "aliases": [
+        "Carvedilol"
+      ],
+      "mention": "Carvedilol",
+      "mentionEvidence": {
+        "quote": "Carvedilol",
+        "start": 1689,
+        "end": 1699,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Carvedilol 3.125 mg PO twice daily during symptomatic low pressure; restart requires a documented review rather than automatic resumption at discharge.",
+        "start": 1684,
+        "end": 1840,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "3.125 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "3.125 mg",
+          "evidence": {
+            "quote": "3.125 mg",
+            "start": 1700,
+            "end": 1708,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1706,
+            "end": 1708,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1709,
+            "end": 1711,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1712,
+            "end": 1723,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M6",
+      "name": "Ceftriaxone",
+      "aliases": [
+        "Ceftriaxone"
+      ],
+      "mention": "Ceftriaxone",
+      "mentionEvidence": {
+        "quote": "Ceftriaxone",
+        "start": 1861,
+        "end": 1872,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Ceftriaxone 1 g IV once daily for 5 days during the prior bleeding admission; the course is historical and is not continued at home.",
+        "start": 1841,
+        "end": 1993,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "1 g",
+        "strength": null,
+        "doseUnit": "g",
+        "route": "IV",
+        "frequency": "once daily",
+        "duration": "5 days",
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 g",
+          "evidence": {
+            "quote": "1 g",
+            "start": 1873,
+            "end": 1876,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "g",
+          "evidence": {
+            "quote": "g",
+            "start": 1875,
+            "end": 1876,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "IV",
+          "evidence": {
+            "quote": "IV",
+            "start": 1877,
+            "end": 1879,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1880,
+            "end": 1890,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 1895,
+            "end": 1901,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M7",
+      "name": "Diazepam",
+      "aliases": [
+        "Diazepam"
+      ],
+      "mention": "Diazepam",
+      "mentionEvidence": {
+        "quote": "Diazepam",
+        "start": 2010,
+        "end": 2018,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Diazepam 5 mg PO at bedtime and stopped it after excessive sedation; the old packet must not create a current sleeping prescription.",
+        "start": 1994,
+        "end": 2142,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 2019,
+            "end": 2023,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2021,
+            "end": 2023,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2024,
+            "end": 2026,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 2027,
+            "end": 2037,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-11-M8",
+      "name": "Ibuprofen",
+      "aliases": [
+        "Ibuprofen"
+      ],
+      "mention": "Ibuprofen",
+      "mentionEvidence": {
+        "quote": "Ibuprofen",
+        "start": 2146,
+        "end": 2155,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Ibuprofen is prescribed for abdominal discomfort because of renal and bleeding risks; this explicit avoidance is not evidence of ongoing analgesic therapy.",
+        "start": 2143,
+        "end": 2301,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-11-I1",
+      "name": "Upper GI Endoscopy",
+      "aliases": [
+        "Upper GI Endoscopy"
+      ],
+      "mention": "Upper GI Endoscopy",
+      "mentionEvidence": {
+        "quote": "Upper GI Endoscopy",
+        "start": 2331,
+        "end": 2349,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Upper GI Endoscopy performed during the prior admission showed varices that were treated; the exact procedure date is uncertain between two copied documents.",
+        "start": 2331,
+        "end": 2488,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "varices that were treated"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "varices that were treated",
+          "evidence": {
+            "quote": "varices that were treated",
+            "start": 2394,
+            "end": 2419,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-11-I2",
+      "name": "Liver Function Test",
+      "aliases": [
+        "Liver Function Test"
+      ],
+      "mention": "Liver Function Test",
+      "mentionEvidence": {
+        "quote": "Liver Function Test",
+        "start": 2495,
+        "end": 2514,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Liver Function Test next week using serum; no future bilirubin or enzyme values are documented in the recommendation paragraph.",
+        "start": 2489,
+        "end": 2622,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "next week",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "next week",
+          "evidence": {
+            "quote": "next week",
+            "start": 2515,
+            "end": 2524,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2531,
+            "end": 2536,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-11-I3",
+      "name": "Serum Sodium",
+      "aliases": [
+        "Serum Sodium"
+      ],
+      "mention": "Serum Sodium",
+      "mentionEvidence": {
+        "quote": "Serum Sodium",
+        "start": 2629,
+        "end": 2641,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Sodium in 3 days using serum during diuretic reassessment; the planned result must not inherit a value from another analyte.",
+        "start": 2623,
+        "end": 2759,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 3 days",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 3 days",
+          "evidence": {
+            "quote": "in 3 days",
+            "start": 2642,
+            "end": 2651,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2658,
+            "end": 2663,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-11-I4",
+      "name": "Serum Potassium",
+      "aliases": [
+        "Serum Potassium"
+      ],
+      "mention": "Serum Potassium",
+      "mentionEvidence": {
+        "quote": "Serum Potassium",
+        "start": 2766,
+        "end": 2781,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Potassium in 3 days using serum; this separate electrolyte order has no current numeric result supplied in the note.",
+        "start": 2760,
+        "end": 2888,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "in 3 days",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "in 3 days",
+          "evidence": {
+            "quote": "in 3 days",
+            "start": 2782,
+            "end": 2791,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2798,
+            "end": 2803,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-11-I5",
+      "name": "Ultrasound Abdomen",
+      "aliases": [
+        "Ultrasound Abdomen"
+      ],
+      "mention": "Ultrasound Abdomen",
+      "mentionEvidence": {
+        "quote": "Ultrasound Abdomen",
+        "start": 2889,
+        "end": 2907,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Ultrasound Abdomen performed last month showed moderate ascites and a nodular liver contour; these completed narrative findings belong to the historical examination.",
+        "start": 2889,
+        "end": 3054,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "last month",
+        "specimen": null,
+        "result": "moderate ascites and a nodular liver contour"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "last month",
+          "evidence": {
+            "quote": "last month",
+            "start": 2918,
+            "end": 2928,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "moderate ascites and a nodular liver contour",
+          "evidence": {
+            "quote": "moderate ascites and a nodular liver contour",
+            "start": 2936,
+            "end": 2980,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-11-I6",
+      "name": "Diagnostic Paracentesis",
+      "aliases": [
+        "Diagnostic Paracentesis"
+      ],
+      "mention": "Diagnostic Paracentesis",
+      "mentionEvidence": {
+        "quote": "Diagnostic Paracentesis",
+        "start": 3064,
+        "end": 3087,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Diagnostic Paracentesis if fever or new abdominal pain develops; the procedure is conditional and no ascitic-fluid result is documented.",
+        "start": 3055,
+        "end": 3200,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-11-I7",
+      "name": "Upper GI Endoscopy",
+      "aliases": [
+        "Upper GI Endoscopy"
+      ],
+      "mention": "Upper GI Endoscopy",
+      "mentionEvidence": {
+        "quote": "Upper GI Endoscopy",
+        "start": 3211,
+        "end": 3229,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No repeat Upper GI Endoscopy is ordered today while stable; this negated occurrence remains distinct from the historical completed procedure of the same name.",
+        "start": 3201,
+        "end": 3359,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": "today",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "today",
+          "evidence": {
+            "quote": "today",
+            "start": 3241,
+            "end": 3246,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    }
+  ]
+}

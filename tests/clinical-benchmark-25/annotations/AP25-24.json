@@ -1,0 +1,818 @@
+{
+  "caseId": "AP25-24",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-24; fictional patient SYNTH-AP25-24; fictional encounter ENC-AP25-24.\nContradictory clinical instructions requiring abstention\n\nCLINICAL CONTEXT:\nA fictional adult is referred because three unsigned lists disagree about antihypertensive and anticoagulant treatment. One list was typed at a prior visit, another was transcribed by a relative and the third appears in a draft discharge summary. None is clearly identified as the current signed prescription. The person cannot distinguish tablet strengths by appearance and reports following whichever packet was closest at hand. There is no acute chest pain, bleeding, focal weakness or symptomatic hypotension during this review. The clinician explicitly documents uncertainty rather than selecting the most convenient dose. A separate short-term symptomatic plan is clear and can be extracted normally. Two investigation dates also conflict: the appointment card suggests a future examination, while a copied report heading suggests it already occurred. The original report is not available.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nUnclear whether Amlodipine is currently taken as 5 mg or 10 mg PO once daily because the unsigned lists conflict; do not select either amount as confirmed.\nUnclear whether Telmisartan is currently taken as 40 mg or 80 mg PO once daily; packet color does not resolve the contradictory written strengths.\nUnclear whether Warfarin is still taken as 2 mg or 3 mg PO each evening; no reliable current dose or restart instruction is authorized.\nUnclear whether Apixaban replaced the older anticoagulant; one unsigned note mentions 5 mg PO twice daily, but current use cannot be confirmed.\nHold Ibuprofen pending review of the bleeding and renal risks; no dose is documented and the interruption does not establish a prior regular schedule.\nGive Paracetamol 500 mg PO every 8 hours PRN for discomfort for 3 days as the clear short-term instruction; no other analgesic dose should contaminate it.\nPreviously took Hydrochlorothiazide 12.5 mg PO once daily last year and stopped after dizziness; that history is separate from the unresolved current lists.\nNo Enoxaparin is prescribed while anticoagulant reconciliation is pending; the bridge discussed by the referrer is not a confirmed new order.\n\nINVESTIGATIONS AND RESULTS:\nUnclear whether Echocardiogram was completed yesterday or is booked next week; the conflicting documents do not support a confirmed result or a single definite status.\nUnclear whether INR was collected this week; an undated value of 2.1 appears on a loose sheet and cannot be assigned to a reliable collection date.\nOrder CBC tomorrow using whole blood as a definite new recommendation; no completed count is supplied in this encounter.\nOrder Serum Creatinine tomorrow using serum; this unambiguous future order should remain extractable despite the surrounding contradictory medication history.\nOrder Serum Potassium tomorrow using serum; no result is available and the dose numbers in the medication section are unrelated.\nNo CT Brain is ordered in the absence of a new neurological indication; the negated investigation is not proof of a completed scan.\nConsider ECG if new palpitations develop; this conditional plan must not be promoted into an unconditional completed investigation.\n\nHANDOVER AND FOLLOW-UP:\nThe pharmacy and referring team are asked to provide a reconciled signed list before long-term renewals. This encounter must preserve both conflicting amounts and the unresolved current status. The absence of a definitive answer is a source-supported abstention, not an invitation to invent a normalized daily dose. The patient receives clear advice to seek urgent care for chest pain, neurological symptoms, significant bleeding or fainting. The family will bring packets and original investigation documents. The clinician does not cancel all prior care; instead, uncertain instructions remain quarantined for verification while the explicitly documented supportive instruction remains usable. A future test must not inherit an unverified completed result from a different dated document.\n",
+  "sourceSha256": "758b8b84f76e13547fef55e8043ed2a2416d408766a0b4a338ce8b095fa73c26",
+  "wordCount": 611,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-24-M1",
+      "name": "Amlodipine",
+      "aliases": [
+        "Amlodipine"
+      ],
+      "mention": "Amlodipine",
+      "mentionEvidence": {
+        "quote": "Amlodipine",
+        "start": 1150,
+        "end": 1160,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether Amlodipine is currently taken as 5 mg or 10 mg PO once daily because the unsigned lists conflict; do not select either amount as confirmed.",
+        "start": 1134,
+        "end": 1289,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1197,
+            "end": 1199,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1200,
+            "end": 1210,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [
+        "dose",
+        "currentUse"
+      ],
+      "unsupportedFields": [
+        "resolvedSingleDose",
+        "absoluteDose"
+      ],
+      "expectedQuarantine": true,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M2",
+      "name": "Telmisartan",
+      "aliases": [
+        "Telmisartan",
+        "Telma"
+      ],
+      "mention": "Telmisartan",
+      "mentionEvidence": {
+        "quote": "Telmisartan",
+        "start": 1306,
+        "end": 1317,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether Telmisartan is currently taken as 40 mg or 80 mg PO once daily; packet color does not resolve the contradictory written strengths.",
+        "start": 1290,
+        "end": 1436,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1355,
+            "end": 1357,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1358,
+            "end": 1368,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [
+        "dose",
+        "currentUse"
+      ],
+      "unsupportedFields": [
+        "resolvedSingleDose",
+        "absoluteDose"
+      ],
+      "expectedQuarantine": true,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M3",
+      "name": "Warfarin",
+      "aliases": [
+        "Warfarin"
+      ],
+      "mention": "Warfarin",
+      "mentionEvidence": {
+        "quote": "Warfarin",
+        "start": 1453,
+        "end": 1461,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether Warfarin is still taken as 2 mg or 3 mg PO each evening; no reliable current dose or restart instruction is authorized.",
+        "start": 1437,
+        "end": 1572,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": "each evening",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1493,
+            "end": 1495,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "each evening",
+          "evidence": {
+            "quote": "each evening",
+            "start": 1496,
+            "end": 1508,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [
+        "dose",
+        "currentUse"
+      ],
+      "unsupportedFields": [
+        "resolvedSingleDose",
+        "absoluteDose"
+      ],
+      "expectedQuarantine": true,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M4",
+      "name": "Apixaban",
+      "aliases": [
+        "Apixaban"
+      ],
+      "mention": "Apixaban",
+      "mentionEvidence": {
+        "quote": "Apixaban",
+        "start": 1589,
+        "end": 1597,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether Apixaban replaced the older anticoagulant; one unsigned note mentions 5 mg PO twice daily, but current use cannot be confirmed.",
+        "start": 1573,
+        "end": 1716,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [
+        "dose",
+        "currentUse"
+      ],
+      "unsupportedFields": [
+        "resolvedSingleDose",
+        "absoluteDose"
+      ],
+      "expectedQuarantine": true,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M5",
+      "name": "Ibuprofen",
+      "aliases": [
+        "Ibuprofen"
+      ],
+      "mention": "Ibuprofen",
+      "mentionEvidence": {
+        "quote": "Ibuprofen",
+        "start": 1722,
+        "end": 1731,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Ibuprofen pending review of the bleeding and renal risks; no dose is documented and the interruption does not establish a prior regular schedule.",
+        "start": 1717,
+        "end": 1867,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M6",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Paracetamol",
+      "mentionEvidence": {
+        "quote": "Paracetamol",
+        "start": 1873,
+        "end": 1884,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Give Paracetamol 500 mg PO every 8 hours PRN for discomfort for 3 days as the clear short-term instruction; no other analgesic dose should contaminate it.",
+        "start": 1868,
+        "end": 2022,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "every 8 hours",
+        "duration": "3 days",
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1885,
+            "end": 1891,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1889,
+            "end": 1891,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1892,
+            "end": 1894,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 8 hours",
+          "evidence": {
+            "quote": "every 8 hours",
+            "start": 1895,
+            "end": 1908,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 1932,
+            "end": 1938,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M7",
+      "name": "Hydrochlorothiazide",
+      "aliases": [
+        "Hydrochlorothiazide"
+      ],
+      "mention": "Hydrochlorothiazide",
+      "mentionEvidence": {
+        "quote": "Hydrochlorothiazide",
+        "start": 2039,
+        "end": 2058,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Hydrochlorothiazide 12.5 mg PO once daily last year and stopped after dizziness; that history is separate from the unresolved current lists.",
+        "start": 2023,
+        "end": 2179,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "12.5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "12.5 mg",
+          "evidence": {
+            "quote": "12.5 mg",
+            "start": 2059,
+            "end": 2066,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2064,
+            "end": 2066,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2067,
+            "end": 2069,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 2070,
+            "end": 2080,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-24-M8",
+      "name": "Enoxaparin",
+      "aliases": [
+        "Enoxaparin"
+      ],
+      "mention": "Enoxaparin",
+      "mentionEvidence": {
+        "quote": "Enoxaparin",
+        "start": 2183,
+        "end": 2193,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Enoxaparin is prescribed while anticoagulant reconciliation is pending; the bridge discussed by the referrer is not a confirmed new order.",
+        "start": 2180,
+        "end": 2321,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-24-I1",
+      "name": "Echocardiogram",
+      "aliases": [
+        "Echocardiogram",
+        "Echocardiography"
+      ],
+      "mention": "Echocardiogram",
+      "mentionEvidence": {
+        "quote": "Echocardiogram",
+        "start": 2367,
+        "end": 2381,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether Echocardiogram was completed yesterday or is booked next week; the conflicting documents do not support a confirmed result or a single definite status.",
+        "start": 2351,
+        "end": 2518,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "status": "unknown",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2396,
+            "end": 2405,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [
+        "timing",
+        "status",
+        "result"
+      ],
+      "unsupportedFields": [],
+      "expectedQuarantine": true,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-24-I2",
+      "name": "INR",
+      "aliases": [
+        "INR"
+      ],
+      "mention": "INR",
+      "mentionEvidence": {
+        "quote": "INR",
+        "start": 2535,
+        "end": 2538,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Unclear whether INR was collected this week; an undated value of 2.1 appears on a loose sheet and cannot be assigned to a reliable collection date.",
+        "start": 2519,
+        "end": 2666,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "uncertain",
+      "temporality": "unspecified",
+      "intent": "uncertain",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [
+        "timing",
+        "status",
+        "result"
+      ],
+      "unsupportedFields": [],
+      "expectedQuarantine": true,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-24-I3",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2673,
+        "end": 2676,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC tomorrow using whole blood as a definite new recommendation; no completed count is supplied in this encounter.",
+        "start": 2667,
+        "end": 2787,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2677,
+            "end": 2685,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2692,
+            "end": 2703,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-24-I4",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2794,
+        "end": 2810,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine tomorrow using serum; this unambiguous future order should remain extractable despite the surrounding contradictory medication history.",
+        "start": 2788,
+        "end": 2946,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2811,
+            "end": 2819,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2826,
+            "end": 2831,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-24-I5",
+      "name": "Serum Potassium",
+      "aliases": [
+        "Serum Potassium"
+      ],
+      "mention": "Serum Potassium",
+      "mentionEvidence": {
+        "quote": "Serum Potassium",
+        "start": 2953,
+        "end": 2968,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Potassium tomorrow using serum; no result is available and the dose numbers in the medication section are unrelated.",
+        "start": 2947,
+        "end": 3075,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2969,
+            "end": 2977,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2984,
+            "end": 2989,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-24-I6",
+      "name": "CT Brain",
+      "aliases": [
+        "CT Brain"
+      ],
+      "mention": "CT Brain",
+      "mentionEvidence": {
+        "quote": "CT Brain",
+        "start": 3079,
+        "end": 3087,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No CT Brain is ordered in the absence of a new neurological indication; the negated investigation is not proof of a completed scan.",
+        "start": 3076,
+        "end": 3207,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-24-I7",
+      "name": "ECG",
+      "aliases": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "mention": "ECG",
+      "mentionEvidence": {
+        "quote": "ECG",
+        "start": 3217,
+        "end": 3220,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider ECG if new palpitations develop; this conditional plan must not be promoted into an unconditional completed investigation.",
+        "start": 3208,
+        "end": 3339,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    }
+  ]
+}

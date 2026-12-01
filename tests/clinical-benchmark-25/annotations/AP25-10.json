@@ -1,0 +1,863 @@
+{
+  "caseId": "AP25-10",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-10; fictional patient SYNTH-AP25-10; fictional encounter ENC-AP25-10.\nPulmonology and tuberculosis evaluation\n\nCLINICAL CONTEXT:\nA fictional adult presents with a persistent cough, intermittent low-grade fever and weight loss after several weeks of symptoms. There is no massive hemoptysis, respiratory distress or confusion. Exposure history raises concern for a transmissible respiratory illness, but the clinician has not confirmed its cause. The person has variable wheeze and brings an older inhaler alongside a recently completed community antibiotic packet. Isolation advice and specimen collection are explained without converting suspected disease into a confirmed diagnosis. A radiology finding is nonspecific and cannot establish microbiology. The current visit separates symptom relief, prior antibacterial exposure and a conditional disease-specific regimen. Household contacts are discussed as contacts rather than as additional patients receiving prescriptions in this record.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nContinue Budesonide 200 mcg by inhalation twice daily for 14 days pending respiratory review; the inhaled quantity is not an oral steroid dose.\nGive Salbutamol 2 puffs by inhalation every 6 hours PRN for wheeze; rescue use remains distinct from the standing inhaled controller schedule.\nPreviously took Azithromycin 500 mg PO once daily for 3 days from a community prescription last week; the completed course is not renewed today.\nIf the infection service confirms the indication, consider Isoniazid PO as part of a supervised combination; no standalone prescription or dose is authorized.\nIf the infection service confirms the indication, consider Rifampicin PO as part of a supervised combination; do not infer a weight-based dose from the history.\nIf the infection service confirms the indication, consider Pyrazinamide PO as part of a supervised combination; the missing dose remains intentionally unspecified.\nIf the infection service confirms the indication, consider Ethambutol PO as part of a supervised combination; the future option is not evidence of administration.\nNo Levofloxacin is prescribed before specimen review because diagnostic masking is a concern; an avoided empirical option must not become current treatment.\n\nINVESTIGATIONS AND RESULTS:\nChest X-ray performed yesterday showed patchy upper-zone opacity without pleural effusion; this completed finding is nonspecific and must retain its own imaging evidence.\nSputum AFB Smear performed yesterday was negative; the negative result belongs to this microscopy test and not to the molecular investigation.\nOrder CBNAAT tomorrow using sputum for molecular testing; no organism detection or resistance result is available for this planned sample.\nOrder Sputum Culture tomorrow using sputum; the pending culture must not inherit the negative microscopy result from the preceding investigation.\nOrder CBC tomorrow using whole blood for the baseline review; there is no count in the recommendation and no result should be invented.\nOrder Liver Function Test before any supervised disease-specific regimen using serum; the safety panel is planned and does not establish hepatic disease.\nNo CT Pulmonary Angiography is ordered because the current evaluation does not suggest that pathway; this is explicitly negated rather than a completed study.\n\nHANDOVER AND FOLLOW-UP:\nThe patient agrees to provide properly labeled sputum and understands that a negative single test does not necessarily settle the full differential diagnosis. A second collection is a future plan, not a repeated result already available. Device technique is checked because the prior inhaler was used inconsistently. The clinician explicitly defers the disease-specific combination until the infection service has reviewed the complete findings. No body-weight-derived tablet count is supplied here. Worsening breathlessness, substantial hemoptysis or inability to maintain intake warrants urgent review. The follow-up plan preserves uncertainty and does not substitute a historical empirical course for a current microbiology-guided prescription.\n",
+  "sourceSha256": "1a1db1a28622e346a32df4c26a0edea322af68510027a396cc4bfbf2c8cd0e83",
+  "wordCount": 581,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-10-M1",
+      "name": "Budesonide",
+      "aliases": [
+        "Budesonide"
+      ],
+      "mention": "Budesonide",
+      "mentionEvidence": {
+        "quote": "Budesonide",
+        "start": 1093,
+        "end": 1103,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Budesonide 200 mcg by inhalation twice daily for 14 days pending respiratory review; the inhaled quantity is not an oral steroid dose.",
+        "start": 1084,
+        "end": 1227,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "200 mcg",
+        "strength": null,
+        "doseUnit": "mcg",
+        "route": "by inhalation",
+        "frequency": "twice daily",
+        "duration": "14 days",
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "200 mcg",
+          "evidence": {
+            "quote": "200 mcg",
+            "start": 1104,
+            "end": 1111,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mcg",
+          "evidence": {
+            "quote": "mcg",
+            "start": 1108,
+            "end": 1111,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "by inhalation",
+          "evidence": {
+            "quote": "by inhalation",
+            "start": 1112,
+            "end": 1125,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1126,
+            "end": 1137,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "14 days",
+          "evidence": {
+            "quote": "14 days",
+            "start": 1142,
+            "end": 1149,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M2",
+      "name": "Salbutamol",
+      "aliases": [
+        "Salbutamol",
+        "Albuterol"
+      ],
+      "mention": "Salbutamol",
+      "mentionEvidence": {
+        "quote": "Salbutamol",
+        "start": 1233,
+        "end": 1243,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Give Salbutamol 2 puffs by inhalation every 6 hours PRN for wheeze; rescue use remains distinct from the standing inhaled controller schedule.",
+        "start": 1228,
+        "end": 1370,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "2 puffs",
+        "strength": null,
+        "doseUnit": "puffs",
+        "route": "by inhalation",
+        "frequency": "every 6 hours",
+        "duration": null,
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 puffs",
+          "evidence": {
+            "quote": "2 puffs",
+            "start": 1244,
+            "end": 1251,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "puffs",
+          "evidence": {
+            "quote": "puffs",
+            "start": 1246,
+            "end": 1251,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "by inhalation",
+          "evidence": {
+            "quote": "by inhalation",
+            "start": 1252,
+            "end": 1265,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 6 hours",
+          "evidence": {
+            "quote": "every 6 hours",
+            "start": 1266,
+            "end": 1279,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M3",
+      "name": "Azithromycin",
+      "aliases": [
+        "Azithromycin"
+      ],
+      "mention": "Azithromycin",
+      "mentionEvidence": {
+        "quote": "Azithromycin",
+        "start": 1387,
+        "end": 1399,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously took Azithromycin 500 mg PO once daily for 3 days from a community prescription last week; the completed course is not renewed today.",
+        "start": 1371,
+        "end": 1515,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": "500 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "3 days",
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "500 mg",
+          "evidence": {
+            "quote": "500 mg",
+            "start": 1400,
+            "end": 1406,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 1404,
+            "end": 1406,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1407,
+            "end": 1409,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1410,
+            "end": 1420,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 1425,
+            "end": 1431,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M4",
+      "name": "Isoniazid",
+      "aliases": [
+        "Isoniazid"
+      ],
+      "mention": "Isoniazid",
+      "mentionEvidence": {
+        "quote": "Isoniazid",
+        "start": 1575,
+        "end": 1584,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If the infection service confirms the indication, consider Isoniazid PO as part of a supervised combination; no standalone prescription or dose is authorized.",
+        "start": 1516,
+        "end": 1674,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1585,
+            "end": 1587,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M5",
+      "name": "Rifampicin",
+      "aliases": [
+        "Rifampicin"
+      ],
+      "mention": "Rifampicin",
+      "mentionEvidence": {
+        "quote": "Rifampicin",
+        "start": 1734,
+        "end": 1744,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If the infection service confirms the indication, consider Rifampicin PO as part of a supervised combination; do not infer a weight-based dose from the history.",
+        "start": 1675,
+        "end": 1835,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1745,
+            "end": 1747,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M6",
+      "name": "Pyrazinamide",
+      "aliases": [
+        "Pyrazinamide"
+      ],
+      "mention": "Pyrazinamide",
+      "mentionEvidence": {
+        "quote": "Pyrazinamide",
+        "start": 1895,
+        "end": 1907,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If the infection service confirms the indication, consider Pyrazinamide PO as part of a supervised combination; the missing dose remains intentionally unspecified.",
+        "start": 1836,
+        "end": 1999,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1908,
+            "end": 1910,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M7",
+      "name": "Ethambutol",
+      "aliases": [
+        "Ethambutol"
+      ],
+      "mention": "Ethambutol",
+      "mentionEvidence": {
+        "quote": "Ethambutol",
+        "start": 2059,
+        "end": 2069,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "If the infection service confirms the indication, consider Ethambutol PO as part of a supervised combination; the future option is not evidence of administration.",
+        "start": 2000,
+        "end": 2162,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2070,
+            "end": 2072,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-10-M8",
+      "name": "Levofloxacin",
+      "aliases": [
+        "Levofloxacin"
+      ],
+      "mention": "Levofloxacin",
+      "mentionEvidence": {
+        "quote": "Levofloxacin",
+        "start": 2166,
+        "end": 2178,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Levofloxacin is prescribed before specimen review because diagnostic masking is a concern; an avoided empirical option must not become current treatment.",
+        "start": 2163,
+        "end": 2319,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-10-I1",
+      "name": "Chest X-ray",
+      "aliases": [
+        "Chest X-ray",
+        "CXR"
+      ],
+      "mention": "Chest X-ray",
+      "mentionEvidence": {
+        "quote": "Chest X-ray",
+        "start": 2349,
+        "end": 2360,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Chest X-ray performed yesterday showed patchy upper-zone opacity without pleural effusion; this completed finding is nonspecific and must retain its own imaging evidence.",
+        "start": 2349,
+        "end": 2519,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "patchy upper-zone opacity without pleural effusion"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2371,
+            "end": 2380,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "patchy upper-zone opacity without pleural effusion",
+          "evidence": {
+            "quote": "patchy upper-zone opacity without pleural effusion",
+            "start": 2388,
+            "end": 2438,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-10-I2",
+      "name": "Sputum AFB Smear",
+      "aliases": [
+        "Sputum AFB Smear"
+      ],
+      "mention": "Sputum AFB Smear",
+      "mentionEvidence": {
+        "quote": "Sputum AFB Smear",
+        "start": 2520,
+        "end": 2536,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Sputum AFB Smear performed yesterday was negative; the negative result belongs to this microscopy test and not to the molecular investigation.",
+        "start": 2520,
+        "end": 2662,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "negative"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2547,
+            "end": 2556,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "negative",
+          "evidence": {
+            "quote": "negative",
+            "start": 2561,
+            "end": 2569,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-10-I3",
+      "name": "CBNAAT",
+      "aliases": [
+        "CBNAAT"
+      ],
+      "mention": "CBNAAT",
+      "mentionEvidence": {
+        "quote": "CBNAAT",
+        "start": 2669,
+        "end": 2675,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBNAAT tomorrow using sputum for molecular testing; no organism detection or resistance result is available for this planned sample.",
+        "start": 2663,
+        "end": 2801,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "sputum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2676,
+            "end": 2684,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "sputum",
+          "evidence": {
+            "quote": "sputum",
+            "start": 2691,
+            "end": 2697,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "molecular"
+    },
+    {
+      "entityId": "AP25-10-I4",
+      "name": "Sputum Culture",
+      "aliases": [
+        "Sputum Culture"
+      ],
+      "mention": "Sputum Culture",
+      "mentionEvidence": {
+        "quote": "Sputum Culture",
+        "start": 2808,
+        "end": 2822,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Sputum Culture tomorrow using sputum; the pending culture must not inherit the negative microscopy result from the preceding investigation.",
+        "start": 2802,
+        "end": 2947,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "sputum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2823,
+            "end": 2831,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "sputum",
+          "evidence": {
+            "quote": "sputum",
+            "start": 2838,
+            "end": 2844,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-10-I5",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2954,
+        "end": 2957,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CBC tomorrow using whole blood for the baseline review; there is no count in the recommendation and no result should be invented.",
+        "start": 2948,
+        "end": 3083,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "whole blood",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2958,
+            "end": 2966,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "whole blood",
+          "evidence": {
+            "quote": "whole blood",
+            "start": 2973,
+            "end": 2984,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-10-I6",
+      "name": "Liver Function Test",
+      "aliases": [
+        "Liver Function Test"
+      ],
+      "mention": "Liver Function Test",
+      "mentionEvidence": {
+        "quote": "Liver Function Test",
+        "start": 3090,
+        "end": 3109,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Liver Function Test before any supervised disease-specific regimen using serum; the safety panel is planned and does not establish hepatic disease.",
+        "start": 3084,
+        "end": 3237,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "future",
+      "intent": "ordered",
+      "attributes": {
+        "status": "preliminary",
+        "timing": null,
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3163,
+            "end": 3168,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "procedure"
+    },
+    {
+      "entityId": "AP25-10-I7",
+      "name": "CT Pulmonary Angiography",
+      "aliases": [
+        "CT Pulmonary Angiography"
+      ],
+      "mention": "CT Pulmonary Angiography",
+      "mentionEvidence": {
+        "quote": "CT Pulmonary Angiography",
+        "start": 3241,
+        "end": 3265,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No CT Pulmonary Angiography is ordered because the current evaluation does not suggest that pathway; this is explicitly negated rather than a completed study.",
+        "start": 3238,
+        "end": 3396,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}

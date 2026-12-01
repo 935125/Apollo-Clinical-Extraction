@@ -1,0 +1,926 @@
+{
+  "caseId": "AP25-07",
+  "sourceNote": "SYNTHETIC CLINICAL RECOMMENDATION\nCase AP25-07; fictional patient SYNTH-AP25-07; fictional encounter ENC-AP25-07.\nPediatric medication management with explicit weight-based prescriptions\n\nCLINICAL CONTEXT:\nA fictional school-age child weighing 24 kg is reviewed for a febrile respiratory illness with intermittent wheeze and reduced appetite. The child remains interactive, drinks small amounts and has no cyanosis, persistent chest indrawing or altered responsiveness. The caregiver brings two measuring devices with different graduations and an old prescription from an earlier illness. The clinician distinguishes a documented per-kilogram instruction from the total quantity that a dispenser might later calculate. The current note deliberately supplies no absolute milligram conversion for weight-based orders. The previous episode resolved and its rescue medicine is not automatically renewed. Examination shows mild expiratory wheeze and good peripheral perfusion. The family history of an adverse drug reaction is recorded separately from the child's own allergy status.\n\nMEDICATION RECONCILIATION AND RECOMMENDATIONS:\nStart Amoxicillin 25 mg/kg per dose PO twice daily for 5 days after examination; the explicitly documented weight-based dose must not become an inferred absolute dose.\nGive Paracetamol 15 mg/kg per dose PO every 6 hours PRN for discomfort; the note does not authorize simultaneous use of another fever preparation.\nContinue Salbutamol 2 puffs by inhalation every 6 hours PRN for wheeze using the spacer; this inhaled amount is not a milligram oral dose.\nStart Prednisolone 1 mg/kg PO once daily for 3 days for the current exacerbation; do not calculate a total dose from the weight in the history.\nPreviously received Azithromycin PO once daily during a resolved illness three months ago; the historical dose is unavailable and the course is not renewed.\nConsider Cetirizine PO at bedtime if troublesome allergic symptoms persist; the dose and liquid concentration are deliberately unspecified pending packet verification.\nNo Ibuprofen is prescribed during reduced intake because dehydration is a concern; its mention is preventive advice rather than an active take-home medicine.\nHold Montelukast 5 mg PO at bedtime until the caregiver and treating clinician reconcile whether it is still intended; an old packet alone cannot establish current therapy.\n\nINVESTIGATIONS AND RESULTS:\nCBC performed yesterday showed mild leukocytosis; no numeric count is documented and the narrative finding must not become a fabricated measured value.\nOrder CRP tomorrow using serum if fever remains persistent after reassessment; this is a conditional order and no completed result is supplied.\nConsider Chest X-ray if breathing worsens or focal signs develop; the current mild wheeze does not establish that radiology was performed.\nOrder Serum Sodium tomorrow using serum if oral intake remains poor; the recommendation is conditional and has no documented future result.\nOrder Serum Creatinine tomorrow using serum if dehydration becomes clinically significant; a possible workup is not evidence of established kidney disease.\nThroat Culture performed during the previous illness showed no growth; this historical negative result is unrelated to the currently planned reassessment.\nNo CT Chest is ordered for the present stable illness; a negated imaging mention must not be classified as completed or scheduled.\n\nHANDOVER AND FOLLOW-UP:\nThe caregiver demonstrates measurement technique but cannot identify the concentration of one bottle at home. That ambiguity is retained, and no volume is invented to complete the instruction. The child should return urgently for increasing work of breathing, inability to drink, unusual sleepiness or markedly reduced urine output. School attendance and fluid intake are discussed alongside treatment. A future investigation is a recommendation rather than proof of a specimen already collected. The old handwritten schedule contains an adult tablet amount that must not leak onto a pediatric prescription. The clinician requests a photograph of the bottle before any incomplete instruction is dispensed and records the parent's uncertainty rather than silently resolving it.\n",
+  "sourceSha256": "e5a4407fbe339123b7823a25c6470da32b375eb368a1e5173ef8cae96e8fc986",
+  "wordCount": 608,
+  "annotationMethod": "Separate source-only rule-assisted annotation pass with authored canonical vocabulary; provisional, not clinically adjudicated.",
+  "independentOfExtractor": true,
+  "qualifiedClinicalReview": false,
+  "medications": [
+    {
+      "entityId": "AP25-07-M1",
+      "name": "Amoxicillin",
+      "aliases": [
+        "Amoxicillin"
+      ],
+      "mention": "Amoxicillin",
+      "mentionEvidence": {
+        "quote": "Amoxicillin",
+        "start": 1133,
+        "end": 1144,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Amoxicillin 25 mg/kg per dose PO twice daily for 5 days after examination; the explicitly documented weight-based dose must not become an inferred absolute dose.",
+        "start": 1127,
+        "end": 1294,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "25 mg/kg",
+        "strength": null,
+        "doseUnit": "mg/kg",
+        "route": "PO",
+        "frequency": "twice daily",
+        "duration": "5 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "25 mg/kg",
+          "evidence": {
+            "quote": "25 mg/kg",
+            "start": 1145,
+            "end": 1153,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/kg",
+          "evidence": {
+            "quote": "mg/kg",
+            "start": 1148,
+            "end": 1153,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1163,
+            "end": 1165,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "twice daily",
+          "evidence": {
+            "quote": "twice daily",
+            "start": 1166,
+            "end": 1177,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "5 days",
+          "evidence": {
+            "quote": "5 days",
+            "start": 1182,
+            "end": 1188,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M2",
+      "name": "Paracetamol",
+      "aliases": [
+        "Paracetamol",
+        "Dolo",
+        "Acetaminophen"
+      ],
+      "mention": "Paracetamol",
+      "mentionEvidence": {
+        "quote": "Paracetamol",
+        "start": 1300,
+        "end": 1311,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Give Paracetamol 15 mg/kg per dose PO every 6 hours PRN for discomfort; the note does not authorize simultaneous use of another fever preparation.",
+        "start": 1295,
+        "end": 1441,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "15 mg/kg",
+        "strength": null,
+        "doseUnit": "mg/kg",
+        "route": "PO",
+        "frequency": "every 6 hours",
+        "duration": null,
+        "action": "give"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "15 mg/kg",
+          "evidence": {
+            "quote": "15 mg/kg",
+            "start": 1312,
+            "end": 1320,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/kg",
+          "evidence": {
+            "quote": "mg/kg",
+            "start": 1315,
+            "end": 1320,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1330,
+            "end": 1332,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 6 hours",
+          "evidence": {
+            "quote": "every 6 hours",
+            "start": 1333,
+            "end": 1346,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M3",
+      "name": "Salbutamol",
+      "aliases": [
+        "Salbutamol",
+        "Albuterol"
+      ],
+      "mention": "Salbutamol",
+      "mentionEvidence": {
+        "quote": "Salbutamol",
+        "start": 1451,
+        "end": 1461,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Continue Salbutamol 2 puffs by inhalation every 6 hours PRN for wheeze using the spacer; this inhaled amount is not a milligram oral dose.",
+        "start": 1442,
+        "end": 1580,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "current_medication",
+      "temporality": "current",
+      "intent": "continued",
+      "attributes": {
+        "dose": "2 puffs",
+        "strength": null,
+        "doseUnit": "puffs",
+        "route": "by inhalation",
+        "frequency": "every 6 hours",
+        "duration": null,
+        "action": "continue"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "2 puffs",
+          "evidence": {
+            "quote": "2 puffs",
+            "start": 1462,
+            "end": 1469,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "puffs",
+          "evidence": {
+            "quote": "puffs",
+            "start": 1464,
+            "end": 1469,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "by inhalation",
+          "evidence": {
+            "quote": "by inhalation",
+            "start": 1470,
+            "end": 1483,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "every 6 hours",
+          "evidence": {
+            "quote": "every 6 hours",
+            "start": 1484,
+            "end": 1497,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M4",
+      "name": "Prednisolone",
+      "aliases": [
+        "Prednisolone"
+      ],
+      "mention": "Prednisolone",
+      "mentionEvidence": {
+        "quote": "Prednisolone",
+        "start": 1587,
+        "end": 1599,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Start Prednisolone 1 mg/kg PO once daily for 3 days for the current exacerbation; do not calculate a total dose from the weight in the history.",
+        "start": 1581,
+        "end": 1724,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "new_order",
+      "temporality": "current",
+      "intent": "new",
+      "attributes": {
+        "dose": "1 mg/kg",
+        "strength": null,
+        "doseUnit": "mg/kg",
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": "3 days",
+        "action": "start"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "1 mg/kg",
+          "evidence": {
+            "quote": "1 mg/kg",
+            "start": 1600,
+            "end": 1607,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg/kg",
+          "evidence": {
+            "quote": "mg/kg",
+            "start": 1602,
+            "end": 1607,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1608,
+            "end": 1610,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1611,
+            "end": 1621,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "duration",
+          "value": "3 days",
+          "evidence": {
+            "quote": "3 days",
+            "start": 1626,
+            "end": 1632,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "patientSpecificCalculatedDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M5",
+      "name": "Azithromycin",
+      "aliases": [
+        "Azithromycin"
+      ],
+      "mention": "Azithromycin",
+      "mentionEvidence": {
+        "quote": "Azithromycin",
+        "start": 1745,
+        "end": 1757,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Previously received Azithromycin PO once daily during a resolved illness three months ago; the historical dose is unavailable and the course is not renewed.",
+        "start": 1725,
+        "end": 1881,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "historical",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": "once daily",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1758,
+            "end": 1760,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "once daily",
+          "evidence": {
+            "quote": "once daily",
+            "start": 1761,
+            "end": 1771,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M6",
+      "name": "Cetirizine",
+      "aliases": [
+        "Cetirizine"
+      ],
+      "mention": "Cetirizine",
+      "mentionEvidence": {
+        "quote": "Cetirizine",
+        "start": 1891,
+        "end": 1901,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Cetirizine PO at bedtime if troublesome allergic symptoms persist; the dose and liquid concentration are deliberately unspecified pending packet verification.",
+        "start": 1882,
+        "end": 2049,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 1902,
+            "end": 1904,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 1905,
+            "end": 1915,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M7",
+      "name": "Ibuprofen",
+      "aliases": [
+        "Ibuprofen"
+      ],
+      "mention": "Ibuprofen",
+      "mentionEvidence": {
+        "quote": "Ibuprofen",
+        "start": 2053,
+        "end": 2062,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No Ibuprofen is prescribed during reduced intake because dehydration is a concern; its mention is preventive advice rather than an active take-home medicine.",
+        "start": 2050,
+        "end": 2207,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "dose": null,
+        "strength": null,
+        "doseUnit": null,
+        "route": null,
+        "frequency": null,
+        "duration": null,
+        "action": "none"
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [
+        "absoluteDose"
+      ],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    },
+    {
+      "entityId": "AP25-07-M8",
+      "name": "Montelukast",
+      "aliases": [
+        "Montelukast"
+      ],
+      "mention": "Montelukast",
+      "mentionEvidence": {
+        "quote": "Montelukast",
+        "start": 2213,
+        "end": 2224,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Hold Montelukast 5 mg PO at bedtime until the caregiver and treating clinician reconcile whether it is still intended; an old packet alone cannot establish current therapy.",
+        "start": 2208,
+        "end": 2380,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "held",
+      "temporality": "current",
+      "intent": "held",
+      "attributes": {
+        "dose": "5 mg",
+        "strength": null,
+        "doseUnit": "mg",
+        "route": "PO",
+        "frequency": "at bedtime",
+        "duration": null,
+        "action": "hold"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "dose",
+          "value": "5 mg",
+          "evidence": {
+            "quote": "5 mg",
+            "start": 2225,
+            "end": 2229,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "doseUnit",
+          "value": "mg",
+          "evidence": {
+            "quote": "mg",
+            "start": 2227,
+            "end": 2229,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "route",
+          "value": "PO",
+          "evidence": {
+            "quote": "PO",
+            "start": 2230,
+            "end": 2232,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "frequency",
+          "value": "at bedtime",
+          "evidence": {
+            "quote": "at bedtime",
+            "start": 2233,
+            "end": 2243,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "administrationComponents": []
+    }
+  ],
+  "investigations": [
+    {
+      "entityId": "AP25-07-I1",
+      "name": "CBC",
+      "aliases": [
+        "CBC",
+        "Complete Blood Count"
+      ],
+      "mention": "CBC",
+      "mentionEvidence": {
+        "quote": "CBC",
+        "start": 2410,
+        "end": 2413,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "CBC performed yesterday showed mild leukocytosis; no numeric count is documented and the narrative finding must not become a fabricated measured value.",
+        "start": 2410,
+        "end": 2561,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": "yesterday",
+        "specimen": null,
+        "result": "mild leukocytosis"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "yesterday",
+          "evidence": {
+            "quote": "yesterday",
+            "start": 2424,
+            "end": 2433,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "result",
+          "value": "mild leukocytosis",
+          "evidence": {
+            "quote": "mild leukocytosis",
+            "start": 2441,
+            "end": 2458,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-07-I2",
+      "name": "CRP",
+      "aliases": [
+        "CRP"
+      ],
+      "mention": "CRP",
+      "mentionEvidence": {
+        "quote": "CRP",
+        "start": 2568,
+        "end": 2571,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order CRP tomorrow using serum if fever remains persistent after reassessment; this is a conditional order and no completed result is supplied.",
+        "start": 2562,
+        "end": 2705,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2572,
+            "end": 2580,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2587,
+            "end": 2592,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-07-I3",
+      "name": "Chest X-ray",
+      "aliases": [
+        "Chest X-ray",
+        "CXR"
+      ],
+      "mention": "Chest X-ray",
+      "mentionEvidence": {
+        "quote": "Chest X-ray",
+        "start": 2715,
+        "end": 2726,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Consider Chest X-ray if breathing worsens or focal signs develop; the current mild wheeze does not establish that radiology was performed.",
+        "start": 2706,
+        "end": 2844,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    },
+    {
+      "entityId": "AP25-07-I4",
+      "name": "Serum Sodium",
+      "aliases": [
+        "Serum Sodium"
+      ],
+      "mention": "Serum Sodium",
+      "mentionEvidence": {
+        "quote": "Serum Sodium",
+        "start": 2851,
+        "end": 2863,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Sodium tomorrow using serum if oral intake remains poor; the recommendation is conditional and has no documented future result.",
+        "start": 2845,
+        "end": 2984,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 2864,
+            "end": 2872,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 2879,
+            "end": 2884,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-07-I5",
+      "name": "Serum Creatinine",
+      "aliases": [
+        "Serum Creatinine"
+      ],
+      "mention": "Serum Creatinine",
+      "mentionEvidence": {
+        "quote": "Serum Creatinine",
+        "start": 2991,
+        "end": 3007,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Order Serum Creatinine tomorrow using serum if dehydration becomes clinically significant; a possible workup is not evidence of established kidney disease.",
+        "start": 2985,
+        "end": 3140,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "conditional",
+      "temporality": "future",
+      "intent": "conditional",
+      "attributes": {
+        "status": "preliminary",
+        "timing": "tomorrow",
+        "specimen": "serum",
+        "result": null
+      },
+      "relationshipEvidence": [
+        {
+          "field": "timing",
+          "value": "tomorrow",
+          "evidence": {
+            "quote": "tomorrow",
+            "start": 3008,
+            "end": 3016,
+            "offsetEncoding": "UTF-16"
+          }
+        },
+        {
+          "field": "specimen",
+          "value": "serum",
+          "evidence": {
+            "quote": "serum",
+            "start": 3023,
+            "end": 3028,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-07-I6",
+      "name": "Throat Culture",
+      "aliases": [
+        "Throat Culture"
+      ],
+      "mention": "Throat Culture",
+      "mentionEvidence": {
+        "quote": "Throat Culture",
+        "start": 3141,
+        "end": 3155,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "Throat Culture performed during the previous illness showed no growth; this historical negative result is unrelated to the currently planned reassessment.",
+        "start": 3141,
+        "end": 3295,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "historical",
+      "temporality": "past",
+      "intent": "completed",
+      "attributes": {
+        "status": "final",
+        "timing": null,
+        "specimen": null,
+        "result": "no growth"
+      },
+      "relationshipEvidence": [
+        {
+          "field": "result",
+          "value": "no growth",
+          "evidence": {
+            "quote": "no growth",
+            "start": 3201,
+            "end": 3210,
+            "offsetEncoding": "UTF-16"
+          }
+        }
+      ],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "laboratory"
+    },
+    {
+      "entityId": "AP25-07-I7",
+      "name": "CT Chest",
+      "aliases": [
+        "CT Chest"
+      ],
+      "mention": "CT Chest",
+      "mentionEvidence": {
+        "quote": "CT Chest",
+        "start": 3299,
+        "end": 3307,
+        "offsetEncoding": "UTF-16"
+      },
+      "evidence": {
+        "quote": "No CT Chest is ordered for the present stable illness; a negated imaging mention must not be classified as completed or scheduled.",
+        "start": 3296,
+        "end": 3426,
+        "offsetEncoding": "UTF-16"
+      },
+      "assertion": "negated",
+      "temporality": "unspecified",
+      "intent": "negated",
+      "attributes": {
+        "status": "unknown",
+        "timing": null,
+        "specimen": null,
+        "result": null
+      },
+      "relationshipEvidence": [],
+      "ambiguousFields": [],
+      "unsupportedFields": [],
+      "expectedQuarantine": false,
+      "category": "imaging"
+    }
+  ]
+}
