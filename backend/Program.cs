@@ -1,5 +1,6 @@
 using Apollo.Backend.Configuration;
 using Apollo.Backend.Emr;
+using Apollo.Backend.Workspace;
 using Azure.Core;
 using Azure.Identity;
 using Microsoft.Extensions.Options;
@@ -75,6 +76,7 @@ builder.Services.AddSingleton<SlidingWindowOnnxEngine>(sp =>
 
 builder.AddClinicalApiSecurity();
 builder.AddDoctorEmr();
+builder.Services.AddSingleton<IRecommendationSource, HospitalRecommendationSource>();
 
 builder.Services.AddSingleton<ClinicalPipelineService>();
 builder.Services.AddOptions<LocalClinicalPipelineOptions>()
@@ -151,6 +153,7 @@ app.UseRouting();
 app.UseCors("AllowAll");
 app.UseClinicalApiSecurity();
 app.MapDoctorEmr();
+app.MapClinicalWorkspace();
 
 // Serve static frontend assets if directory exists
 string staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist", "cx-review-ui", "browser");

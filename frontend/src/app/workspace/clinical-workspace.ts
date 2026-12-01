@@ -1,0 +1,151 @@
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { EmrApi, Doctor } from '../emr/emr-api';
+import { ClinicalExtractionResponse } from '../models/extraction.model';
+import { OpRecord, PatientVisits, RecommendationSnapshot, WorkspaceApi, WorkspaceResult } from './workspace-api';
+
+@Component({
+  selector: 'apollo-clinical-workspace', standalone: true,
+  imports: [CommonModule, FormsModule], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
+})
+export class ClinicalWorkspace implements OnInit, OnDestroy {
+  private readonly api = inject(WorkspaceApi);
+  private readonly session = inject(EmrApi);
+  private readonly http = inject(HttpClient);
+  readonly ready = signal(false);
+  readonly query = signal('');
+  readonly patient = signal<PatientVisits | null>(null);
+  readonly selectedKey = signal('');
+  readonly source = signal<RecommendationSnapshot | null>(null);
+  readonly extraction = signal<ClinicalExtractionResponse | null>(null);
+  readonly busy = signal<'search' | 'source' | 'extract' | 'status' | null>(null);
+  readonly message = signal('');
+  readonly status = signal('');
+  readonly medicationsOpen = signal(false);
+  readonly investigationsOpen = signal(false);
+  readonly submitted = signal(false);
+  private revision = 0;
+  private destroyed = false;
+  private request?: Subscription;
+  private sessionRequest?: Subscription;
+  readonly canExtract = computed(() => this.ready() && !!this.patient() && !!this.source()?.recommendations.trim()
+    && !this.busy() && !this.submitted());
+  readonly provenance = computed(() => {
+    const m = this.extraction()?.modelMetadata;
+    if (!m?.inferenceExecuted) return '';
+    const provider = m.finalExecutedProvider || m.provider;
+    const name = m.model || m.azureDeployment || m.modelDeployment;
+    if (!name) return '';
+    return `${name} · ${provider === 'MicrosoftFoundry' || provider === 'foundry' ? 'Microsoft Foundry' : provider || '_'}`;
+  });
+  async ngOnInit() {
+    // Existing authenticated session first; Development loopback bootstrap remains server restricted.
+    try {
+      this.sessionRequest = this.http.get<Doctor>('/api/v1/emr/auth/me').subscribe({
+        next: doctor => { this.session.doctor.set(doctor); void this.finishSession(); },
+        error: () => {
+          if (this.destroyed) return;
+          this.sessionRequest = this.http.post<Doctor>('/api/v1/emr/auth/dev-session', {}).subscribe({
+            next: doctor => { this.session.doctor.set(doctor); void this.finishSession(); },
+            error: () => this.message.set('An authorized clinician session is required. Sign in through your clinical portal.'),
+          });
+        },
+      });
+    } catch { this.message.set('The clinical service is unavailable.'); }
+  }
+  private finishSession() {
+    if (this.destroyed) return;
+    this.sessionRequest = this.http.get('/api/v1/emr/auth/csrf').subscribe({
+      next: () => this.ready.set(true),
+      error: () => this.message.set('Your security token could not be loaded. Reload the page.'),
+    });
+  }
+  key(op: OpRecord) { return JSON.stringify([op.opNumber, op.opNoteId]); }
+  multipleNotes(op: OpRecord) { return (this.patient()?.visits.filter(v => v.opNumber === op.opNumber).length || 0) > 1; }
+  private resetResult() {
+    this.extraction.set(null); this.status.set(''); this.submitted.set(false);
+    this.medicationsOpen.set(false); this.investigationsOpen.set(false);
+  }
+  private detach() { this.request?.unsubscribe(); this.request = undefined; this.revision++; this.busy.set(null); this.message.set(''); }
+  changeUhid(value: string) {
+    this.detach(); this.query.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
+  }
+  search() {
+    const uhid = this.query().trim();
+    if (!uhid || !this.ready()) return;
+    this.changeUhid(uhid); const revision = this.revision; this.busy.set('search');
+    this.request = this.api.search(uhid).subscribe({
+      next: patient => {
+        if (revision !== this.revision || patient.uhid !== uhid) return;
+        this.patient.set(patient); this.busy.set(null);
+        if (!patient.visits.length) this.message.set('No OP visits available for this patient.');
+      }, error: error => this.fail(error, revision),
+    });
+  }
+  selectOp(key: string) {
+    this.detach(); this.selectedKey.set(key); this.source.set(null); this.resetResult();
+    const patient = this.patient(), op = patient?.visits.find(v => this.key(v) === key);
+    if (!patient || !op) return;
+    const revision = this.revision; this.busy.set('source');
+    this.request = this.api.load(patient.uhid, op).subscribe({
+      next: source => {
+        if (revision !== this.revision) return;
+        if (source.uhid !== patient.uhid || source.opNumber !== op.opNumber || source.opNoteId !== op.opNoteId) {
+          this.busy.set(null); this.message.set('The source identity could not be verified. Select the OP record again.'); return;
+        }
+        this.source.set(source); this.busy.set(null);
+      }, error: error => this.fail(error, revision),
+    });
+  }
+  extract() {
+    const source = this.source(); if (!source || !this.canExtract()) return;
+    this.resetResult(); this.submitted.set(true); this.busy.set('extract'); this.status.set('Submitting'); this.message.set('');
+    const revision = this.revision;
+    this.request = this.api.extract(source).subscribe({
+      next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
+    });
+  }
+  checkStatus() {
+    const source = this.source(); if (!source || this.busy() || !this.submitted()) return;
+    this.busy.set('status'); this.message.set(''); const revision = this.revision;
+    this.request = this.api.result(source).subscribe({
+      next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
+    });
+  }
+  private receive(result: WorkspaceResult, revision: number) {
+    if (revision !== this.revision) return;
+    this.busy.set(null);
+    if (result.extraction && result.extraction.saved && ['Completed', 'Partially Verified'].includes(result.state)) {
+      const identity = result.extraction.modelMetadata.sourceIdentity;
+      const source = this.source();
+      if (!source || !identity || identity.uhid !== source.uhid || identity.opNumber !== source.opNumber
+        || identity.opNoteId !== source.opNoteId || identity.sourceHash !== source.sourceHash || identity.sourceVersion !== source.sourceVersion) {
+        this.message.set('The extraction source could not be verified. Select the OP record again.'); this.status.set('Failed'); return;
+      }
+      this.extraction.set(result.extraction);
+      this.medicationsOpen.set(false); this.investigationsOpen.set(false);
+    }
+    this.status.set(result.state === 'NotCompleted' ? 'Result not yet available' : result.state);
+  }
+  private fail(error: HttpErrorResponse, revision: number, extraction = false) {
+    if (revision !== this.revision) return;
+    this.busy.set(null);
+    if (extraction) this.status.set('Failed');
+    this.message.set(error.status === 401 ? 'Your session has expired. Sign in through your clinical portal.' :
+      error.status === 404 ? 'Record not found or access is not authorized.' :
+      error.error?.detail || 'The clinical service could not complete this request.');
+    if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); }
+  }
+  display(value: string | null | undefined) { return value?.trim() ? value : '_'; }
+  assertion(value: string | null | undefined) {
+    const labels: Record<string, string> = { new_order: 'New order', current_medication: 'Continued', continued: 'Continued',
+      historical: 'Historical', discontinued: 'Discontinued', held: 'Held', conditional: 'Conditional', allergy: 'Allergy',
+      uncertain: 'Uncertain', planned: 'Planned', scheduled: 'Scheduled', completed: 'Completed',
+      result_documented: 'Result documented', negated: 'Negated' };
+    return value ? labels[value] || value.replaceAll('_', ' ') : '_';
+  }
+  ngOnDestroy() { this.destroyed = true; this.detach(); this.sessionRequest?.unsubscribe(); }
+}

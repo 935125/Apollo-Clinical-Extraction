@@ -170,6 +170,7 @@ export interface ProviderAttempt {
 }
 
 export interface ModelMetadata {
+  sourceIdentity?: { uhid: string; opNumber: string; opNoteId: string; sourceHash: string; sourceVersion: string } | null;
   localPipelineVersion?: string | null;
   recognitionCatalogVersion?: string | null;
   validatorVersion?: string | null;

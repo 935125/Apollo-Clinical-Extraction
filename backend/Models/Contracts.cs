@@ -169,8 +169,11 @@ public record ModelMetadataDto(
     [property: JsonPropertyName("executionKey")] string? ExecutionKey = null,
     [property: JsonPropertyName("recoveredFromStagedResponse")] bool? RecoveredFromStagedResponse = null,
     [property: JsonPropertyName("clinicalApprovalStatus")] string? ClinicalApprovalStatus = "machine_validated_unapproved",
-    [property: JsonPropertyName("documentComplexityClass")] string? DocumentComplexityClass = null
+    [property: JsonPropertyName("documentComplexityClass")] string? DocumentComplexityClass = null,
+    [property: JsonPropertyName("sourceIdentity")] ClinicalSourceIdentityDto? SourceIdentity = null
 );
+
+public record ClinicalSourceIdentityDto(string Uhid, string OpNumber, string OpNoteId, string SourceHash, string SourceVersion);
 
 public record ProviderAttemptDto(
     [property: JsonPropertyName("provider")] string Provider,

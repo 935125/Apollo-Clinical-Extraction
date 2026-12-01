@@ -1,0 +1,137 @@
+import { beforeEach, afterEach, describe, expect, it } from 'vitest';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ClinicalWorkspace } from './clinical-workspace';
+import { RecommendationSnapshot } from './workspace-api';
+import { ClinicalExtractionResponse } from '../models/extraction.model';
+
+const base = '/api/v1/emr/clinical-workspace';
+const op = { opNumber: 'OP-SYN-10', opNoteId: 'note-A', visitDate: '2026-11-30T10:00:00Z' };
+const op2 = { ...op, opNoteId: 'note-B' };
+const source: RecommendationSnapshot = { ...op, uhid: 'SYN-100', recommendations: 'Continue metformin 500 mg.\nOrder CBC today.', sourceHash: 'verified-hash', sourceVersion: 'content-v1' };
+const result: ClinicalExtractionResponse = {
+  extractionId: 'run-1', correlationId: 'run-1', schemaVersion: '1.0', extractedAt: '2026-12-01', executionDurationMs: 80,
+  inputType: 'op_recommendations', saved: true, preprocessed: { charLength: 50, sections: [] }, validationSummary: { hasErrors: false, errorCount: 0, warningCount: 0 },
+  modelMetadata: { adapterType: 'microsoft_foundry', provider: 'foundry', finalExecutedProvider: 'MicrosoftFoundry', inferenceExecuted: true,
+    model: 'gpt-6.1-sol-actual', modelDeployment: 'deployment-from-server', promptVersion: 'v4', sourceIdentity: source },
+  medications: [{ name: 'metformin', strength: '500 mg', dose: null, route: null, frequency: null, duration: null, formulation: null, instructions: null,
+    assertionStatus: 'historical', evidence: { quote: 'metformin', start: 9, end: 18, verified: true }, findings: [], qualityFlags: [],
+    normalization: { status: 'matched', matchedCode: 'RX-SECRET-123', displayName: 'metformin', confidence: 1 } }],
+  investigations: [{ name: 'CBC', timing: 'today', resultValue: null, specimen: null, assertionStatus: 'planned',
+    evidence: { quote: 'CBC', start: 0, end: 3, verified: true }, findings: [], qualityFlags: [],
+    normalization: { status: 'matched', matchedCode: 'LOINC-SECRET-234', displayName: 'CBC', confidence: 1 } }],
+};
+describe('Clinical extraction workspace', () => {
+  let http: HttpTestingController, fixture: ComponentFixture<ClinicalWorkspace>, component: ClinicalWorkspace;
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [ClinicalWorkspace], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController); fixture = TestBed.createComponent(ClinicalWorkspace); component = fixture.componentInstance;
+    fixture.detectChanges(); http.expectOne('/api/v1/emr/auth/me').flush({ id: 'doc', role: 'Doctor' });
+    http.expectOne('/api/v1/emr/auth/csrf').flush({ token: 'synthetic' }); fixture.detectChanges();
+  });
+  afterEach(() => { fixture.destroy(); http.verify(); });
+  function select() {
+    component.changeUhid('SYN-100'); component.search();
+    http.expectOne(r => r.url === base + '/patients' && r.params.get('uhid') === 'SYN-100').flush({ uhid: 'SYN-100', visits: [op, op2] });
+    component.selectOp(component.key(op));
+    http.expectOne(r => r.url === base + '/recommendations' && r.params.get('opNoteId') === 'note-A').flush(source);
+    fixture.detectChanges();
+  }
+  function complete() {
+    select(); component.extract();
+    const request = http.expectOne(base + '/extract');
+    expect(request.request.body.recommendations).toBeUndefined(); expect(request.request.body.sourceHash).toBe(source.sourceHash);
+    request.flush({ state: 'Completed', extractionId: 'run-1', extraction: result }); fixture.detectChanges();
+  }
+  it('starts empty with extraction disabled, no accordions expanded and no directory request', () => {
+    expect(component.canExtract()).toBe(false); expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('Select an OP number to view clinical recommendations.');
+    http.expectNone(r => r.url.startsWith(base));
+  });
+  it('searches only on submit and loads the exact note without extracting', () => {
+    component.changeUhid('SYN-100'); http.expectNone(r => r.url.startsWith(base)); select();
+    expect(component.source()?.recommendations).toBe(source.recommendations); expect(component.canExtract()).toBe(true);
+    expect(fixture.nativeElement.querySelectorAll('#op option')).toHaveLength(3);
+    expect(fixture.nativeElement.textContent).toContain('Note note-A'); http.expectNone(base + '/extract');
+  });
+  it.each([404, 403])('clears patient and source after invalid or unauthorized search (%i)', status => {
+    complete(); component.changeUhid('INVALID'); component.search();
+    http.expectOne(r => r.url === base + '/patients').flush({ detail: 'Patient not found or access is not authorized.' }, { status, statusText: 'denied' });
+    expect(component.patient()).toBeNull(); expect(component.source()).toBeNull(); expect(component.extraction()).toBeNull(); expect(component.canExtract()).toBe(false);
+  });
+  it('supports authorized patient with no OP visits', () => {
+    component.changeUhid('EMPTY'); component.search();
+    http.expectOne(r => r.url === base + '/patients').flush({ uhid: 'EMPTY', visits: [] });
+    expect(component.message()).toContain('No OP visits'); expect(component.canExtract()).toBe(false);
+  });
+  it('cancels obsolete patient and source HTTP requests', () => {
+    component.changeUhid('FIRST'); component.search(); const pending = http.expectOne(r => r.url === base + '/patients');
+    component.changeUhid('SECOND'); expect(pending.cancelled).toBe(true); expect(component.patient()).toBeNull();
+    select(); component.selectOp(component.key(op2)); const note = http.expectOne(r => r.url === base + '/recommendations');
+    component.changeUhid('THIRD'); expect(note.cancelled).toBe(true); expect(component.source()).toBeNull();
+  });
+  it('rejects mismatched source identities and missing recommendations', () => {
+    select(); component.selectOp(component.key(op2)); http.expectOne(r => r.url === base + '/recommendations').flush(source);
+    expect(component.source()).toBeNull(); expect(component.canExtract()).toBe(false);
+    component.selectOp(component.key(op2)); http.expectOne(r => r.url === base + '/recommendations').flush({ ...source, ...op2, recommendations: ' ' });
+    fixture.detectChanges(); expect(component.canExtract()).toBe(false); expect(fixture.nativeElement.textContent).toContain('No clinical recommendations available');
+  });
+  it('submits only once on explicit click and waits for saved results', () => {
+    select(); component.extract(); component.extract(); const request = http.expectOne(base + '/extract');
+    expect(component.status()).toBe('Submitting'); expect(component.extraction()).toBeNull(); expect(component.canExtract()).toBe(false);
+    request.flush({ state: 'Processing', extractionId: 'run-1', extraction: null }); fixture.detectChanges();
+    expect(component.status()).toBe('Processing'); expect(component.extraction()).toBeNull(); http.expectNone(r => r.url === base + '/result');
+    component.checkStatus(); http.expectOne(r => r.url === base + '/result').flush({ state: 'Completed', extractionId: 'run-1', extraction: result });
+    expect(component.extraction()).toEqual(result); expect(component.canExtract()).toBe(false);
+  });
+  it('keeps both accordions collapsed after completion and toggles them independently', () => {
+    complete(); const med: HTMLButtonElement = fixture.nativeElement.querySelector('#medications-toggle'); const inv: HTMLButtonElement = fixture.nativeElement.querySelector('#investigations-toggle');
+    expect(med.getAttribute('aria-expanded')).toBe('false'); expect(inv.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.nativeElement.querySelectorAll('table')).toHaveLength(0);
+    med.click(); fixture.detectChanges(); expect(med.getAttribute('aria-expanded')).toBe('true');
+    inv.click(); fixture.detectChanges(); expect(inv.getAttribute('aria-expanded')).toBe('true'); expect(component.medicationsOpen()).toBe(true);
+    med.click(); inv.click(); fixture.detectChanges(); expect(fixture.nativeElement.querySelectorAll('table')).toHaveLength(0);
+  });
+  it('renders exact clinical columns and underscore placeholders while keeping terminology out of the DOM', () => {
+    complete(); component.medicationsOpen.set(true); component.investigationsOpen.set(true); fixture.detectChanges();
+    const tables: HTMLTableElement[] = [...fixture.nativeElement.querySelectorAll('table')];
+    expect([...tables[0].querySelectorAll('thead th')].map(x => x.textContent)).toEqual(['Medication', 'Strength', 'Dose', 'Route', 'Frequency', 'Duration', 'Clinical Assertion']);
+    expect([...tables[1].querySelectorAll('thead th')].map(x => x.textContent)).toEqual(['Investigation', 'Order Intent', 'Timing', 'Result']);
+    const text = fixture.nativeElement.textContent;
+    for (const forbidden of ['RX-SECRET', 'LOINC-SECRET', 'RxNorm', 'LOINC', 'Not documented', 'Not resolved']) expect(text).not.toContain(forbidden);
+    expect(text).toContain('Historical'); expect(text).toContain('Planned'); expect(text).toContain('gpt-6.1-sol-actual · Microsoft Foundry');
+    expect(tables[0].querySelectorAll('tbody td')[1].textContent).toBe('_'); expect(result.medications[0].dose).toBeNull();
+  });
+  it.each(['patient', 'op', 'extraction'])('resets accordion and result state when changing %s', action => {
+    complete(); component.medicationsOpen.set(true); component.investigationsOpen.set(true);
+    if (action === 'patient') component.changeUhid('SYN-200');
+    if (action === 'op') { component.selectOp(component.key(op2)); http.expectOne(r => r.url === base + '/recommendations').flush({ ...source, ...op2 }); }
+    if (action === 'extraction') { component.selectOp(component.key(op)); http.expectOne(r => r.url === base + '/recommendations').flush(source); component.extract(); http.expectOne(base + '/extract').flush({ state: 'Queued', extraction: null }); }
+    expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false); expect(component.extraction()).toBeNull();
+  });
+  it('shows safe Foundry failure and never resubmits during explicit recovery', () => {
+    select(); component.extract(); http.expectOne(base + '/extract').flush({ detail: 'Microsoft Foundry could not complete.' }, { status: 503, statusText: 'unavailable' });
+    expect(component.status()).toBe('Failed'); expect(component.extraction()).toBeNull(); component.extract(); http.expectNone(base + '/extract');
+    component.checkStatus(); http.expectOne(r => r.url === base + '/result').flush({ state: 'NotCompleted', extraction: null });
+    expect(component.status()).toBe('Result not yet available');
+  });
+  it('rejects extraction from another OP and never invents configured model provenance', () => {
+    select(); expect(component.provenance()).toBe(''); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, modelMetadata: { ...result.modelMetadata, sourceIdentity: { ...source, opNumber: 'WRONG' } } } });
+    expect(component.extraction()).toBeNull(); expect(component.status()).toBe('Failed');
+  });
+  it('cleans up subscriptions on navigation', () => {
+    component.changeUhid('PENDING'); component.search(); const request = http.expectOne(r => r.url === base + '/patients'); fixture.destroy(); expect(request.cancelled).toBe(true);
+  });
+  it('displays persisted partially verified results with accordions closed', () => {
+    select(); component.extract(); http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: result }); fixture.detectChanges();
+    expect(component.status()).toBe('Partially Verified'); expect(component.extraction()).toEqual(result);
+    expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
+  });
+  it('invalidates a changed source and prevents extracting its old snapshot', () => {
+    select(); component.extract(); http.expectOne(base + '/extract').flush({ code: 'SOURCE_CHANGED', detail: 'Recommendations have changed.' }, { status: 409, statusText: 'Conflict' });
+    expect(component.source()).toBeNull(); expect(component.canExtract()).toBe(false); expect(component.extraction()).toBeNull();
+  });
+});

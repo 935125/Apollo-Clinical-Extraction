@@ -32,7 +32,9 @@ public sealed class ExtractionWorkflow(
         string? sourceFileName,
         CancellationToken ct,
         Guid? durableExtractionId = null,
-        ExtractionPrivacyContext? privacyContext = null)
+        ExtractionPrivacyContext? privacyContext = null,
+        bool foundryOnly = false,
+        ClinicalSourceIdentityDto? sourceIdentity = null)
     {
         ct.ThrowIfCancellationRequested();
         ClinicalObservability.RecordNoteReceived();
@@ -46,7 +48,7 @@ public sealed class ExtractionWorkflow(
         if (noteText.Length > 65536)
             throw new ClinicalExtractionException("NOTE_EXCEEDS_64KIB_LIMIT", 400, "The note exceeds 65,536 characters.");
 
-        string primaryProvider = (extractionOptions.Value.Provider ?? "MicrosoftFoundry").Trim();
+        string primaryProvider = foundryOnly ? "MicrosoftFoundry" : (extractionOptions.Value.Provider ?? "MicrosoftFoundry").Trim();
         var privacyDecision = privacyPolicy.Evaluate(privacyContext, primaryProvider);
         if (!privacyDecision.AllowSyntheticIdentifiers)
         {
@@ -108,7 +110,8 @@ public sealed class ExtractionWorkflow(
             }
         }
 
-        string validationMode = inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
+        string validationMode = (inputType.Equals("emr", StringComparison.OrdinalIgnoreCase)
+                || inputType.Equals("op_recommendations", StringComparison.OrdinalIgnoreCase))
             && !string.Equals(extractionOptions.Value.ValidationMode, "Strict", StringComparison.OrdinalIgnoreCase)
             ? "FactLevelResilient"
             : "Strict";
@@ -153,7 +156,7 @@ public sealed class ExtractionWorkflow(
                 var killFailure = new FoundryAttemptException(
                     "AZURE_UNAVAILABLE",
                     new("foundry", options.Value.TargetModel, options.Value.EffectiveDeployment, "blocked_kill_switch", "CLOUD_INFERENCE_DISABLED_BY_OPERATOR", 0, false, HttpAttempts: 0, CorrelationId: correlationId));
-                if (!options.Value.AllowLocalFallback || !string.Equals(extractionOptions.Value.FallbackProvider, "LocalOnnx", StringComparison.OrdinalIgnoreCase))
+                if (foundryOnly || !options.Value.AllowLocalFallback || !string.Equals(extractionOptions.Value.FallbackProvider, "LocalOnnx", StringComparison.OrdinalIgnoreCase))
                     throw new ClinicalExtractionException("CLOUD_INFERENCE_DISABLED_BY_OPERATOR", 503, "Cloud inference is disabled by operator kill switch and local fallback is disabled.");
                 bool allowKillFallbackSynthetic = privacyPolicy.Evaluate(privacyContext, "LocalOnnx").AllowSyntheticIdentifiers;
                 accepted = await Fallback(noteText, correlationId, killFailure, allowKillFallbackSynthetic, identity.ExecutionKey, ct);
@@ -330,6 +333,7 @@ public sealed class ExtractionWorkflow(
                 else if (failure.Reason != "AZURE_CIRCUIT_OPEN")
                     circuit.Success();
 
+                if (foundryOnly) throw ProviderRoutingPolicy.Reject(failure);
                 bool allowFallbackSynthetic = privacyPolicy.Evaluate(privacyContext, "LocalOnnx").AllowSyntheticIdentifiers;
                 accepted = await Fallback(noteText, correlationId, failure, allowFallbackSynthetic, identity.ExecutionKey, ct);
             }
@@ -353,6 +357,7 @@ public sealed class ExtractionWorkflow(
             ModelMetadata = accepted.ModelMetadata with
             {
                 RequestedPrimaryProvider = primaryProvider,
+                SourceIdentity = sourceIdentity,
                 FinalExecutedProvider = accepted.ModelMetadata.Provider == "foundry" ? "MicrosoftFoundry" : "LocalOnnx",
                 ExtractionStatus = finalExtractionStatus,
                 ValidationResult = accepted.ModelMetadata.ValidationResult ?? (accepted.ValidationSummary.HasErrors ? "review_required" : "source_validated_requires_review"),
