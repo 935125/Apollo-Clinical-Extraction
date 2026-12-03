@@ -1,15 +1,15 @@
 {
   "database": "cx_audit_test",
-  "apiAndReloadMs": 1405.2021,
-  "persistenceOnlyMs": 176.445,
-  "reloadOnlyMs": 146.8674,
+  "apiAndReloadMs": 603.8422,
+  "persistenceOnlyMs": 12.6634,
+  "reloadOnlyMs": 9.9412,
   "liveFoundryCalls": 0,
   "result": {
     "schemaVersion": "1.0.0",
-    "extractionId": "f8942992-54f1-40ce-be17-f5239206f3cd",
-    "correlationId": "0029fdbc-c8b2-47d3-87da-d9b1cf5a75b4",
-    "extractedAt": "2026-11-25T08:27:06\u002B00:00",
-    "executionDurationMs": 142.5,
+    "extractionId": "9296b171-9745-4999-a774-6d4d42196770",
+    "correlationId": "96754c63-0f6a-4cc4-8265-a25c93b8a7e8",
+    "extractedAt": "2026-12-01T07:55:49\u002B00:00",
+    "executionDurationMs": 116.62,
     "modelMetadata": {
       "adapterType": "onnx_neurosymbolic_int8",
       "modelDeployment": "bc5cdr_int8",
@@ -30,18 +30,18 @@
           "deployment": null,
           "outcome": "accepted",
           "reason": null,
-          "durationMs": 42.71,
+          "durationMs": 51.23,
           "inferenceExecuted": true,
           "promptTokens": null,
           "completionTokens": null,
           "totalTokens": null,
           "onnxWindows": 1,
-          "inferenceDurationMs": 1.2618,
+          "inferenceDurationMs": 3.0434,
           "modelMedicationMentions": 2,
           "ruleMedicationMentions": 3,
           "ruleInvestigationMentions": 2,
           "httpAttempts": null,
-          "correlationId": "0029fdbc-c8b2-47d3-87da-d9b1cf5a75b4"
+          "correlationId": "96754c63-0f6a-4cc4-8265-a25c93b8a7e8"
         }
       ],
       "schemaValidationStatus": "not_applicable",
@@ -54,10 +54,17 @@
       "routingMode": "explicit_offline",
       "primaryInvocationStatus": "not_attempted_offline",
       "fallbackTriggered": false,
-      "extractionStatus": "completed_requires_review",
+      "extractionStatus": "partial_capability_limited_requires_clinical_verification",
       "validationResult": "source_validated_requires_review",
       "localPipelineVersion": "CandidateV2",
-      "recognitionCatalogVersion": "apollo-clinical-2026-11-25.1"
+      "recognitionCatalogVersion": "apollo-clinical-2026-11-25.1",
+      "validatorVersion": "stage18-prod-v1",
+      "validationMode": "LocalDeterministic",
+      "executionKey": "direct-9296b17197454999a7746d4d42196770-b7a81d12ba8cd55f3447afa7",
+      "recoveredFromStagedResponse": false,
+      "clinicalApprovalStatus": "machine_validated_unapproved",
+      "documentComplexityClass": "high_risk_oncology_chemotherapy",
+      "sourceIdentity": null
     },
     "preprocessed": {
       "charLength": 228,
@@ -91,7 +98,7 @@
         "frequency": null,
         "duration": null,
         "formulation": null,
-        "instructions": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
+        "instructions": "Cytarabine 100 mg/m2 continuous IV infusion \u002B",
         "assertionStatus": "current_medication",
         "evidence": {
           "quote": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
@@ -100,17 +107,13 @@
           "end": 97
         },
         "qualityFlags": [
-          "TERMINOLOGY_UNRESOLVED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
           "INCOMPLETE_PRESCRIPTION",
-          "LOCAL_COVERAGE_REDUCED"
+          "LOCAL_COVERAGE_REDUCED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
+          "PARTIAL_FACT_QUARANTINED"
         ],
         "findings": [
-          {
-            "code": "TERMINOLOGY_UNRESOLVED",
-            "severity": "warning",
-            "field": "name",
-            "message": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved."
-          },
           {
             "code": "INCOMPLETE_PRESCRIPTION",
             "severity": "warning",
@@ -122,18 +125,24 @@
             "severity": "warning",
             "field": "name",
             "message": "LocalOnnx combines BC5CDR with catalog rules and has reduced extraction coverage. Review the source for missing entities and attributes."
+          },
+          {
+            "code": "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
+            "severity": "warning",
+            "field": "provider",
+            "message": "Complex oncology or inpatient regimen processed by LocalOnnx; complete attribute coverage is not guaranteed and clinician verification against source note is mandatory."
           }
         ],
         "normalization": {
-          "status": "unmatched",
-          "matchedCode": null,
+          "status": "matched",
+          "matchedCode": "3041",
           "displayName": "Cytarabine",
-          "confidence": 0,
-          "semanticStatus": "unresolved",
-          "candidateCode": null,
-          "terminologySource": "Apollo recognition catalog",
-          "terminologyVersion": "apollo-clinical-2026-11-25.1",
-          "mappingNote": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
+          "confidence": 0.98,
+          "semanticStatus": "exact",
+          "candidateCode": "3041",
+          "terminologySource": "RxNorm",
+          "terminologyVersion": "02-Nov-2026",
+          "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Cytarabine\u0027 (RxCUI 3041).",
           "matchType": "exact"
         },
         "doseUnit": "mg/m2",
@@ -147,8 +156,8 @@
             "Source-local span linking",
             "Clinical assertion and terminology evaluated independently"
           ],
-          "uncertaintyReason": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
-          "quarantined": true,
+          "uncertaintyReason": null,
+          "quarantined": false,
           "triggeredAlertIds": null,
           "clinicalContext": {
             "assertion": "current",
@@ -195,7 +204,14 @@
             "startTiming": null,
             "stopTiming": null,
             "prnIndication": null,
-            "administrationSchedule": null
+            "administrationSchedule": null,
+            "administrationComponents": [],
+            "relationshipLinks": null,
+            "granularAssertionClass": "Current",
+            "doseCategory": "bsa_based_dose",
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": null
           }
         }
       },
@@ -207,7 +223,7 @@
         "frequency": null,
         "duration": null,
         "formulation": null,
-        "instructions": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
+        "instructions": "Daunorubicin 60 mg/m2 IV push",
         "assertionStatus": "current_medication",
         "evidence": {
           "quote": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
@@ -216,17 +232,11 @@
           "end": 97
         },
         "qualityFlags": [
-          "TERMINOLOGY_UNRESOLVED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
           "INCOMPLETE_PRESCRIPTION",
           "LOCAL_COVERAGE_REDUCED"
         ],
         "findings": [
-          {
-            "code": "TERMINOLOGY_UNRESOLVED",
-            "severity": "warning",
-            "field": "name",
-            "message": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved."
-          },
           {
             "code": "INCOMPLETE_PRESCRIPTION",
             "severity": "warning",
@@ -241,15 +251,15 @@
           }
         ],
         "normalization": {
-          "status": "unmatched",
-          "matchedCode": null,
+          "status": "matched",
+          "matchedCode": "3109",
           "displayName": "Daunorubicin",
-          "confidence": 0,
-          "semanticStatus": "unresolved",
-          "candidateCode": null,
-          "terminologySource": "Apollo recognition catalog",
-          "terminologyVersion": "apollo-clinical-2026-11-25.1",
-          "mappingNote": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
+          "confidence": 0.98,
+          "semanticStatus": "exact",
+          "candidateCode": "3109",
+          "terminologySource": "RxNorm",
+          "terminologyVersion": "02-Nov-2026",
+          "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Daunorubicin\u0027 (RxCUI 3109).",
           "matchType": "exact"
         },
         "doseUnit": "mg/m2",
@@ -263,8 +273,8 @@
             "Source-local span linking",
             "Clinical assertion and terminology evaluated independently"
           ],
-          "uncertaintyReason": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
-          "quarantined": true,
+          "uncertaintyReason": null,
+          "quarantined": false,
           "triggeredAlertIds": null,
           "clinicalContext": {
             "assertion": "current",
@@ -311,7 +321,14 @@
             "startTiming": null,
             "stopTiming": null,
             "prnIndication": null,
-            "administrationSchedule": null
+            "administrationSchedule": null,
+            "administrationComponents": [],
+            "relationshipLinks": null,
+            "granularAssertionClass": "Current",
+            "doseCategory": "bsa_based_dose",
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": null
           }
         }
       },
@@ -332,16 +349,10 @@
           "end": 144
         },
         "qualityFlags": [
-          "TERMINOLOGY_UNRESOLVED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
           "LOCAL_COVERAGE_REDUCED"
         ],
         "findings": [
-          {
-            "code": "TERMINOLOGY_UNRESOLVED",
-            "severity": "warning",
-            "field": "name",
-            "message": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved."
-          },
           {
             "code": "LOCAL_COVERAGE_REDUCED",
             "severity": "warning",
@@ -350,15 +361,15 @@
           }
         ],
         "normalization": {
-          "status": "unmatched",
-          "matchedCode": null,
+          "status": "matched",
+          "matchedCode": "281",
           "displayName": "Acyclovir",
-          "confidence": 0,
-          "semanticStatus": "unresolved",
-          "candidateCode": null,
-          "terminologySource": "Apollo recognition catalog",
-          "terminologyVersion": "apollo-clinical-2026-11-25.1",
-          "mappingNote": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
+          "confidence": 0.98,
+          "semanticStatus": "exact",
+          "candidateCode": "281",
+          "terminologySource": "RxNorm",
+          "terminologyVersion": "02-Nov-2026",
+          "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Acyclovir\u0027 (RxCUI 281).",
           "matchType": "exact"
         },
         "doseUnit": "mg",
@@ -372,8 +383,8 @@
             "Source-local span linking",
             "Clinical assertion and terminology evaluated independently"
           ],
-          "uncertaintyReason": "Apollo recognition lexicon 2026-11-25; no standard identifier asserted; standard terminology unresolved.",
-          "quarantined": true,
+          "uncertaintyReason": null,
+          "quarantined": false,
           "triggeredAlertIds": null,
           "clinicalContext": {
             "assertion": "current",
@@ -420,7 +431,14 @@
             "startTiming": null,
             "stopTiming": null,
             "prnIndication": null,
-            "administrationSchedule": null
+            "administrationSchedule": null,
+            "administrationComponents": [],
+            "relationshipLinks": null,
+            "granularAssertionClass": "Current",
+            "doseCategory": "administered_dose",
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": null
           }
         }
       }
@@ -439,6 +457,7 @@
         },
         "qualityFlags": [
           "TERMINOLOGY_UNRESOLVED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
           "SPECIMEN_NOT_DOCUMENTED",
           "LOCAL_COVERAGE_REDUCED"
         ],
@@ -517,9 +536,17 @@
             "startTiming": null,
             "stopTiming": null,
             "prnIndication": null,
-            "administrationSchedule": null
+            "administrationSchedule": null,
+            "administrationComponents": null,
+            "relationshipLinks": null,
+            "granularAssertionClass": "Scheduled",
+            "doseCategory": null,
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": "01/12/2026"
           }
-        }
+        },
+        "orderIntent": "recommended"
       },
       {
         "name": "renal function panel",
@@ -534,6 +561,7 @@
         },
         "qualityFlags": [
           "TERMINOLOGY_UNRESOLVED",
+          "CAPABILITY_LIMITED_LOCAL_EXTRACTION",
           "SPECIMEN_NOT_DOCUMENTED",
           "LOCAL_COVERAGE_REDUCED"
         ],
@@ -612,15 +640,23 @@
             "startTiming": null,
             "stopTiming": null,
             "prnIndication": null,
-            "administrationSchedule": null
+            "administrationSchedule": null,
+            "administrationComponents": null,
+            "relationshipLinks": null,
+            "granularAssertionClass": "Scheduled",
+            "doseCategory": null,
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": "01/12/2026"
           }
-        }
+        },
+        "orderIntent": "recommended"
       }
     ],
     "validationSummary": {
       "hasErrors": false,
       "errorCount": 0,
-      "warningCount": 12,
+      "warningCount": 10,
       "dimensions": [
         {
           "dimension": "StructuralJsonValidity",
@@ -665,7 +701,7 @@
           "passedCount": 3,
           "warningCount": 2,
           "errorCount": 0,
-          "summary": "All populated posology attributes are lexically grounded in entity scope; 2 incomplete/complex prescription review flag(s)."
+          "summary": "Retained attributes verified in entity-local scope; 2 incomplete/complex prescription review flag(s)."
         },
         {
           "dimension": "ClinicalAssertionConsistency",
@@ -680,10 +716,10 @@
           "dimension": "TerminologyNormalization",
           "status": "PARTIAL",
           "evaluatedCount": 5,
-          "passedCount": 0,
-          "warningCount": 5,
+          "passedCount": 3,
+          "warningCount": 2,
           "errorCount": 0,
-          "summary": "0/5 exact RxNorm/LOINC concepts resolved; 5 narrower/broader/unresolved concept(s) withheld from exact code assignment."
+          "summary": "3/5 exact RxNorm/LOINC concepts resolved; 2 narrower/broader/unresolved concept(s) withheld from exact code assignment."
         },
         {
           "dimension": "SafetyAlertGrounding",
@@ -694,7 +730,229 @@
           "errorCount": 0,
           "summary": "0/0 safety/review alert(s) grounded with source evidence quotes and character offsets."
         }
-      ]
+      ],
+      "audit": {
+        "validatorVersion": "stage18-prod-v1",
+        "validationMode": "LocalDeterministic",
+        "strictValidationPassed": true,
+        "detectedCandidates": 5,
+        "acceptedEntities": 5,
+        "partiallyAcceptedEntities": 0,
+        "ruleCorrectedEntities": 0,
+        "removedAttributesCount": 0,
+        "quarantinedEntitiesCount": 0,
+        "rejectedEntitiesCount": 0,
+        "unresolvedTerminologyCount": 2,
+        "completenessWarningsCount": 0,
+        "quarantinedFacts": [],
+        "completeness": {
+          "completenessStatus": "complete_facts_with_terminology_abstentions",
+          "documentComplexityClass": "high_risk_oncology_chemotherapy",
+          "inputTruncated": false,
+          "sectionsDetectedCount": 3,
+          "sectionsWithEntitiesCount": 3,
+          "sectionsProcessed": [
+            "CHEMOTHERAPY",
+            "MEDICATIONS",
+            "FOLLOW_UP_PLAN"
+          ],
+          "secondaryMedicationCandidatesCount": 3,
+          "secondaryInvestigationCandidatesCount": 2,
+          "confirmedOmissionsCount": 0,
+          "crossSectionConflictsCount": 0,
+          "secondaryDisagreements": [],
+          "slotClassifications": [
+            {
+              "entityType": "medication",
+              "entityName": "Cytarabine",
+              "field": "frequency",
+              "classification": "not_documented_in_source",
+              "detail": "Frequency not documented in source clause."
+            },
+            {
+              "entityType": "medication",
+              "entityName": "Cytarabine",
+              "field": "duration",
+              "classification": "not_documented_in_source",
+              "detail": "Duration not documented in source clause."
+            },
+            {
+              "entityType": "medication",
+              "entityName": "Daunorubicin",
+              "field": "frequency",
+              "classification": "not_documented_in_source",
+              "detail": "Frequency not documented in source clause."
+            },
+            {
+              "entityType": "medication",
+              "entityName": "Daunorubicin",
+              "field": "duration",
+              "classification": "not_documented_in_source",
+              "detail": "Duration not documented in source clause."
+            },
+            {
+              "entityType": "medication",
+              "entityName": "Acyclovir",
+              "field": "duration",
+              "classification": "not_documented_in_source",
+              "detail": "Duration not documented in source clause."
+            },
+            {
+              "entityType": "investigation",
+              "entityName": "CBC",
+              "field": "terminology",
+              "classification": "validly_extracted_terminology_unresolved",
+              "detail": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027."
+            },
+            {
+              "entityType": "investigation",
+              "entityName": "renal function panel",
+              "field": "terminology",
+              "classification": "validly_extracted_terminology_unresolved",
+              "detail": "Apollo authored clinical phrase catalog 2026-11-25; no LOINC identifier asserted; standard terminology unresolved."
+            }
+          ]
+        },
+        "factGraph": {
+          "graphVersion": "stage17-factgraph-v1",
+          "medicationFacts": [
+            {
+              "nodeId": "med-0",
+              "mention": "Cytarabine",
+              "normalizedIngredient": "Cytarabine",
+              "documentedBrand": null,
+              "section": "CHEMOTHERAPY",
+              "assertionClass": "Current",
+              "temporalStatus": "current",
+              "doseCategory": "bsa_based_dose",
+              "strength": null,
+              "dose": "100 mg/m2",
+              "doseUnit": "mg/m2",
+              "route": "IV",
+              "frequency": null,
+              "duration": null,
+              "conditionality": null,
+              "relatedClinicalEvent": null,
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "matched",
+              "completenessStatus": "complete_verified",
+              "evidence": {
+                "quote": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
+                "verified": true,
+                "start": 22,
+                "end": 97
+              },
+              "administrationComponents": [],
+              "relationships": []
+            },
+            {
+              "nodeId": "med-1",
+              "mention": "Daunorubicin",
+              "normalizedIngredient": "Daunorubicin",
+              "documentedBrand": null,
+              "section": "CHEMOTHERAPY",
+              "assertionClass": "Current",
+              "temporalStatus": "current",
+              "doseCategory": "bsa_based_dose",
+              "strength": null,
+              "dose": "60 mg/m2",
+              "doseUnit": "mg/m2",
+              "route": "IV",
+              "frequency": null,
+              "duration": null,
+              "conditionality": null,
+              "relatedClinicalEvent": null,
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "matched",
+              "completenessStatus": "complete_verified",
+              "evidence": {
+                "quote": "Cytarabine 100 mg/m2 continuous IV infusion \u002B Daunorubicin 60 mg/m2 IV push",
+                "verified": true,
+                "start": 22,
+                "end": 97
+              },
+              "administrationComponents": [],
+              "relationships": []
+            },
+            {
+              "nodeId": "med-2",
+              "mention": "Acyclovir",
+              "normalizedIngredient": "Acyclovir",
+              "documentedBrand": null,
+              "section": "MEDICATIONS",
+              "assertionClass": "Current",
+              "temporalStatus": "current",
+              "doseCategory": "administered_dose",
+              "strength": null,
+              "dose": "400 mg",
+              "doseUnit": "mg",
+              "route": "PO",
+              "frequency": "BID",
+              "duration": null,
+              "conditionality": null,
+              "relatedClinicalEvent": null,
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "matched",
+              "completenessStatus": "complete_verified",
+              "evidence": {
+                "quote": "Acyclovir 400 mg PO BD",
+                "verified": true,
+                "start": 122,
+                "end": 144
+              },
+              "administrationComponents": [],
+              "relationships": []
+            }
+          ],
+          "investigationFacts": [
+            {
+              "nodeId": "inv-0",
+              "name": "CBC",
+              "category": "laboratory",
+              "specimen": null,
+              "method": null,
+              "intentClass": "Scheduled",
+              "temporalStatus": "future",
+              "conditionality": null,
+              "resultStatus": "preliminary",
+              "resultValue": null,
+              "resultUnit": null,
+              "relevantDate": "01/12/2026",
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "uncertain",
+              "evidence": {
+                "quote": "Report on 01/12/2026 at 09:00 AM for CBC and renal function panel",
+                "verified": true,
+                "start": 162,
+                "end": 227
+              }
+            },
+            {
+              "nodeId": "inv-1",
+              "name": "renal function panel",
+              "category": "laboratory",
+              "specimen": null,
+              "method": null,
+              "intentClass": "Scheduled",
+              "temporalStatus": "future",
+              "conditionality": null,
+              "resultStatus": "preliminary",
+              "resultValue": null,
+              "resultUnit": null,
+              "relevantDate": "01/12/2026",
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "unmatched",
+              "evidence": {
+                "quote": "Report on 01/12/2026 at 09:00 AM for CBC and renal function panel",
+                "verified": true,
+                "start": 162,
+                "end": 227
+              }
+            }
+          ],
+          "crossEntityLinks": []
+        }
+      }
     },
     "safetyAlerts": [],
     "embedding": [
@@ -767,6 +1025,10 @@
     "inputType": "text",
     "sourceFileName": null,
     "saved": true,
-    "entityReviews": []
+    "entityReviews": [],
+    "followUps": null,
+    "careAdvice": null,
+    "otherRecommendations": null,
+    "recommendationCoverage": null
   }
 }

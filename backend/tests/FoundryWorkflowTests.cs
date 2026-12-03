@@ -39,6 +39,7 @@ public sealed class SimulatedAzure : HttpMessageHandler
 {
     public int Calls;
     public string Mode = "success";
+    public ClinicalCandidate? CandidateOverride;
     public HttpStatusCode Status = HttpStatusCode.OK;
     public readonly System.Collections.Concurrent.ConcurrentQueue<HttpStatusCode> StatusSequence = new();
     public readonly System.Collections.Concurrent.ConcurrentBag<string> CorrelationIds = new();
@@ -68,7 +69,12 @@ public sealed class SimulatedAzure : HttpMessageHandler
             return failed;
         }
         if (Mode == "malformed") return new(HttpStatusCode.OK) { Content = new StringContent("{invalid JSON") };
-        var candidate = Candidates(Source!);
+        var candidate = CandidateOverride ?? Candidates(Source!);
+        if (Mode == "workspace-s1") candidate = new([], [
+            new("CBP", null, null, "new_order", "preliminary", new("Order CBP, ESR and serum creatinine before the procedure.", 1)),
+            new("ESR", null, null, "new_order", "preliminary", new("Order CBP, ESR and serum creatinine before the procedure.", 1)),
+            new("serum creatinine", null, null, "new_order", "preliminary", new("Order CBP, ESR and serum creatinine before the procedure.", 1)),
+        ]);
         if (Mode == "empty") candidate = new([], []);
         if (Mode == "invalid-evidence") candidate = candidate with { Medications = candidate.Medications.Select((m, n) => n == 0 ? m with { Evidence = new("fabricated evidence", 1) } : m).ToList() };
         if (Mode == "cross-drug") candidate = candidate with { Medications = candidate.Medications.Select(m => m.Name == "amlodipine" ? m with { Strength = "500 mg" } : m).ToList() };

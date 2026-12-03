@@ -75,7 +75,15 @@ public record CandidateMedication(string Name, string? Strength, string? Dose, s
     string? Instructions, string Action, string AssertionStatus, CandidateEvidence Evidence);
 public record CandidateInvestigation(string Name, string? Timing, string? Specimen,
     string AssertionStatus, string Status, CandidateEvidence Evidence);
-public record ClinicalCandidate(List<CandidateMedication> Medications, List<CandidateInvestigation> Investigations);
+public record CandidateFollowUp(string Instruction, string? Timing, string? Reason, List<string> DocumentsToBring,
+    string? Specialty, bool Conditional, string? Condition, CandidateEvidence Evidence);
+public record CandidateCareAdvice(string Category, string Instruction, string? Frequency, string? Duration,
+    string? Goal, string? Condition, CandidateEvidence Evidence);
+public record CandidateOtherRecommendation(string Instruction, string Subcategory, string? Timing,
+    string? Condition, CandidateEvidence Evidence);
+public record ClinicalCandidate(List<CandidateMedication> Medications, List<CandidateInvestigation> Investigations,
+    List<CandidateFollowUp>? FollowUps = null, List<CandidateCareAdvice>? CareAdvice = null,
+    List<CandidateOtherRecommendation>? OtherRecommendations = null);
 
 public static class ClinicalCandidateJson
 {
@@ -94,6 +102,11 @@ public static class ClinicalCandidateJson
             {
                 if (node is JsonObject obj && obj["properties"] is JsonObject properties)
                 {
+                    foreach (var property in properties)
+                        if (property.Value is JsonObject definition) definition.Remove("default");
+                    // Live v2 responses always contain arrays. Optional constructor arguments retain v1 ledger compatibility.
+                    foreach (string name in new[] { "followUps", "careAdvice", "otherRecommendations" })
+                        if (properties[name] is JsonObject array) array["type"] = "array";
                     obj["additionalProperties"] = false;
                     obj["required"] = new JsonArray(properties.Select(p => (JsonNode?)JsonValue.Create(p.Key)).ToArray());
                 }

@@ -132,6 +132,8 @@ public class SqlExtractionRepository : IExtractionRepository
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS provider_metadata jsonb NULL;
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS validation_dimensions_json jsonb NULL;
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS validation_audit_json jsonb NULL;
+        ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS recommendations_json jsonb NULL;
+        ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS recommendation_coverage_json jsonb NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS dose_unit text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS action text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS origin text NULL;
@@ -232,13 +234,13 @@ public class SqlExtractionRepository : IExtractionRepository
                 FROM information_schema.columns
                 WHERE table_schema = current_schema()
                   AND (
-                    (table_name = 'extraction_runs' AND column_name IN ('provider_metadata', 'validation_dimensions_json', 'validation_audit_json'))
+                    (table_name = 'extraction_runs' AND column_name IN ('provider_metadata', 'validation_dimensions_json', 'validation_audit_json', 'recommendations_json', 'recommendation_coverage_json'))
                     OR (table_name = 'extracted_medications' AND column_name IN ('dose_unit', 'action', 'origin', 'provenance_json', 'normalization_json'))
                     OR (table_name = 'extracted_investigations' AND column_name IN ('origin', 'provenance_json', 'normalization_json', 'clinical_category', 'method', 'result_value'))
                   );
                 """, conn);
             int present = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
-            const int expected = 14;
+            const int expected = 16;
             if (present < expected)
             {
                 throw new StorageSchemaIncompatibleException($"{present}/{expected} required persistence columns present in current schema.");
@@ -297,7 +299,7 @@ public class SqlExtractionRepository : IExtractionRepository
                     prompt_version, prompt_tokens, completion_tokens, total_tokens,
                     estimated_cost_usd, has_errors, error_count, warning_count, sections_json,
                     safety_alerts_json, note_embedding, provider_metadata,
-                    validation_dimensions_json, validation_audit_json
+                    validation_dimensions_json, validation_audit_json, recommendations_json, recommendation_coverage_json
                 ) VALUES (
                     @extraction_id, @correlation_id, @note_text, @source_type, @source_file_name, @saved_at,
                     @char_length, @schema_version,
@@ -305,7 +307,7 @@ public class SqlExtractionRepository : IExtractionRepository
                     @prompt_version, @prompt_tokens, @completion_tokens, @total_tokens,
                     @estimated_cost_usd, @has_errors, @error_count, @warning_count, @sections_json,
                     @safety_alerts_json, @note_embedding::vector, @provider_metadata,
-                    @validation_dimensions_json, @validation_audit_json
+                    @validation_dimensions_json, @validation_audit_json, @recommendations_json, @recommendation_coverage_json
                 )
                 ;
                 """;
@@ -345,6 +347,15 @@ public class SqlExtractionRepository : IExtractionRepository
                     : (object)DBNull.Value);
 
                 runCmd.Parameters.Add(new NpgsqlParameter("provider_metadata", NpgsqlDbType.Jsonb) { Value = JsonSerializer.Serialize(response.ModelMetadata) });
+                if ((response.FollowUps != null || response.CareAdvice != null || response.OtherRecommendations != null)
+                    && (response.FollowUps == null || response.CareAdvice == null || response.OtherRecommendations == null))
+                    throw new InvalidOperationException("Incomplete recommendation contract cannot be persisted.");
+                var recommendations = response.FollowUps == null ? null
+                    : new RecommendationBundleDto(response.FollowUps, response.CareAdvice!, response.OtherRecommendations!);
+                runCmd.Parameters.Add(new NpgsqlParameter("recommendations_json", NpgsqlDbType.Jsonb) {
+                    Value = recommendations == null ? DBNull.Value : JsonSerializer.Serialize(recommendations, JsonSerializerOptions.Web) });
+                runCmd.Parameters.Add(new NpgsqlParameter("recommendation_coverage_json", NpgsqlDbType.Jsonb) {
+                    Value = response.RecommendationCoverage == null ? DBNull.Value : JsonSerializer.Serialize(response.RecommendationCoverage, JsonSerializerOptions.Web) });
                 runCmd.Parameters.Add(new NpgsqlParameter("validation_dimensions_json", NpgsqlDbType.Jsonb)
                 {
                     Value = response.ValidationSummary.Dimensions == null ? DBNull.Value : JsonSerializer.Serialize(response.ValidationSummary.Dimensions)
@@ -1039,7 +1050,7 @@ public class SqlExtractionRepository : IExtractionRepository
                    estimated_cost_usd, has_errors, error_count, warning_count, sections_json,
                    note_text, source_type, source_file_name, safety_alerts_json,
                    note_embedding::text, provider_metadata,
-                   validation_dimensions_json, validation_audit_json
+                   validation_dimensions_json, validation_audit_json, recommendations_json, recommendation_coverage_json
             FROM extraction_runs
             WHERE extraction_id = @id;
             """;
@@ -1068,6 +1079,8 @@ public class SqlExtractionRepository : IExtractionRepository
         ModelMetadataDto? savedMetadata;
         List<ValidationDimensionDto>? savedDimensions;
         ValidationAuditSummaryDto? savedAudit;
+        RecommendationBundleDto? recommendations;
+        RecommendationCoverageDto? coverage;
 
         await using (var runCmd = new NpgsqlCommand(selectRunSql, conn))
         {
@@ -1105,6 +1118,8 @@ public class SqlExtractionRepository : IExtractionRepository
             savedMetadata = reader.IsDBNull(22) ? null : JsonSerializer.Deserialize<ModelMetadataDto>(reader.GetString(22));
             savedDimensions = reader.IsDBNull(23) ? null : JsonSerializer.Deserialize<List<ValidationDimensionDto>>(reader.GetString(23));
             savedAudit = reader.IsDBNull(24) ? null : JsonSerializer.Deserialize<ValidationAuditSummaryDto>(reader.GetString(24));
+            recommendations = reader.IsDBNull(25) ? null : JsonSerializer.Deserialize<RecommendationBundleDto>(reader.GetString(25), JsonSerializerOptions.Web);
+            coverage = reader.IsDBNull(26) ? null : JsonSerializer.Deserialize<RecommendationCoverageDto>(reader.GetString(26), JsonSerializerOptions.Web);
         }
 
         var medications = new List<ExtractedMedicationDto>();
@@ -1311,7 +1326,11 @@ public class SqlExtractionRepository : IExtractionRepository
             InputType: inputType,
             SourceFileName: sourceFileName,
             Saved: true,
-            EntityReviews: entityReviews
+            EntityReviews: entityReviews,
+            FollowUps: recommendations?.FollowUps,
+            CareAdvice: recommendations?.CareAdvice,
+            OtherRecommendations: recommendations?.OtherRecommendations,
+            RecommendationCoverage: coverage
         );
     }
 

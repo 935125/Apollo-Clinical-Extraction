@@ -9,6 +9,9 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Apollo.Backend.Clinical;
+using Apollo.Backend.Emr;
+using Apollo.Backend.Workspace;
 
 namespace Apollo.Backend.Tests;
 
@@ -23,10 +26,42 @@ public sealed class WorkspaceBrowserFactAttribute : FactAttribute
 public class ClinicalWorkspaceBrowserTests
 {
     [WorkspaceBrowserFact]
-    public async Task ProductionAngular_RealApi_ReadOnlyPostgres_OfflineFoundry_Playwright()
+    public Task ProductionAngular_RealApi_ReadOnlyPostgres_OfflineFoundry_Playwright() => Run(false);
+
+    [WorkspaceBrowserFact]
+    public Task SeededS1Note_SyntheticAuthorization_OfflineFoundry_Playwright() => Run(true);
+
+    [WorkspaceBrowserFact]
+    public Task Stage18_Thyronorm_FiveAccordions_EmptyOther_Playwright() => Run(false, true);
+
+    [WorkspaceBrowserFact]
+    public Task Stage18_AllFiveCategories_MultipleOther_Playwright() => Run(false, true, true);
+
+    private static async Task Run(bool syntheticAuthorization, bool stage18 = false, bool withOther = false)
     {
         await using var db = new IsolatedDatabase(); await db.Initialize(); await ClinicalWorkspacePostgresTests.Seed(db);
-        using var factory = new WorkspaceFactory { DatabaseConnection = db.ConnectionString, HospitalSchema = db.Schema };
+        using var factory = new WorkspaceFactory { DatabaseConnection = db.ConnectionString,
+            HospitalSchema = syntheticAuthorization || stage18 ? null : db.Schema, CloudApproved = !syntheticAuthorization };
+        if (syntheticAuthorization)
+        {
+            factory.Source.Override = WorkspaceCloudAuthorizationTests.ManifestNotes().Single(n => n.Uhid == "SYN-UHID-001" && n.OpNumber == "SYN-OP-001-03");
+            factory.Azure.Mode = "workspace-s1";
+        }
+        if (stage18)
+        {
+            string text = Stage18RecommendationTests.ThyronormNote;
+            var candidate = Stage18RecommendationTests.ThyronormCandidate();
+            if (withOther)
+            {
+                text += "\nProvide a medical certificate.\nConsult neurology for initial assessment.";
+                candidate = candidate with { OtherRecommendations = [
+                    new("Provide a medical certificate.","supporting_documents",null,null,new("Provide a medical certificate.",1)),
+                    new("Consult neurology for initial assessment.","specialist_consultation",null,null,new("Consult neurology for initial assessment.",1))] };
+            }
+            factory.Source.Override = new("SYN-STAGE18-001", "SYN-STAGE18-OP1", "SYN-STAGE18-NOTE1",
+                new DateTimeOffset(2026,11,30,10,0,0,TimeSpan.Zero),text,EmrHash.Text(text),EmrHash.Text(text));
+            factory.Azure.CandidateOverride = candidate;
+        }
         using var upstream = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         upstream.DefaultRequestHeaders.Add("X-Test-Subject", SyntheticRecommendations.Subject.ToString());
         var location = new DirectoryInfo(AppContext.BaseDirectory);
@@ -59,16 +94,17 @@ public class ClinicalWorkspaceBrowserTests
         // The proxy has an ephemeral origin; exercise the real origin check with that trusted test origin.
         factory.Services.GetRequiredService<IConfiguration>()["Security:AllowedOrigins:0"] = proxy.Urls.Single();
         try {
-            var start = new ProcessStartInfo("node", "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            var start = new ProcessStartInfo("node", stage18 ? "e2e/stage18-recommendations-e2e.mjs" : syntheticAuthorization ? "e2e/synthetic-foundry-authorization-e2e.mjs" : "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
             start.Environment["APOLLO_WORKSPACE_E2E_URL"] = proxy.Urls.Single();
+            start.Environment["STAGE18_WITH_OTHER"] = withOther ? "1" : "0";
             using var process = Process.Start(start)!;
             var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             try { await process.WaitForExitAsync(timeout.Token); }
             catch { process.Kill(true); throw; }
             string output = await stdout + await stderr;
-            string evidence = Path.Combine(root, "docs", "final-ui-evidence"); Directory.CreateDirectory(evidence);
-            await File.WriteAllTextAsync(Path.Combine(evidence, "playwright-command.log"), output);
+            string evidence = Path.Combine(root, "docs", stage18 ? "stage18-evidence" : "final-ui-evidence"); Directory.CreateDirectory(evidence);
+            await File.WriteAllTextAsync(Path.Combine(evidence, stage18 ? (withOther ? "browser-all-five.log" : "browser-thyronorm.log") : syntheticAuthorization ? "synthetic-authorization-playwright.log" : "playwright-command.log"), output);
             Assert.True(process.ExitCode == 0, output);
             Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls);
             Assert.Equal(1, await db.Count("extraction_runs"));

@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "exactly five primary sections",
+    "all five collapsed after completion",
+    "mandatory Thyronorm counts",
+    "no clinical tables until explicit interaction",
+    "all five expand independently",
+    "administration timing visible",
+    "bare tests are recommendations, not completed electronic orders",
+    "one follow-up carries reports and interval",
+    "two distinct care actions",
+    "Other presence matches source",
+    "no terminology or fabricated missing labels",
+    "missing values use underscores",
+    "exact source evidence and offsets accessible",
+    "Other supports Enter and Space",
+    "no frontend polling",
+    "changing UHID clears all five sections and results immediately",
+    "no browser runtime errors",
+    "touch opens all five sections",
+    "mobile content fits viewport",
+    "touch closes Other"
+  ],
+  "liveFoundryCalls": 0
+}

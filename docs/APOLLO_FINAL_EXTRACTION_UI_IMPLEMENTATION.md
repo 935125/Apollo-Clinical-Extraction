@@ -53,7 +53,7 @@ The existing inference ledger, bounded call budget, concurrent lease, unknown-ou
 
 The extraction ID is deterministic over the source identity and content version. Repeated submissions recover the persisted result or encounter the existing ledger protections. UHID, OP, note ID, hash and version persist in `provider_metadata.sourceIdentity`, alongside actual model provenance; no database migration removes or rewrites historical fields. The UI derives its badge exclusively from executed, persisted metadata.
 
-Cloud processing defaults to blocked. Both `ClinicalWorkspace:CloudProcessingApproved=true` and a nonempty `ClinicalWorkspace:CloudApprovalReference` must represent actual institutional authorization before activation. Existing PHI screening remains in force. Tests use a synthetic approval reference with an offline HTTP handler; **no paid Foundry requests or real hospital records were used**.
+Real or unverified hospital records default to blocked. Both `ClinicalWorkspace:CloudProcessingApproved=true` and a nonempty `ClinicalWorkspace:CloudApprovalReference` must represent actual institutional authorization before those records can be sent to Foundry. The separately verified, compiled 15-patient synthetic dataset has a Development-only exception described below. Existing PHI screening remains in force; **no paid Foundry requests or real hospital records were used for verification**.
 
 ## Actual verification results
 
@@ -99,3 +99,15 @@ Full local xUnit evidence is retained under ignored `backend/artifacts/final-ui/
 No reference screenshot files accompanied the pasted request; visual work follows the existing Apollo logo, green/ivory palette and card styling. Pixel-level comparison with the intended references remains unverified.
 
 Hospital release still requires the verified access view/read-only connection, institutional cloud-processing and identity provisioning, resolution of the four broader regression failures, and a controlled restart/deployment of the compiled backend. Local synthetic test success does not establish production authorization or clinical readiness.
+
+## Synthetic dataset authorization fix — 1 December 2026
+
+The screenshot failure for `SYN-UHID-001 / SYN-OP-001-03` was a pre-inference authorization denial. The original gate required hospital cloud approval even for the new fictional fixture. It did not invoke Foundry.
+
+`backend/Workspace/WorkspaceCloudAuthorization.cs` now permits only the exact compiled synthetic dataset in Development, with LocalDemoMode, `ClinicalWorkspace:AllowVerifiedSyntheticFoundry` and `Security:SyntheticData:AllowExternalFoundryForVerifiedSynthetic` enabled. The new workspace option is false in base settings and true in Development settings. The hospital source adapter requires the synthetic database flag and the recognized `apollo_synthetic` schema marker, then verifies the UHID, OP number, note ID, visit date, full source text, hash and version against the embedded `tests/clinical-workspace-demo/seed.json` manifest. A synthetic text prefix or browser flag does not grant access; the server's synthetic proof is excluded from JSON. Changed notes, unrelated records, Staging and Production retain the institutional approval requirement. Source authorization, PHI screening, Foundry-only routing and inference-ledger protections remain unchanged.
+
+The frontend now labels this preflight denial **Blocked**, leaves a safe manual retry available, and does not show a misleading status-refresh button for a job that was never created.
+
+Verification: **31 backend/privacy/PostgreSQL/browser tests passed, zero skips; 66 Angular tests passed; Debug and Release builds and Angular production build passed.** The exact S1 scenario completed through an offline Foundry HTTP fixture and PostgreSQL persistence with three validated investigations and zero fabricated medications. See [offline browser screenshot](final-ui-evidence/06-synthetic-s1-authorized-offline.png) and [browser output](final-ui-evidence/synthetic-authorization-playwright.log).
+
+All **53** actual stored synthetic notes also passed the real authorization path on a separate localhost backend with `PauseAllExtractions=true`; the kill switch stopped every submission before inference. Foundry and ONNX counters both remained zero. Evidence: [database-backed authorization probe](../tests/clinical-workspace-demo/cloud-gate-verification.json). The paused verification process was stopped, and the tested backend was restarted on the normal local ports with background messaging still disabled. All 15 UHIDs and 53 recommendations were reverified through authenticated read-only source requests. The normal local instance is not paused; users can submit these verified synthetic notes explicitly with **Extract Note**. No live Foundry request was made during this fix.

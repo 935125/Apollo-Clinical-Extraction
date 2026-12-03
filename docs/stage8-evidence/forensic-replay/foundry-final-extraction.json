@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
-  "extractionId": "26f245f3-3477-4ba9-a1a0-5ee8aa04560f",
+  "extractionId": "9ee373e6-852b-476b-a61c-fdcd5d491ccd",
   "correlationId": "live-final-86985b4aaa88",
-  "extractedAt": "2026-11-25T05:25:42.9481464\u002B00:00",
-  "executionDurationMs": 43.95,
+  "extractedAt": "2026-12-01T07:55:47.1048405\u002B00:00",
+  "executionDurationMs": 79.67,
   "modelMetadata": {
     "adapterType": "microsoft_foundry",
     "modelDeployment": "gpt-6.1-sol",
-    "promptVersion": "clinical-v3",
+    "promptVersion": "clinical-v5-stage18",
     "promptTokens": 1255,
     "completionTokens": 2305,
     "totalTokens": 3560,
@@ -24,7 +24,7 @@
         "deployment": "gpt-6.1-sol",
         "outcome": "accepted",
         "reason": null,
-        "durationMs": 1.3,
+        "durationMs": 1.78,
         "inferenceExecuted": true,
         "promptTokens": 1255,
         "completionTokens": 2305,
@@ -49,7 +49,16 @@
     "primaryInvocationStatus": "accepted",
     "fallbackTriggered": false,
     "extractionStatus": "completed_requires_review",
-    "validationResult": "source_validated_requires_review"
+    "validationResult": "source_validated_requires_review",
+    "localPipelineVersion": null,
+    "recognitionCatalogVersion": null,
+    "validatorVersion": "stage18-prod-v1",
+    "validationMode": "Strict",
+    "executionKey": "direct-9ee373e6852b476ba61cfdcd5d491ccd-402e9a2e3dad45fe2cccad5d",
+    "recoveredFromStagedResponse": false,
+    "clinicalApprovalStatus": "machine_validated_unapproved",
+    "documentComplexityClass": null,
+    "sourceIdentity": null
   },
   "preprocessed": {
     "charLength": 1723,
@@ -58,42 +67,42 @@
         "code": "OTHER",
         "heading": "Prologue",
         "start": 0,
-        "end": 86
+        "end": 87
       },
       {
         "code": "ALLERGIES",
-        "heading": "Documented Allergies:",
-        "start": 86,
-        "end": 164
+        "heading": "Documented Allergies",
+        "start": 87,
+        "end": 165
       },
       {
-        "code": "CHIEF_COMPLAINT",
+        "code": "HOSPITAL_COURSE",
         "heading": "Hospital Course \u0026 Clinical Presentation",
-        "start": 164,
-        "end": 557
+        "start": 165,
+        "end": 558
       },
       {
         "code": "EXAMINATION",
         "heading": "Discharge Vital Signs \u0026 Baseline Labs",
-        "start": 557,
-        "end": 749
+        "start": 558,
+        "end": 750
       },
       {
         "code": "DIAGNOSES",
         "heading": "Discharge Diagnoses",
-        "start": 749,
-        "end": 955
+        "start": 750,
+        "end": 956
       },
       {
         "code": "MEDICATIONS",
         "heading": "Discharge Medications",
-        "start": 955,
-        "end": 1357
+        "start": 956,
+        "end": 1358
       },
       {
-        "code": "LABS",
+        "code": "INVESTIGATIONS_PLANNED",
         "heading": "Outpatient Follow-Up Investigations",
-        "start": 1357,
+        "start": 1358,
         "end": 1723
       }
     ]
@@ -135,7 +144,8 @@
         "candidateCode": null,
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Unlisted medication mention; routed to OOV quarantine."
+        "mappingNote": "Unlisted medication mention; routed to OOV quarantine.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "allergy",
@@ -147,7 +157,30 @@
         "modifications": null,
         "uncertaintyReason": "Unlisted medication mention; routed to OOV quarantine.",
         "quarantined": true,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "allergy",
+          "temporality": "unspecified",
+          "section": "ALLERGIES",
+          "sourceStart": 109,
+          "sourceEnd": 119,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Allergy",
+          "doseCategory": "undocumented",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -177,7 +210,8 @@
         "candidateCode": "5640",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ibuprofen\u0027 (RxCUI 5640)."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ibuprofen\u0027 (RxCUI 5640).",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "allergy",
@@ -189,7 +223,30 @@
         "modifications": null,
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "allergy",
+          "temporality": "unspecified",
+          "section": "ALLERGIES",
+          "sourceStart": 138,
+          "sourceEnd": 147,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Allergy",
+          "doseCategory": "undocumented",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -228,7 +285,8 @@
         "candidateCode": "11289",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Warfarin\u0027 (RxCUI 11289); product strength \u00275 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Warfarin\u0027 (RxCUI 11289); product strength \u00275 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "none",
@@ -242,7 +300,61 @@
         ],
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "current",
+          "temporality": "current",
+          "section": "MEDICATIONS",
+          "sourceStart": 979,
+          "sourceEnd": 987,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [
+            {
+              "field": "dose",
+              "value": "5 mg",
+              "evidence": {
+                "quote": "5 mg",
+                "verified": true,
+                "start": 988,
+                "end": 992
+              }
+            },
+            {
+              "field": "route",
+              "value": "PO",
+              "evidence": {
+                "quote": "orally",
+                "verified": true,
+                "start": 993,
+                "end": 999
+              }
+            },
+            {
+              "field": "frequency",
+              "value": "QD",
+              "evidence": {
+                "quote": "once daily",
+                "verified": true,
+                "start": 1000,
+                "end": 1010
+              }
+            }
+          ],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Current",
+          "doseCategory": "product_strength_only",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -281,7 +393,8 @@
         "candidateCode": "1191",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Aspirin\u0027 (RxCUI 1191); product strength \u002781 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Aspirin\u0027 (RxCUI 1191); product strength \u002781 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "none",
@@ -295,7 +408,61 @@
         ],
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "current",
+          "temporality": "current",
+          "section": "MEDICATIONS",
+          "sourceStart": 1051,
+          "sourceEnd": 1058,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [
+            {
+              "field": "dose",
+              "value": "81 mg",
+              "evidence": {
+                "quote": "81 mg",
+                "verified": true,
+                "start": 1059,
+                "end": 1064
+              }
+            },
+            {
+              "field": "route",
+              "value": "PO",
+              "evidence": {
+                "quote": "orally",
+                "verified": true,
+                "start": 1065,
+                "end": 1071
+              }
+            },
+            {
+              "field": "frequency",
+              "value": "QD",
+              "evidence": {
+                "quote": "once daily",
+                "verified": true,
+                "start": 1072,
+                "end": 1082
+              }
+            }
+          ],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Current",
+          "doseCategory": "product_strength_only",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -334,7 +501,8 @@
         "candidateCode": "18631",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Azithromycin\u0027 (RxCUI 18631); product strength \u0027500 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Azithromycin\u0027 (RxCUI 18631); product strength \u0027500 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "none",
@@ -349,7 +517,71 @@
         ],
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "current",
+          "temporality": "current",
+          "section": "MEDICATIONS",
+          "sourceStart": 1147,
+          "sourceEnd": 1159,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [
+            {
+              "field": "dose",
+              "value": "500 mg",
+              "evidence": {
+                "quote": "500 mg",
+                "verified": true,
+                "start": 1160,
+                "end": 1166
+              }
+            },
+            {
+              "field": "route",
+              "value": "PO",
+              "evidence": {
+                "quote": "orally",
+                "verified": true,
+                "start": 1167,
+                "end": 1173
+              }
+            },
+            {
+              "field": "frequency",
+              "value": "QD",
+              "evidence": {
+                "quote": "once daily",
+                "verified": true,
+                "start": 1174,
+                "end": 1184
+              }
+            },
+            {
+              "field": "duration",
+              "value": "3 days",
+              "evidence": {
+                "quote": "for 3 days",
+                "verified": true,
+                "start": 1185,
+                "end": 1195
+              }
+            }
+          ],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Current",
+          "doseCategory": "product_strength_only",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -388,7 +620,8 @@
         "candidateCode": "26225",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ondansetron\u0027 (RxCUI 26225); product strength \u00274 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ondansetron\u0027 (RxCUI 26225); product strength \u00274 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "none",
@@ -402,7 +635,71 @@
         ],
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "current",
+          "temporality": "current",
+          "section": "MEDICATIONS",
+          "sourceStart": 1229,
+          "sourceEnd": 1240,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [
+            {
+              "field": "dose",
+              "value": "4 mg",
+              "evidence": {
+                "quote": "4 mg",
+                "verified": true,
+                "start": 1241,
+                "end": 1245
+              }
+            },
+            {
+              "field": "route",
+              "value": "PO",
+              "evidence": {
+                "quote": "orally",
+                "verified": true,
+                "start": 1246,
+                "end": 1252
+              }
+            },
+            {
+              "field": "frequency",
+              "value": "every 8 hours as needed",
+              "evidence": {
+                "quote": "every 8 hours as needed",
+                "verified": true,
+                "start": 1253,
+                "end": 1276
+              }
+            },
+            {
+              "field": "prn_indication",
+              "value": "nausea",
+              "evidence": {
+                "quote": "as needed for nausea",
+                "verified": true,
+                "start": 1267,
+                "end": 1287
+              }
+            }
+          ],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Current",
+          "doseCategory": "product_strength_only",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     },
     {
@@ -441,7 +738,8 @@
         "candidateCode": "40790",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Pantoprazole\u0027 (RxCUI 40790); product strength \u002740 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Pantoprazole\u0027 (RxCUI 40790); product strength \u002740 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       },
       "doseUnit": null,
       "action": "none",
@@ -456,7 +754,81 @@
         ],
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "current",
+          "temporality": "current",
+          "section": "MEDICATIONS",
+          "sourceStart": 1290,
+          "sourceEnd": 1302,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [
+            {
+              "field": "dose",
+              "value": "40 mg",
+              "evidence": {
+                "quote": "40 mg",
+                "verified": true,
+                "start": 1303,
+                "end": 1308
+              }
+            },
+            {
+              "field": "route",
+              "value": "PO",
+              "evidence": {
+                "quote": "orally",
+                "verified": true,
+                "start": 1309,
+                "end": 1315
+              }
+            },
+            {
+              "field": "frequency",
+              "value": "QD",
+              "evidence": {
+                "quote": "once daily",
+                "verified": true,
+                "start": 1316,
+                "end": 1326
+              }
+            },
+            {
+              "field": "duration",
+              "value": "30 days",
+              "evidence": {
+                "quote": "for 30 days",
+                "verified": true,
+                "start": 1344,
+                "end": 1355
+              }
+            },
+            {
+              "field": "administration_schedule",
+              "value": "before breakfast",
+              "evidence": {
+                "quote": "before breakfast",
+                "verified": true,
+                "start": 1327,
+                "end": 1343
+              }
+            }
+          ],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": "before breakfast",
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": "Current",
+          "doseCategory": "product_strength_only",
+          "verificationOutcome": "Verified",
+          "resultUnit": null,
+          "relevantDate": null
+        }
       }
     }
   ],
@@ -472,29 +844,21 @@
         "start": 558,
         "end": 748
       },
-      "qualityFlags": [
-        "TERMINOLOGY_UNCERTAIN"
-      ],
-      "findings": [
-        {
-          "code": "TERMINOLOGY_UNCERTAIN",
-          "severity": "info",
-          "field": "name",
-          "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
-        }
-      ],
+      "qualityFlags": [],
+      "findings": [],
       "normalization": {
-        "status": "uncertain",
-        "matchedCode": null,
+        "status": "matched",
+        "matchedCode": "2823-3",
         "displayName": "Serum Potassium",
-        "confidence": 0.5,
-        "semanticStatus": "narrower",
+        "confidence": 0.98,
+        "semanticStatus": "exact",
         "candidateCode": "2823-3",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 2823-3 specifies Serum or Plasma system, whereas shorthand \u0027K\u002B\u0027/\u0027potassium\u0027 does not state specimen (could be serum, plasma, whole blood, or urine)."
+        "mappingNote": "Verified LOINC 2823-3 matches component, specimen, and specificity of \u0027K\u002B\u0027.",
+        "matchType": null
       },
-      "matchedCode": null,
+      "matchedCode": "2823-3",
       "displayName": "Serum Potassium",
       "status": "unknown",
       "clinicalCategory": "laboratory",
@@ -506,10 +870,34 @@
         "provider": "foundry",
         "ruleModified": false,
         "modifications": null,
-        "uncertaintyReason": "LOINC 2823-3 specifies Serum or Plasma system, whereas shorthand \u0027K\u002B\u0027/\u0027potassium\u0027 does not state specimen (could be serum, plasma, whole blood, or urine).",
-        "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "uncertaintyReason": null,
+        "quarantined": false,
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "result_documented",
+          "temporality": "past",
+          "section": "EXAMINATION",
+          "sourceStart": 714,
+          "sourceEnd": 716,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "historical"
     },
     {
       "name": "Creatinine",
@@ -522,29 +910,21 @@
         "start": 558,
         "end": 748
       },
-      "qualityFlags": [
-        "TERMINOLOGY_UNCERTAIN"
-      ],
-      "findings": [
-        {
-          "code": "TERMINOLOGY_UNCERTAIN",
-          "severity": "info",
-          "field": "name",
-          "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
-        }
-      ],
+      "qualityFlags": [],
+      "findings": [],
       "normalization": {
-        "status": "uncertain",
-        "matchedCode": null,
+        "status": "matched",
+        "matchedCode": "2160-0",
         "displayName": "Serum Creatinine",
-        "confidence": 0.5,
-        "semanticStatus": "narrower",
+        "confidence": 0.98,
+        "semanticStatus": "exact",
         "candidateCode": "2160-0",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 2160-0 specifies Serum or Plasma system, whereas unqualified \u0027Creatinine\u0027 does not state specimen (serum vs urine)."
+        "mappingNote": "Verified LOINC 2160-0 matches component, specimen, and specificity of \u0027Creatinine\u0027.",
+        "matchType": null
       },
-      "matchedCode": null,
+      "matchedCode": "2160-0",
       "displayName": "Serum Creatinine",
       "status": "unknown",
       "clinicalCategory": "laboratory",
@@ -556,10 +936,34 @@
         "provider": "foundry",
         "ruleModified": false,
         "modifications": null,
-        "uncertaintyReason": "LOINC 2160-0 specifies Serum or Plasma system, whereas unqualified \u0027Creatinine\u0027 does not state specimen (serum vs urine).",
-        "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "uncertaintyReason": null,
+        "quarantined": false,
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "result_documented",
+          "temporality": "past",
+          "section": "EXAMINATION",
+          "sourceStart": 728,
+          "sourceEnd": 738,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "historical"
     },
     {
       "name": "Prothrombin time and INR",
@@ -592,7 +996,8 @@
         "candidateCode": "6301-6",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay."
+        "mappingNote": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay.",
+        "matchType": null
       },
       "matchedCode": null,
       "displayName": "International Normalized Ratio",
@@ -610,8 +1015,32 @@
         ],
         "uncertaintyReason": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay.",
         "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "planned",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1395,
+          "sourceEnd": 1428,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "recommended"
     },
     {
       "name": "serum potassium",
@@ -635,7 +1064,8 @@
         "candidateCode": "2823-3",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2823-3 matches component, system/specimen, method, and view/lead specificity of \u0027serum potassium\u0027."
+        "mappingNote": "Verified LOINC 2823-3 matches component, specimen, and specificity of \u0027serum potassium\u0027.",
+        "matchType": null
       },
       "matchedCode": "2823-3",
       "displayName": "Serum Potassium",
@@ -651,8 +1081,32 @@
         "modifications": null,
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "newly_ordered",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1448,
+          "sourceEnd": 1463,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "new_order"
     },
     {
       "name": "serum sodium",
@@ -676,7 +1130,8 @@
         "candidateCode": "2951-2",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2951-2 matches component, system/specimen, method, and view/lead specificity of \u0027serum sodium\u0027."
+        "mappingNote": "Verified LOINC 2951-2 matches component, specimen, and specificity of \u0027serum sodium\u0027.",
+        "matchType": null
       },
       "matchedCode": "2951-2",
       "displayName": "Serum Sodium",
@@ -692,8 +1147,32 @@
         "modifications": null,
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "newly_ordered",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1465,
+          "sourceEnd": 1477,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "new_order"
     },
     {
       "name": "serum creatinine",
@@ -717,7 +1196,8 @@
         "candidateCode": "2160-0",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2160-0 matches component, system/specimen, method, and view/lead specificity of \u0027serum creatinine\u0027."
+        "mappingNote": "Verified LOINC 2160-0 matches component, specimen, and specificity of \u0027serum creatinine\u0027.",
+        "matchType": null
       },
       "matchedCode": "2160-0",
       "displayName": "Serum Creatinine",
@@ -733,8 +1213,32 @@
         "modifications": null,
         "uncertaintyReason": null,
         "quarantined": false,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "newly_ordered",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1483,
+          "sourceEnd": 1499,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "new_order"
     },
     {
       "name": "Complete blood count",
@@ -767,7 +1271,8 @@
         "candidateCode": "58410-2",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027."
+        "mappingNote": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027.",
+        "matchType": null
       },
       "matchedCode": null,
       "displayName": "Complete Blood Count",
@@ -785,8 +1290,32 @@
         ],
         "uncertaintyReason": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027.",
         "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "planned",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1514,
+          "sourceEnd": 1540,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "recommended"
     },
     {
       "name": "C-reactive protein",
@@ -819,7 +1348,8 @@
         "candidateCode": "1988-5",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027."
+        "mappingNote": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027.",
+        "matchType": null
       },
       "matchedCode": null,
       "displayName": "C-Reactive Protein",
@@ -837,8 +1367,32 @@
         ],
         "uncertaintyReason": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027.",
         "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "planned",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1545,
+          "sourceEnd": 1569,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "recommended"
     },
     {
       "name": "chest X-ray",
@@ -871,7 +1425,8 @@
         "candidateCode": "24648-8",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code."
+        "mappingNote": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code.",
+        "matchType": null
       },
       "matchedCode": null,
       "displayName": "Chest X-Ray PA",
@@ -889,8 +1444,32 @@
         ],
         "uncertaintyReason": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code.",
         "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "planned",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1602,
+          "sourceEnd": 1623,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "recommended"
     },
     {
       "name": "12-lead ECG",
@@ -923,7 +1502,8 @@
         "candidateCode": "11524-6",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code."
+        "mappingNote": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code.",
+        "matchType": null
       },
       "matchedCode": null,
       "displayName": "Electrocardiogram",
@@ -939,8 +1519,32 @@
         "modifications": null,
         "uncertaintyReason": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code.",
         "quarantined": true,
-        "triggeredAlertIds": null
-      }
+        "triggeredAlertIds": null,
+        "clinicalContext": {
+          "assertion": "planned",
+          "temporality": "future",
+          "section": "INVESTIGATIONS_PLANNED",
+          "sourceStart": 1628,
+          "sourceEnd": 1639,
+          "detectionMethod": "foundry_strict_validated",
+          "rawNerScore": null,
+          "mentionStatus": "accepted_fact_verified",
+          "attributes": [],
+          "administration": null,
+          "startTiming": null,
+          "stopTiming": null,
+          "prnIndication": null,
+          "administrationSchedule": null,
+          "administrationComponents": null,
+          "relationshipLinks": null,
+          "granularAssertionClass": null,
+          "doseCategory": null,
+          "verificationOutcome": null,
+          "resultUnit": null,
+          "relevantDate": null
+        }
+      },
+      "orderIntent": "recommended"
     }
   ],
   "validationSummary": {
@@ -991,7 +1595,7 @@
         "passedCount": 7,
         "warningCount": 5,
         "errorCount": 0,
-        "summary": "All populated posology attributes are lexically grounded in entity scope; 5 incomplete/complex prescription review flag(s)."
+        "summary": "Retained attributes verified in entity-local scope; 5 incomplete/complex prescription review flag(s)."
       },
       {
         "dimension": "ClinicalAssertionConsistency",
@@ -1006,10 +1610,10 @@
         "dimension": "TerminologyNormalization",
         "status": "PARTIAL",
         "evaluatedCount": 17,
-        "passedCount": 9,
-        "warningCount": 8,
+        "passedCount": 11,
+        "warningCount": 6,
         "errorCount": 0,
-        "summary": "9/17 exact RxNorm/LOINC concepts resolved; 8 narrower/broader/unresolved concept(s) withheld from exact code assignment."
+        "summary": "11/17 exact RxNorm/LOINC concepts resolved; 6 narrower/broader/unresolved concept(s) withheld from exact code assignment."
       },
       {
         "dimension": "SafetyAlertGrounding",
@@ -1020,11 +1624,543 @@
         "errorCount": 0,
         "summary": "7/7 safety/review alert(s) grounded with source evidence quotes and character offsets."
       }
-    ]
+    ],
+    "audit": {
+      "validatorVersion": "stage18-prod-v1",
+      "validationMode": "Strict",
+      "strictValidationPassed": true,
+      "detectedCandidates": 18,
+      "acceptedEntities": 17,
+      "partiallyAcceptedEntities": 0,
+      "ruleCorrectedEntities": 0,
+      "removedAttributesCount": 0,
+      "quarantinedEntitiesCount": 0,
+      "rejectedEntitiesCount": 0,
+      "unresolvedTerminologyCount": 6,
+      "completenessWarningsCount": 0,
+      "quarantinedFacts": [],
+      "completeness": {
+        "completenessStatus": "complete_facts_with_terminology_abstentions",
+        "documentComplexityClass": "complex_inpatient",
+        "inputTruncated": false,
+        "sectionsDetectedCount": 7,
+        "sectionsWithEntitiesCount": 4,
+        "sectionsProcessed": [
+          "OTHER",
+          "ALLERGIES",
+          "HOSPITAL_COURSE",
+          "EXAMINATION",
+          "DIAGNOSES",
+          "MEDICATIONS",
+          "INVESTIGATIONS_PLANNED"
+        ],
+        "secondaryMedicationCandidatesCount": 7,
+        "secondaryInvestigationCandidatesCount": 12,
+        "confirmedOmissionsCount": 0,
+        "crossSectionConflictsCount": 0,
+        "secondaryDisagreements": [],
+        "slotClassifications": [
+          {
+            "entityType": "medication",
+            "entityName": "Penicillin",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "Unlisted medication mention; routed to OOV quarantine."
+          },
+          {
+            "entityType": "medication",
+            "entityName": "Warfarin",
+            "field": "duration",
+            "classification": "not_documented_in_source",
+            "detail": "Duration not documented in source clause."
+          },
+          {
+            "entityType": "medication",
+            "entityName": "Aspirin",
+            "field": "duration",
+            "classification": "not_documented_in_source",
+            "detail": "Duration not documented in source clause."
+          },
+          {
+            "entityType": "medication",
+            "entityName": "Ondansetron",
+            "field": "duration",
+            "classification": "not_documented_in_source",
+            "detail": "Duration not documented in source clause."
+          },
+          {
+            "entityType": "investigation",
+            "entityName": "Prothrombin time and INR",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay."
+          },
+          {
+            "entityType": "investigation",
+            "entityName": "Complete blood count",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027."
+          },
+          {
+            "entityType": "investigation",
+            "entityName": "C-reactive protein",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027."
+          },
+          {
+            "entityType": "investigation",
+            "entityName": "chest X-ray",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code."
+          },
+          {
+            "entityType": "investigation",
+            "entityName": "12-lead ECG",
+            "field": "terminology",
+            "classification": "validly_extracted_terminology_unresolved",
+            "detail": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code."
+          }
+        ]
+      },
+      "factGraph": {
+        "graphVersion": "stage17-factgraph-v1",
+        "medicationFacts": [
+          {
+            "nodeId": "med-0",
+            "mention": "Penicillin",
+            "normalizedIngredient": null,
+            "documentedBrand": null,
+            "section": "ALLERGIES",
+            "assertionClass": "Allergy",
+            "temporalStatus": "unspecified",
+            "doseCategory": "undocumented",
+            "strength": null,
+            "dose": null,
+            "doseUnit": null,
+            "route": null,
+            "frequency": null,
+            "duration": null,
+            "conditionality": null,
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "unmatched",
+            "completenessStatus": "verified_terminology_unresolved",
+            "evidence": {
+              "quote": "Documented Allergies: Penicillin (anaphylaxis) and Ibuprofen (bronchospasm).",
+              "verified": true,
+              "start": 87,
+              "end": 163
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-1",
+            "mention": "Ibuprofen",
+            "normalizedIngredient": "Ibuprofen",
+            "documentedBrand": null,
+            "section": "ALLERGIES",
+            "assertionClass": "Allergy",
+            "temporalStatus": "unspecified",
+            "doseCategory": "undocumented",
+            "strength": null,
+            "dose": null,
+            "doseUnit": null,
+            "route": null,
+            "frequency": null,
+            "duration": null,
+            "conditionality": null,
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Documented Allergies: Penicillin (anaphylaxis) and Ibuprofen (bronchospasm).",
+              "verified": true,
+              "start": 87,
+              "end": 163
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-2",
+            "mention": "Warfarin",
+            "normalizedIngredient": "Warfarin",
+            "documentedBrand": null,
+            "section": "MEDICATIONS",
+            "assertionClass": "Current",
+            "temporalStatus": "current",
+            "doseCategory": "product_strength_only",
+            "strength": "5 mg",
+            "dose": null,
+            "doseUnit": null,
+            "route": "orally",
+            "frequency": "once daily",
+            "duration": null,
+            "conditionality": null,
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Warfarin 5 mg orally once daily in the evening for stroke prophylaxis.",
+              "verified": true,
+              "start": 979,
+              "end": 1049
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-3",
+            "mention": "Aspirin",
+            "normalizedIngredient": "Aspirin",
+            "documentedBrand": null,
+            "section": "MEDICATIONS",
+            "assertionClass": "Current",
+            "temporalStatus": "current",
+            "doseCategory": "product_strength_only",
+            "strength": "81 mg",
+            "dose": null,
+            "doseUnit": null,
+            "route": "orally",
+            "frequency": "once daily",
+            "duration": null,
+            "conditionality": null,
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Aspirin 81 mg orally once daily in the morning (verify concurrent anticoagulation indication).",
+              "verified": true,
+              "start": 1051,
+              "end": 1145
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-4",
+            "mention": "Azithromycin",
+            "normalizedIngredient": "Azithromycin",
+            "documentedBrand": null,
+            "section": "MEDICATIONS",
+            "assertionClass": "Current",
+            "temporalStatus": "current",
+            "doseCategory": "product_strength_only",
+            "strength": "500 mg",
+            "dose": null,
+            "doseUnit": null,
+            "route": "orally",
+            "frequency": "once daily",
+            "duration": "for 3 days",
+            "conditionality": null,
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Azithromycin 500 mg orally once daily for 3 days to complete respiratory course.",
+              "verified": true,
+              "start": 1147,
+              "end": 1227
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-5",
+            "mention": "Ondansetron",
+            "normalizedIngredient": "Ondansetron",
+            "documentedBrand": null,
+            "section": "MEDICATIONS",
+            "assertionClass": "Current",
+            "temporalStatus": "current",
+            "doseCategory": "product_strength_only",
+            "strength": "4 mg",
+            "dose": null,
+            "doseUnit": null,
+            "route": "orally",
+            "frequency": "every 8 hours as needed",
+            "duration": null,
+            "conditionality": "as needed for nausea",
+            "relatedClinicalEvent": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Ondansetron 4 mg orally every 8 hours as needed for nausea.",
+              "verified": true,
+              "start": 1229,
+              "end": 1288
+            },
+            "administrationComponents": [],
+            "relationships": []
+          },
+          {
+            "nodeId": "med-6",
+            "mention": "Pantoprazole",
+            "normalizedIngredient": "Pantoprazole",
+            "documentedBrand": null,
+            "section": "MEDICATIONS",
+            "assertionClass": "Current",
+            "temporalStatus": "current",
+            "doseCategory": "product_strength_only",
+            "strength": "40 mg",
+            "dose": null,
+            "doseUnit": null,
+            "route": "orally",
+            "frequency": "once daily",
+            "duration": "for 30 days",
+            "conditionality": null,
+            "relatedClinicalEvent": "before breakfast",
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "completenessStatus": "complete_verified",
+            "evidence": {
+              "quote": "Pantoprazole 40 mg orally once daily before breakfast for 30 days.",
+              "verified": true,
+              "start": 1290,
+              "end": 1356
+            },
+            "administrationComponents": [],
+            "relationships": []
+          }
+        ],
+        "investigationFacts": [
+          {
+            "nodeId": "inv-0",
+            "name": "K\u002B",
+            "category": "laboratory",
+            "specimen": "Serum",
+            "method": null,
+            "intentClass": "ResultDocumented",
+            "temporalStatus": "past",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": "5.7",
+            "resultUnit": "mEq/L",
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "evidence": {
+              "quote": "Discharge Vital Signs \u0026 Baseline Labs\n\nBlood Pressure Heart Rate Temperature Serum Potassium \u0026 Creatinine\n\n124/76 mmHg | 82 bpm (controlled AF) | 36.8 \u00B0C | K\u002B 5.7 mEq/L, Creatinine 1.9 mg/dL",
+              "verified": true,
+              "start": 558,
+              "end": 748
+            }
+          },
+          {
+            "nodeId": "inv-1",
+            "name": "Creatinine",
+            "category": "laboratory",
+            "specimen": "Serum",
+            "method": null,
+            "intentClass": "ResultDocumented",
+            "temporalStatus": "past",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": "1.9",
+            "resultUnit": "mg/dL",
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "evidence": {
+              "quote": "Discharge Vital Signs \u0026 Baseline Labs\n\nBlood Pressure Heart Rate Temperature Serum Potassium \u0026 Creatinine\n\n124/76 mmHg | 82 bpm (controlled AF) | 36.8 \u00B0C | K\u002B 5.7 mEq/L, Creatinine 1.9 mg/dL",
+              "verified": true,
+              "start": 558,
+              "end": 748
+            }
+          },
+          {
+            "nodeId": "inv-2",
+            "name": "Prothrombin time and INR",
+            "category": "laboratory",
+            "specimen": null,
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "uncertain",
+            "evidence": {
+              "quote": "Prothrombin time and INR (PT/INR) in 3 days.",
+              "verified": true,
+              "start": 1395,
+              "end": 1439
+            }
+          },
+          {
+            "nodeId": "inv-3",
+            "name": "serum potassium",
+            "category": "laboratory",
+            "specimen": "serum",
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "evidence": {
+              "quote": "Repeat serum potassium, serum sodium, and serum creatinine in 48 hours.",
+              "verified": true,
+              "start": 1441,
+              "end": 1512
+            }
+          },
+          {
+            "nodeId": "inv-4",
+            "name": "serum sodium",
+            "category": "laboratory",
+            "specimen": "serum",
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "evidence": {
+              "quote": "Repeat serum potassium, serum sodium, and serum creatinine in 48 hours.",
+              "verified": true,
+              "start": 1441,
+              "end": 1512
+            }
+          },
+          {
+            "nodeId": "inv-5",
+            "name": "serum creatinine",
+            "category": "laboratory",
+            "specimen": "serum",
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "matched",
+            "evidence": {
+              "quote": "Repeat serum potassium, serum sodium, and serum creatinine in 48 hours.",
+              "verified": true,
+              "start": 1441,
+              "end": 1512
+            }
+          },
+          {
+            "nodeId": "inv-6",
+            "name": "Complete blood count",
+            "category": "laboratory",
+            "specimen": null,
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "uncertain",
+            "evidence": {
+              "quote": "Complete blood count (CBC) and C-reactive protein (CRP) at 1-week follow-up.",
+              "verified": true,
+              "start": 1514,
+              "end": 1590
+            }
+          },
+          {
+            "nodeId": "inv-7",
+            "name": "C-reactive protein",
+            "category": "laboratory",
+            "specimen": null,
+            "method": null,
+            "intentClass": "Planned",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "uncertain",
+            "evidence": {
+              "quote": "Complete blood count (CBC) and C-reactive protein (CRP) at 1-week follow-up.",
+              "verified": true,
+              "start": 1514,
+              "end": 1590
+            }
+          },
+          {
+            "nodeId": "inv-8",
+            "name": "chest X-ray",
+            "category": "imaging",
+            "specimen": null,
+            "method": null,
+            "intentClass": "Planned",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "uncertain",
+            "evidence": {
+              "quote": "Follow-up chest X-ray (PA view) and 12-lead ECG in 2 weeks.",
+              "verified": true,
+              "start": 1592,
+              "end": 1651
+            }
+          },
+          {
+            "nodeId": "inv-9",
+            "name": "12-lead ECG",
+            "category": "electrophysiology_procedure",
+            "specimen": null,
+            "method": null,
+            "intentClass": "Ordered",
+            "temporalStatus": "future",
+            "conditionality": null,
+            "resultStatus": "unknown",
+            "resultValue": null,
+            "resultUnit": null,
+            "relevantDate": null,
+            "verificationOutcome": "Verified",
+            "normalizationStatus": "uncertain",
+            "evidence": {
+              "quote": "Follow-up chest X-ray (PA view) and 12-lead ECG in 2 weeks.",
+              "verified": true,
+              "start": 1592,
+              "end": 1651
+            }
+          }
+        ],
+        "crossEntityLinks": []
+      }
+    }
   },
   "safetyAlerts": [
     {
-      "alertId": "DDI-08220890",
+      "alertId": "DDI-ce83bd67",
       "severity": "HIGH",
       "category": "DRUG_INTERACTION",
       "title": "Major Bleeding Risk: Warfarin \u002B Antiplatelet/NSAID",
@@ -1043,7 +2179,7 @@
       "endChar": 1145
     },
     {
-      "alertId": "DDI-00d0a755",
+      "alertId": "DDI-f60216ac",
       "severity": "MODERATE",
       "category": "DRUG_INTERACTION",
       "title": "QTc Prolongation Risk: Macrolide/Fluoroquinolone \u002B Ondansetron",
@@ -1062,7 +2198,7 @@
       "endChar": 1288
     },
     {
-      "alertId": "ALG-36645884",
+      "alertId": "ALG-a5fe271a",
       "severity": "MODERATE",
       "category": "ALLERGY_CONFLICT",
       "title": "Documented Drug Allergy Vigilance: Penicillin",
@@ -1080,7 +2216,7 @@
       "endChar": 163
     },
     {
-      "alertId": "ALG-f4fc81ef",
+      "alertId": "ALG-dc989246",
       "severity": "MODERATE",
       "category": "ALLERGY_CONFLICT",
       "title": "Documented Drug Allergy Vigilance: Ibuprofen",
@@ -1098,7 +2234,7 @@
       "endChar": 163
     },
     {
-      "alertId": "LAB-d9920214",
+      "alertId": "LAB-37f3eb64",
       "severity": "CRITICAL",
       "category": "LAB_ANOMALY",
       "title": "Critical Potassium Value (5.7 mEq/L)",
@@ -1116,7 +2252,7 @@
       "endChar": 726
     },
     {
-      "alertId": "LAB-f979cc4c",
+      "alertId": "LAB-039f50aa",
       "severity": "HIGH",
       "category": "LAB_ANOMALY",
       "title": "Elevated Serum Creatinine (1.9 mg/dL)",
@@ -1134,7 +2270,7 @@
       "endChar": 748
     },
     {
-      "alertId": "VIT-160ce5ba",
+      "alertId": "VIT-a916d283",
       "severity": "MODERATE",
       "category": "LAB_ANOMALY",
       "title": "Historical Admission Finding \u2014 Significant Pyrexia (38.9\u00B0C)",
@@ -1222,5 +2358,9 @@
   "inputType": "pdf",
   "sourceFileName": "Inpatient_Cardiology_Pulmonology_Discharge_Summary.pdf",
   "saved": true,
-  "entityReviews": null
+  "entityReviews": null,
+  "followUps": null,
+  "careAdvice": null,
+  "otherRecommendations": null,
+  "recommendationCoverage": null
 }

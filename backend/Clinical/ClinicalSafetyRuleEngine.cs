@@ -407,6 +407,9 @@ public partial class ClinicalSafetyRuleEngine
         string nearBefore = before.Length > 65 ? before[(before.Length - 65)..] : before;
         int lastComma = nearBefore.LastIndexOf(',');
         string subClauseBefore = lastComma >= 0 ? nearBefore[(lastComma + 1)..] : nearBefore;
+        // "Repeat labs: creatinine 2.6 mg/dL" documents a measured result, rather than a future repeat order.
+        // A bare "repeat creatinine" without a result-heading colon remains excluded as before.
+        subClauseBefore = Regex.Replace(subClauseBefore, @"\brepeat\s+(?:labs?|tests?|measurements?|results?)\s*:\s*$", "", RegexOptions.IgnoreCase);
 
         if (Regex.IsMatch(subClauseBefore, @"\b(?:if|only\s+if|unless|when|in\s+case\s+of|depending\s+on|should|sos|prn|as\s+needed|when\s+required|for\s+fever|denies|denied|no\s+fever|afebrile|without\s+fever|call\s+if|return\s+if|repeat\b[^,;]*|pending|until)\b|[><≥≤]", RegexOptions.IgnoreCase))
             return true;

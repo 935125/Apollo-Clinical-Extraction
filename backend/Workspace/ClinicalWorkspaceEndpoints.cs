@@ -13,7 +13,7 @@ public sealed record WorkspaceResult(string State, Guid ExtractionId, ClinicalEx
 public static class ClinicalWorkspaceEndpoints
 {
     public static Guid ExecutionId(RecommendationSnapshot source) => new(SHA256.HashData(Encoding.UTF8.GetBytes(
-        System.Text.Json.JsonSerializer.Serialize(new[] { "apollo-op-foundry-v1", source.Uhid, source.OpNumber, source.OpNoteId, source.SourceHash, source.SourceVersion })))[..16]);
+        System.Text.Json.JsonSerializer.Serialize(new[] { "apollo-op-foundry-v2-stage18", source.Uhid, source.OpNumber, source.OpNoteId, source.SourceHash, source.SourceVersion })))[..16]);
 
     public static void MapClinicalWorkspace(this WebApplication app)
     {
@@ -37,15 +37,14 @@ public static class ClinicalWorkspaceEndpoints
             return note is null ? Results.NotFound(new { detail = "OP record not found or access is not authorized." }) : Results.Ok(note);
         });
         api.MapPost("/extract", async (ExtractRecommendationRequest request, HttpContext http, IRecommendationSource source,
-            ExtractionWorkflow workflow, IConfiguration configuration, CancellationToken ct) =>
+            ExtractionWorkflow workflow, IConfiguration configuration, IHostEnvironment environment, CancellationToken ct) =>
         {
             var note = await source.Load(EmrAuth.Doctor(http.User), request.Uhid, request.OpNumber, request.OpNoteId, ct);
             if (note is null) return Results.NotFound();
             if (note.SourceHash != request.SourceHash || note.SourceVersion != request.SourceVersion)
                 return Results.Conflict(new { code = "SOURCE_CHANGED", detail = "Recommendations have changed. Select the OP record again." });
             if (string.IsNullOrWhiteSpace(note.Recommendations)) return Results.BadRequest(new { detail = "No clinical recommendations available for this OP visit." });
-            if (!configuration.GetValue("ClinicalWorkspace:CloudProcessingApproved", false)
-                || string.IsNullOrWhiteSpace(configuration["ClinicalWorkspace:CloudApprovalReference"]))
+            if (!WorkspaceCloudAuthorization.Allows(note, configuration, environment))
                 return Results.Problem(statusCode: 403, title: "Cloud processing is not authorized",
                     detail: "Institutional authorization for Microsoft Foundry processing is required.", extensions: new Dictionary<string, object?> { ["code"] = "CLOUD_PROCESSING_NOT_APPROVED" });
             Guid id = ExecutionId(note);

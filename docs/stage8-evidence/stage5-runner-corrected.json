@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T11:11:20.4894964+00:00",
+  "generatedAt": "2026-12-01T07:55:40.4527449+00:00",
   "classification": "Preliminary synthetic engineering evaluation (gold labels engineering-authored from source text; not clinician-reviewed)",
   "dataset": "stage5_independent_benchmark_35cases.json",
   "datasetSha256": "3D2EE6AFD0AC72157C92BDDEEDC43F94511BA170D7985A1F44177CB78EB9AD84",
@@ -18,43 +18,43 @@
   "liveFoundryCalls": 0,
   "foundryEvaluation": "NOT EVALUATED \u2014 no saved GPT-6.1 Sol responses exist for these 35 notes and new billable calls were prohibited.",
   "medicationsMicro": {
-    "tp": 72,
+    "tp": 75,
     "fp": 0,
-    "fn": 16,
+    "fn": 13,
     "precision": 1,
-    "recall": 0.8181818181818182,
-    "f1": 0.9
+    "recall": 0.8522727272727273,
+    "f1": 0.9202453987730062
   },
   "medicationAttributes": {
     "strength": {
-      "correct": 72,
+      "correct": 75,
       "evaluated": 88,
-      "rate": 0.8181818181818182
+      "rate": 0.8522727272727273
     },
     "dose": {
-      "correct": 60,
+      "correct": 61,
       "evaluated": 69,
-      "rate": 0.8695652173913043
+      "rate": 0.8840579710144928
     },
     "route": {
-      "correct": 67,
+      "correct": 70,
       "evaluated": 79,
-      "rate": 0.8481012658227848
+      "rate": 0.8860759493670886
     },
     "frequency": {
-      "correct": 67,
+      "correct": 70,
       "evaluated": 81,
-      "rate": 0.8271604938271605
+      "rate": 0.8641975308641975
     },
     "assertion_status": {
-      "correct": 72,
+      "correct": 75,
       "evaluated": 88,
-      "rate": 0.8181818181818182
+      "rate": 0.8522727272727273
     },
     "duration": {
-      "correct": 21,
+      "correct": 23,
       "evaluated": 25,
-      "rate": 0.84
+      "rate": 0.92
     },
     "formulation": {
       "correct": 2,
@@ -63,28 +63,28 @@
     }
   },
   "investigationsMicro": {
-    "tp": 75,
+    "tp": 77,
     "fp": 1,
-    "fn": 4,
-    "precision": 0.9868421052631579,
-    "recall": 0.9493670886075949,
-    "f1": 0.967741935483871
+    "fn": 2,
+    "precision": 0.9871794871794872,
+    "recall": 0.9746835443037974,
+    "f1": 0.9808917197452229
   },
   "investigationAttributes": {
     "timing": {
-      "correct": 66,
+      "correct": 68,
       "evaluated": 70,
-      "rate": 0.9428571428571428
+      "rate": 0.9714285714285714
     },
     "clinical_category": {
-      "correct": 75,
+      "correct": 77,
       "evaluated": 79,
-      "rate": 0.9493670886075949
+      "rate": 0.9746835443037974
     },
     "assertion_status": {
-      "correct": 75,
+      "correct": 77,
       "evaluated": 79,
-      "rate": 0.9493670886075949
+      "rate": 0.9746835443037974
     },
     "specimen": {
       "correct": 20,
@@ -95,26 +95,26 @@
   "terminology": {
     "note": "Gold labels contain no reference codes; exact-code precision against gold is NOT MEASURED. Reported: assignment coverage, catalog validity of assigned codes, candidate coverage and abstention.",
     "rxNorm": {
-      "extracted": 72,
-      "exactAssigned": 60,
-      "exactAssignedCatalogValid": 60,
-      "candidateIdentified": 60,
-      "abstained": 12,
+      "extracted": 75,
+      "exactAssigned": 66,
+      "exactAssignedCatalogValid": 66,
+      "candidateIdentified": 66,
+      "abstained": 9,
       "ambiguousFlagged": 0
     },
     "loinc": {
-      "extracted": 76,
-      "exactAssigned": 32,
-      "exactAssignedCatalogValid": 32,
-      "candidateIdentified": 67,
-      "abstained": 44,
+      "extracted": 78,
+      "exactAssigned": 38,
+      "exactAssignedCatalogValid": 38,
+      "candidateIdentified": 73,
+      "abstained": 40,
       "ambiguousFlagged": 0
     }
   },
   "evidence": {
-    "total": 148,
-    "quoteValid": 148,
-    "offsetValid": 148
+    "total": 153,
+    "quoteValid": 153,
+    "offsetValid": 153
   },
   "safety": {
     "expectedAlerts": 14,
@@ -127,22 +127,22 @@
     "clinicianSeverityAgreement": "NOT AVAILABLE (no clinician review)"
   },
   "latencyMs": {
-    "mean": 59.04,
-    "p50": 37.2,
-    "p95": 177.96,
-    "max": 430.7
+    "mean": 47.58,
+    "p50": 49,
+    "p95": 118.43,
+    "max": 159.51
   },
   "errorCategories": {
-    "FN:unrecognized": 20,
-    "attribute:attribute_mismatch:assertion_status": 20,
-    "attribute:attribute_mismatch:strength": 16,
-    "attribute:attribute_mismatch:frequency": 14,
-    "attribute:attribute_mismatch:route": 12,
-    "attribute:attribute_mismatch:dose": 9,
+    "FN:unrecognized": 15,
+    "attribute:attribute_mismatch:assertion_status": 15,
+    "attribute:attribute_mismatch:strength": 13,
+    "attribute:attribute_mismatch:frequency": 11,
+    "attribute:attribute_mismatch:route": 9,
+    "attribute:attribute_mismatch:dose": 8,
     "attribute:attribute_mismatch:specimen": 4,
-    "attribute:attribute_mismatch:timing": 4,
-    "attribute:attribute_mismatch:clinical_category": 4,
-    "attribute:attribute_mismatch:duration": 4,
+    "attribute:attribute_mismatch:timing": 2,
+    "attribute:attribute_mismatch:clinical_category": 2,
+    "attribute:attribute_mismatch:duration": 2,
     "FP:Evaluation matching error / incomplete gold (unadjudicated)": 1,
     "attribute:attribute_mismatch:formulation": 1
   },
@@ -151,7 +151,7 @@
       "id": "stage5-001-cardio-afib-multi",
       "specialty": "Cardiology",
       "challenge": "Multiple medications in a single sentence \u002B Warfarin/Aspirin DDI \u002B PT/INR \u0026 12-lead ECG",
-      "latencyMs": 430.7,
+      "latencyMs": 159.51,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -184,7 +184,7 @@
       "id": "stage5-002-cardio-hf-baseline",
       "specialty": "Cardiology",
       "challenge": "Baseline lab hyperkalemia \u002B elevated creatinine \u002B discontinuation \u002B shared timing investigations",
-      "latencyMs": 177.96,
+      "latencyMs": 60.71,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -240,7 +240,7 @@
       "id": "stage5-003-cardio-acs-negated",
       "specialty": "Cardiology",
       "challenge": "Negated allergy \u002B dual antiplatelet \u002B high-sensitivity troponin \u0026 fasting lipid profile",
-      "latencyMs": 59.67,
+      "latencyMs": 29.73,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -266,7 +266,7 @@
       "id": "stage5-004-cardio-htn-titration",
       "specialty": "Cardiology",
       "challenge": "Dose titration \u002B 2D Echocardiogram \u002B Renal Function Test",
-      "latencyMs": 33.28,
+      "latencyMs": 108.36,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -292,7 +292,7 @@
       "id": "stage5-005-cardio-ntprobnp",
       "specialty": "Cardiology",
       "challenge": "NT-proBNP \u002B imaging view distinction (Chest X-ray PA view) \u002B Spironolactone",
-      "latencyMs": 157.61,
+      "latencyMs": 30.76,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -391,7 +391,7 @@
       "id": "stage5-006-pulm-cap-admission-fever",
       "specialty": "Pulmonology",
       "challenge": "Historical admission fever 39.2 C \u002B Penicillin allergy \u002B PRN paracetamol \u002B shared timing CBC/CRP",
-      "latencyMs": 67.76,
+      "latencyMs": 50.96,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -430,7 +430,7 @@
       "id": "stage5-007-pulm-asthma-inhaler",
       "specialty": "Pulmonology",
       "challenge": "Inhaled bronchodilator formulation \u002B oral steroid taper \u002B conditional Chest X-ray",
-      "latencyMs": 14.92,
+      "latencyMs": 11.85,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -505,7 +505,7 @@
       "id": "stage5-008-pulm-copd-iv",
       "specialty": "Pulmonology",
       "challenge": "IV antimicrobial \u002B historical medication \u002B Blood culture \u0026 Serum electrolytes",
-      "latencyMs": 93.48,
+      "latencyMs": 49.29,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -564,14 +564,14 @@
       "id": "stage5-009-pulm-pe-anticoag",
       "specialty": "Pulmonology",
       "challenge": "Subcutaneous low-molecular-weight heparin \u002B oral anticoagulant transition",
-      "latencyMs": 24.44,
+      "latencyMs": 12.56,
       "medications": {
-        "tp": 0,
+        "tp": 2,
         "fp": 0,
-        "fn": 2,
-        "precision": null,
-        "recall": 0,
-        "f1": 0
+        "fn": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
       },
       "investigations": {
         "tp": 2,
@@ -584,110 +584,13 @@
       "expectedAlerts": 0,
       "matchedAlerts": 0,
       "emittedAlerts": [],
-      "failures": [
-        {
-          "kind": "FN",
-          "category": "unrecognized",
-          "entity": "Enoxaparin",
-          "field": "name",
-          "expected": "Enoxaparin",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Enoxaparin",
-          "field": "strength",
-          "expected": "60 mg",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Enoxaparin",
-          "field": "route",
-          "expected": "SC",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Enoxaparin",
-          "field": "frequency",
-          "expected": "twice daily",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Enoxaparin",
-          "field": "assertion_status",
-          "expected": "discontinued",
-          "actual": null
-        },
-        {
-          "kind": "FN",
-          "category": "unrecognized",
-          "entity": "Apixaban",
-          "field": "name",
-          "expected": "Apixaban",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "strength",
-          "expected": "5 mg",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "dose",
-          "expected": "1 tablet",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "route",
-          "expected": "PO",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "frequency",
-          "expected": "twice daily",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "duration",
-          "expected": "90 days",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Apixaban",
-          "field": "assertion_status",
-          "expected": "new_order",
-          "actual": null
-        }
-      ]
+      "failures": []
     },
     {
       "id": "stage5-010-endo-dm2-titration",
       "specialty": "Endocrinology",
       "challenge": "Metformin titration \u002B SGLT2 inhibitor \u002B HbA1c, Fasting Blood Sugar \u0026 Urine Microalbumin",
-      "latencyMs": 109.28,
+      "latencyMs": 70.15,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -762,7 +665,7 @@
       "id": "stage5-011-endo-hypothyroid-indian",
       "specialty": "Endocrinology",
       "challenge": "Indian brand synonyms (Thyronorm, Atorva) \u002B Serum TSH and Serum Free T4",
-      "latencyMs": 9.49,
+      "latencyMs": 13.91,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -788,7 +691,7 @@
       "id": "stage5-012-endo-insulin-basal",
       "specialty": "Endocrinology",
       "challenge": "Subcutaneous units dosing \u002B oral agent continuation \u002B Serum potassium",
-      "latencyMs": 37.2,
+      "latencyMs": 9.87,
       "medications": {
         "tp": 0,
         "fp": 0,
@@ -903,7 +806,7 @@
       "id": "stage5-013-endo-gout-allopurinol",
       "specialty": "Endocrinology",
       "challenge": "Historical stopped Colchicine \u002B new Allopurinol \u002B Serum uric acid \u0026 Liver Function Tests",
-      "latencyMs": 9.07,
+      "latencyMs": 62.52,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1010,7 +913,7 @@
       "id": "stage5-014-peds-otitis-weight",
       "specialty": "Pediatrics",
       "challenge": "Pediatric oral suspension formulation \u002B mL dose \u002B PRN antipyretic",
-      "latencyMs": 11.48,
+      "latencyMs": 14.55,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1036,7 +939,7 @@
       "id": "stage5-015-peds-croup-wheeze",
       "specialty": "Pediatrics",
       "challenge": "Single-dose Dexamethasone \u002B nebulized Salbutamol \u002B conditional Chest X-ray",
-      "latencyMs": 35.17,
+      "latencyMs": 66.53,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1062,7 +965,7 @@
       "id": "stage5-016-peds-uti-culture",
       "specialty": "Pediatrics",
       "challenge": "Cefixime oral suspension \u002B Urine Culture \u0026 Ultrasound Abdomen",
-      "latencyMs": 9.1,
+      "latencyMs": 14.24,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1160,7 +1063,7 @@
       "id": "stage5-017-peds-epilepsy-neuro",
       "specialty": "Pediatrics",
       "challenge": "Levetiracetam twice daily \u002B Vitamin D3 weekly dosing",
-      "latencyMs": 9.85,
+      "latencyMs": 68.58,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1243,7 +1146,7 @@
       "id": "stage5-018-onc-methotrexate-weekly",
       "specialty": "Oncology",
       "challenge": "Weekly Methotrexate \u002B Weekly Folic Acid \u002B PRN Ondansetron \u002B CBC/LFT monitoring",
-      "latencyMs": 87.5,
+      "latencyMs": 16.61,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1269,7 +1172,7 @@
       "id": "stage5-019-onc-qtc-interaction",
       "specialty": "Oncology",
       "challenge": "Ciprofloxacin \u002B Ondansetron QTc prolongation DDI \u002B 12-lead ECG \u0026 Serum potassium",
-      "latencyMs": 77.96,
+      "latencyMs": 54.94,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1302,14 +1205,14 @@
       "id": "stage5-020-onc-febrile-neutropenia",
       "specialty": "Oncology",
       "challenge": "Admission fever 38.8 C \u002B IV Piperacillin-Tazobactam \u002B Blood culture \u0026 CRP",
-      "latencyMs": 10.43,
+      "latencyMs": 18.07,
       "medications": {
-        "tp": 1,
+        "tp": 2,
         "fp": 0,
-        "fn": 1,
+        "fn": 0,
         "precision": 1,
-        "recall": 0.5,
-        "f1": 0.6666666666666666
+        "recall": 1,
+        "f1": 1
       },
       "investigations": {
         "tp": 3,
@@ -1329,62 +1232,13 @@
           "title": "Historical Admission Finding \u2014 Significant Pyrexia (38.8\u00B0C)"
         }
       ],
-      "failures": [
-        {
-          "kind": "FN",
-          "category": "unrecognized",
-          "entity": "Filgrastim",
-          "field": "name",
-          "expected": "Filgrastim",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Filgrastim",
-          "field": "strength",
-          "expected": "300 mcg",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Filgrastim",
-          "field": "route",
-          "expected": "SC",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Filgrastim",
-          "field": "frequency",
-          "expected": "once daily",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Filgrastim",
-          "field": "duration",
-          "expected": "5 days",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Filgrastim",
-          "field": "assertion_status",
-          "expected": "current_medication",
-          "actual": null
-        }
-      ]
+      "failures": []
     },
     {
       "id": "stage5-021-onc-prostate-psa",
       "specialty": "Oncology",
       "challenge": "Serum PSA \u002B Bone pain analgesic \u002B Tramadol PRN",
-      "latencyMs": 10.97,
+      "latencyMs": 49,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1410,7 +1264,7 @@
       "id": "stage5-022-nephro-conflicting-scr",
       "specialty": "Nephrology",
       "challenge": "Conflicting Serum Creatinine (1.1 vs 2.4 mg/dL) DATA_QUALITY_WARNING \u002B conditional Lisinopril hold",
-      "latencyMs": 65.13,
+      "latencyMs": 21.84,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1468,7 +1322,7 @@
       "id": "stage5-023-nephro-ckd-anemia",
       "specialty": "Nephrology",
       "challenge": "Baseline elevated creatinine 2.3 mg/dL \u002B Hemoglobin \u0026 Serum ferritin",
-      "latencyMs": 16.72,
+      "latencyMs": 55.54,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1478,12 +1332,12 @@
         "f1": 1
       },
       "investigations": {
-        "tp": 3,
+        "tp": 4,
         "fp": 0,
-        "fn": 1,
+        "fn": 0,
         "precision": 1,
-        "recall": 0.75,
-        "f1": 0.8571428571428571
+        "recall": 1,
+        "f1": 1
       },
       "expectedAlerts": 1,
       "matchedAlerts": 1,
@@ -1503,38 +1357,6 @@
           "field": "specimen",
           "expected": "Serum",
           "actual": null
-        },
-        {
-          "kind": "FN",
-          "category": "unrecognized",
-          "entity": "Hemoglobin",
-          "field": "name",
-          "expected": "Hemoglobin",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "timing",
-          "expected": "in 2 weeks",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "clinical_category",
-          "expected": "laboratory",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "assertion_status",
-          "expected": "new_order",
-          "actual": null
         }
       ]
     },
@@ -1542,7 +1364,7 @@
       "id": "stage5-024-nephro-hypokalemia",
       "specialty": "Nephrology",
       "challenge": "Critical hypokalemia K\u002B 2.8 mEq/L \u002B Hydrochlorothiazide discontinuation",
-      "latencyMs": 9.44,
+      "latencyMs": 14.81,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1608,7 +1430,7 @@
       "id": "stage5-025-nephro-nsaid-avoidance",
       "specialty": "Nephrology",
       "challenge": "Documented Ibuprofen allergy \u002B Paracetamol alternative \u002B Renal Function Test",
-      "latencyMs": 77.29,
+      "latencyMs": 118.43,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1641,7 +1463,7 @@
       "id": "stage5-026-neuro-stroke-secondary",
       "specialty": "Neurology",
       "challenge": "Ischemic stroke secondary prevention \u002B MRI Brain \u0026 Fasting Lipid Profile",
-      "latencyMs": 57.13,
+      "latencyMs": 92.03,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1667,7 +1489,7 @@
       "id": "stage5-027-neuro-migraine-prn",
       "specialty": "Neurology",
       "challenge": "Prophylactic Amitriptyline \u002B PRN Sumatriptan \u002B conditional CT Head",
-      "latencyMs": 12.94,
+      "latencyMs": 15.77,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1693,7 +1515,7 @@
       "id": "stage5-028-neuro-neuropathy-preg",
       "specialty": "Neurology",
       "challenge": "Gabapentin discontinuation \u002B Pregabalin initiation \u002B Serum Vitamin B12 / HbA1c",
-      "latencyMs": 44.84,
+      "latencyMs": 12.57,
       "medications": {
         "tp": 1,
         "fp": 0,
@@ -1768,7 +1590,7 @@
       "id": "stage5-029-neuro-seizure-titration",
       "specialty": "Neurology",
       "challenge": "Levetiracetam dose escalation \u002B EEG \u0026 Liver Function Tests",
-      "latencyMs": 12.97,
+      "latencyMs": 64.06,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1794,7 +1616,7 @@
       "id": "stage5-030-genmed-gerd-anemia",
       "specialty": "General Medicine",
       "challenge": "PPI before breakfast \u002B oral iron \u002B Hemoglobin \u0026 Platelet count",
-      "latencyMs": 34.82,
+      "latencyMs": 15.14,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1804,56 +1626,23 @@
         "f1": 1
       },
       "investigations": {
-        "tp": 1,
+        "tp": 2,
         "fp": 0,
-        "fn": 1,
+        "fn": 0,
         "precision": 1,
-        "recall": 0.5,
-        "f1": 0.6666666666666666
+        "recall": 1,
+        "f1": 1
       },
       "expectedAlerts": 0,
       "matchedAlerts": 0,
       "emittedAlerts": [],
-      "failures": [
-        {
-          "kind": "FN",
-          "category": "unrecognized",
-          "entity": "Hemoglobin",
-          "field": "name",
-          "expected": "Hemoglobin",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "timing",
-          "expected": "in 2 weeks",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "clinical_category",
-          "expected": "laboratory",
-          "actual": null
-        },
-        {
-          "kind": "attribute",
-          "category": "attribute_mismatch",
-          "entity": "Hemoglobin",
-          "field": "assertion_status",
-          "expected": "new_order",
-          "actual": null
-        }
-      ]
+      "failures": []
     },
     {
       "id": "stage5-031-genmed-uti-nitrofurantoin",
       "specialty": "General Medicine",
       "challenge": "Nitrofurantoin 5-day course \u002B Urine Culture \u0026 Complete Urine Examination",
-      "latencyMs": 50.66,
+      "latencyMs": 104.97,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1879,7 +1668,7 @@
       "id": "stage5-032-genmed-ophthalmic-postop",
       "specialty": "General Medicine",
       "challenge": "Ophthalmic eye drops route \u002B oral analgesic \u002B Fasting Blood Sugar",
-      "latencyMs": 12.75,
+      "latencyMs": 12.95,
       "medications": {
         "tp": 2,
         "fp": 0,
@@ -1905,7 +1694,7 @@
       "id": "stage5-033-genmed-cellulitis-allergy",
       "specialty": "General Medicine",
       "challenge": "Penicillin allergy \u002B Clindamycin alternative \u002B ESR \u0026 CRP",
-      "latencyMs": 64.66,
+      "latencyMs": 96.44,
       "medications": {
         "tp": 3,
         "fp": 0,
@@ -1944,7 +1733,7 @@
       "id": "stage5-034-genmed-multimorbid-polypharmacy",
       "specialty": "General Medicine",
       "challenge": "5-drug polypharmacy \u002B Warfarin/Ibuprofen bleeding interaction \u002B multi-panel labs",
-      "latencyMs": 56.07,
+      "latencyMs": 55.86,
       "medications": {
         "tp": 5,
         "fp": 0,
@@ -1977,7 +1766,7 @@
       "id": "stage5-035-genmed-unresolved-oov",
       "specialty": "General Medicine",
       "challenge": "Unresolved OOV medication (Pirfenidone) \u0026 investigation (High-resolution CT Thorax) abstention check",
-      "latencyMs": 73.71,
+      "latencyMs": 12.05,
       "medications": {
         "tp": 1,
         "fp": 0,

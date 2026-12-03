@@ -26,6 +26,10 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   readonly status = signal('');
   readonly medicationsOpen = signal(false);
   readonly investigationsOpen = signal(false);
+  readonly followUpsOpen = signal(false);
+  readonly careAdviceOpen = signal(false);
+  readonly otherOpen = signal(false);
+  readonly unresolvedRecommendations = computed(() => this.extraction()?.recommendationCoverage?.items.filter(i => i.disposition === 'requires_review') || []);
   readonly submitted = signal(false);
   private revision = 0;
   private destroyed = false;
@@ -68,6 +72,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   private resetResult() {
     this.extraction.set(null); this.status.set(''); this.submitted.set(false);
     this.medicationsOpen.set(false); this.investigationsOpen.set(false);
+    this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
   }
   private detach() { this.request?.unsubscribe(); this.request = undefined; this.revision++; this.busy.set(null); this.message.set(''); }
   changeUhid(value: string) {
@@ -127,6 +132,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       }
       this.extraction.set(result.extraction);
       this.medicationsOpen.set(false); this.investigationsOpen.set(false);
+      this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
     }
     this.status.set(result.state === 'NotCompleted' ? 'Result not yet available' : result.state);
   }
@@ -134,17 +140,26 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     if (revision !== this.revision) return;
     this.busy.set(null);
     if (extraction) this.status.set('Failed');
+    if (error.error?.code === 'CLOUD_PROCESSING_NOT_APPROVED') {
+      this.status.set('Blocked');
+      this.submitted.set(false); // Preflight denial: no inference/job exists to reconcile or refresh.
+    }
     this.message.set(error.status === 401 ? 'Your session has expired. Sign in through your clinical portal.' :
       error.status === 404 ? 'Record not found or access is not authorized.' :
       error.error?.detail || 'The clinical service could not complete this request.');
     if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); }
   }
   display(value: string | null | undefined) { return value?.trim() ? value : '_'; }
+  documents(values: string[] | null | undefined) { return values?.length ? values.join(', ') : '_'; }
+  label(value: string | null | undefined) { return value ? value.replaceAll('_', ' ') : '_'; }
+  administration(med: import('../models/extraction.model').ExtractedMedication) {
+    return med.provenance?.clinicalContext?.administration || med.provenance?.clinicalContext?.administrationSchedule || med.instructions || null;
+  }
   assertion(value: string | null | undefined) {
     const labels: Record<string, string> = { new_order: 'New order', current_medication: 'Continued', continued: 'Continued',
       historical: 'Historical', discontinued: 'Discontinued', held: 'Held', conditional: 'Conditional', allergy: 'Allergy',
       uncertain: 'Uncertain', planned: 'Planned', scheduled: 'Scheduled', completed: 'Completed',
-      result_documented: 'Result documented', negated: 'Negated' };
+      result_documented: 'Result documented', negated: 'Negated', recommended: 'Recommended' };
     return value ? labels[value] || value.replaceAll('_', ' ') : '_';
   }
   ngOnDestroy() { this.destroyed = true; this.detach(); this.sessionRequest?.unsubscribe(); }

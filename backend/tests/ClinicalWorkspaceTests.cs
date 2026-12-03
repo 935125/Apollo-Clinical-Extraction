@@ -36,12 +36,16 @@ public sealed class SyntheticRecommendations : IRecommendationSource
 {
     public static readonly Guid Subject = Guid.Parse("ee81f43a-3c14-4f97-8600-e6e105ba1046");
     public string Text = FoundryWorkflowTests.Note;
+    public RecommendationSnapshot? Override;
     public Task<PatientVisits?> Search(Guid subject, string uhid, CancellationToken ct) => Task.FromResult<PatientVisits?>(
+        Override is { } record && subject == Subject && record.Uhid == uhid
+        ? new(uhid, [new(record.OpNumber, record.OpNoteId, record.VisitDate)]) :
         subject != Subject || uhid is not ("SYN-100" or "SYN-EMPTY") ? null :
         new(uhid, uhid == "SYN-EMPTY" ? [] : [new("OP-10", "note-A", DateTimeOffset.UtcNow),
             new("OP-10", "note-B", DateTimeOffset.UtcNow), new("OP-20", "note-C", DateTimeOffset.UtcNow)]));
     public async Task<RecommendationSnapshot?> Load(Guid subject, string uhid, string opNumber, string opNoteId, CancellationToken ct)
     {
+        if (Override is { } record && subject == Subject && record.Uhid == uhid && record.OpNumber == opNumber && record.OpNoteId == opNoteId) return record;
         var visits = await Search(subject, uhid, ct);
         var visit = visits?.Visits.FirstOrDefault(v => v.OpNumber == opNumber && v.OpNoteId == opNoteId);
         if (visit is null) return null;

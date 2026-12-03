@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 using Apollo.Backend.Clinical;
 using Apollo.Backend.Emr;
 using Npgsql;
@@ -9,7 +10,8 @@ namespace Apollo.Backend.Workspace;
 public sealed record OpRecord(string OpNumber, string OpNoteId, DateTimeOffset VisitDate);
 public sealed record PatientVisits(string Uhid, IReadOnlyList<OpRecord> Visits);
 public sealed record RecommendationSnapshot(string Uhid, string OpNumber, string OpNoteId,
-    DateTimeOffset VisitDate, string Recommendations, string SourceHash, string SourceVersion);
+    DateTimeOffset VisitDate, string Recommendations, string SourceHash, string SourceVersion,
+    [property: JsonIgnore] string? VerifiedSyntheticDatasetId = null);
 
 public interface IRecommendationSource
 {
@@ -24,7 +26,7 @@ public interface IRecommendationSource
 /// The view resolves the hospital's actual UHID/encounter relationship and current entitlement.
 /// The source account needs SELECT only. Every transaction is READ ONLY, including schema inspection.
 /// </summary>
-public sealed class HospitalRecommendationSource(IConfiguration configuration) : IRecommendationSource
+public sealed class HospitalRecommendationSource(IConfiguration configuration, IHostEnvironment? environment = null) : IRecommendationSource
 {
     private static string Identifier(string value) => Regex.IsMatch(value, "^[a-z_][a-z0-9_]*$")
         ? $"\"{value}\"" : throw Unconfigured();
@@ -80,8 +82,15 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration) :
             while (await reader.ReadAsync(ct)) columns.Add(reader.GetString(0));
         if (columns.Count != 1) throw Unconfigured();
         string noteColumn = Identifier(columns[0]);
+        // Synthetic provenance comes from trusted storage and a compiled manifest, never a browser flag or text prefix.
+        string syntheticProof = environment?.IsDevelopment() == true && schemaName == "apollo_synthetic" ? """
+            EXISTS(SELECT 1 FROM apollo_synthetic.patients p
+              JOIN apollo_synthetic.encounters e ON e.uhid=p.uhid
+              WHERE p.uhid=@uhid AND e.opnumber=@op AND p.synthetic)
+            AND obj_description(to_regnamespace('apollo_synthetic'),'pg_namespace')='apollo-synthetic-workspace-15-v1'
+            """ : "false";
         await using var command = EmrStore.Command(c, $"""
-            SELECT o.recommendations, a.visit_date FROM {db.Schema}.opnotes o
+            SELECT o.recommendations, a.visit_date, ({syntheticProof}) FROM {db.Schema}.opnotes o
             JOIN {db.Schema}.{db.AccessView} a ON a.opnote_id=o.{noteColumn}::text AND a.opnumber=o.opnumber::text
             WHERE a.subject_id=@subject AND a.uhid=@uhid AND a.opnumber=@op AND a.opnote_id=@note
             """, tx, ("subject", subject), ("uhid", uhid), ("op", opNumber), ("note", opNoteId));
@@ -89,9 +98,13 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration) :
         if (!await result.ReadAsync(ct)) return null;
         string text = result.IsDBNull(0) ? "" : result.GetString(0);
         var date = result.GetFieldValue<DateTimeOffset>(1);
+        bool synthetic = !result.IsDBNull(2) && result.GetBoolean(2);
         if (await result.ReadAsync(ct)) throw Unconfigured(); // Ambiguous mapping fails closed.
         string hash = EmrHash.Text(text);
         // Content-addressed version: source schemas need no writes or guessed version column.
-        return new(uhid, opNumber, opNoteId, date, text, hash, hash);
+        var snapshot = new RecommendationSnapshot(uhid, opNumber, opNoteId, date, text, hash, hash);
+        return synthetic && SyntheticWorkspaceManifest.Matches(snapshot)
+            ? snapshot with { VerifiedSyntheticDatasetId = SyntheticWorkspaceManifest.DatasetId }
+            : snapshot;
     }
 }

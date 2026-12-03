@@ -78,6 +78,7 @@ export interface ExtractedMedication {
 }
 
 export interface ExtractedInvestigation {
+  orderIntent?: string;
   name: string;
   timing: string | null;
   specimen: string | null;
@@ -222,6 +223,10 @@ export interface ClinicalSafetyAlert {
 }
 
 export interface ClinicalExtractionResponse {
+  followUps?: FollowUpRecommendation[] | null;
+  careAdvice?: CareAdviceRecommendation[] | null;
+  otherRecommendations?: OtherRecommendation[] | null;
+  recommendationCoverage?: RecommendationCoverage | null;
   schemaVersion: string;
   extractionId: string;
   correlationId: string;
@@ -239,6 +244,23 @@ export interface ClinicalExtractionResponse {
   sourceFileName?: string | null;
   saved: boolean;
   entityReviews?: EntityReviewRecord[] | null;
+}
+
+export interface RecommendationBase {
+  instruction: string; evidence: Evidence; verificationStatus: string; assertionStatus: string;
+  reviewReasons: string[]; additionalEvidence: Evidence[]; condition: string | null;
+}
+export interface FollowUpRecommendation extends RecommendationBase {
+  timing: string | null; reason: string | null; documentsToBring: string[]; specialty: string | null; conditional: boolean;
+}
+export interface CareAdviceRecommendation extends RecommendationBase {
+  category: string; frequency: string | null; duration: string | null; goal: string | null;
+}
+export interface OtherRecommendation extends RecommendationBase { subcategory: string; timing: string | null; }
+export interface RecommendationCoverage {
+  version: string; detectedActions: number; representedActions: number; requiresReviewCount: number; complete: boolean;
+  items: { evidence: Evidence; category: string | null; disposition: string; reason: string | null }[];
+  rejectedCandidates: { category: string; rule: string; evidence: Evidence | null }[];
 }
 
 export type EntityReviewStatus =

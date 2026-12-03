@@ -122,7 +122,24 @@ public record ExtractedInvestigationDto(
     [property: JsonPropertyName("resultValue")] string? ResultValue = null,
     [property: JsonPropertyName("origin")] string Origin = "LLM_EXTRACTED",
     [property: JsonPropertyName("provenance")] EntityProvenanceDto? Provenance = null
-);
+)
+{
+    // A recommendation list does not prove that an electronic order was placed.
+    [JsonPropertyName("orderIntent")]
+    public string OrderIntent
+    {
+        get
+        {
+            if (AssertionStatus != "new_order") return AssertionStatus;
+            int at = Evidence.Quote.IndexOf(Name, StringComparison.OrdinalIgnoreCase);
+            if (at < 0) return "recommended";
+            string scope = Apollo.Backend.Clinical.ClinicalScope.Around(Evidence.Quote, at, at + Name.Length);
+            bool Has(string pattern) => System.Text.RegularExpressions.Regex.IsMatch(scope, pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return Has(@"\b(?:order|ordered|request|requested|repeat)\b") ? "new_order"
+                : Has(@"\bscheduled\b") ? "scheduled" : Has(@"\bplan\w*\b") ? "planned" : "recommended";
+        }
+    }
+}
 
 public record SectionSpanDto(
     [property: JsonPropertyName("code")] string Code,
@@ -359,8 +376,28 @@ public record ClinicalExtractionResponse(
     [property: JsonPropertyName("inputType")] string InputType = "text",
     [property: JsonPropertyName("sourceFileName")] string? SourceFileName = null,
     [property: JsonPropertyName("saved")] bool Saved = false,
-    [property: JsonPropertyName("entityReviews")] List<EntityReviewRecordDto>? EntityReviews = null
+    [property: JsonPropertyName("entityReviews")] List<EntityReviewRecordDto>? EntityReviews = null,
+    [property: JsonPropertyName("followUps")] List<FollowUpRecommendationDto>? FollowUps = null,
+    [property: JsonPropertyName("careAdvice")] List<CareAdviceRecommendationDto>? CareAdvice = null,
+    [property: JsonPropertyName("otherRecommendations")] List<OtherRecommendationDto>? OtherRecommendations = null,
+    [property: JsonPropertyName("recommendationCoverage")] RecommendationCoverageDto? RecommendationCoverage = null
 );
+
+public record FollowUpRecommendationDto(string Instruction, string? Timing, string? Reason, List<string> DocumentsToBring,
+    string? Specialty, bool Conditional, string? Condition, EvidenceDto Evidence, string VerificationStatus,
+    string AssertionStatus, List<string> ReviewReasons, List<EvidenceDto> AdditionalEvidence);
+public record CareAdviceRecommendationDto(string Category, string Instruction, string? Frequency, string? Duration,
+    string? Goal, string? Condition, EvidenceDto Evidence, string VerificationStatus, string AssertionStatus,
+    List<string> ReviewReasons, List<EvidenceDto> AdditionalEvidence);
+public record OtherRecommendationDto(string Instruction, string Subcategory, string? Timing, string? Condition,
+    EvidenceDto Evidence, string VerificationStatus, string AssertionStatus, List<string> ReviewReasons, List<EvidenceDto> AdditionalEvidence);
+public record RecommendationCoverageItemDto(EvidenceDto Evidence, string? Category, string Disposition, string? Reason);
+public record RecommendationRejectionDto(string Category, string Rule, EvidenceDto? Evidence, string VerificationStatus = "Rejected");
+public record RecommendationCoverageDto(string Version, int DetectedActions, int RepresentedActions,
+    int RequiresReviewCount, bool Complete, List<RecommendationCoverageItemDto> Items,
+    List<RecommendationRejectionDto> RejectedCandidates);
+public record RecommendationBundleDto(List<FollowUpRecommendationDto> FollowUps,
+    List<CareAdviceRecommendationDto> CareAdvice, List<OtherRecommendationDto> OtherRecommendations);
 
 // ============================================================================
 // Entity-Level Clinical Review & Audit Trail Contracts (Stage 5)

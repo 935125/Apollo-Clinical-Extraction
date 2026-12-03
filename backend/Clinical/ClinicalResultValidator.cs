@@ -78,7 +78,7 @@ public static class ClinicalScope
 
 public sealed class ClinicalResultValidator
 {
-    public const string ValidatorVersion = "stage17-prod-v1";
+    public const string ValidatorVersion = "stage18-prod-v1";
 
     /// <summary>Local provider entry point.</summary>
     public void ValidateLocal(ClinicalExtractionResponse result, string source)
@@ -1120,7 +1120,7 @@ public sealed class ClinicalResultValidator
                 safetyAlerts,
                 removedAttributesCount);
 
-            return ClinicalReview.Apply(new(
+            return RecommendationEvidenceValidator.Attach(ClinicalReview.Apply(new(
                 "1.0.0",
                 "",
                 correlationId,
@@ -1138,7 +1138,7 @@ public sealed class ClinicalResultValidator
                     auditSummary),
                 safetyAlerts,
                 ClinicalEmbeddingGenerator.GenerateEmbedding(source),
-                source));
+                source)), candidate, source);
         }
         catch (InvalidClinicalEvidenceException rejection)
         {

@@ -1,0 +1,368 @@
+{
+  "type": "object",
+  "properties": {
+    "medications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doseUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "frequency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "formulation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "assertionStatus": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "strength",
+          "dose",
+          "doseUnit",
+          "route",
+          "frequency",
+          "duration",
+          "formulation",
+          "instructions",
+          "action",
+          "assertionStatus",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "investigations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "timing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specimen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assertionStatus": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "timing",
+          "specimen",
+          "assertionStatus",
+          "status",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "followUps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "timing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documentsToBring": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "specialty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conditional": {
+            "type": "boolean"
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "instruction",
+          "timing",
+          "reason",
+          "documentsToBring",
+          "specialty",
+          "conditional",
+          "condition",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "careAdvice": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "goal": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "category",
+          "instruction",
+          "frequency",
+          "duration",
+          "goal",
+          "condition",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "otherRecommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "subcategory": {
+            "type": "string"
+          },
+          "timing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "condition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "occurrence": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              }
+            },
+            "required": [
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "instruction",
+          "subcategory",
+          "timing",
+          "condition",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "medications",
+    "investigations",
+    "followUps",
+    "careAdvice",
+    "otherRecommendations"
+  ],
+  "additionalProperties": false
+}

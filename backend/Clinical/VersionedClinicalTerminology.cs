@@ -47,8 +47,9 @@ public static class VersionedClinicalTerminology
         var legacy = new IndianOntologyResolver();
         var original = category=="MEDICATION" ? legacy.ResolveMedication(name,strength) : legacy.ResolveInvestigation(name);
         string type=MatchType(category,name);
-        if(category=="MEDICATION" && original.Status=="matched" && !TerminologyVerification.DocumentedIngredientMatches(name,original.StandardId))
-            return new("uncertain",null,name,0,"broader",original.StandardId,"RxNorm",original.TerminologyVersion,
+        if(category=="MEDICATION" && (original.Status=="matched" || original.SemanticStatus=="broader")
+            && !TerminologyVerification.DocumentedIngredientMatches(name,original.StandardId ?? original.CandidateCode))
+            return new("uncertain",null,name,0,"broader",original.StandardId ?? original.CandidateCode,"RxNorm",original.TerminologyVersion,
                 "The documented ingredient/salt/ester differs from the verified candidate ingredient; exact identity and code are withheld.",type);
         if(type=="ambiguous")
             return new("uncertain",null,null,0,"ambiguous",original.CandidateCode,original.TerminologySource,Version,

@@ -345,7 +345,9 @@ public sealed class ExtractionWorkflow(
         ct.ThrowIfCancellationRequested();
         bool anyIncomplete = accepted.ValidationSummary.Audit?.PartiallyAcceptedEntities > 0
             || accepted.ValidationSummary.Audit?.RemovedAttributesCount > 0
-            || accepted.Medications.Any(m => m.QualityFlags.Contains("PARTIAL_FACT_QUARANTINED"));
+            || accepted.Medications.Any(m => m.QualityFlags.Contains("PARTIAL_FACT_QUARANTINED"))
+            || accepted.RecommendationCoverage is { Complete: false }
+            || accepted.RecommendationCoverage?.RejectedCandidates.Count > 0;
         string finalExtractionStatus = accepted.ModelMetadata.ExtractionStatus is "partial_capability_limited_requires_clinical_verification"
             ? "partial_capability_limited_requires_clinical_verification"
             : anyIncomplete

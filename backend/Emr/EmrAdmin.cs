@@ -45,7 +45,13 @@ public static class EmrAdmin
             }
             await EmrStore.Execute(c, v10Sql, default, tx);
             await tx.CommitAsync();
-            Console.WriteLine("Stage 9 EMR and Stage 16 schema recovery + inference ledger migrations applied.");
+            await using (var stage18 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0011__complete_recommendation_categories.sql")
+                ?? throw new InvalidOperationException("Stage 18 migration resource is missing."))
+            {
+                using var reader = new StreamReader(stage18);
+                await EmrStore.Execute(c, await reader.ReadToEndAsync());
+            }
+            Console.WriteLine("EMR, inference ledger and Stage 18 recommendation migrations applied.");
         }
         if(!seed) return;
         if(!builder.Environment.IsDevelopment()) throw new InvalidOperationException("Synthetic seeding is Development-only.");

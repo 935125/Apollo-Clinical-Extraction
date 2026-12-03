@@ -7,8 +7,8 @@ MEDICATION,"Aspirin","Aspirin","81 mg","","orally","once daily","",,,"continue",
 MEDICATION,"Azithromycin","Azithromycin","500 mg","","orally","once daily","for 3 days",,,"continue","none","current_medication","current_medication",LLM_AND_RULE_CONFIRMED,True,matched,exact,18631,18631,True,1147,1227
 MEDICATION,"Ondansetron","Ondansetron","4 mg","","orally","every 8 hours as needed","",,,"continue","none","current_medication","current_medication",LLM_AND_RULE_CONFIRMED,True,matched,exact,26225,26225,True,1229,1288
 MEDICATION,"Pantoprazole","Pantoprazole","40 mg","","orally","once daily","for 30 days",,,"continue","none","current_medication","current_medication",LLM_AND_RULE_CONFIRMED,True,matched,exact,40790,40790,True,1290,1356
-INVESTIGATION,"K+","K+",,,,,,"","Serum",,,"historical","historical",LLM_AND_RULE_CONFIRMED,False,uncertain,narrower,,2823-3,True,558,748
-INVESTIGATION,"Creatinine","Creatinine",,,,,,"","Serum",,,"historical","historical",LLM_AND_RULE_CONFIRMED,False,uncertain,narrower,,2160-0,True,558,748
+INVESTIGATION,"K+","K+",,,,,,"","Serum",,,"historical","historical",LLM_AND_RULE_CONFIRMED,False,matched,exact,2823-3,2823-3,True,558,748
+INVESTIGATION,"Creatinine","Creatinine",,,,,,"","Serum",,,"historical","historical",LLM_AND_RULE_CONFIRMED,False,matched,exact,2160-0,2160-0,True,558,748
 INVESTIGATION,"Prothrombin time and INR (PT/INR)","Prothrombin time and INR",,,,,,"in 3 days","",,,"new_order","new_order",LLM_AND_RULE_CONFIRMED,True,uncertain,narrower,,6301-6,True,1395,1439
 INVESTIGATION,"serum potassium","serum potassium",,,,,,"in 48 hours","serum",,,"new_order","new_order",LLM_AND_RULE_CONFIRMED,False,matched,exact,2823-3,2823-3,True,1441,1512
 INVESTIGATION,"serum sodium","serum sodium",,,,,,"in 48 hours","serum",,,"new_order","new_order",LLM_AND_RULE_CONFIRMED,False,matched,exact,2951-2,2951-2,True,1441,1512

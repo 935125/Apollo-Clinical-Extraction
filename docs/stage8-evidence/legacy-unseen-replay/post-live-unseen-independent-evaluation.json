@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T05:25:34.5028371+00:00",
+  "generatedAt": "2026-12-01T07:55:27.3373657+00:00",
   "dataset": "post_live_unseen_cases.json (6 unseen synthetic clinical notes across 6 specialties; frozen post-live release audit)",
   "provider": "LocalOnnx (bc5cdr_int8 \u002B deterministic posology/catalog; 0 live Foundry calls)",
   "medicationsMicro": {
@@ -80,12 +80,12 @@
       "f1": 1
     },
     "investigationsMicro": {
-      "tp": 23,
+      "tp": 22,
       "fp": 0,
-      "fn": 0,
+      "fn": 1,
       "precision": 1,
-      "recall": 1,
-      "f1": 1
+      "recall": 0.9565217391304348,
+      "f1": 0.9777777777777777
     },
     "medicationAttributes": {
       "strength": {
@@ -116,9 +116,9 @@
     },
     "investigationAttributes": {
       "assertion_status": {
-        "correct": 23,
+        "correct": 22,
         "evaluated": 23,
-        "rate": 1
+        "rate": 0.9565217391304348
       }
     },
     "terminologyMetrics": {
@@ -127,9 +127,9 @@
       "rxNormAssignedCount": 18,
       "rxNormTotalEntities": 19,
       "loincExactPrecision": 1,
-      "loincCodeAssignmentCoverage": 0.7391,
-      "loincAssignedCount": 17,
-      "loincTotalEntities": 23
+      "loincCodeAssignmentCoverage": 0.7273,
+      "loincAssignedCount": 16,
+      "loincTotalEntities": 22
     },
     "safetyAlertsMatched": 7,
     "safetyAlertsExpected": 7
@@ -189,7 +189,7 @@
       "matchedAlertsCount": 2,
       "emittedSafetyAlerts": [
         {
-          "alertId": "ALG-64946788",
+          "alertId": "ALG-3e357d29",
           "severity": "MODERATE",
           "category": "ALLERGY_CONFLICT",
           "title": "Documented Drug Allergy Vigilance: Penicillin",
@@ -207,7 +207,7 @@
           "endChar": 164
         },
         {
-          "alertId": "VIT-2507c9ee",
+          "alertId": "VIT-54489bfc",
           "severity": "MODERATE",
           "category": "LAB_ANOMALY",
           "title": "Historical Admission Finding \u2014 Significant Pyrexia (39.1\u00B0C)",
@@ -309,7 +309,7 @@
       "matchedAlertsCount": 2,
       "emittedSafetyAlerts": [
         {
-          "alertId": "DDI-e918199a",
+          "alertId": "DDI-0e15ff12",
           "severity": "HIGH",
           "category": "DRUG_INTERACTION",
           "title": "Major Bleeding Risk: Warfarin \u002B Antiplatelet/NSAID",
@@ -328,7 +328,7 @@
           "endChar": 205
         },
         {
-          "alertId": "LAB-9f0fc660",
+          "alertId": "LAB-baca03f8",
           "severity": "CRITICAL",
           "category": "LAB_ANOMALY",
           "title": "Critical Potassium Value (5.9 mEq/L)",
@@ -346,7 +346,7 @@
           "endChar": 102
         },
         {
-          "alertId": "LAB-08ba90fb",
+          "alertId": "LAB-b55ffc37",
           "severity": "HIGH",
           "category": "LAB_ANOMALY",
           "title": "Elevated Serum Creatinine (2.2 mg/dL)",
@@ -479,7 +479,7 @@
       "matchedAlertsCount": 2,
       "emittedSafetyAlerts": [
         {
-          "alertId": "DDI-51891813",
+          "alertId": "DDI-00e8a9f4",
           "severity": "MODERATE",
           "category": "DRUG_INTERACTION",
           "title": "QTc Prolongation Risk: Macrolide/Fluoroquinolone \u002B Ondansetron",
@@ -498,7 +498,7 @@
           "endChar": 163
         },
         {
-          "alertId": "ALG-4f589890",
+          "alertId": "ALG-5e603969",
           "severity": "MODERATE",
           "category": "ALLERGY_CONFLICT",
           "title": "Documented Drug Allergy Vigilance: Ibuprofen",
@@ -626,7 +626,7 @@
       "matchedAlertsCount": 1,
       "emittedSafetyAlerts": [
         {
-          "alertId": "QA-278905fbf",
+          "alertId": "QA-b26cb670b",
           "severity": "WARNING",
           "category": "DATA_QUALITY_WARNING",
           "title": "Ambiguous or Conflicting Serum Creatinine Measurement",
@@ -642,6 +642,24 @@
           "evidenceQuote": null,
           "startChar": null,
           "endChar": null
+        },
+        {
+          "alertId": "QA-OMIT-783cc6",
+          "severity": "WARNING",
+          "category": "COMPLETENESS_REVIEW",
+          "title": "Potential Unextracted Medication Mention: Sodium Bicarbonate",
+          "description": "Source note contains recognized medication mention \u0027Sodium Bicarbonate\u0027 with clinical posology/allergy context at [156..174], which was absent from the validated extraction output. The pipeline does not silently invent prescriptions; human review is required.",
+          "involvedEntities": [
+            "Sodium Bicarbonate"
+          ],
+          "recommendation": "Verify this medication mention directly against the source clinical note.",
+          "alertType": "OBSERVED_FACT_WARNING",
+          "temporality": "CURRENT_ACTIVE",
+          "thresholdCriterion": null,
+          "observedFact": "Start Sodium Bicarbonate 650 mg PO twice daily",
+          "evidenceQuote": "Start Sodium Bicarbonate 650 mg PO twice daily",
+          "startChar": 149,
+          "endChar": 196
         }
       ],
       "failures": [

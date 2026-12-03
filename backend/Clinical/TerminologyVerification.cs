@@ -122,7 +122,8 @@ public static class TerminologyVerification
     {
         if (!Snapshot.RootElement.GetProperty("medications").TryGetProperty(code, out var term) ||
             !term.GetProperty("active").GetBoolean() || term.GetProperty("termType").GetString() is not ("IN" or "MIN")) return false;
-        string cleanMention = Regex.Replace(mention.Trim().ToLowerInvariant(), @"\s+acetate$", "");
+        // An explicitly documented ester/salt cannot be erased to approve its base ingredient code.
+        string cleanMention = mention.Trim().ToLowerInvariant();
         return Ingredient(cleanMention) == Ingredient(standardName) && Ingredient(standardName) == Ingredient(term.GetProperty("name").GetString()!);
     }
     /// <summary>V2 identity gate: a documented salt/ester cannot disappear to approve a base ingredient code.</summary>

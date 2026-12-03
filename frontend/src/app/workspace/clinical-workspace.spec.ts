@@ -134,4 +134,60 @@ describe('Clinical extraction workspace', () => {
     select(); component.extract(); http.expectOne(base + '/extract').flush({ code: 'SOURCE_CHANGED', detail: 'Recommendations have changed.' }, { status: 409, statusText: 'Conflict' });
     expect(component.source()).toBeNull(); expect(component.canExtract()).toBe(false); expect(component.extraction()).toBeNull();
   });
+  it('shows a preflight authorization block without pretending that an extraction job exists', () => {
+    select(); component.extract(); http.expectOne(base + '/extract').flush({ code: 'CLOUD_PROCESSING_NOT_APPROVED', detail: 'Institutional authorization is required.' }, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+    expect(component.status()).toBe('Blocked'); expect(component.submitted()).toBe(false); expect(component.canExtract()).toBe(true);
+    expect(fixture.nativeElement.textContent).not.toContain('Check extraction status');
+    component.checkStatus(); http.expectNone(r => r.url === base + '/result');
+  });
+  function completeStage18(otherEmpty = false) {
+    select(); component.extract();
+    const fields = { instruction: 'Review after six weeks with reports.', condition: null, evidence: {quote: 'Review after six weeks with reports.',start: 0,end: 36,verified: true}, verificationStatus: 'Verified', assertionStatus: 'recommended', reviewReasons: [], additionalEvidence: [] };
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, schemaVersion: '2.0.0',
+      medications: [{ ...result.medications[0], instructions: 'before breakfast' }],
+      followUps: [{ ...fields, timing: 'after six weeks', reason: null, specialty: null, conditional: false, documentsToBring: ['reports'] }],
+      careAdvice: [{ ...fields, instruction: 'Regular walking', category: 'walking', frequency: null, duration: null, goal: null },{ ...fields, instruction: 'weight management', category: 'weight_management', frequency: null, duration: null, goal: null }],
+      otherRecommendations: otherEmpty ? [] : [{ ...fields, instruction: 'Provide a medical certificate.', subcategory: 'supporting_documents', timing: null }],
+      recommendationCoverage: { version: 'v1', complete: true, detectedActions: 6, representedActions: 6, requiresReviewCount: 0, items: [], rejectedCandidates: [] },
+    } }); fixture.detectChanges();
+  }
+  it('renders exactly five independent accordions, all initially collapsed after a Stage 18 result', () => {
+    completeStage18();
+    const buttons: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.accordion-toggle')];
+    expect(buttons).toHaveLength(5); expect(buttons.every(b => b.getAttribute('aria-expanded') === 'false')).toBe(true);
+    expect(fixture.nativeElement.querySelectorAll('table')).toHaveLength(0);
+    for (const button of buttons.slice(2)) button.click(); fixture.detectChanges();
+    expect(component.followUpsOpen()).toBe(true); expect(component.careAdviceOpen()).toBe(true); expect(component.otherOpen()).toBe(true);
+    expect(fixture.nativeElement.querySelectorAll('#followups-content tbody tr')).toHaveLength(1);
+    expect(fixture.nativeElement.querySelectorAll('#care-advice-content tbody tr')).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('Provide a medical certificate.');
+    expect(fixture.nativeElement.textContent).not.toMatch(/RX-SECRET|LOINC-SECRET|Not documented|undefined/);
+    buttons[0].click(); fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Administration: before breakfast');
+    expect(fixture.nativeElement.querySelector('#other-content td:nth-child(3)').textContent).toBe('_');
+    buttons[4].click(); fixture.detectChanges(); expect(component.otherOpen()).toBe(false);
+  });
+  it('distinguishes a genuinely empty Other category from unsupported archived extraction data', () => {
+    completeStage18(true); component.otherOpen.set(true); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#other-toggle .count').textContent).toBe('0');
+    expect(fixture.nativeElement.textContent).toContain('No other clinical recommendations extracted.');
+    component.extraction.set(result); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#other-toggle .count').textContent).toBe('_');
+    expect(fixture.nativeElement.textContent).toContain('This archived extraction predates Other recommendation extraction.');
+  });
+  it.each(['uhid', 'op', 'extraction'])('closes all five accordions when changing %s', action => {
+    completeStage18(); component.medicationsOpen.set(true); component.investigationsOpen.set(true); component.followUpsOpen.set(true); component.careAdviceOpen.set(true); component.otherOpen.set(true);
+    if (action === 'uhid') component.changeUhid('DIFFERENT');
+    else { component.selectOp(component.key(op2)); http.expectOne(r => r.url === base + '/recommendations').flush({ ...source, ...op2 });
+      if (action === 'extraction') { component.extract(); http.expectOne(base + '/extract').flush({ state: 'Processing', extraction: null }); } }
+    expect([component.medicationsOpen(),component.investigationsOpen(),component.followUpsOpen(),component.careAdviceOpen(),component.otherOpen()]).toEqual([false,false,false,false,false]);
+  });
+  it('makes missing source instructions visible for review without inventing an Other extraction', () => {
+    completeStage18(true);
+    component.extraction.update(r => r && ({ ...r, recommendationCoverage: { version: 'v1', complete: false, detectedActions: 1, representedActions: 0, requiresReviewCount: 1, rejectedCandidates: [], items: [{ evidence: { quote: 'Arrange specialist consultation.', verified: true, start: 10, end: 42 }, category: 'otherRecommendations', disposition: 'requires_review', reason: 'Source instruction not represented.' }] } }));
+    component.otherOpen.set(true); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Source instructions requiring review');
+    expect(fixture.nativeElement.textContent).toContain('Arrange specialist consultation.');
+    expect(fixture.nativeElement.querySelector('#other-toggle .count').textContent).toBe('0');
+  });
 });

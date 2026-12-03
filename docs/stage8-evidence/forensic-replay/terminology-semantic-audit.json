@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-25T05:25:43.1698123+00:00",
+  "verifiedAt": "2026-12-01T07:55:47.2803574+00:00",
   "rxnormVersion": "02-Nov-2026",
   "loincVersion": "2.83",
   "medications": [
@@ -17,7 +17,8 @@
         "candidateCode": null,
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Unlisted medication mention; routed to OOV quarantine."
+        "mappingNote": "Unlisted medication mention; routed to OOV quarantine.",
+        "matchType": null
       }
     },
     {
@@ -34,7 +35,8 @@
         "candidateCode": "5640",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ibuprofen\u0027 (RxCUI 5640)."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ibuprofen\u0027 (RxCUI 5640).",
+        "matchType": null
       }
     },
     {
@@ -51,7 +53,8 @@
         "candidateCode": "11289",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Warfarin\u0027 (RxCUI 11289); product strength \u00275 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Warfarin\u0027 (RxCUI 11289); product strength \u00275 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       }
     },
     {
@@ -68,7 +71,8 @@
         "candidateCode": "1191",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Aspirin\u0027 (RxCUI 1191); product strength \u002781 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Aspirin\u0027 (RxCUI 1191); product strength \u002781 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       }
     },
     {
@@ -85,7 +89,8 @@
         "candidateCode": "18631",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Azithromycin\u0027 (RxCUI 18631); product strength \u0027500 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Azithromycin\u0027 (RxCUI 18631); product strength \u0027500 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       }
     },
     {
@@ -102,7 +107,8 @@
         "candidateCode": "26225",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ondansetron\u0027 (RxCUI 26225); product strength \u00274 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Ondansetron\u0027 (RxCUI 26225); product strength \u00274 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       }
     },
     {
@@ -119,7 +125,8 @@
         "candidateCode": "40790",
         "terminologySource": "RxNorm",
         "terminologyVersion": "02-Nov-2026",
-        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Pantoprazole\u0027 (RxCUI 40790); product strength \u002740 mg\u0027 is preserved separately in the strength field."
+        "mappingNote": "Exact RxNorm ingredient (IN) match for \u0027Pantoprazole\u0027 (RxCUI 40790); product strength \u002740 mg\u0027 is preserved separately in the strength field.",
+        "matchType": null
       }
     }
   ],
@@ -132,15 +139,16 @@
       "assertionStatus": "historical",
       "origin": "LLM_AND_RULE_CONFIRMED",
       "normalization": {
-        "status": "uncertain",
-        "matchedCode": null,
+        "status": "matched",
+        "matchedCode": "2823-3",
         "displayName": "Serum Potassium",
-        "confidence": 0.5,
-        "semanticStatus": "narrower",
+        "confidence": 0.98,
+        "semanticStatus": "exact",
         "candidateCode": "2823-3",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 2823-3 specifies Serum or Plasma system, whereas shorthand \u0027K\u002B\u0027/\u0027potassium\u0027 does not state specimen (could be serum, plasma, whole blood, or urine)."
+        "mappingNote": "Verified LOINC 2823-3 matches component, specimen, and specificity of \u0027K\u002B\u0027.",
+        "matchType": null
       }
     },
     {
@@ -151,15 +159,16 @@
       "assertionStatus": "historical",
       "origin": "LLM_AND_RULE_CONFIRMED",
       "normalization": {
-        "status": "uncertain",
-        "matchedCode": null,
+        "status": "matched",
+        "matchedCode": "2160-0",
         "displayName": "Serum Creatinine",
-        "confidence": 0.5,
-        "semanticStatus": "narrower",
+        "confidence": 0.98,
+        "semanticStatus": "exact",
         "candidateCode": "2160-0",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 2160-0 specifies Serum or Plasma system, whereas unqualified \u0027Creatinine\u0027 does not state specimen (serum vs urine)."
+        "mappingNote": "Verified LOINC 2160-0 matches component, specimen, and specificity of \u0027Creatinine\u0027.",
+        "matchType": null
       }
     },
     {
@@ -178,7 +187,8 @@
         "candidateCode": "6301-6",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay."
+        "mappingNote": "LOINC 6301-6 (\u0027INR in Platelet poor plasma by Coagulation assay\u0027) encodes only INR (omitting Prothrombin Time seconds) and assumes platelet-poor plasma coagulation assay.",
+        "matchType": null
       }
     },
     {
@@ -197,7 +207,8 @@
         "candidateCode": "2823-3",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2823-3 matches component, system/specimen, method, and view/lead specificity of \u0027serum potassium\u0027."
+        "mappingNote": "Verified LOINC 2823-3 matches component, specimen, and specificity of \u0027serum potassium\u0027.",
+        "matchType": null
       }
     },
     {
@@ -216,7 +227,8 @@
         "candidateCode": "2951-2",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2951-2 matches component, system/specimen, method, and view/lead specificity of \u0027serum sodium\u0027."
+        "mappingNote": "Verified LOINC 2951-2 matches component, specimen, and specificity of \u0027serum sodium\u0027.",
+        "matchType": null
       }
     },
     {
@@ -235,7 +247,8 @@
         "candidateCode": "2160-0",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "Verified LOINC 2160-0 matches component, system/specimen, method, and view/lead specificity of \u0027serum creatinine\u0027."
+        "mappingNote": "Verified LOINC 2160-0 matches component, specimen, and specificity of \u0027serum creatinine\u0027.",
+        "matchType": null
       }
     },
     {
@@ -254,7 +267,8 @@
         "candidateCode": "58410-2",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027."
+        "mappingNote": "LOINC 58410-2 (\u0027CBC panel - Blood by Automated count\u0027) assumes an automated count method not stated in generic \u0027CBC\u0027.",
+        "matchType": null
       }
     },
     {
@@ -273,7 +287,8 @@
         "candidateCode": "1988-5",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027."
+        "mappingNote": "LOINC 1988-5 (\u0027C reactive protein [Mass/volume] in Serum or Plasma\u0027) assumes Serum/Plasma mass concentration not stated in unqualified \u0027CRP\u0027.",
+        "matchType": null
       }
     },
     {
@@ -292,7 +307,8 @@
         "candidateCode": "24648-8",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code."
+        "mappingNote": "LOINC 24648-8 (\u0027XR Chest PA upright\u0027) specifies an upright patient posture not stated in \u0027chest X-ray (PA view)\u0027; withheld from exact match code.",
+        "matchType": null
       }
     },
     {
@@ -311,7 +327,8 @@
         "candidateCode": "11524-6",
         "terminologySource": "LOINC",
         "terminologyVersion": "2.83",
-        "mappingNote": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code."
+        "mappingNote": "LOINC 11524-6 (\u0027EKG study\u0027) is a general electrocardiogram concept and does not encode the 12-lead configuration stated in \u002712-lead ECG\u0027 (vs LOINC 34534-8); withheld from exact match code.",
+        "matchType": null
       }
     }
   ]
