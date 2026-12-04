@@ -15,6 +15,8 @@
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
     <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Hl7.Fhir.R4" Version="6.4.0" />
+    <PackageReference Include="JsonSchema.Net" Version="7.3.4" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
     <PackageReference Include="Npgsql" Version="9.0.3" />
@@ -35,6 +37,8 @@
     <EmbeddedResource Include="db\platform\migrations\V0009__doctor_emr.sql" />
     <EmbeddedResource Include="db\platform\migrations\V0010__stage16_schema_recovery_and_inference_ledger.sql" />
     <EmbeddedResource Include="db\platform\migrations\V0011__complete_recommendation_categories.sql" />
+    <EmbeddedResource Include="db\platform\migrations\V0012__structured_exports.sql" />
+    <EmbeddedResource Include="contracts\exports\clinical-extraction.export.v1.schema.json" />
   </ItemGroup>
 
 </Project>

@@ -37,11 +37,27 @@ public class ClinicalWorkspaceBrowserTests
     [WorkspaceBrowserFact]
     public Task Stage18_AllFiveCategories_MultipleOther_Playwright() => Run(false, true, true);
 
-    private static async Task Run(bool syntheticAuthorization, bool stage18 = false, bool withOther = false)
+    [WorkspaceBrowserFact]
+    public Task Stage19_SavedExports_DesktopMobile_RealDownloads_NoInference_Playwright() => Run(false,stage19:true);
+
+    [WorkspaceBrowserFact]
+    public async Task Stage20_Procedure_Jsonb_WriteBack_Download_Playwright()
+    {
+        await using var clone=new Stage20Clone();await clone.Initialize();await Run(false,stage20:clone);
+        Assert.NotNull(await clone.Json());Assert.Null(await clone.Json("2"));
+    }
+
+    private static async Task Run(bool syntheticAuthorization, bool stage18 = false, bool withOther = false, bool stage19 = false, Stage20Clone? stage20 = null)
     {
         await using var db = new IsolatedDatabase(); await db.Initialize(); await ClinicalWorkspacePostgresTests.Seed(db);
-        using var factory = new WorkspaceFactory { DatabaseConnection = db.ConnectionString,
-            HospitalSchema = syntheticAuthorization || stage18 ? null : db.Schema, CloudApproved = !syntheticAuthorization };
+        using var factory = stage20?.Factory() ?? new WorkspaceFactory { DatabaseConnection = db.ConnectionString,
+            HospitalSchema = syntheticAuthorization || stage18 || stage19 ? null : db.Schema, CloudApproved = !syntheticAuthorization,
+            AllowPartialExport=stage19,ValidationMode=stage19 ? "FactLevelResilient" : "Strict" };
+        if (stage19)
+        {
+            factory.Source.Override=Stage19ExportTests.Source();factory.Azure.CandidateOverride=Stage19ExportTests.Candidate();
+        }
+        if(stage20 is not null)factory.Azure.CandidateOverride=Stage19ExportTests.Candidate();
         if (syntheticAuthorization)
         {
             factory.Source.Override = WorkspaceCloudAuthorizationTests.ManifestNotes().Single(n => n.Uhid == "SYN-UHID-001" && n.OpNumber == "SYN-OP-001-03");
@@ -94,7 +110,7 @@ public class ClinicalWorkspaceBrowserTests
         // The proxy has an ephemeral origin; exercise the real origin check with that trusted test origin.
         factory.Services.GetRequiredService<IConfiguration>()["Security:AllowedOrigins:0"] = proxy.Urls.Single();
         try {
-            var start = new ProcessStartInfo("node", stage18 ? "e2e/stage18-recommendations-e2e.mjs" : syntheticAuthorization ? "e2e/synthetic-foundry-authorization-e2e.mjs" : "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            var start = new ProcessStartInfo("node", stage20 is not null ? "e2e/stage20-writeback-e2e.mjs" : stage19 ? "e2e/stage19-exports-e2e.mjs" : stage18 ? "e2e/stage18-recommendations-e2e.mjs" : syntheticAuthorization ? "e2e/synthetic-foundry-authorization-e2e.mjs" : "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
             start.Environment["APOLLO_WORKSPACE_E2E_URL"] = proxy.Urls.Single();
             start.Environment["STAGE18_WITH_OTHER"] = withOther ? "1" : "0";
             using var process = Process.Start(start)!;
@@ -103,11 +119,11 @@ public class ClinicalWorkspaceBrowserTests
             try { await process.WaitForExitAsync(timeout.Token); }
             catch { process.Kill(true); throw; }
             string output = await stdout + await stderr;
-            string evidence = Path.Combine(root, "docs", stage18 ? "stage18-evidence" : "final-ui-evidence"); Directory.CreateDirectory(evidence);
-            await File.WriteAllTextAsync(Path.Combine(evidence, stage18 ? (withOther ? "browser-all-five.log" : "browser-thyronorm.log") : syntheticAuthorization ? "synthetic-authorization-playwright.log" : "playwright-command.log"), output);
+            string evidence = Path.Combine(root, "docs", stage20 is not null ? "stage21-evidence" : stage19 ? "stage19-evidence" : stage18 ? "stage18-evidence" : "final-ui-evidence"); Directory.CreateDirectory(evidence);
+            await File.WriteAllTextAsync(Path.Combine(evidence, stage20 is not null ? "playwright.log" : stage19 ? "playwright.log" : stage18 ? (withOther ? "browser-all-five.log" : "browser-thyronorm.log") : syntheticAuthorization ? "synthetic-authorization-playwright.log" : "playwright-command.log"), output);
             Assert.True(process.ExitCode == 0, output);
             Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls);
-            Assert.Equal(1, await db.Count("extraction_runs"));
+            Assert.Equal(1, await (stage20?.Db ?? db).Count("extraction_runs"));
         }
         finally { await proxy.StopAsync(); files.Dispose(); }
     }

@@ -67,8 +67,9 @@ public class ArtifactChecksumVerifier
                 ? expectedDigest[7..]
                 : expectedDigest;
 
+            string baseDirWithSep = baseDir.EndsWith(Path.DirectorySeparatorChar) ? baseDir : baseDir + Path.DirectorySeparatorChar;
             string fullTarget = Path.GetFullPath(Path.Combine(baseDir, relPath));
-            if (!fullTarget.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+            if (!fullTarget.StartsWith(baseDirWithSep, StringComparison.OrdinalIgnoreCase))
             {
                 failures.Add($"{relPath}: path escapes artifact directory");
                 continue;
@@ -114,9 +115,7 @@ public class ArtifactChecksumVerifier
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "artifacts", "bc5cdr_latest"),
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "artifacts", "bc5cdr_latest"),
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "artifacts", "bc5cdr_latest"),
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "NER", "artifacts", "bc5cdr_latest"),
-            @"D:\AI Extraction\backend\artifacts\bc5cdr_latest",
-            @"D:\NER\artifacts\bc5cdr_latest"
+            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "NER", "artifacts", "bc5cdr_latest")
         ];
 
         foreach (var dir in candidates)

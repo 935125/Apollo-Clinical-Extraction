@@ -190,7 +190,8 @@ public record ModelMetadataDto(
     [property: JsonPropertyName("sourceIdentity")] ClinicalSourceIdentityDto? SourceIdentity = null
 );
 
-public record ClinicalSourceIdentityDto(string Uhid, string OpNumber, string OpNoteId, string SourceHash, string SourceVersion);
+public record ClinicalSourceIdentityDto(string Uhid, string OpNumber, string OpNoteId, string SourceHash, string SourceVersion,
+    string? SourceSystem = null, string? SourceUpdatedAt = null);
 
 public record ProviderAttemptDto(
     [property: JsonPropertyName("provider")] string Provider,

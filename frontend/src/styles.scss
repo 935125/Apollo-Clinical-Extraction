@@ -1,4 +1,5 @@
 @use './app/emr/emr';
+@import '@angular/cdk/overlay-prebuilt.css';
 :root {
   --canvas: #f7f5f0;
   --ink: #19231f;

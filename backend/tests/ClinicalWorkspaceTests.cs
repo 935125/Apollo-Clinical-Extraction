@@ -61,9 +61,14 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
     public CountingLocal Local = null!;
     public bool CloudApproved = true;
     public bool DisableCloud;
+    public bool AllowPartialExport;
+    public bool ExportEnabled = true;
+    public Apollo.Backend.Exports.IClinicalExportAudit? ExportAudit;
     public string ValidationMode = "Strict";
     public string? DatabaseConnection;
     public string? HospitalSchema;
+    public bool UseEhis;
+    public Dictionary<string,string?> ExtraConfiguration = [];
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
@@ -74,14 +79,18 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
             ["ConnectionStrings:HospitalReadOnly"] = DatabaseConnection,
             ["ClinicalWorkspace:HospitalMappingVerified"] = (HospitalSchema != null).ToString(),
             ["ClinicalWorkspace:SourceSchema"] = HospitalSchema,
-        }));
+            ["ClinicalWorkspace:Export:AllowPartiallyVerified"] = AllowPartialExport.ToString(),
+            ["ClinicalWorkspace:Export:Enabled"] = ExportEnabled.ToString(),
+        }).AddInMemoryCollection(ExtraConfiguration));
         builder.ConfigureServices(services => {
+            if (ExportAudit is not null) services.AddSingleton(ExportAudit);
             services.RemoveAll<IHostedService>(); // Never run a broker or paid background inference during tests.
             services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, WorkspaceTestAuth>("WorkspaceTest", _ => { });
             services.PostConfigure<AuthenticationOptions>(o => { o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = "WorkspaceTest"; });
             services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes("WorkspaceTest").RequireAuthenticatedUser().RequireRole("Doctor")));
             services.RemoveAll<IRecommendationSource>();
-            if (HospitalSchema == null) services.AddSingleton<IRecommendationSource>(Source);
+            if (UseEhis) services.AddSingleton<IRecommendationSource,EhisRecommendationSource>();
+            else if (HospitalSchema == null) services.AddSingleton<IRecommendationSource>(Source);
             else services.AddSingleton<IRecommendationSource, HospitalRecommendationSource>();
             services.RemoveAll<IExtractionRepository>();
             if (DatabaseConnection == null) services.AddSingleton<IExtractionRepository>(Repository);

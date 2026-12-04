@@ -1,4 +1,7 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ConnectedPosition } from '@angular/cdk/overlay';
+import { DOCUMENT } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -9,12 +12,23 @@ import { OpRecord, PatientVisits, RecommendationSnapshot, WorkspaceApi, Workspac
 
 @Component({
   selector: 'apollo-clinical-workspace', standalone: true,
-  imports: [CommonModule, FormsModule], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
+  imports: [CommonModule, FormsModule, CdkMenu, CdkMenuItem, CdkMenuTrigger], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
 })
 export class ClinicalWorkspace implements OnInit, OnDestroy {
   private readonly api = inject(WorkspaceApi);
   private readonly session = inject(EmrApi);
   private readonly http = inject(HttpClient);
+  private readonly document = inject(DOCUMENT);
+  readonly exportTrigger = viewChild(CdkMenuTrigger);
+  readonly exportMenuPosition: ConnectedPosition[] = [{ originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 }];
+  readonly exportAllowed = signal(false);
+  readonly hospitalMessage = signal('');
+  readonly hospitalStatus = signal<'saved' | 'disabled' | 'failed' | 'unconfirmed'>('unconfirmed');
+  readonly exportLoading = signal(false);
+  readonly exportMessage = signal('');
+  private exportRequest?: Subscription;
+  readonly canExport = computed(() => this.exportAllowed() && !!this.extraction()?.saved && !!this.source()
+    && this.ready() && !this.busy() && !this.exportLoading());
   readonly ready = signal(false);
   readonly query = signal('');
   readonly patient = signal<PatientVisits | null>(null);
@@ -70,6 +84,8 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   key(op: OpRecord) { return JSON.stringify([op.opNumber, op.opNoteId]); }
   multipleNotes(op: OpRecord) { return (this.patient()?.visits.filter(v => v.opNumber === op.opNumber).length || 0) > 1; }
   private resetResult() {
+    this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
+    this.exportTrigger()?.close(); this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.exportLoading.set(false); this.exportMessage.set('');
     this.extraction.set(null); this.status.set(''); this.submitted.set(false);
     this.medicationsOpen.set(false); this.investigationsOpen.set(false);
     this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
@@ -131,6 +147,19 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
         this.message.set('The extraction source could not be verified. Select the OP record again.'); this.status.set('Failed'); return;
       }
       this.extraction.set(result.extraction);
+      this.exportAllowed.set(result.exportAllowed === true);
+      const receipt = result.hospitalSave;
+      if (receipt && receipt.extractionId === result.extraction.extractionId) {
+        this.hospitalMessage.set(receipt.detail);
+        this.hospitalStatus.set(
+          (receipt.status === 'Saved' || receipt.status === 'AlreadySaved') && receipt.committed === true ? 'saved'
+          : receipt.status === 'Disabled' ? 'disabled'
+          : 'failed'
+        );
+      } else {
+        this.hospitalMessage.set('Hospital save status is unconfirmed.');
+        this.hospitalStatus.set('unconfirmed');
+      }
       this.medicationsOpen.set(false); this.investigationsOpen.set(false);
       this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
     }
@@ -144,12 +173,52 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       this.status.set('Blocked');
       this.submitted.set(false); // Preflight denial: no inference/job exists to reconcile or refresh.
     }
+    if (extraction && (error.error?.code === 'CSRF_INVALID' || error.error?.code === 'SOURCE_CHANGED'
+      || error.status === 400 || error.status === 401 || error.status === 403 || error.status === 404)) {
+      this.submitted.set(false); // Preflight rejection occurred before inference; do not lock Extract Note or suggest status polling.
+    }
     this.message.set(error.status === 401 ? 'Your session has expired. Sign in through your clinical portal.' :
       error.status === 404 ? 'Record not found or access is not authorized.' :
       error.error?.detail || 'The clinical service could not complete this request.');
-    if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); }
+    if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); }
   }
   display(value: string | null | undefined) { return value?.trim() ? value : '_'; }
+  download(format: 'json' | 'fhir' | 'csv') {
+    const source = this.source(), extraction = this.extraction();
+    if (!source || !extraction || !this.canExport()) return;
+    this.exportTrigger()?.close(); this.exportLoading.set(true); this.exportMessage.set('Preparing download…');
+    const revision = this.revision;
+    this.exportRequest = this.api.export(source, extraction.extractionId, format).subscribe({
+      next: response => {
+        if (revision !== this.revision || this.destroyed) return;
+        let url: string | undefined;
+        try {
+          if (!response.body?.size) throw new Error('Empty export');
+          url = URL.createObjectURL(response.body);
+          const anchor = this.document.createElement('a');
+          anchor.href = url;
+          // Filename contains only the verified extraction UUID, never patient/encounter information.
+          const safeId = extraction.extractionId.replace(/[^a-zA-Z0-9-]/g, '');
+          anchor.download = `apollo-extraction-${safeId}.${format === 'fhir' ? 'fhir.json' : format}`;
+          this.document.body.append(anchor); anchor.click(); anchor.remove();
+          this.exportMessage.set(format.toUpperCase() + " download ready.");
+        } catch { this.exportMessage.set('The download could not be prepared. Please try again.'); }
+        finally { if (url) URL.revokeObjectURL(url); this.exportLoading.set(false); }
+      },
+      error: async (error: HttpErrorResponse) => {
+        let code: string | undefined;
+        try { code = JSON.parse(await (error.error instanceof Blob ? error.error.text() : Promise.resolve('{}'))).code; } catch { /* Safe generic feedback */ }
+        if (revision !== this.revision || this.destroyed) return;
+        this.exportLoading.set(false);
+        this.exportMessage.set(error.status === 401 ? 'Your session has expired. Sign in again.' :
+          error.status === 404 || error.status === 403 ? 'Export is unavailable or access is not authorized.' :
+          code === 'SOURCE_CHANGED' ? 'Recommendations have changed. Select the OP record again.' :
+          code === 'PARTIAL_EXPORT_NOT_APPROVED' ? 'Clinical review is required before this extraction can be exported.' :
+          error.status === 429 ? 'The export service is busy. Please try again shortly.' : 'The export could not be prepared. Please try again.');
+        if (error.status === 401 || error.status === 403 || error.status === 404 || code === 'SOURCE_CHANGED') this.exportAllowed.set(false);
+      },
+    });
+  }
   documents(values: string[] | null | undefined) { return values?.length ? values.join(', ') : '_'; }
   label(value: string | null | undefined) { return value ? value.replaceAll('_', ' ') : '_'; }
   administration(med: import('../models/extraction.model').ExtractedMedication) {
@@ -162,5 +231,5 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       result_documented: 'Result documented', negated: 'Negated', recommended: 'Recommended' };
     return value ? labels[value] || value.replaceAll('_', ' ') : '_';
   }
-  ngOnDestroy() { this.destroyed = true; this.detach(); this.sessionRequest?.unsubscribe(); }
+  ngOnDestroy() { this.destroyed = true; this.detach(); this.exportRequest?.unsubscribe(); this.sessionRequest?.unsubscribe(); }
 }

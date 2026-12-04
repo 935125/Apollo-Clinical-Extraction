@@ -1,0 +1,693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apollo.example/schemas/clinical-extraction.export.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "exportMetadata",
+    "source",
+    "extraction",
+    "medications",
+    "investigations",
+    "followUps",
+    "careAdvice",
+    "otherRecommendations",
+    "validation",
+    "completeness",
+    "persistedData"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "apollo.clinical-extraction.export.v1"
+    },
+    "exportMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exportedAt",
+        "source",
+        "offsetConvention"
+      ],
+      "properties": {
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "const": "Apollo Clinical Extraction Platform"
+        },
+        "offsetConvention": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uhid",
+        "opNumber",
+        "opNoteId",
+        "sourceHash",
+        "sourceVersion"
+      ],
+      "properties": {
+        "uhid": {
+          "type": "string"
+        },
+        "opNumber": {
+          "type": "string"
+        },
+        "opNoteId": {
+          "type": "string"
+        },
+        "sourceHash": {
+          "type": "string"
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "sourceSystem": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceUpdatedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extractionId",
+        "extractedAt",
+        "status",
+        "verificationStatus",
+        "provider",
+        "model",
+        "modelDeployment",
+        "clinicalApprovalStatus",
+        "persistedProvenance",
+        "completionStatus"
+      ],
+      "properties": {
+        "extractionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "extractedAt": {
+          "type": "string"
+        },
+        "status": {
+          "const": "saved"
+        },
+        "verificationStatus": {
+          "enum": [
+            "source_grounded",
+            "partially_verified"
+          ]
+        },
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modelDeployment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clinicalApprovalStatus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persistedProvenance": {
+          "type": "object"
+        },
+        "completionStatus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "medications": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/entity"
+          },
+          {
+            "properties": {
+              "category": {
+                "const": "medications"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "investigations": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/entity"
+          },
+          {
+            "properties": {
+              "category": {
+                "const": "investigations"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "followUps": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entity"
+              },
+              {
+                "properties": {
+                  "category": {
+                    "const": "followUps"
+                  },
+                  "instruction": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "careAdvice": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entity"
+              },
+              {
+                "properties": {
+                  "category": {
+                    "const": "careAdvice"
+                  },
+                  "instruction": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "otherRecommendations": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entity"
+              },
+              {
+                "properties": {
+                  "category": {
+                    "const": "otherRecommendations"
+                  },
+                  "instruction": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiresClinicalReview",
+        "persistedValidation",
+        "findings",
+        "recommendationCoverage",
+        "unresolvedCandidates",
+        "entityReviews",
+        "safetyAlerts"
+      ],
+      "properties": {
+        "requiresClinicalReview": {
+          "const": true
+        },
+        "persistedValidation": {
+          "type": "object"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendationCoverage": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "unresolvedCandidates": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        },
+        "entityReviews": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        },
+        "safetyAlerts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categoryCounts",
+        "sourceCoverageComplete",
+        "status",
+        "limitations"
+      ],
+      "properties": {
+        "categoryCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "medications",
+            "investigations",
+            "followUps",
+            "careAdvice",
+            "otherRecommendations"
+          ],
+          "properties": {
+            "medications": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "investigations": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "followUps": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "careAdvice": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "otherRecommendations": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "sourceCoverageComplete": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "legacy_limited",
+            "requires_review",
+            "unknown",
+            "saved_coverage_reported"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "persistedData": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "sourceText",
+        "representation"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sourceText": {
+          "type": "string"
+        },
+        "representation": {
+          "enum": [
+            "quantity",
+            "source_text"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quote",
+        "startChar",
+        "endChar",
+        "offsetEncoding",
+        "persistedVerified",
+        "sourceGrounded"
+      ],
+      "properties": {
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startChar": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "endChar": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "offsetEncoding": {
+          "const": "UTF-16; zero-based; end-exclusive"
+        },
+        "persistedVerified": {
+          "type": "boolean"
+        },
+        "sourceGrounded": {
+          "type": "boolean"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "name",
+        "instruction",
+        "subcategory",
+        "strength",
+        "dose",
+        "route",
+        "frequency",
+        "duration",
+        "administrationTiming",
+        "timing",
+        "condition",
+        "assertionStatus",
+        "verificationStatus",
+        "persistedVerificationStatus",
+        "orderIntent",
+        "reportStatus",
+        "result",
+        "evidence",
+        "exportFindings",
+        "persistedAttributes",
+        "procedureIntent"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "category": {
+          "enum": [
+            "medications",
+            "investigations",
+            "followUps",
+            "careAdvice",
+            "otherRecommendations"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instruction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subcategory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/quantity"
+            }
+          ]
+        },
+        "dose": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/quantity"
+            }
+          ]
+        },
+        "route": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "frequency": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/text"
+            }
+          ]
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/text"
+            }
+          ]
+        },
+        "administrationTiming": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timing": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/text"
+            }
+          ]
+        },
+        "condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assertionStatus": {
+          "type": "string"
+        },
+        "verificationStatus": {
+          "enum": [
+            "requires_review",
+            "source_grounded"
+          ]
+        },
+        "persistedVerificationStatus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "orderIntent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reportStatus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "exportFindings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "persistedAttributes": {
+          "type": "object"
+        },
+        "procedureIntent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

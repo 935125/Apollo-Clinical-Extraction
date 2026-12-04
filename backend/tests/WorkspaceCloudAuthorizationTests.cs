@@ -39,6 +39,43 @@ public sealed class WorkspaceCloudAuthorizationTests
     }
 
     [Fact]
+    public async Task PartiallyVerifiedDemoNote_DownloadsInAllFormats_WithReviewStatusAndNoRepeatInference()
+    {
+        var note = ManifestNotes().Single(n => n.Uhid == "SYN-UHID-003" && n.OpNumber == "SYN-OP-003-04");
+        var config = Config();
+        config["ClinicalWorkspace:Export:AllowVerifiedSyntheticPartialDownloads"] = "true";
+        Assert.False(Exports.ClinicalExportEndpoint.PartialAllowed(config, note, new TestEnvironment("Production")));
+        Assert.False(Exports.ClinicalExportEndpoint.PartialAllowed(config, note with { VerifiedSyntheticDatasetId = null }, new TestEnvironment("Development")));
+        Assert.False(Exports.ClinicalExportEndpoint.PartialAllowed(config, note with { OpNoteId = "unbound" }, new TestEnvironment("Development")));
+
+        using var factory = new WorkspaceFactory { ValidationMode = "FactLevelResilient" };
+        factory.Source.Override = note;
+        const string line = "Continue THYRONORM 50 mcg once daily before breakfast.";
+        factory.Azure.CandidateOverride = new([new("THYRONORM", "50 mcg", null, null, null, "once daily", null, null,
+            "before breakfast", "continue", "current_medication", new(line, 1))], [], [], [], []);
+        using var client = factory.AuthorizedClient();
+        await WorkspaceFactory.Csrf(client);
+        using var extracted = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
+        extracted.EnsureSuccessStatusCode();
+        var result = (await extracted.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Partially Verified", result.State);
+        Assert.True(result.ExportAllowed);
+        foreach (string format in new[] { "fhir", "csv" })
+        {
+            using var download = await client.GetAsync(Stage19ExportTests.Url(note, result.ExtractionId.ToString(), format));
+            download.EnsureSuccessStatusCode();
+            Assert.NotNull(download.Content.Headers.ContentDisposition);
+        }
+        using var json = await client.PostAsJsonAsync($"{WorkspaceFactory.Base}/extractions/{result.ExtractionId}/save-json?download=true", WorkspaceFactory.Request(note));
+        json.EnsureSuccessStatusCode();
+        var document = await json.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("partially_verified", document.GetProperty("extraction").GetProperty("verificationStatus").GetString());
+        Assert.Equal("Disabled", result.HospitalSave!.Status);
+        Assert.False(json.Headers.Contains("X-Apollo-Writeback-Status"));
+        Assert.Equal(1, factory.Azure.Calls);
+    }
+
+    [Fact]
     public void All53ExactSeededNotes_AreAllowedOnlyWithServerVerifiedProvenanceInDevelopment()
     {
         var notes = ManifestNotes().ToArray(); Assert.Equal(53, notes.Length);

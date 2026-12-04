@@ -49,7 +49,7 @@ builder.Services.AddCors(options =>
                 ?? ["http://localhost:4200", "http://127.0.0.1:4200"])
               .AllowAnyMethod()
               .AllowAnyHeader()
-              .WithExposedHeaders("X-Correlation-ID");
+              .WithExposedHeaders("X-Correlation-ID","X-Apollo-Writeback-Status","X-Apollo-Writeback-Receipt");
     });
 });
 
@@ -76,7 +76,13 @@ builder.Services.AddSingleton<SlidingWindowOnnxEngine>(sp =>
 
 builder.AddClinicalApiSecurity();
 builder.AddDoctorEmr();
-builder.Services.AddSingleton<IRecommendationSource, HospitalRecommendationSource>();
+builder.Services.AddSingleton<IRecommendationSource>(sp => sp.GetRequiredService<IConfiguration>()["ClinicalWorkspace:SourceKind"] switch {
+    "EhisProcedure" => new EhisRecommendationSource(sp.GetRequiredService<IConfiguration>()),
+    null or "Wards" => new HospitalRecommendationSource(sp.GetRequiredService<IConfiguration>(),sp.GetRequiredService<IHostEnvironment>()),
+    _ => throw EhisRecommendationSource.Unverified()
+});
+builder.Services.AddSingleton<IEhisClinicalExtractionStoredProcedureWriter, EhisClinicalExtractionStoredProcedureWriter>();
+builder.Services.AddSingleton<IClinicalExtractionWriteBackService, ClinicalExtractionWriteBackService>();
 
 builder.Services.AddSingleton<ClinicalPipelineService>();
 builder.Services.AddOptions<LocalClinicalPipelineOptions>()
@@ -138,6 +144,10 @@ builder.Services.AddSingleton<IInferenceExecutionLedger>(sp =>
     return new InMemoryInferenceExecutionLedger(clock, keyMaterial);
 });
 
+builder.Services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit>(sp =>
+    sp.GetRequiredService<IExtractionRepository>() is SqlExtractionRepository sql
+        ? new Apollo.Backend.Exports.SqlClinicalExportAudit(sql.ConnectionString!)
+        : new Apollo.Backend.Exports.InMemoryClinicalExportAudit());
 var app = builder.Build();
 
 app.UseExceptionHandler(handler => handler.Run(async http =>

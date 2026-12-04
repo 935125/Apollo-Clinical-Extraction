@@ -134,6 +134,13 @@ public class SqlExtractionRepository : IExtractionRepository
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS validation_audit_json jsonb NULL;
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS recommendations_json jsonb NULL;
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS recommendation_coverage_json jsonb NULL;
+        ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS export_snapshot_json jsonb NULL;
+        CREATE TABLE IF NOT EXISTS clinical_export_audit (
+            export_id uuid PRIMARY KEY, extraction_id uuid NOT NULL REFERENCES extraction_runs(extraction_id),
+            subject_id uuid NOT NULL, format text NOT NULL CHECK (format IN ('json','fhir','csv')),
+            exported_at timestamptz NOT NULL, source_hash text NOT NULL, verification_status text NOT NULL,
+            byte_count integer NOT NULL, payload_sha256 text NOT NULL
+        );
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS dose_unit text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS action text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS origin text NULL;
@@ -234,13 +241,13 @@ public class SqlExtractionRepository : IExtractionRepository
                 FROM information_schema.columns
                 WHERE table_schema = current_schema()
                   AND (
-                    (table_name = 'extraction_runs' AND column_name IN ('provider_metadata', 'validation_dimensions_json', 'validation_audit_json', 'recommendations_json', 'recommendation_coverage_json'))
+                    (table_name = 'extraction_runs' AND column_name IN ('provider_metadata', 'validation_dimensions_json', 'validation_audit_json', 'recommendations_json', 'recommendation_coverage_json', 'export_snapshot_json'))
                     OR (table_name = 'extracted_medications' AND column_name IN ('dose_unit', 'action', 'origin', 'provenance_json', 'normalization_json'))
                     OR (table_name = 'extracted_investigations' AND column_name IN ('origin', 'provenance_json', 'normalization_json', 'clinical_category', 'method', 'result_value'))
                   );
                 """, conn);
             int present = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
-            const int expected = 16;
+            const int expected = 17;
             if (present < expected)
             {
                 throw new StorageSchemaIncompatibleException($"{present}/{expected} required persistence columns present in current schema.");
@@ -365,6 +372,13 @@ public class SqlExtractionRepository : IExtractionRepository
                     Value = response.ValidationSummary.Audit == null ? DBNull.Value : JsonSerializer.Serialize(response.ValidationSummary.Audit)
                 });
                 await runCmd.ExecuteNonQueryAsync(ct);
+            }
+
+            await using (var snapshotCmd = new NpgsqlCommand("UPDATE extraction_runs SET export_snapshot_json=@snapshot WHERE extraction_id=@id", conn, tx))
+            {
+                snapshotCmd.Parameters.AddWithValue("id", extractionUuid);
+                snapshotCmd.Parameters.Add(new NpgsqlParameter("snapshot", NpgsqlDbType.Jsonb) { Value = JsonSerializer.Serialize(response with { Saved = true }, JsonSerializerOptions.Web) });
+                await snapshotCmd.ExecuteNonQueryAsync(ct);
             }
 
             // Extraction candidates are immutable. Duplicate IDs fail at the parent
@@ -509,6 +523,46 @@ public class SqlExtractionRepository : IExtractionRepository
             _logger.LogError("PostgreSQL persistence failed for {ExtractionId}; error type {ErrorType}.", response.ExtractionId, ex.GetType().Name);
             throw;
         }
+    }
+
+    public async Task<PersistedExportData?> GetPersistedExportAsync(string extractionId, CancellationToken ct = default)
+    {
+        if (_connectionString == null || !Guid.TryParse(extractionId, out var id)) return null;
+        await EnsureSchemaAsync(ct);
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(ct);
+        // A repeatable read snapshot prevents interleaving a parent with different child/review rows.
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+        await using var command = new NpgsqlCommand("SELECT export_snapshot_json FROM extraction_runs WHERE extraction_id=@id", connection, transaction);
+        command.Parameters.AddWithValue("id", id);
+        var value = await command.ExecuteScalarAsync(ct);
+        if (value is null) return null;
+        await using var quarantineCommand = new NpgsqlCommand("SELECT COALESCE(jsonb_agg(to_jsonb(q) ORDER BY quarantine_id),'[]'::jsonb) FROM oov_quarantine_items q WHERE extraction_id=@id", connection, transaction);
+        quarantineCommand.Parameters.AddWithValue("id",id);
+        var quarantine = JsonSerializer.Deserialize<JsonElement>((string)(await quarantineCommand.ExecuteScalarAsync(ct))!);
+        if (value is string json)
+        {
+            var raw = JsonSerializer.Deserialize<JsonElement>(json);
+            var saved = raw.Deserialize<ClinicalExtractionResponse>(JsonSerializerOptions.Web)
+                ?? throw new InvalidOperationException("Invalid persisted snapshot.");
+            // Review records are audit facts, not an instruction to silently apply corrections.
+            saved = saved with { EntityReviews = await LoadEntityReviewsFromConnAsync(connection, id, ct) };
+            await transaction.CommitAsync(ct);
+            return new(saved, JsonSerializer.SerializeToElement(new { snapshot=raw, quarantine },JsonSerializerOptions.Web), []);
+        }
+        var legacy = await LoadSingleExtractionFromDbAsync(connection, id, ct, restoreLegacyInterpretation: false);
+        if (legacy is null) return null;
+        // Retain original JSONB, including fields unknown to the current DTO. No inferred legacy repair is exported.
+        await using var storage = new NpgsqlCommand("""
+            SELECT jsonb_build_object('run',to_jsonb(r)-'export_snapshot_json',
+                'medications',COALESCE((SELECT jsonb_agg(to_jsonb(m) ORDER BY medication_id) FROM extracted_medications m WHERE m.extraction_id=r.extraction_id),'[]'::jsonb),
+                'investigations',COALESCE((SELECT jsonb_agg(to_jsonb(i) ORDER BY investigation_id) FROM extracted_investigations i WHERE i.extraction_id=r.extraction_id),'[]'::jsonb))
+            FROM extraction_runs r WHERE r.extraction_id=@id
+            """, connection, transaction);
+        storage.Parameters.AddWithValue("id", id);
+        var rawStorage = JsonSerializer.Deserialize<JsonElement>((string)(await storage.ExecuteScalarAsync(ct))!);
+        await transaction.CommitAsync(ct);
+        return new(legacy, JsonSerializer.SerializeToElement(new { storage=rawStorage, quarantine },JsonSerializerOptions.Web), ["Legacy relational snapshot: missing provenance, structured attributes and unsupported categories cannot be reconstructed. Original storage fields are retained; read-time terminology/result enrichment is disabled."]);
     }
 
     public async Task<ClinicalExtractionResponse?> GetExtractionAsync(string extractionId, CancellationToken ct = default)
@@ -1041,7 +1095,7 @@ public class SqlExtractionRepository : IExtractionRepository
     private static async Task<ClinicalExtractionResponse?> LoadSingleExtractionFromDbAsync(
         NpgsqlConnection conn,
         Guid extractionUuid,
-        CancellationToken ct)
+        CancellationToken ct, bool restoreLegacyInterpretation = true)
     {
         const string selectRunSql = """
             SELECT extraction_id, correlation_id, char_length, schema_version,
@@ -1178,16 +1232,16 @@ public class SqlExtractionRepository : IExtractionRepository
                         MatchedCode: matchedCode,
                         DisplayName: displayName,
                         Confidence: reader.GetDouble(16),
-                        SemanticStatus: resolvedMed.SemanticStatus,
-                        CandidateCode: resolvedMed.CandidateCode,
-                        TerminologySource: resolvedMed.TerminologySource ?? "RxNorm",
-                        TerminologyVersion: resolvedMed.TerminologyVersion ?? Apollo.Backend.Clinical.TerminologyVerification.Version,
-                        MappingNote: resolvedMed.MappingNote
+                        SemanticStatus: restoreLegacyInterpretation ? resolvedMed.SemanticStatus : null,
+                        CandidateCode: restoreLegacyInterpretation ? resolvedMed.CandidateCode : null,
+                        TerminologySource: restoreLegacyInterpretation ? resolvedMed.TerminologySource ?? "RxNorm" : null,
+                        TerminologyVersion: restoreLegacyInterpretation ? resolvedMed.TerminologyVersion ?? Apollo.Backend.Clinical.TerminologyVerification.Version : null,
+                        MappingNote: restoreLegacyInterpretation ? resolvedMed.MappingNote : null
                     ),
                     DoseUnit: reader.IsDBNull(19) ? null : reader.GetString(19),
                     Action: reader.IsDBNull(20) ? null : reader.GetString(20),
-                    Origin: reader.IsDBNull(21) ? defaultOrigin : reader.GetString(21),
-                    Provenance: !reader.IsDBNull(22) ? JsonSerializer.Deserialize<EntityProvenanceDto>(reader.GetString(22)) : new EntityProvenanceDto(
+                    Origin: reader.IsDBNull(21) ? restoreLegacyInterpretation ? defaultOrigin : "unknown" : reader.GetString(21),
+                    Provenance: !reader.IsDBNull(22) ? JsonSerializer.Deserialize<EntityProvenanceDto>(reader.GetString(22)) : !restoreLegacyInterpretation ? null : new EntityProvenanceDto(
                         Origin: defaultOrigin,
                         Provider: defaultProvider,
                         UncertaintyReason: normStatus != "matched" ? resolvedMed.MappingNote : null,
@@ -1261,20 +1315,20 @@ public class SqlExtractionRepository : IExtractionRepository
                         MatchedCode: matchedCode,
                         DisplayName: displayName,
                         Confidence: reader.GetDouble(12),
-                        SemanticStatus: resolvedInv.SemanticStatus,
-                        CandidateCode: resolvedInv.CandidateCode,
-                        TerminologySource: resolvedInv.TerminologySource ?? "LOINC",
-                        TerminologyVersion: resolvedInv.TerminologyVersion ?? Apollo.Backend.Clinical.TerminologyVerification.LoincVersion,
-                        MappingNote: resolvedInv.MappingNote
+                        SemanticStatus: restoreLegacyInterpretation ? resolvedInv.SemanticStatus : null,
+                        CandidateCode: restoreLegacyInterpretation ? resolvedInv.CandidateCode : null,
+                        TerminologySource: restoreLegacyInterpretation ? resolvedInv.TerminologySource ?? "LOINC" : null,
+                        TerminologyVersion: restoreLegacyInterpretation ? resolvedInv.TerminologyVersion ?? Apollo.Backend.Clinical.TerminologyVerification.LoincVersion : null,
+                        MappingNote: restoreLegacyInterpretation ? resolvedInv.MappingNote : null
                     ),
                     MatchedCode: matchedCode,
                     DisplayName: displayName,
                     Status: reader.GetString(4),
-                    ClinicalCategory: reader.IsDBNull(18) ? invCategory : reader.GetString(18),
+                    ClinicalCategory: reader.IsDBNull(18) ? restoreLegacyInterpretation ? invCategory : null : reader.GetString(18),
                     Method: reader.IsDBNull(20) ? null : reader.GetString(20),
-                    ResultValue: !reader.IsDBNull(19) ? reader.GetString(19) : reader.IsDBNull(17) ? resultVal : null,
-                    Origin: reader.IsDBNull(15) ? defaultInvOrigin : reader.GetString(15),
-                    Provenance: !reader.IsDBNull(16) ? JsonSerializer.Deserialize<EntityProvenanceDto>(reader.GetString(16)) : new EntityProvenanceDto(
+                    ResultValue: !reader.IsDBNull(19) ? reader.GetString(19) : restoreLegacyInterpretation && reader.IsDBNull(17) ? resultVal : null,
+                    Origin: reader.IsDBNull(15) ? restoreLegacyInterpretation ? defaultInvOrigin : "unknown" : reader.GetString(15),
+                    Provenance: !reader.IsDBNull(16) ? JsonSerializer.Deserialize<EntityProvenanceDto>(reader.GetString(16)) : !restoreLegacyInterpretation ? null : new EntityProvenanceDto(
                         Origin: defaultInvOrigin,
                         Provider: defaultInvProvider,
                         UncertaintyReason: invNormStatus != "matched" ? resolvedInv.MappingNote : null,
@@ -1283,12 +1337,12 @@ public class SqlExtractionRepository : IExtractionRepository
             }
         }
 
-        var restoredDimensions = savedDimensions ?? Apollo.Backend.Clinical.ClinicalResultValidator.BuildValidationDimensions(
+        var restoredDimensions = savedDimensions ?? (!restoreLegacyInterpretation ? null : Apollo.Backend.Clinical.ClinicalResultValidator.BuildValidationDimensions(
             medications,
             investigations,
             [],
             [],
-            safetyAlerts);
+            safetyAlerts));
 
         var entityReviews = await LoadEntityReviewsFromConnAsync(conn, extractionUuid, ct);
 

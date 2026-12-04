@@ -23,7 +23,10 @@ public static class EmrAdmin
                 else
                 {
                     string diskPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0009__doctor_emr.sql"));
-                    if (!File.Exists(diskPath)) diskPath = @"D:\AI Extraction\backend\db\platform\migrations\V0009__doctor_emr.sql";
+                    if (!File.Exists(diskPath))
+                    {
+                        throw new InvalidOperationException($"Migration V0009__doctor_emr.sql not found. Tried embedded resource and relative path: {diskPath}. Ensure migrations are included in deployment or build artifacts.");
+                    }
                     sql = await File.ReadAllTextAsync(diskPath);
                 }
             }
@@ -39,7 +42,10 @@ public static class EmrAdmin
                 else
                 {
                     string v10Path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0010__stage16_schema_recovery_and_inference_ledger.sql"));
-                    if (!File.Exists(v10Path)) v10Path = @"D:\AI Extraction\backend\db\platform\migrations\V0010__stage16_schema_recovery_and_inference_ledger.sql";
+                    if (!File.Exists(v10Path))
+                    {
+                        throw new InvalidOperationException($"Migration V0010__stage16_schema_recovery_and_inference_ledger.sql not found. Tried embedded resource and relative path: {v10Path}. Ensure migrations are included in deployment or build artifacts.");
+                    }
                     v10Sql = await File.ReadAllTextAsync(v10Path);
                 }
             }
@@ -51,7 +57,13 @@ public static class EmrAdmin
                 using var reader = new StreamReader(stage18);
                 await EmrStore.Execute(c, await reader.ReadToEndAsync());
             }
-            Console.WriteLine("EMR, inference ledger and Stage 18 recommendation migrations applied.");
+            await using (var stage19 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0012__structured_exports.sql")
+                ?? throw new InvalidOperationException("Stage 19 migration resource is missing."))
+            {
+                using var reader = new StreamReader(stage19);
+                await EmrStore.Execute(c, await reader.ReadToEndAsync());
+            }
+            Console.WriteLine("EMR, inference ledger, recommendation and structured export migrations applied.");
         }
         if(!seed) return;
         if(!builder.Environment.IsDevelopment()) throw new InvalidOperationException("Synthetic seeding is Development-only.");

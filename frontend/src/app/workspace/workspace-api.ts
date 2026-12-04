@@ -6,10 +6,13 @@ export interface OpRecord { opNumber: string; opNoteId: string; visitDate: strin
 export interface PatientVisits { uhid: string; visits: OpRecord[]; }
 export interface RecommendationSnapshot extends OpRecord {
   uhid: string; recommendations: string; sourceHash: string; sourceVersion: string;
+  sourceSystem?: string | null; sourceUpdatedAt?: string | null;
 }
 export interface WorkspaceResult {
   state: 'Submitting' | 'Queued' | 'Processing' | 'Completed' | 'Partially Verified' | 'Failed' | 'NotCompleted';
   extractionId: string; extraction: ClinicalExtractionResponse | null;
+  exportAllowed?: boolean;
+  hospitalSave?: { status: string; committed: boolean | null; detail: string; extractionId: string } | null;
 }
 @Injectable({ providedIn: 'root' })
 export class WorkspaceApi {
@@ -28,5 +31,9 @@ export class WorkspaceApi {
   extract(source: RecommendationSnapshot) { return this.http.post<WorkspaceResult>(this.base + '/extract', this.identity(source)); }
   result(source: RecommendationSnapshot) {
     return this.http.get<WorkspaceResult>(this.base + '/result', { params: new HttpParams({ fromObject: this.identity(source) }) });
+  }
+  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'fhir' | 'csv') {
+    return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format },
+      observe: 'response', responseType: 'blob' });
   }
 }

@@ -11,7 +11,13 @@ public sealed record OpRecord(string OpNumber, string OpNoteId, DateTimeOffset V
 public sealed record PatientVisits(string Uhid, IReadOnlyList<OpRecord> Visits);
 public sealed record RecommendationSnapshot(string Uhid, string OpNumber, string OpNoteId,
     DateTimeOffset VisitDate, string Recommendations, string SourceHash, string SourceVersion,
-    [property: JsonIgnore] string? VerifiedSyntheticDatasetId = null);
+    [property: JsonIgnore] string? VerifiedSyntheticDatasetId = null,
+    string? SourceSystem = null, string? SourceUpdatedAt = null,
+    [property: JsonIgnore] string? SourceStoreIdentity = null,
+    [property: JsonIgnore] string? SourceReaderRole = null)
+{
+    public Apollo.Backend.Models.ClinicalSourceIdentityDto Identity() => new(Uhid,OpNumber,OpNoteId,SourceHash,SourceVersion,SourceSystem,SourceUpdatedAt);
+}
 
 public interface IRecommendationSource
 {

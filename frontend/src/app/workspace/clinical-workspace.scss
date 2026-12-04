@@ -24,3 +24,14 @@ input { border: 0; background: transparent; min-width: 0; width: 100%; padding: 
 @media (max-width: 760px) { .workspace-header { min-height: 90px; padding: 15px 20px; } .brand { gap: 15px; } .brand img { width: 80px; height: 58px; } h1 { font-size: 23px; } .workspace { grid-template-columns: minmax(0, 1fr); padding: 21px 14px 35px; } .panel { border-radius: 13px; padding: 21px 17px; } h2 { font-size: 23px; } .results-panel { min-height: 380px; } .results-empty { margin: 45px auto; } .note-content { height: 290px; padding: 17px; } .note-heading { padding: 14px 12px; } .note-heading span { font-size: 7px; } .search-button { padding: 0 16px; } .eyebrow { font-size: 9px; } }
 .source-evidence { margin-top: 9px; font-weight: 400; color: #61765c; } .source-evidence summary { cursor: pointer; font-size: 10px; } .source-evidence blockquote, .coverage-review blockquote { white-space: pre-wrap; overflow-wrap: anywhere; border-left: 2px solid #cbd8bd; padding: 8px 10px; background: #f7f9f2; margin: 9px 0 5px; font-size: 11px; } .source-evidence small, th > small { display: block; margin-top: 5px; font-size: 10px; font-weight: 400; } .coverage-review { padding: 17px; font-size: 11px; line-height: 1.7; color: #766344; background: #fffaf0; } .coverage-review h4 { margin: 0 0 8px; } .administration { display: block; margin-top: 6px; font-size: 10px; font-weight: 400; color: #687c5d; }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+// CDK owns keyboard navigation, outside click, escape handling and trigger focus restoration.
+.export-button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; flex-shrink: 0; padding: .6rem .8rem; border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: white; font-size: .8rem; font-weight: 600; min-height: 42px; }
+.results-heading .export-button svg { width: 17px; height: 17px; color: currentColor; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.results-heading .export-button .export-chevron { width: 14px; }
+.export-button:focus-visible { outline: 3px solid #9bbbac; outline-offset: 3px; }
+.export-button:disabled { opacity: .45; }
+.export-menu { min-width: 166px; padding: 5px; border: 1px solid #d8e0d4; border-radius: 9px; background: #fffefa; box-shadow: 0 8px 24px #142e2426; display: grid; margin-top: 5px; }
+.export-menu button { text-align: left; min-height: 44px; padding: .6rem .85rem; border: 0; border-radius: 5px; background: transparent; color: var(--green); font-size: .82rem; cursor: pointer; }
+.export-menu button:hover, .export-menu button:focus { background: #edf3e9; outline: 2px solid transparent; }
+.export-feedback { color: var(--green); font-size: .8rem; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .results-heading { gap: .5rem; } .export-button { padding: .5rem; gap: .25rem; } .results-heading .eyebrow { font-size: .55rem; } }

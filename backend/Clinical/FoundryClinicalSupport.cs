@@ -153,6 +153,9 @@ internal static class FoundryClinicalSupport
         var assertion = ClinicalAssertionClassifier.Classify(source, entity with { Category = "INVESTIGATION" }, entities, sections);
         if (assertion.LegacyStatus is "negated" or "conditional") return assertion;
         if (Regex.IsMatch(LocalClinicalScope.AssertionScope(source, entity, entities), @"\b(?:unclear|uncertain|possibly|may have|cannot confirm)\b", RegexOptions.IgnoreCase)) return assertion;
+        var sentence = LocalClinicalScope.Sentence(source,entity.Start,entity.End);
+        if (Regex.IsMatch(source[entity.End..sentence.End],@"^\s+report\s+(?:was\s+)?reviewed\b",RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+            return new("report_reviewed","historical","past","none");
         if (HasResult(source, entity, entities)) return new("result_documented", "historical", "past", "none");
         return assertion;
     }

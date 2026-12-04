@@ -279,7 +279,8 @@ public sealed class AuditRemediationTests
         Assert.False(TerminologyVerification.CodeExists("MEDICATION", "99999999"));
 
         Assert.Equal("exact_clinical_match", TerminologyVerification.ClassifyMedication("metformin", "Metformin", "6809"));
-        Assert.Equal("exact_clinical_match", TerminologyVerification.ClassifyMedication("Prednisolone acetate", "Prednisolone", "8638"));
+        // RxCUI 8638 identifies prednisolone. The documented acetate ester requires a more specific concept.
+        Assert.Equal("partial_match", TerminologyVerification.ClassifyMedication("Prednisolone acetate", "Prednisolone", "8638"));
         Assert.Equal("partial_match", TerminologyVerification.ClassifyMedication("Atorva 20", "Atorvastatin", "617318"));
         Assert.Equal("ambiguous_match", TerminologyVerification.ClassifyMedication("Glycomet GP", "Metformin", "6809"));
         Assert.Equal("unresolved", TerminologyVerification.ClassifyMedication("unknown-drug", null, null));

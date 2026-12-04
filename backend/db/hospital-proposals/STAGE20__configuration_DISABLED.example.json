@@ -1,0 +1,27 @@
+{
+  "ConnectionStrings": {
+    "HospitalReadOnly": "",
+    "HospitalWriteBack": "",
+    "Postgres": ""
+  },
+  "ClinicalWorkspace": {
+    "SourceKind": "Wards",
+    "Ehis": {
+      "Schema": "ehis",
+      "AccessView": "apollo_clinical_access",
+      "MappingApproved": false,
+      "ProcedureReadOnlyApproved": false,
+      "ApprovalReference": "",
+      "ExpectedReadRole": ""
+    },
+    "WriteBack": {
+      "Enabled": false,
+      "DbaApprovalReference": "",
+      "ExpectedWriteRole": "",
+      "AllowPartiallyVerified": false
+    },
+    "Export": {
+      "AllowPartiallyVerified": false
+    }
+  }
+}

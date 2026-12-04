@@ -1,0 +1,239 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="a9a813ef-6ff0-4637-8934-1f52fbdee4c3" name="INTERN_ALI@ATN99998C0352 2026-12-01 16:30:34" runUser="CHENNAI\INTERN_ALI" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T16:30:34.9458304+05:30" queuing="2026-12-01T16:30:34.9458308+05:30" start="2026-12-01T16:30:32.6280566+05:30" finish="2026-12-01T16:30:36.9562669+05:30" />
+  <TestSettings name="default" id="da7588ba-0db7-436a-811d-942fe51a7654">
+    <Deployment runDeploymentRoot="INTERN_ALI_ATN99998C0352_2026-12-01_16_30_34" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="9b7f7d20-02ba-47f3-b4b7-a608ec220e8d" testId="d3281c1f-f131-10ba-8cc5-dc64420a03b3" testName="Apollo.Backend.Tests.Stage20WriteBackTests.DisabledWriteBack_JsonDownloadAndReceiptRemainOperational_NoInference" computerName="ATN99998C0352" duration="00:00:02.0386536" startTime="2026-12-01T16:30:34.4253689+05:30" endTime="2026-12-01T16:30:36.4629066+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9b7f7d20-02ba-47f3-b4b7-a608ec220e8d" />
+    <UnitTestResult executionId="d15daf31-9647-4880-8b2f-fa03014d3f9d" testId="70ef7da0-e066-3c09-8b48-8057c4af9a2d" testName="Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied" computerName="ATN99998C0352" duration="00:00:00.0745628" startTime="2026-12-01T16:30:36.7327846+05:30" endTime="2026-12-01T16:30:36.8081550+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d15daf31-9647-4880-8b2f-fa03014d3f9d">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 117&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ee2140e4-a3e3-43c3-afcd-03551ac21053" testId="ad80b9f0-dd7f-2fe1-542e-6393311d30b3" testName="Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload" computerName="ATN99998C0352" duration="00:00:00.1484302" startTime="2026-12-01T16:30:36.5822731+05:30" endTime="2026-12-01T16:30:36.7310820+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ee2140e4-a3e3-43c3-afcd-03551ac21053">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 129&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="10973e7f-b31f-4d90-a955-a9b30612214b" testId="79f506fc-b7c9-355b-423a-bc677c7c2363" testName="Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage" computerName="ATN99998C0352" duration="00:00:00.2304981" startTime="2026-12-01T16:30:34.0881107+05:30" endTime="2026-12-01T16:30:34.3439211+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="10973e7f-b31f-4d90-a955-a9b30612214b">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 140&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d83acf4e-a8a1-4c4d-b580-ce1880490fc5" testId="847c098f-921d-d3ad-7dfb-a032f4c17d82" testName="Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion" computerName="ATN99998C0352" duration="00:00:00.0747290" startTime="2026-12-01T16:30:34.3671692+05:30" endTime="2026-12-01T16:30:34.4228825+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d83acf4e-a8a1-4c4d-b580-ce1880490fc5">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 151&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c7bbdcff-8aac-4777-8797-29724613facf" testId="73e99db2-a60d-77a6-63fd-2d0d4aeefb66" testName="Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback" computerName="ATN99998C0352" duration="00:00:00.1159199" startTime="2026-12-01T16:30:36.4659590+05:30" endTime="2026-12-01T16:30:36.5801592+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c7bbdcff-8aac-4777-8797-29724613facf">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 104&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7eaccdce-2fd6-49ca-ba7d-757911e40b4f" testId="071b6981-801a-9baa-3765-61fd08e90b9e" testName="Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed" computerName="ATN99998C0352" duration="00:00:00.0755914" startTime="2026-12-01T16:30:36.8098070+05:30" endTime="2026-12-01T16:30:36.8857035+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7eaccdce-2fd6-49ca-ba7d-757911e40b4f">
+      <Output>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : The ConnectionString property has not been initialized.</Message>
+          <StackTrace>   at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+   at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+   at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.Execute(String sql) in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 60&#xD;
+   at Apollo.Backend.Tests.Stage20Clone.DisposeAsync() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 66&#xD;
+   at Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed() in D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs:line 161&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="73e99db2-a60d-77a6-63fd-2d0d4aeefb66">
+      <Execution id="c7bbdcff-8aac-4777-8797-29724613facf" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="847c098f-921d-d3ad-7dfb-a032f4c17d82">
+      <Execution id="d83acf4e-a8a1-4c4d-b580-ce1880490fc5" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="ad80b9f0-dd7f-2fe1-542e-6393311d30b3">
+      <Execution id="ee2140e4-a3e3-43c3-afcd-03551ac21053" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="071b6981-801a-9baa-3765-61fd08e90b9e">
+      <Execution id="7eaccdce-2fd6-49ca-ba7d-757911e40b4f" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="MappingAndApprovalGates_AndWrongTargetStore_FailClosed" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.DisabledWriteBack_JsonDownloadAndReceiptRemainOperational_NoInference" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="d3281c1f-f131-10ba-8cc5-dc64420a03b3">
+      <Execution id="9b7f7d20-02ba-47f3-b4b7-a608ec220e8d" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="DisabledWriteBack_JsonDownloadAndReceiptRemainOperational_NoInference" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="79f506fc-b7c9-355b-423a-bc677c7c2363">
+      <Execution id="10973e7f-b31f-4d90-a955-a9b30612214b" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied" storage="d:\ai extraction\backend\tests\bin\stage20final\net10.0\apollo.backend.tests.dll" id="70ef7da0-e066-3c09-8b48-8057c4af9a2d">
+      <Execution id="d15daf31-9647-4880-8b2f-fa03014d3f9d" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Stage20Final\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.Stage20WriteBackTests" name="SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="d3281c1f-f131-10ba-8cc5-dc64420a03b3" executionId="9b7f7d20-02ba-47f3-b4b7-a608ec220e8d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="70ef7da0-e066-3c09-8b48-8057c4af9a2d" executionId="d15daf31-9647-4880-8b2f-fa03014d3f9d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ad80b9f0-dd7f-2fe1-542e-6393311d30b3" executionId="ee2140e4-a3e3-43c3-afcd-03551ac21053" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="79f506fc-b7c9-355b-423a-bc677c7c2363" executionId="10973e7f-b31f-4d90-a955-a9b30612214b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="847c098f-921d-d3ad-7dfb-a032f4c17d82" executionId="d83acf4e-a8a1-4c4d-b580-ce1880490fc5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="73e99db2-a60d-77a6-63fd-2d0d4aeefb66" executionId="c7bbdcff-8aac-4777-8797-29724613facf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="071b6981-801a-9baa-3765-61fd08e90b9e" executionId="7eaccdce-2fd6-49ca-ba7d-757911e40b4f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="7" executed="7" passed="1" failed="6" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)&#xD;
+[xUnit.net 00:00:00.31]   Discovering: Apollo.Backend.Tests&#xD;
+[xUnit.net 00:00:00.54]   Discovered:  Apollo.Backend.Tests&#xD;
+[xUnit.net 00:00:00.59]   Starting:    Apollo.Backend.Tests&#xD;
+[xUnit.net 00:00:00.89]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:00.90]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.90]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:00.90]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:00.90]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:00.90]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:00.90]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:00.90]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:00.90]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(140,0): at Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage()&#xD;
+[xUnit.net 00:00:00.90]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:00.97]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:00.97]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.97]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:00.97]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:00.97]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:00.97]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:00.97]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:00.97]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:00.97]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(151,0): at Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion()&#xD;
+[xUnit.net 00:00:00.97]         --- End of stack trace from previous location ---&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application started. Press Ctrl\u002BC to shut down.","State":{"{OriginalFormat}":"Application started. Press Ctrl\u002BC to shut down."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Hosting environment: Development","State":{"EnvName":"Development","{OriginalFormat}":"Hosting environment: {EnvName}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Content root path: D:\\AI Extraction\\backend","State":{"ContentRoot":"D:\\AI Extraction\\backend","{OriginalFormat}":"Content root path: {ContentRoot}"}}&#xD;
+{"EventId":8,"LogLevel":"Warning","Category":"Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery","Message":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached.","State":{"{OriginalFormat}":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application is shutting down...","State":{"{OriginalFormat}":"Application is shutting down..."}}&#xD;
+[xUnit.net 00:00:03.13]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:03.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.13]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:03.13]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.13]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.13]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.13]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.13]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:03.13]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(104,0): at Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback()&#xD;
+[xUnit.net 00:00:03.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.28]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:03.28]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.28]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:03.28]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.28]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.28]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.28]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.28]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:03.28]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(129,0): at Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload()&#xD;
+[xUnit.net 00:00:03.28]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.35]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:03.35]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.35]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:03.35]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.35]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.35]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.35]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.35]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:03.35]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(117,0): at Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied()&#xD;
+[xUnit.net 00:00:03.35]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.43]       System.InvalidOperationException : The ConnectionString property has not been initialized.&#xD;
+[xUnit.net 00:00:03.43]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.43]            at Npgsql.ThrowHelper.ThrowInvalidOperationException(String message)&#xD;
+[xUnit.net 00:00:03.43]            at Npgsql.NpgsqlConnection.Open(Boolean async, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.43]            at Npgsql.NpgsqlConnection.OpenAsync(CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:03.43]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.43]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(60,0): at Apollo.Backend.Tests.Stage20Clone.Execute(String sql)&#xD;
+[xUnit.net 00:00:03.43]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(66,0): at Apollo.Backend.Tests.Stage20Clone.DisposeAsync()&#xD;
+[xUnit.net 00:00:03.43]         D:\AI Extraction\backend\tests\Stage20WriteBackTests.cs(161,0): at Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed()&#xD;
+[xUnit.net 00:00:03.43]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:03.44]   Finished:    Apollo.Backend.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:34.3488490+05:30">
+        <Text>[xUnit.net 00:00:00.89]     Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:34.4234267+05:30">
+        <Text>[xUnit.net 00:00:00.97]     Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:36.5806579+05:30">
+        <Text>[xUnit.net 00:00:03.13]     Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:36.7316296+05:30">
+        <Text>[xUnit.net 00:00:03.28]     Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:36.8086761+05:30">
+        <Text>[xUnit.net 00:00:03.35]     Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="ATN99998C0352" outcome="Error" timestamp="2026-12-01T16:30:36.8862461+05:30">
+        <Text>[xUnit.net 00:00:03.43]     Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

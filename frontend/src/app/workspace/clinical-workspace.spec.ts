@@ -1,4 +1,4 @@
-import { beforeEach, afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
@@ -43,7 +43,7 @@ describe('Clinical extraction workspace', () => {
     select(); component.extract();
     const request = http.expectOne(base + '/extract');
     expect(request.request.body.recommendations).toBeUndefined(); expect(request.request.body.sourceHash).toBe(source.sourceHash);
-    request.flush({ state: 'Completed', extractionId: 'run-1', extraction: result }); fixture.detectChanges();
+    request.flush({ state: 'Completed', extractionId: 'run-1', extraction: result, jsonSaveSupported: true }); fixture.detectChanges();
   }
   it('starts empty with extraction disabled, no accordions expanded and no directory request', () => {
     expect(component.canExtract()).toBe(false); expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
@@ -189,5 +189,75 @@ describe('Clinical extraction workspace', () => {
     expect(fixture.nativeElement.textContent).toContain('Source instructions requiring review');
     expect(fixture.nativeElement.textContent).toContain('Arrange specialist consultation.');
     expect(fixture.nativeElement.querySelector('#other-toggle .count').textContent).toBe('0');
+  });
+  it('disables exports until the server grants permission for a verified saved result', () => {
+    expect(fixture.nativeElement.querySelector('.export-button').disabled).toBe(true);
+    complete(); expect(component.canExport()).toBe(false); component.download('json'); http.expectNone(r => r.url === base + '/export');
+    component.exportAllowed.set(true); fixture.detectChanges(); expect(component.canExport()).toBe(true);
+  });
+  it('keeps JSON download compatible with a backend that does not advertise save-json', () => {
+    complete(); component.exportAllowed.set(true); component.download('json');
+    const pending = http.expectOne(r => r.url === base + '/export' && r.params.get('format') === 'json');
+    pending.flush(null, { status: 503, statusText: 'Unavailable' });
+    http.expectNone(r => r.url.includes('/save-json'));
+  });
+  it.each(['json', 'fhir', 'csv'] as const)('downloads %s from the backend with identity, prevents duplicate clicks and revokes object URLs', format => {
+    complete(); component.exportAllowed.set(true);
+    const create = vi.fn(() => 'blob:test'), revoke = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revoke });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    component.download(format); component.download(format);
+    const request = http.expectOne(r => r.url === base + '/export');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('format')).toBe(format);
+    expect(request.request.params.get('sourceHash')).toBe(source.sourceHash);
+    expect(request.request.params.get('extractionId')).toBe('run-1');
+    expect(component.exportLoading()).toBe(true);
+    request.flush(new Blob(['synthetic export']));
+    expect(click).toHaveBeenCalledOnce(); expect(create).toHaveBeenCalledOnce(); expect(revoke).toHaveBeenCalledWith('blob:test');
+    expect(component.exportLoading()).toBe(false); expect(component.exportMessage()).toContain('download ready');
+    http.expectNone(base + '/extract'); click.mockRestore();
+  });
+  it('cancels downloads and clears permission when changing patient', () => {
+    complete(); component.exportAllowed.set(true); component.download('json'); const request = http.expectOne(r => r.url === base + '/export');
+    component.changeUhid('DIFFERENT'); expect(request.cancelled).toBe(true); expect(component.canExport()).toBe(false); expect(component.exportLoading()).toBe(false);
+  });
+  it('shows safe failure feedback without resubmitting extraction', async () => {
+    complete(); component.exportAllowed.set(true); component.download('csv');
+    http.expectOne(r => r.url === base + '/export').flush(null, { status: 503, statusText: 'Unavailable' });
+    await Promise.resolve(); await Promise.resolve(); expect(component.exportLoading()).toBe(false); expect(component.exportMessage()).toContain('could not be prepared');
+    http.expectNone(base + '/extract');
+  });
+  it.each(['Saved','AlreadySaved','Disabled','SaveConflict','DatabaseUnavailable','ReviewRequired','Unauthorized','InvalidExtraction'])('shows the %s receipt at extraction completion', status => {
+    select(); component.extract();
+    const detail = 'Hospital receipt ' + status;
+    const committed = status === 'Saved' || status === 'AlreadySaved';
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: result,
+      hospitalSave: { status, committed, detail, extractionId: result.extractionId } });
+    fixture.detectChanges();
+    const statusEl = fixture.nativeElement.querySelector('.hospital-status');
+    expect(statusEl.textContent).toContain(detail);
+    const expectedAttr = committed ? 'saved' : status === 'Disabled' ? 'disabled' : 'failed';
+    expect(statusEl.getAttribute('data-hospital-status')).toBe(expectedAttr);
+    expect(component.extraction()).not.toBeNull();
+    expect(component.exportMessage()).toBe('');
+    http.expectNone(r => r.url.includes('/save-json'));
+  });
+  it('marks hospital status unconfirmed when receipt is omitted or mismatched and never claims hospital save succeeded', () => {
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: result, hospitalSave: null });
+    fixture.detectChanges();
+    const statusEl = fixture.nativeElement.querySelector('.hospital-status');
+    expect(statusEl.textContent).toContain('unconfirmed');
+    expect(statusEl.getAttribute('data-hospital-status')).toBe('unconfirmed');
+  });
+  it('resets submitted state on preflight CSRF_INVALID so Extract Note is not permanently locked', () => {
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ code: 'CSRF_INVALID', detail: 'Reload your session before extracting.' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(component.submitted()).toBe(false);
+    expect(component.canExtract()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.status-button')).toBeNull();
   });
 });

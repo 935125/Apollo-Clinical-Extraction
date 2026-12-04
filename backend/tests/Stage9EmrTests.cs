@@ -42,7 +42,10 @@ public sealed class Stage9EmrFixture : IAsyncDisposable
             else
             {
                 string diskPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0009__doctor_emr.sql"));
-                if (!File.Exists(diskPath)) diskPath = @"D:\AI Extraction\backend\db\platform\migrations\V0009__doctor_emr.sql";
+                if (!File.Exists(diskPath))
+                {
+                    throw new InvalidOperationException($"Migration V0009__doctor_emr.sql not found. Tried embedded resource and relative path: {diskPath}. Ensure migrations are included in test artifacts.");
+                }
                 sql = await File.ReadAllTextAsync(diskPath);
             }
         }

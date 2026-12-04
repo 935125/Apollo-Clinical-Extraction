@@ -1,0 +1,33 @@
+{
+  "ConnectionStrings": {
+    "HospitalReadOnly": "",
+    "HospitalWriteBack": "",
+    "Postgres": ""
+  },
+  "ClinicalWorkspace": {
+    "SourceKind": "Wards",
+    "Ehis": {
+      "Schema": "ehis",
+      "AccessView": "apollo_clinical_access",
+      "MappingApproved": false,
+      "ProcedureReadOnlyApproved": false,
+      "ApprovalReference": "",
+      "ExpectedReadRole": ""
+    },
+    "WriteBack": {
+      "Enabled": false,
+      "DbaApprovalReference": "",
+      "ExpectedWriteRole": "",
+      "Procedure": "sp_update_opemrnotes_nlp_ai_extraction_v2",
+      "ApprovedDefinitionSha256": "",
+      "AllowPartiallyVerified": false
+    },
+    "Export": {
+      "Enabled": true,
+      "AllowPartiallyVerified": false
+    },
+    "CloudProcessingApproved": false,
+    "AllowVerifiedSyntheticFoundry": false,
+    "CloudApprovalReference": ""
+  }
+}
