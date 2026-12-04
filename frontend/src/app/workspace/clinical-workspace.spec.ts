@@ -262,12 +262,8 @@ describe('Clinical extraction workspace', () => {
     const expectedAttr = committed ? 'saved' : status === 'Disabled' ? 'disabled' : 'failed';
     expect(component.hospitalStatus()).toBe(expectedAttr);
     expect(component.hospitalMessage()).toContain(detail);
-    if (status === 'Disabled') {
-      expect(statusEl).toBeNull();
-    } else {
-      expect(statusEl.textContent).toContain(detail);
-      expect(statusEl.getAttribute('data-hospital-status')).toBe(expectedAttr);
-    }
+    expect(statusEl.textContent).toContain(detail);
+    expect(statusEl.getAttribute('data-hospital-status')).toBe(expectedAttr);
     expect(component.extraction()).not.toBeNull();
     expect(component.exportMessage()).toBe('');
     http.expectNone(r => r.url.includes('/save-json'));
@@ -330,5 +326,25 @@ describe('Clinical extraction workspace', () => {
     fixture.detectChanges();
     expect(component.source()).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('#op option')).toHaveLength(3);
+  });
+  it('allows explicit hospital writeback retry without LLM calls only when committed is false, never when uncertain', () => {
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: result,
+      hospitalSave: { status: 'DatabaseUnavailable', committed: null, detail: 'Commit uncertain.', extractionId: result.extractionId } });
+    fixture.detectChanges();
+    expect(component.hospitalRetryable()).toBe(false);
+
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: result,
+      hospitalSave: { status: 'DatabaseUnavailable', committed: false, detail: 'Hospital DB unavailable.', extractionId: result.extractionId } });
+    fixture.detectChanges();
+    expect(component.hospitalRetryable()).toBe(true);
+    component.retryHospitalSave();
+    http.expectOne(base + '/writeback/retry').flush({ state: 'Completed', extractionId: 'run-1', extraction: result,
+      hospitalSave: { status: 'Saved', committed: true, detail: 'Hospital JSONB save committed and read-back verified.', extractionId: result.extractionId } });
+    fixture.detectChanges();
+    expect(component.hospitalStatus()).toBe('saved');
+    expect(component.hospitalRetryable()).toBe(false);
+    http.expectNone(base + '/extract');
   });
 });

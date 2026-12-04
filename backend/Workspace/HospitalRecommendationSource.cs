@@ -18,7 +18,7 @@ public sealed record RecommendationSnapshot(string Uhid, string OpNumber, string
     [property: JsonIgnore] string? SourceRawMessage = null)
 {
     public Apollo.Backend.Models.ClinicalSourceIdentityDto Identity() => new(Uhid,OpNumber,OpNoteId,SourceHash,SourceVersion,SourceSystem,
-        SourceVersion.StartsWith("ehis.content.v1:", StringComparison.Ordinal) ? null : SourceUpdatedAt);
+        SourceVersion.StartsWith("ehis.content.", StringComparison.Ordinal) ? null : SourceUpdatedAt);
 }
 
 public interface IRecommendationSource

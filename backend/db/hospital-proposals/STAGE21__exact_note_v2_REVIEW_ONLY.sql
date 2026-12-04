@@ -45,7 +45,7 @@ BEGIN
         RETURN;
     END IF;
 
-    IF selected.message IS DISTINCT FROM p_expected_message
+    IF selected.message::text IS DISTINCT FROM p_expected_message
         OR selected.updateddate IS DISTINCT FROM p_expected_updated THEN
         operation_status := 'SourceChanged';
     ELSIF selected.ai_extraction_fields = p_document THEN
@@ -54,10 +54,11 @@ BEGIN
         operation_status := 'SaveConflict';
     ELSE
         UPDATE ehis.opemrnotes_nlp
-        SET ai_extraction_fields = p_document
+        SET ai_extraction_fields = p_document,
+            updateddate = CURRENT_TIMESTAMP
         WHERE id = p_note_id AND opnumber = p_opnumber
             AND ai_extraction_fields IS NULL
-            AND message IS NOT DISTINCT FROM p_expected_message
+            AND message::text IS NOT DISTINCT FROM p_expected_message
             AND updateddate IS NOT DISTINCT FROM p_expected_updated;
         GET DIAGNOSTICS affected_rows = ROW_COUNT;
         IF affected_rows <> 1 THEN

@@ -30,6 +30,7 @@ export class WorkspaceApi {
       sourceHash: source.sourceHash, sourceVersion: source.sourceVersion };
   }
   extract(source: RecommendationSnapshot) { return this.http.post<WorkspaceResult>(this.base + '/extract', this.identity(source)); }
+  retryWriteBack(source: RecommendationSnapshot) { return this.http.post<WorkspaceResult>(this.base + '/writeback/retry', this.identity(source)); }
   result(source: RecommendationSnapshot) {
     return this.http.get<WorkspaceResult>(this.base + '/result', { params: new HttpParams({ fromObject: this.identity(source) }) });
   }

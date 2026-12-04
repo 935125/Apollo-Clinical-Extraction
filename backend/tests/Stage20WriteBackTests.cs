@@ -41,7 +41,7 @@ public sealed class Stage20Clone : IAsyncDisposable
             END $procedure$;
             GRANT USAGE ON SCHEMA "{{Schema}}" TO "{{Reader}}","{{Writer}}";
             GRANT SELECT ON "{{Schema}}".opemrnotes_nlp,"{{Schema}}".apollo_clinical_access TO "{{Reader}}","{{Writer}}";
-            GRANT UPDATE(ai_extraction_fields) ON "{{Schema}}".opemrnotes_nlp TO "{{Writer}}";
+            GRANT UPDATE(ai_extraction_fields, updateddate) ON "{{Schema}}".opemrnotes_nlp TO "{{Writer}}";
             REVOKE ALL ON PROCEDURE "{{Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) FROM PUBLIC;
             GRANT EXECUTE ON PROCEDURE "{{Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) TO "{{Reader}}";
             """;

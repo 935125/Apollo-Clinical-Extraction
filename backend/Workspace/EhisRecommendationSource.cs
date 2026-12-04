@@ -260,16 +260,20 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
         if(matches==0) { await tx.CommitAsync(ct);return null; }
         if(matches!=1 || text is null)throw Unverified();
         // Column names/signatures alone cannot establish that a changed routine returned the actual source row.
-        await using(var verify=new NpgsqlCommand($"SELECT message,updateddate FROM {d.Schema}.opemrnotes_nlp WHERE id::text=@id AND opnumber=@op",c,tx))
+        await using(var verify=new NpgsqlCommand($"SELECT message::text,updateddate FROM {d.Schema}.opemrnotes_nlp WHERE id::text=@id AND opnumber=@op",c,tx))
         {
             verify.Parameters.AddWithValue("id",opNoteId);verify.Parameters.AddWithValue("op",NpgsqlTypes.NpgsqlDbType.Varchar,opNumber);
             await using var row=await verify.ExecuteReaderAsync(ct);
             if(!await row.ReadAsync(ct) || (row.IsDBNull(0)?"":row.GetString(0))!=text || Timestamp(row.GetValue(1))!=updated || await row.ReadAsync(ct))throw Unverified();
         }
-        string store=await StoreIdentity(c,tx,d.Schema,ct),hash=EmrHash.Text(text);
+        string store=await StoreIdentity(c,tx,d.Schema,ct);
+        string clinicalText=ExtractRecommendations(text,d.MessageIsJsonb);
+        string hash=EmrHash.Text(clinicalText);
+        string rawHash=EmrHash.Text(text);
         await tx.CommitAsync(ct);
-        // Exact-note writeback preserves updateddate, so identity always includes the observed source version.
-        string version = Version(opNoteId,opNumber,hash,updated,store);
-        return new(uhid,opNumber,opNoteId,visit,text,hash,version,SourceSystem:SystemName,SourceUpdatedAt:updated,SourceStoreIdentity:store,SourceReaderRole:configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"]);
+        // Exact-note V2 stamps updateddate on saving JSON, so content identity survives writeback-only timestamp updates
+        // while SourceUpdatedAt preserves the exact observed timestamp for optimistic concurrency before writeback.
+        string version = "ehis.content.v2:" + Version(opNoteId,opNumber,rawHash,null,store);
+        return new(uhid,opNumber,opNoteId,visit,clinicalText,hash,version,SourceSystem:SystemName,SourceUpdatedAt:updated,SourceStoreIdentity:store,SourceReaderRole:configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"],SourceRawMessage:d.MessageIsJsonb?text:null);
     }
 }

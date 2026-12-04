@@ -65,6 +65,25 @@ public static class ClinicalWorkspaceEndpoints
             var receipt = await CompleteHospitalSave(EmrAuth.Doctor(http.User), note, id, repository, writer, configuration, clock, ct);
             return Results.Ok(result with { HospitalSave = receipt });
         });
+        // Explicit writeback retry using only the persisted Apollo extraction; never invokes the LLM.
+        api.MapPost("/writeback/retry", async (ExtractRecommendationRequest request, HttpContext http, IRecommendationSource source,
+            IClinicalExtractionWriteBackService writer, IExtractionRepository repository, TimeProvider clock, IConfiguration configuration, CancellationToken ct) =>
+        {
+            var note = await source.Load(EmrAuth.Doctor(http.User), request.Uhid, request.OpNumber, request.OpNoteId, ct);
+            if (note is null) return Results.NotFound();
+            if (note.SourceHash != request.SourceHash || note.SourceVersion != request.SourceVersion)
+                return Results.Conflict(new { code = "SOURCE_CHANGED", detail = "Recommendations have changed. Select the OP record again." });
+            Guid id = ExecutionId(note);
+            var extraction = await repository.GetExtractionAsync(id.ToString("D"), ct);
+            if (extraction is null)
+                return Results.NotFound(new { code = "EXTRACTION_NOT_FOUND", detail = "No persisted extraction exists for this note." });
+            if (!ClinicalExportEndpoint.Bound(extraction, note))
+                return Results.Conflict(new { code = "EXISTING_EXTRACTION_REQUIRES_REVIEW", detail = "The saved extraction does not match the selected source. Existing data were preserved." });
+            extraction = extraction with { ModelMetadata = extraction.ModelMetadata with { ReusedPersistedResult = true } };
+            var result = Result(extraction, id, note, http, configuration);
+            var receipt = await CompleteHospitalSave(EmrAuth.Doctor(http.User), note, id, repository, writer, configuration, clock, ct);
+            return Results.Ok(result with { HospitalSave = receipt });
+        });
         // Explicit recovery/read only. No timer, no re-inference, no unscoped extraction-ID access.
         api.MapGet("/result", async (string uhid, string opNumber, string opNoteId, string sourceHash, string sourceVersion,
             HttpContext http, IRecommendationSource source, IExtractionRepository repository, IConfiguration configuration, CancellationToken ct) =>

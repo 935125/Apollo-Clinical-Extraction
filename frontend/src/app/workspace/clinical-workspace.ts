@@ -20,6 +20,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   readonly exportAllowed = signal(false);
   readonly hospitalMessage = signal('');
   readonly hospitalStatus = signal<'saved' | 'disabled' | 'failed' | 'unconfirmed'>('unconfirmed');
+  readonly hospitalRetryable = signal(false);
   readonly exportLoading = signal(false);
   readonly exportMessage = signal('');
   private exportRequest?: Subscription;
@@ -88,7 +89,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   private resetResult() {
     this.retryAvailable.set(false);
     this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
-    this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.exportLoading.set(false); this.exportMessage.set('');
+    this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.hospitalRetryable.set(false); this.exportLoading.set(false); this.exportMessage.set('');
     this.extraction.set(null); this.status.set(''); this.verificationState.set(''); this.submitted.set(false);
     this.medicationsOpen.set(false); this.investigationsOpen.set(false);
     this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
@@ -170,6 +171,15 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
     });
   }
+  retryHospitalSave() {
+    const source = this.source();
+    if (!source || !this.hospitalRetryable() || this.busy()) return;
+    // Explicit retry of hospital writeback only; backend reuses the persisted extraction with zero LLM calls.
+    this.hospitalRetryable.set(false); this.busy.set('status'); this.message.set(''); const revision = this.revision;
+    this.request = this.api.retryWriteBack(source).subscribe({
+      next: result => this.receive(result, revision), error: error => this.fail(error, revision, false),
+    });
+  }
   private receive(result: WorkspaceResult, revision: number) {
     if (revision !== this.revision) return;
     this.busy.set(null);
@@ -191,9 +201,12 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
           : receipt.status === 'Disabled' ? 'disabled'
           : 'failed'
         );
+        // Never allow blind retry when commit outcome is uncertain (committed === null).
+        this.hospitalRetryable.set(receipt.committed === false && ['DatabaseUnavailable', 'Unauthorized'].includes(receipt.status));
       } else {
         this.hospitalMessage.set('Hospital save status is unconfirmed.');
         this.hospitalStatus.set('unconfirmed');
+        this.hospitalRetryable.set(false);
       }
       this.medicationsOpen.set(false); this.investigationsOpen.set(false);
       this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);

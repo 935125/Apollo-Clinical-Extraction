@@ -113,10 +113,17 @@ public sealed class ExactEncounterWriteBackTests
             Assert.Equal(result.ExtractionId.ToString(), json.GetProperty("extraction").GetProperty("extractionId").GetString());
         }
         Assert.Null(await db.Json("3"));
-        Assert.Equal(first.SourceUpdatedAt, (await Stage20Clone.Load(client)).SourceUpdatedAt);
-        Assert.Equal(second.SourceUpdatedAt, (await Stage20Clone.Load(client, "2")).SourceUpdatedAt);
+        var firstReloaded = await Stage20Clone.Load(client);
+        var secondReloaded = await Stage20Clone.Load(client, "2");
+        Assert.NotNull(firstReloaded.SourceUpdatedAt);
+        Assert.NotNull(secondReloaded.SourceUpdatedAt);
+        Assert.NotEqual(first.SourceUpdatedAt, firstReloaded.SourceUpdatedAt);
+        Assert.NotEqual(second.SourceUpdatedAt, secondReloaded.SourceUpdatedAt);
+        Assert.Equal(first.SourceVersion, firstReloaded.SourceVersion);
+        Assert.Equal(second.SourceVersion, secondReloaded.SourceVersion);
 
-        Assert.Equal("AlreadySaved", (await Extract(second)).HospitalSave!.Status);
+        Assert.Equal("AlreadySaved", (await Extract(secondReloaded)).HospitalSave!.Status);
+        Assert.Equal(secondReloaded.SourceUpdatedAt, (await Stage20Clone.Load(client, "2")).SourceUpdatedAt);
         Assert.True(JsonElement.DeepEquals(firstJson, (await db.Json("1"))!.Value));
         Assert.True(JsonElement.DeepEquals(secondJson, (await db.Json("2"))!.Value));
         Assert.Equal(2, factory.Azure.Calls);
@@ -176,5 +183,37 @@ public sealed class ExactEncounterWriteBackTests
         await Assert.ThrowsAsync<Apollo.Backend.Clinical.ClinicalExtractionException>(() =>
             factory.Services.GetRequiredService<IEhisClinicalExtractionStoredProcedureWriter>().Execute(
                 connection, transaction, '"' + db.Schema + '"', SyntheticRecommendations.Subject, note, original, default));
+    }
+
+    [PostgresFact]
+    public async Task WriteBackRetryEndpoint_CommitsPersistedExtractionWithoutExtraFoundryCalls()
+    {
+        await using var db = new Stage20Clone();
+        await db.Initialize();
+        using var factory = db.Factory(enabled: false);
+        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
+        using var client = factory.AuthorizedClient();
+        await WorkspaceFactory.Csrf(client);
+
+        var note = await Stage20Clone.Load(client);
+        using var initial = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
+        initial.EnsureSuccessStatusCode();
+        var initialResult = (await initial.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Disabled", initialResult.HospitalSave!.Status);
+        Assert.Null(await db.Json("1"));
+        Assert.Equal(1, factory.Azure.Calls);
+
+        // Enable exact-note V2 writeback and invoke /writeback/retry -> commits without calling Foundry again.
+        factory.Services.GetRequiredService<IConfiguration>()["ClinicalWorkspace:WriteBack:Enabled"] = "true";
+        using var retry = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/writeback/retry", WorkspaceFactory.Request(note));
+        retry.EnsureSuccessStatusCode();
+        var retryResult = (await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Saved", retryResult.HospitalSave!.Status);
+        Assert.True(retryResult.HospitalSave.Committed);
+        Assert.Equal(1, factory.Azure.Calls);
+        Assert.NotNull(await db.Json("1"));
+        Assert.Null(await db.Json("2"));
+        var reloaded = await Stage20Clone.Load(client);
+        Assert.NotEqual(note.SourceUpdatedAt, reloaded.SourceUpdatedAt);
     }
 }
