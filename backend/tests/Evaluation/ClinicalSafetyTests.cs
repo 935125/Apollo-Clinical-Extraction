@@ -16,12 +16,13 @@ public sealed class ClinicalSafetyTests
         {
             builder.ConfigureServices(services =>
             {
+                LiveFoundryTestHost.Configure(services);
                 services.RemoveAll<IExtractionRepository>();
                 services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
                 services.PostConfigure<ExtractionOptions>(o =>
                 {
                     o.Provider = "MicrosoftFoundry";
-                    o.FallbackProvider = "None";
+
                 });
             });
         });
@@ -53,7 +54,7 @@ public sealed class ClinicalSafetyTests
 
         const string note = "Child weighing 20kg. Prescribe Amoxicillin 800mg PO BD for 10 days (high dose 80mg/kg/day).";
         using var response = await client.PostAsJsonAsync("/api/v1/extractions", new ClinicalExtractionRequest(note));
-        response.EnsureSuccessStatusCode();
+        Assert.True(response.IsSuccessStatusCode, $"HTTP {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
 
         var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
         var amox = result.Medications.FirstOrDefault(m => m.Name.Contains("amoxicillin", StringComparison.OrdinalIgnoreCase));
@@ -119,4 +120,3 @@ public sealed class ClinicalSafetyTests
         Assert.Equal("conditional", cxr.AssertionStatus);
     }
 }
-

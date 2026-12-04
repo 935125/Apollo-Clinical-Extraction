@@ -11,7 +11,6 @@ namespace Apollo.Backend.Storage;
 public class SqlExtractionRepository : IExtractionRepository
 {
     private readonly string? _connectionString;
-    private readonly InMemoryExtractionRepository _fallbackStore = new();
     private readonly ILogger<SqlExtractionRepository> _logger;
     private readonly bool _autoInitializeSchema;
     private volatile bool _schemaInitialized;
@@ -137,10 +136,13 @@ public class SqlExtractionRepository : IExtractionRepository
         ALTER TABLE extraction_runs ADD COLUMN IF NOT EXISTS export_snapshot_json jsonb NULL;
         CREATE TABLE IF NOT EXISTS clinical_export_audit (
             export_id uuid PRIMARY KEY, extraction_id uuid NOT NULL REFERENCES extraction_runs(extraction_id),
-            subject_id uuid NOT NULL, format text NOT NULL CHECK (format IN ('json','fhir','csv')),
+            subject_id uuid NOT NULL, format text NOT NULL CHECK (format IN ('json','compact-json','audit-json','fhir','csv')),
             exported_at timestamptz NOT NULL, source_hash text NOT NULL, verification_status text NOT NULL,
             byte_count integer NOT NULL, payload_sha256 text NOT NULL
         );
+        ALTER TABLE clinical_export_audit DROP CONSTRAINT IF EXISTS clinical_export_audit_format_check;
+        ALTER TABLE clinical_export_audit ADD CONSTRAINT clinical_export_audit_format_check
+            CHECK (format IN ('json','compact-json','audit-json','fhir','csv'));
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS dose_unit text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS action text NULL;
         ALTER TABLE extracted_medications ADD COLUMN IF NOT EXISTS origin text NULL;
@@ -215,7 +217,7 @@ public class SqlExtractionRepository : IExtractionRepository
 
     public SqlExtractionRepository(string? connectionString, ILogger<SqlExtractionRepository> logger, bool autoInitializeSchema = true)
     {
-        _connectionString = string.IsNullOrWhiteSpace(connectionString) ? null : connectionString;
+        _connectionString = string.IsNullOrWhiteSpace(connectionString) ? null : Configuration.PostgresConnectionPolicy.Normalize(connectionString);
         _logger = logger;
         _autoInitializeSchema = autoInitializeSchema;
     }
@@ -568,7 +570,7 @@ public class SqlExtractionRepository : IExtractionRepository
     public async Task<ClinicalExtractionResponse?> GetExtractionAsync(string extractionId, CancellationToken ct = default)
     {
         if (_connectionString == null)
-            return await _fallbackStore.GetExtractionAsync(extractionId, ct);
+            throw new StorageUnavailableException();
 
         if (!Guid.TryParse(extractionId, out Guid extractionUuid))
             return null;
@@ -601,7 +603,7 @@ public class SqlExtractionRepository : IExtractionRepository
         int clampedLimit = Math.Clamp(limit, 1, 500);
 
         if (_connectionString == null)
-            return await _fallbackStore.ListExtractionsAsync(clampedLimit, ct);
+            throw new StorageUnavailableException();
 
         try
         {
@@ -709,16 +711,21 @@ public class SqlExtractionRepository : IExtractionRepository
             }
             catch (Exception ex)
             {
+                ct.ThrowIfCancellationRequested();
                 _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
+                throw new StorageUnavailableException();
             }
         }
 
-        return await _fallbackStore.SearchBySemanticSimilarityAsync(query, clampedLimit, minSimilarity, ct);
+        if (_connectionString == null) throw new StorageUnavailableException();
+        return [];
     }
 
     public async Task<QuarantineItemDto> AddQuarantineItemAsync(QuarantineItemDto item, CancellationToken ct = default)
     {
-        var saved = await _fallbackStore.AddQuarantineItemAsync(item, ct);
+        if (_connectionString == null) throw new StorageUnavailableException();
+        var saved = item with { QuarantineId=string.IsNullOrWhiteSpace(item.QuarantineId)?Guid.NewGuid().ToString("D"):item.QuarantineId,
+            CreatedAt=string.IsNullOrWhiteSpace(item.CreatedAt)?DateTimeOffset.UtcNow.ToString("O"):item.CreatedAt };
 
         if (_connectionString != null)
         {
@@ -760,7 +767,9 @@ public class SqlExtractionRepository : IExtractionRepository
             }
             catch (Exception ex)
             {
+                ct.ThrowIfCancellationRequested();
                 _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
+                throw new StorageUnavailableException();
             }
         }
 
@@ -818,50 +827,37 @@ public class SqlExtractionRepository : IExtractionRepository
             }
             catch (Exception ex)
             {
+                ct.ThrowIfCancellationRequested();
                 _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
+                throw new StorageUnavailableException();
             }
         }
 
-        return await _fallbackStore.ListQuarantineItemsAsync(status, clamped, ct);
+        throw new StorageUnavailableException();
     }
 
     public async Task<QuarantineItemDto?> ResolveQuarantineItemAsync(string quarantineId, QuarantineResolutionRequest resolution, CancellationToken ct = default)
     {
-        var updated = await _fallbackStore.ResolveQuarantineItemAsync(quarantineId, resolution, ct);
-
-        if (_connectionString != null && Guid.TryParse(quarantineId, out var qUuid))
-        {
-            try
-            {
-                await EnsureSchemaAsync(ct);
-                await using var conn = new NpgsqlConnection(_connectionString);
-                await conn.OpenAsync(ct);
-
-                const string updateSql = """
-                    UPDATE oov_quarantine_items
-                    SET review_status = @status,
-                        mapped_code = COALESCE(@mapped_code, mapped_code),
-                        mapped_display = COALESCE(@mapped_display, mapped_display),
-                        reviewer_notes = COALESCE(@reviewer_notes, reviewer_notes),
-                        reviewed_at = now()
-                    WHERE quarantine_id = @id;
-                    """;
-
-                await using var cmd = new NpgsqlCommand(updateSql, conn);
-                cmd.Parameters.AddWithValue("id", qUuid);
-                cmd.Parameters.AddWithValue("status", resolution.ReviewStatus);
-                cmd.Parameters.AddWithValue("mapped_code", (object?)resolution.MappedCode ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("mapped_display", (object?)resolution.MappedDisplay ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("reviewer_notes", (object?)resolution.ReviewerNotes ?? DBNull.Value);
-                await cmd.ExecuteNonQueryAsync(ct);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning("Database operation failed; error type {ErrorType}", ex.GetType().Name);
-            }
-        }
-
-        return updated;
+        if (_connectionString == null) throw new StorageUnavailableException();
+        if (!Guid.TryParse(quarantineId,out var id)) return null;
+        await EnsureSchemaAsync(ct);
+        await using var connection=new NpgsqlConnection(_connectionString);await connection.OpenAsync(ct);
+        await using var command=new NpgsqlCommand("""
+            UPDATE oov_quarantine_items SET review_status=@status,mapped_code=COALESCE(@code,mapped_code),
+              mapped_display=COALESCE(@display,mapped_display),reviewer_notes=COALESCE(@notes,reviewer_notes),reviewed_at=now()
+            WHERE quarantine_id=@id
+            RETURNING quarantine_id,extraction_id,category,mention,normalized_mention,confidence,reason,start_char,end_char,
+                scrubbed_context,review_status,mapped_code,mapped_display,reviewer_notes,created_at,reviewed_at
+            """,connection);
+        command.Parameters.AddWithValue("id",id);command.Parameters.AddWithValue("status",resolution.ReviewStatus);
+        command.Parameters.AddWithValue("code",(object?)resolution.MappedCode??DBNull.Value);
+        command.Parameters.AddWithValue("display",(object?)resolution.MappedDisplay??DBNull.Value);
+        command.Parameters.AddWithValue("notes",(object?)resolution.ReviewerNotes??DBNull.Value);
+        await using var reader=await command.ExecuteReaderAsync(ct);
+        if(!await reader.ReadAsync(ct))return null;
+        return new(reader.GetGuid(0).ToString("D"),reader.IsDBNull(1)?null:reader.GetGuid(1).ToString("D"),reader.GetString(2),reader.GetString(3),reader.GetString(4),reader.GetDouble(5),reader.GetString(6),
+            reader.IsDBNull(7)?null:reader.GetInt32(7),reader.IsDBNull(8)?null:reader.GetInt32(8),reader.GetString(9),reader.GetString(10),reader.IsDBNull(11)?null:reader.GetString(11),
+            reader.IsDBNull(12)?null:reader.GetString(12),reader.IsDBNull(13)?null:reader.GetString(13),reader.GetFieldValue<DateTimeOffset>(14).ToString("O"),reader.GetFieldValue<DateTimeOffset>(15).ToString("O"));
     }
 
     public async Task<EntityReviewRecordDto> AddEntityReviewAsync(
@@ -881,7 +877,7 @@ public class SqlExtractionRepository : IExtractionRepository
             if (extraction == null)
                 throw new KeyNotFoundException($"Extraction '{extractionId}' was not found.");
 
-            var (origSnapshot, origEvidence) = InMemoryExtractionRepository.BuildEntitySnapshot(
+            var (origSnapshot, origEvidence) = EntityReviewSnapshot.BuildEntitySnapshot(
                 extraction,
                 request.EntityType,
                 request.EntityIndex);
@@ -1000,7 +996,7 @@ public class SqlExtractionRepository : IExtractionRepository
             );
         }
 
-        return await _fallbackStore.AddEntityReviewAsync(extractionId, request, reviewerIdentity, authMode, ct);
+        throw new StorageUnavailableException();
     }
 
     public async Task<IReadOnlyList<EntityReviewRecordDto>> ListEntityReviewsAsync(string extractionId, CancellationToken ct = default)
@@ -1021,7 +1017,7 @@ public class SqlExtractionRepository : IExtractionRepository
             }
         }
 
-        return await _fallbackStore.ListEntityReviewsAsync(extractionId, ct);
+        throw new StorageUnavailableException();
     }
 
     private static async Task<List<EntityReviewRecordDto>> LoadEntityReviewsFromConnAsync(
@@ -1397,4 +1393,3 @@ public class SqlExtractionRepository : IExtractionRepository
         return new Guid(hash.AsSpan(0, 16));
     }
 }
-

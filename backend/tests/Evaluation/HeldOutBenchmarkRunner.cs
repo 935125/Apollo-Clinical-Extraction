@@ -26,12 +26,26 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
     public static string Backend => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
-    [Fact]
-    public Task Benchmark_LocalOnnx_DevelopmentCases() => Run("LocalOnnx", Path.Combine(Backend, "tests", "Evaluation", "held_out_cases.json"), false);
     [FoundryLiveFact]
     public Task Benchmark_MicrosoftFoundry_DevelopmentCases() => Run("MicrosoftFoundry", Path.Combine(Backend, "tests", "Evaluation", "held_out_cases.json"), false);
-    [Fact]
-    public Task Replay_SavedFoundry_DevelopmentCases() => ReplaySavedFoundry(Path.Combine(Backend, "tests", "Evaluation", "held_out_cases.json"));
+    [HistoricalLedgerFact]
+    public void SavedLegacyFoundryResponsesCannotMasqueradeAsCurrentSchema()
+    {
+        string ledger=Environment.GetEnvironmentVariable("APOLLO_HISTORICAL_FOUNDRY_LEDGER")!;
+        int rejected=0;
+        foreach(string line in File.ReadLines(ledger))
+        {
+            if(string.IsNullOrWhiteSpace(line))continue;
+            using var receipt=JsonDocument.Parse(line);
+            if(!receipt.RootElement.TryGetProperty("syntheticRawResponse",out var raw))continue;
+            using var envelope=JsonDocument.Parse(raw.GetString()!);
+            string content=envelope.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()!;
+            using var document=JsonDocument.Parse(content);
+            if(!document.RootElement.TryGetProperty("followUps",out _))
+            { Assert.Throws<JsonException>(()=>ClinicalCandidateJson.ParseLive(content));rejected++; }
+        }
+        Assert.True(rejected>0,"Expected obsolete response schema in the historical fixture.");
+    }
     [FinalEvaluationFact]
     public async Task SealedFinalEvaluation_OnceAfterImplementationFreeze()
     {
@@ -43,7 +57,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
             Assert.Equal(file.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file.GetProperty("path").GetString()!))));
         await using (var marker = new FileStream(manifestPath + ".consumed", FileMode.CreateNew))
             await marker.WriteAsync(System.Text.Encoding.UTF8.GetBytes(DateTimeOffset.UtcNow.ToString("O")));
-        await Run("LocalOnnx", dataset, true);
+        await Run("MicrosoftFoundry", dataset, true);
     }
     private async Task Run(string provider, string dataset, bool final)
     {
@@ -51,12 +65,13 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
         if (provider == "MicrosoftFoundry")
             Assert.True(int.TryParse(Environment.GetEnvironmentVariable("CLINICAL_LIVE_MAX_REQUESTS"), out int maxRequests) && maxRequests >= cases.Length,
                 "Set CLINICAL_LIVE_MAX_REQUESTS before live evaluation. Retries and fallback are disabled.");
-        using var budget = provider == "MicrosoftFoundry" ? new FoundryEvaluationBudget(Path.Combine(Backend, "artifacts", "audit-remediation", "foundry-development-ledger.jsonl")) : null;
+        using var budget = provider == "MicrosoftFoundry" ? new FoundryEvaluationBudget(Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT")!, "foundry-development-ledger.jsonl")) : null;
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {
+            LiveFoundryTestHost.Configure(services);
             services.RemoveAll<IExtractionRepository>(); services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
-            services.PostConfigure<ExtractionOptions>(o => { o.AllowDirectLocal = true; o.DirectLocalReason = "isolated_test"; o.Provider = provider; o.FallbackProvider = "None"; });
-            services.PostConfigure<FoundryOptions>(o => { o.AllowLocalFallback = false; o.MaxRetries = 0; if (budget != null) o.MaxCompletionTokens = 2000; });
+            services.PostConfigure<ExtractionOptions>(o => {   o.Provider = provider;  });
+            services.PostConfigure<FoundryOptions>(o => {  o.MaxRetries = 0; if (budget != null) o.MaxCompletionTokens = 2000; });
             if (budget != null) services.AddHttpClient<IFoundryClinicalExtractor, FoundryClinicalExtractor>().AddHttpMessageHandler(() => new BudgetedFoundryHandler(budget));
         }));
         using var client = factory.CreateClient(); client.Timeout = TimeSpan.FromMinutes(6);
@@ -75,7 +90,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
                 if (response.IsSuccessStatusCode)
                 {
                     actual = await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>();
-                    string expected = provider == "LocalOnnx" ? "onnx" : "foundry";
+                    string expected = "foundry";
                     if (actual?.ModelMetadata.Provider != expected || actual.ModelMetadata.InferenceExecuted != true ||
                         actual.ModelMetadata.FallbackReason != null || actual.ModelMetadata.Attempts?.Count != 1 ||
                         actual.ModelMetadata.Attempts[0].Provider != expected || actual.ModelMetadata.Attempts[0].InferenceExecuted != true)
@@ -126,11 +141,11 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
                 conditionalOrder = Sum(i => i.ConditionalOrder), ambiguousGoldMentions = items.Sum(i => i.AmbiguousGoldMentions) };
         }
         double Percentile(double p) => latencies.Order().ElementAt(Math.Clamp((int)Math.Ceiling(p * latencies.Count) - 1, 0, latencies.Count - 1));
-        string dir = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Backend, "artifacts", "audit-remediation"), final ? "final" : "development"); Directory.CreateDirectory(dir);
+        string dir = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Backend, ".audit-evidence", "evaluation"), final ? "final" : "development"); Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, provider.ToLowerInvariant() + "-" + DateTimeOffset.UtcNow.ToString("yyyyMMddTHHmmssfff") + ".json");
         var report = new { generatedAt = DateTimeOffset.UtcNow, classification = final ? "synthetic preliminary, single-use post-freeze assessment; not independently clinically annotated" : "synthetic development/regression; original gold preserved with known omissions",
             datasetSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(dataset))), evaluatorVersion = "audit-v1", provider,
-            assemblyMvid = typeof(ClinicalResultValidator).Assembly.ManifestModule.ModuleVersionId, promptVersion = "clinical-v3", fallback = false, retries = 0,
+            assemblyMvid = typeof(ClinicalResultValidator).Assembly.ManifestModule.ModuleVersionId, promptVersion = FoundryClinicalExtractor.CurrentPromptVersion, fallback = false, retries = 0,
             totalCases = cases.Length, errors, latency = new { measurement = "in-process full API request including persistence stub; not pure inference", sampleSize = cases.Length, p50Ms = Percentile(.5), p95Ms = Percentile(.95), errorRate = (double)errors / cases.Length },
             liveBudget = budget == null ? null : new { budget.Calls, budget.ChargedOrReservedUsd, budget.Stopped, budget.Receipts },
             rawFoundry = budget == null ? null : new { medications = Summary(rawMedMetrics), investigations = Summary(rawInvMetrics) },
@@ -159,7 +174,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
     {
         using var data = JsonDocument.Parse(File.ReadAllText(dataset));
         var cases = data.RootElement.EnumerateArray().ToArray();
-        string ledgerPath = Path.Combine(Backend, "artifacts", "audit-remediation", "foundry-development-ledger.jsonl");
+        string ledgerPath = Path.Combine(Backend, ".audit-evidence", "evaluation", "foundry-development-ledger.jsonl");
         Assert.True(File.Exists(ledgerPath), "Saved Foundry ledger not found: " + ledgerPath);
 
         var responsesByIndex = new Dictionary<int, string>();
@@ -180,9 +195,10 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
 
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {
+            LiveFoundryTestHost.Configure(services);
             services.RemoveAll<IExtractionRepository>();
             services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
-            services.PostConfigure<ExtractionOptions>(o => { o.Provider = "MicrosoftFoundry"; o.FallbackProvider = "None"; });
+            services.PostConfigure<ExtractionOptions>(o => { o.Provider = "MicrosoftFoundry";  });
             services.PostConfigure<FoundryOptions>(o =>
             {
                 o.Endpoint = "https://synthetic.openai.azure.com/openai/v1/";
@@ -191,7 +207,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
                 o.TargetModel = "gpt-6.1-sol";
                 o.AuthenticationMode = "ApiKey";
                 o.ApiKey = "offline-replay-key";
-                o.AllowLocalFallback = false;
+
                 o.MaxRetries = 0;
             });
             services.AddHttpClient<IFoundryClinicalExtractor, FoundryClinicalExtractor>()
@@ -322,7 +338,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
         }
 
         double Percentile(double p) => latencies.Order().ElementAt(Math.Clamp((int)Math.Ceiling(p * latencies.Count) - 1, 0, latencies.Count - 1));
-        string outputRoot = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Backend, "artifacts", "audit-remediation");
+        string outputRoot = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Backend, ".audit-evidence", "evaluation");
         string dir = Path.Combine(outputRoot, "development");
         Directory.CreateDirectory(dir);
         string jsonPath = Path.Combine(dir, "microsoftfoundry-remediated-replay.json");
@@ -335,7 +351,7 @@ public sealed class HeldOutBenchmarkRunner(ITestOutputHelper output)
             evaluatorVersion = "audit-v2-remediated",
             provider = "MicrosoftFoundry",
             assemblyMvid = typeof(ClinicalResultValidator).Assembly.ManifestModule.ModuleVersionId,
-            promptVersion = "clinical-v3",
+            promptVersion = FoundryClinicalExtractor.CurrentPromptVersion,
             fallback = false,
             retries = 0,
             totalCases = cases.Length,

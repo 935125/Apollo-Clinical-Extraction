@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const base = process.env.APOLLO_WORKSPACE_E2E_URL;
 assert(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Only the isolated offline harness is supported.');
-const evidence = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../docs/stage21-evidence');
+const evidence = process.env.APOLLO_BROWSER_EVIDENCE;
+assert(evidence, 'The isolated harness must provide a fresh evidence directory.');
 fs.mkdirSync(evidence, { recursive: true });
 const checks = [], files = {};
 const check = (name, value) => { assert(value, name); checks.push(name); };
@@ -17,7 +18,7 @@ try {
   await page.goto(base);
   const trigger = page.getByRole('button', { name: 'Extract saved results', exact: true });
   check('export disabled before saved extraction', await trigger.isDisabled());
-  await page.locator('#uhid').fill('SYN-UHID-20');
+  await page.locator('#op-search').fill('SYN-OP-20');
   await page.waitForFunction(() => !document.querySelector('.search-button').disabled);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
@@ -33,7 +34,7 @@ try {
   const downloads = [];
   page.on('request', r => { if (r.url().includes('/clinical-workspace/')) downloads.push([r.method(), new URL(r.url()).pathname]); });
   await trigger.click(); await page.getByRole('menu').waitFor();
-  check('three download options', await page.getByRole('menuitem').count() === 3);
+  check('four download options (compact JSON, full audit JSON, FHIR, CSV)', await page.getByRole('menuitem').count() === 4);
   await page.screenshot({ path: path.join(evidence, '01-export-menu-desktop.png'), fullPage: true });
   await page.keyboard.press('Escape'); check('Escape closes menu', await page.getByRole('menu').count() === 0);
   check('Escape restores trigger focus', await trigger.evaluate(el => el === document.activeElement));
@@ -44,30 +45,32 @@ try {
   check('keyboard navigates to last option', await page.getByRole('menuitem', { name: 'Extract CSV' }).evaluate(el => el === document.activeElement));
   await page.keyboard.press('Home'); check('keyboard navigates to first option', await page.getByRole('menuitem', { name: 'Extract JSON' }).evaluate(el => el === document.activeElement));
   const before = await (await page.request.get(base + '/__test/counters')).json();
-  for (const format of ['json', 'fhir', 'csv']) {
+  for (const [format, menuLabel, ext] of [['json', 'Extract JSON', 'json'], ['audit-json', 'Extract Full Audit JSON', 'audit.json'], ['fhir', 'Extract FHIR', 'fhir.json'], ['csv', 'Extract CSV', 'csv']]) {
     if (!(await page.getByRole('menu').count())) await trigger.click();
     const event = page.waitForEvent('download');
-    await page.getByRole('menuitem', { name: `Extract ${format.toUpperCase()}`, exact: true }).click();
+    await page.getByRole('menuitem', { name: menuLabel, exact: true }).click();
     const download = await event;
-    check(`${format} filename is non-PHI`, /^apollo-extraction-[0-9a-f-]+\.(?:json|fhir\.json|csv)$/.test(download.suggestedFilename()));
-    const destination = path.join(evidence, `synthetic-mandatory.${format === 'fhir' ? 'fhir.json' : format}`);
+    check(`${format} filename is non-PHI`, /^apollo-extraction-[0-9a-f-]+\.(?:json|audit\.json|fhir\.json|csv)$/.test(download.suggestedFilename()));
+    const destination = path.join(evidence, `synthetic-mandatory.${ext}`);
     await download.saveAs(destination); files[format] = fs.readFileSync(destination, 'utf8').replace(/^\uFEFF/, '');
     await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
     check(`${format} menu closed after selection`, await page.getByRole('menu').count() === 0);
     check(`${format} success feedback`, (await page.locator('.export-feedback').innerText()).includes('download ready'));
     if (format === 'json') check('download feedback is independent of the hospital receipt', (await page.locator('.export-feedback').innerText()) === 'JSON download ready.');
   }
-  const json = JSON.parse(files.json); check('EHIS source and updated timestamp preserved', json.source.sourceSystem === 'ehis.opemrnotes_nlp' && !!json.source.sourceUpdatedAt); const fhir = JSON.parse(files.fhir);
-  check('JSON is versioned with actual saved association', json.schemaVersion === 'apollo.clinical-extraction.export.v1' && json.source.uhid === 'SYN-UHID-20');
+  const json = JSON.parse(files.json), auditJson = JSON.parse(files['audit-json']), fhir = JSON.parse(files.fhir);
+  check('EHIS source and updated timestamp preserved', json.source.sourceSystem === 'ehis.opemrnotes_nlp' && !!json.source.sourceUpdatedAt);
+  check('compact JSON is versioned with actual saved association', json.schemaVersion === 'apollo.clinical.compact.v1' && json.source.uhid === 'SYN-UHID-20');
+  check('full audit JSON matches hospital contract schemaVersion', auditJson.schemaVersion === 'apollo.clinical-extraction.export.v1' && auditJson.extraction.extractionId === json.auditRef.extractionId);
   const facts = ['medications', 'investigations', 'followUps', 'careAdvice', 'otherRecommendations'].flatMap(c => json[c]);
   check('JSON contains six saved facts', facts.length === 6);
-  check('no invented route or monthly conversion', json.medications[0].route === null && json.medications[0].dose === null && json.medications[0].duration.text === 'one month');
-  check('reviewed MRI is not new order or invented finding', json.investigations[0].orderIntent === 'report_reviewed' && json.investigations[0].result === null);
+  check('no invented route or monthly conversion', !('route' in json.medications[0]) && !('dose' in json.medications[0]) && json.medications[0].duration === 'one month');
+  check('reviewed MRI is not new order or invented finding', json.investigations[0].orderIntent === 'report_reviewed' && !('result' in json.investigations[0]));
   check('conditional S1 remains conditional', json.otherRecommendations[0].condition === 'if leg pain persists' && json.otherRecommendations[0].procedureIntent === 'under_consideration');
   check('FHIR is a real collection Bundle', fhir.resourceType === 'Bundle' && fhir.type === 'collection');
   const resources = fhir.entry.map(e => e.resource);
   const fhirFacts = resources.flatMap(r => (r.extension || []).filter(e => e.url.endsWith('/extraction-entity')).map(e => JSON.parse(e.valueString)));
-  check('FHIR fact IDs and assertions agree with JSON', fhirFacts.length === facts.length && facts.every(e => fhirFacts.some(f => f.id === e.id && f.assertionStatus === e.assertionStatus && f.evidence.quote === e.evidence.quote)));
+  check('FHIR fact IDs and assertions agree with compact JSON and reconstructed quotes', fhirFacts.length === facts.length && facts.every(e => fhirFacts.some(f => f.id === e.id && f.assertionStatus === e.assertionStatus && json.source.text.slice(e.evidence.start, e.evidence.end) === f.evidence.quote)));
   const doc = resources.find(r => r.resourceType === 'DocumentReference');
   const attached = JSON.parse(Buffer.from(doc.content[0].attachment.data, 'base64').toString('utf8'));
   check('FHIR canonical attachment retains all facts and limitations', attached.completeness.categoryCounts.careAdvice === 3 && attached.completeness.limitations.length > 0);
@@ -80,13 +83,13 @@ try {
   await page.setViewportSize({ width: 390, height: 844 }); await trigger.tap();
   await page.screenshot({ path: path.join(evidence, '02-export-menu-mobile.png'), fullPage: true });
   const box = await page.getByRole('menu').boundingBox(); check('menu fits mobile viewport', box && box.x >= 0 && box.x + box.width <= 390);
-  check('touch opens export menu', await page.getByRole('menuitem').count() === 3);
+  check('touch opens export menu', await page.getByRole('menuitem').count() === 4);
   await page.keyboard.press('Escape');
   const repeated = page.waitForEvent('download'); await trigger.click(); await page.getByRole('menuitem', { name: 'Extract JSON', exact: true }).click(); await repeated;
-  check('four downloads only call the read-only export route', downloads.length === 4 && downloads.every(([method, path]) => method === 'GET' && path.endsWith('/export')));
+  check('five downloads only call the read-only export route', downloads.length === 5 && downloads.every(([method, path]) => method === 'GET' && path.endsWith('/export')));
   const after = await (await page.request.get(base + '/__test/counters')).json();
   check('all repeated downloads cause zero new Foundry or ONNX calls', before.foundryCalls === 1 && after.foundryCalls === 1 && before.localCalls === 0 && after.localCalls === 0);
-  await page.locator('#uhid').fill('DIFFERENT'); check('changing patient disables export', await trigger.isDisabled());
+  await page.locator('#op-search').fill('DIFFERENT'); check('changing OP disables export', await trigger.isDisabled());
   check('no runtime errors', errors.length === 0);
   fs.writeFileSync(path.join(evidence, 'browser-checks.json'), JSON.stringify({ offline: true, paidFoundryCalls: 0, stubbedExtractionCalls: 1, exportInferenceCalls: 0, checks }, null, 2));
   console.log(JSON.stringify({ passed: checks.length, checks }));

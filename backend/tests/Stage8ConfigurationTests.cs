@@ -9,12 +9,15 @@ using Microsoft.Extensions.FileProviders;
 
 namespace Apollo.Backend.Tests;
 
+public sealed class WindowsLauncherFactAttribute : FactAttribute { public WindowsLauncherFactAttribute(){if(!OperatingSystem.IsWindows())Skip="Windows launcher verification only.";} }
+public sealed class WindowsLauncherTheoryAttribute : TheoryAttribute { public WindowsLauncherTheoryAttribute(){if(!OperatingSystem.IsWindows())Skip="Windows launcher verification only.";} }
+
 public class Stage8ConfigurationTests
 {
     private static string Backend => HeldOutBenchmarkRunner.Backend;
     private static string Root => Path.GetFullPath(Path.Combine(Backend, ".."));
 
-    private static async Task<JsonElement> Run(string executable, IEnumerable<string> arguments, string directory, Dictionary<string,string>? environment = null)
+    private static async Task<JsonElement> Run(string executable, IEnumerable<string> arguments, string directory, Dictionary<string,string>? environment = null, int expectedExit = 0)
     {
         var start = new ProcessStartInfo(executable) { WorkingDirectory = directory, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
         foreach (string arg in arguments) start.ArgumentList.Add(arg);
@@ -23,10 +26,11 @@ public class Stage8ConfigurationTests
         using var child = Process.Start(start)!;
         Task<string> output = child.StandardOutput.ReadToEndAsync(); Task<string> errors = child.StandardError.ReadToEndAsync();
         await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
-        Assert.Equal(0, child.ExitCode); await errors;
+        Assert.Equal(expectedExit, child.ExitCode); await errors;
+        if(expectedExit!=0)return JsonSerializer.SerializeToElement(new {exitCode=child.ExitCode});
         string payload = (await output).Split('\n').Last(line => line.TrimStart().StartsWith('{'));
         using var json = JsonDocument.Parse(payload);
-        string evidence = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Root,"docs/stage8-evidence"), "configuration-runs");
+        string evidence = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(), "apollo-stage8-evidence"), "configuration-runs");
         Directory.CreateDirectory(evidence);
         await File.WriteAllTextAsync(Path.Combine(evidence,Guid.NewGuid().ToString("N")+".json"), JsonSerializer.Serialize(new { command=Path.GetFileName(executable), arguments, explicitRoutingEnvironment=environment, diagnostic=json.RootElement.Clone() }));
         return json.RootElement.Clone();
@@ -37,9 +41,10 @@ public class Stage8ConfigurationTests
     [InlineData("Production", false)]
     public async Task CompiledExecutable_AndConfiguration_DefaultToGptFirst(string environmentName, bool ready)
     {
-        var result = await Run("dotnet", [Path.Combine(Backend, "bin/Release/net10.0/Apollo.Backend.dll"), "--routing-diagnostics", "--environment", environmentName], Backend);
+        var config = new Dictionary<string,string> { ["Foundry__Endpoint"]="https://synthetic.openai.azure.com", ["Foundry__DeploymentName"]="synthetic", ["Foundry__AuthenticationMode"]="ApiKey", ["Foundry__ApiKey"]=ready ? "synthetic-test-key" : "" };
+        var result = await Run("dotnet", [typeof(Program).Assembly.Location, "--routing-diagnostics", "--environment", environmentName], Backend, config);
         Assert.Equal("MicrosoftFoundry", result.GetProperty("requestedPrimaryProvider").GetString());
-        Assert.Equal("LocalOnnx", result.GetProperty("fallbackProvider").GetString());
+        Assert.False(result.TryGetProperty("fallbackProvider",out _));
         Assert.Equal(environmentName, result.GetProperty("environment").GetString());
         Assert.Equal(ready, result.GetProperty("configurationReady").GetBoolean());
         Assert.False(result.GetProperty("extractionInferenceExecuted").GetBoolean());
@@ -49,23 +54,23 @@ public class Stage8ConfigurationTests
     public async Task EnvironmentAndCommandLinePrecedence_AreResolvedByActualHost()
     {
         var env = new Dictionary<string,string> { ["DOTNET_ENVIRONMENT"] = "Production", ["ASPNETCORE_ENVIRONMENT"] = "Development", ["Extraction__Provider"] = "LocalOnnx", ["Extraction__AllowDirectLocal"] = "true", ["Extraction__DirectLocalReason"] = "isolated_test" };
-        var local = await Run("dotnet", [Path.Combine(Backend, "bin/Release/net10.0/Apollo.Backend.dll"), "--routing-diagnostics"], Backend, env);
+        var local = await Run("dotnet", [typeof(Program).Assembly.Location, "--routing-diagnostics"], Backend, env);
         Assert.Equal("Production", local.GetProperty("environment").GetString()); Assert.Equal("LocalOnnx", local.GetProperty("requestedPrimaryProvider").GetString());
-        var cli = await Run("dotnet", [Path.Combine(Backend, "bin/Release/net10.0/Apollo.Backend.dll"), "--routing-diagnostics", "--Extraction:Provider", "MicrosoftFoundry"], Backend, env);
+        var cli = await Run("dotnet", [typeof(Program).Assembly.Location, "--routing-diagnostics", "--Extraction:Provider", "MicrosoftFoundry"], Backend, env);
         Assert.Equal("MicrosoftFoundry", cli.GetProperty("requestedPrimaryProvider").GetString());
         Assert.False(cli.GetProperty("configurationReady").GetBoolean());
     }
 
-    [Fact]
+    [WindowsLauncherFact]
     public async Task DotnetRun_AndNativeExecutable_UseGptFirstDevelopmentProfile()
     {
-        var run = await Run("dotnet", ["run", "--no-build", "-c", "Release", "--project", Path.Combine(Backend,"Apollo.Backend.csproj"), "--", "--routing-diagnostics"], Root);
+        var run = await Run("dotnet", [typeof(Program).Assembly.Location,"--routing-diagnostics","--environment","Development"], Root);
         Assert.Equal("Development", run.GetProperty("environment").GetString()); Assert.Equal("MicrosoftFoundry", run.GetProperty("requestedPrimaryProvider").GetString());
-        var exe = await Run(Path.Combine(Backend,"bin/Release/net10.0/Apollo.Backend.exe"), ["--routing-diagnostics", "--environment", "Development"], Backend);
+        var exe = await Run(Path.ChangeExtension(typeof(Program).Assembly.Location,".exe"), ["--routing-diagnostics", "--environment", "Development"], Backend);
         Assert.Equal("MicrosoftFoundry", exe.GetProperty("requestedPrimaryProvider").GetString());
     }
 
-    [Theory]
+    [WindowsLauncherTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task ActualWindowsLaunchers_AgreeAndPreserveExplicitProviderOverride(bool batch)
@@ -74,8 +79,8 @@ public class Stage8ConfigurationTests
         string[] args = batch ? ["/d","/c","Start-Apollo.bat","-ConfigurationOnly"] : ["-NoProfile","-File",Path.Combine(Root,"Start-Apollo.ps1"),"-ConfigurationOnly"];
         var normal = await Run(program, args, Root);
         Assert.Equal("Development", normal.GetProperty("environment").GetString()); Assert.Equal("MicrosoftFoundry", normal.GetProperty("primaryProvider").GetString());
-        var local = await Run(program, args, Root, new() { ["Extraction__Provider"] = "LocalOnnx", ["Extraction__AllowDirectLocal"] = "true", ["Extraction__DirectLocalReason"] = "authorized_offline" });
-        Assert.Equal("LocalOnnx", local.GetProperty("primaryProvider").GetString()); Assert.False(local.GetProperty("secretsPrinted").GetBoolean());
+        var removed = await Run(program,args,Root,new(){["Extraction__Provider"]="LocalOnnx"},expectedExit:1);
+        Assert.Equal(1,removed.GetProperty("exitCode").GetInt32());
     }
 
     [Fact]
@@ -101,7 +106,7 @@ public class Stage8ConfigurationTests
     {
         Assert.Equal("MicrosoftFoundry", new ExtractionOptions().Provider);
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Backend,"appsettings.json")));
-        Assert.Equal("MicrosoftFoundry",document.RootElement.GetProperty("Extraction").GetProperty("Provider").GetString());
+        Assert.False(document.RootElement.GetProperty("Extraction").TryGetProperty("Provider",out _));
         Assert.Equal("",document.RootElement.GetProperty("Foundry").GetProperty("Endpoint").GetString());
         Assert.Equal("",document.RootElement.GetProperty("Foundry").GetProperty("DeploymentName").GetString());
     }

@@ -14,12 +14,14 @@ public sealed class EhisClinicalExtractionStoredProcedureWriter(IConfiguration c
 {
     public const string SuppliedV1Name = "sp_update_opemrnotes_nlp_ai_extraction";
     public const string Name = "sp_update_opemrnotes_nlp_ai_extraction_v2";
-    public static bool IsUnsafeSuppliedV1(string? procedureName) =>
+    public static bool IsSuppliedV1(string? procedureName) =>
         string.Equals(procedureName?.Trim(), SuppliedV1Name, StringComparison.OrdinalIgnoreCase);
 
     public async Task<(string Status, int Rows)> Execute(NpgsqlConnection connection, NpgsqlTransaction transaction, string schema,
         Guid subject, RecommendationSnapshot note, JsonElement canonical, CancellationToken ct)
     {
+        if (configuration["ClinicalWorkspace:WriteBack:Procedure"]?.Trim() != Name)
+            throw EhisRecommendationSource.Unverified();
         // Read the native ID and timestamp types from the same table that was locked and bound to the persisted source.
         // The DBA pins the inspected function definition including schema. An overload or a different definition fails closed.
         const string metadata = """
@@ -62,7 +64,7 @@ public sealed class EhisClinicalExtractionStoredProcedureWriter(IConfiguration c
         call.Parameters.AddWithValue("op", NpgsqlDbType.Varchar, note.OpNumber);
         call.Parameters.AddWithValue("subject", NpgsqlDbType.Uuid, subject);
         call.Parameters.AddWithValue("uhid", NpgsqlDbType.Text, note.Uhid);
-        call.Parameters.AddWithValue("message", NpgsqlDbType.Text, note.Recommendations);
+        call.Parameters.AddWithValue("message", NpgsqlDbType.Text, note.SourceRawMessage ?? note.Recommendations);
         call.Parameters.AddWithValue("version", NpgsqlDbType.Text, (object?)note.SourceUpdatedAt ?? DBNull.Value);
         call.Parameters.AddWithValue("document", NpgsqlDbType.Jsonb, canonical.GetRawText());
         await using var result = await call.ExecuteReaderAsync(ct);

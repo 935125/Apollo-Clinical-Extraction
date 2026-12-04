@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -18,10 +19,33 @@ public static class ClinicalExportFormats
             ?? throw new InvalidOperationException("Missing export schema.");
         using var reader = new StreamReader(stream); return JsonSchema.FromText(reader.ReadToEnd());
     });
+    private static readonly Lazy<JsonSchema> CompactSchema = new(() => {
+        using var stream = typeof(ClinicalExportFormats).Assembly.GetManifestResourceStream("Apollo.Backend.contracts.exports.clinical-extraction.compact.v1.schema.json")
+            ?? throw new InvalidOperationException("Missing compact export schema.");
+        using var reader = new StreamReader(stream); return JsonSchema.FromText(reader.ReadToEnd());
+    });
     public static void ValidateJson(JsonNode document)
     {
         if (!Schema.Value.Evaluate(document, new EvaluationOptions { OutputFormat = OutputFormat.Flag, RequireFormatValidation = true }).IsValid)
             throw new InvalidOperationException("Export JSON did not pass its versioned schema.");
+    }
+    public static void ValidateCompactJson(JsonNode document)
+    {
+        if (!CompactSchema.Value.Evaluate(document, new EvaluationOptions { OutputFormat = OutputFormat.Flag, RequireFormatValidation = true }).IsValid)
+            throw new InvalidOperationException("Compact export JSON did not pass its versioned schema.");
+    }
+    public static CompactClinicalExportDocument BuildCompact(ClinicalExportDocument document, out byte[] auditBytes)
+    {
+        ValidateConsistency(document);
+        var canonical = JsonSerializer.SerializeToNode(document, ClinicalExportProjection.Json)!;
+        ValidateJson(canonical);
+        auditBytes = JsonSerializer.SerializeToUtf8Bytes(document, ClinicalExportProjection.Json);
+        string auditSha = Convert.ToHexString(SHA256.HashData(auditBytes)).ToLowerInvariant();
+        var compact = CompactClinicalExportProjection.Build(document, auditSha);
+        CompactClinicalExportProjection.ValidateConsistency(compact, document);
+        var compactNode = JsonSerializer.SerializeToNode(compact, ClinicalExportProjection.Json)!;
+        ValidateCompactJson(compactNode);
+        return compact;
     }
     public static ExportFile Render(ClinicalExportDocument document, string format, int maxBytes = 32*1024*1024)
     {
@@ -29,12 +53,29 @@ public static class ClinicalExportFormats
         var canonical = JsonSerializer.SerializeToNode(document, ClinicalExportProjection.Json)!;
         ValidateJson(canonical); // All representations share the same validated, authorized fact projection.
         if (Encoding.UTF8.GetByteCount(canonical.ToJsonString()) > maxBytes) throw new ExportSizeLimitException();
-        var file = format switch {
-            "json" => new(JsonSerializer.SerializeToUtf8Bytes(document,ClinicalExportProjection.Json),"application/json; charset=utf-8","json"),
-            "fhir" => new(Fhir(document),"application/fhir+json; charset=utf-8","fhir.json"),
-            "csv" => new ExportFile(Csv(document,maxBytes),"text/csv; charset=utf-8","csv"),
-            _ => throw new ArgumentException("Unsupported export format.")
-        };
+        ExportFile file;
+        if (format is "json" or "compact-json")
+        {
+            byte[] auditBytes = JsonSerializer.SerializeToUtf8Bytes(document, ClinicalExportProjection.Json);
+            string auditSha = Convert.ToHexString(SHA256.HashData(auditBytes)).ToLowerInvariant();
+            var compact = CompactClinicalExportProjection.Build(document, auditSha);
+            CompactClinicalExportProjection.ValidateConsistency(compact, document);
+            var compactNode = JsonSerializer.SerializeToNode(compact, ClinicalExportProjection.Json)!;
+            ValidateCompactJson(compactNode);
+            file = new(JsonSerializer.SerializeToUtf8Bytes(compact, ClinicalExportProjection.Json), "application/json; charset=utf-8", "json");
+        }
+        else if (format == "audit-json")
+        {
+            file = new(JsonSerializer.SerializeToUtf8Bytes(document, ClinicalExportProjection.Json), "application/json; charset=utf-8", "audit.json");
+        }
+        else
+        {
+            file = format switch {
+                "fhir" => new(Fhir(document),"application/fhir+json; charset=utf-8","fhir.json"),
+                "csv" => new ExportFile(Csv(document,maxBytes),"text/csv; charset=utf-8","csv"),
+                _ => throw new ArgumentException("Unsupported export format.")
+            };
+        }
         if (file.Bytes.Length > maxBytes) throw new ExportSizeLimitException();
         return file;
     }

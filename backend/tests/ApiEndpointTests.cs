@@ -18,9 +18,12 @@ public sealed class TestWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices(services =>
         {
+            TestHostIsolation.DisableBackgroundMessaging(services);
+            services.RemoveAll<IInferenceExecutionLedger>(); services.AddSingleton<IInferenceExecutionLedger,InMemoryInferenceExecutionLedger>();
+            services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit,Apollo.Backend.Exports.InMemoryClinicalExportAudit>();
             services.RemoveAll<IExtractionRepository>();
             services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
-            services.PostConfigure<Apollo.Backend.Clinical.ExtractionOptions>(o => { o.AllowDirectLocal = true; o.DirectLocalReason = "isolated_test"; o.Provider = "LocalOnnx"; });
+            SyntheticApiFoundry.Configure(services);
         });
     }
 }
@@ -45,13 +48,13 @@ public class ApiEndpointTests : IClassFixture<TestWebApplicationFactory>
     }
 
     [Fact]
-    public async Task HealthReady_ReturnsOk()
+    public async Task HealthReady_DoesNotClaimDurableStorageForInMemoryFixture()
     {
         var response = await _client.GetAsync("/health/ready");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
 
         string content = await response.Content.ReadAsStringAsync();
-        Assert.Contains("Healthy", content);
+        Assert.Contains("Unhealthy", content);
     }
 
     [Fact]
@@ -501,4 +504,3 @@ public class ApiEndpointTests : IClassFixture<TestWebApplicationFactory>
         Assert.Equal("Bisoprolol XL 50mg", learnedMed.Normalization.DisplayName);
     }
 }
-

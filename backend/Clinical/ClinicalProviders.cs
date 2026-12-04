@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
 using Apollo.Backend.Models;
+using Json.Schema;
 
 namespace Apollo.Backend.Clinical;
 
@@ -10,9 +11,6 @@ public sealed class ExtractionOptions
 {
     public const string SectionName = "Extraction";
     public string Provider { get; set; } = "MicrosoftFoundry";
-    public bool AllowDirectLocal { get; set; }
-    public string? DirectLocalReason { get; set; }
-    public string FallbackProvider { get; set; } = "LocalOnnx";
     /// <summary>
     /// Disabled by default for patient data governance. When enabled strictly for synthetic test runs,
     /// preserves stage-by-stage extraction trace artifacts including raw structured model output.
@@ -31,8 +29,7 @@ public sealed class ExtractionOptions
     public bool PauseAllExtractions { get; set; } = false;
     /// <summary>Operational kill switch: disables outbound Microsoft Foundry cloud calls immediately without restarting unrelated hospital services.</summary>
     public bool DisableCloudInference { get; set; } = false;
-    /// <summary>Operational safety gate: when true, blocks LocalOnnx fallback on high-risk oncology chemotherapy regimens rather than returning partial fallback output.</summary>
-    public bool BlockHighRiskLocalFallback { get; set; } = false;
+
 }
 
 public sealed class FoundryOptions
@@ -50,10 +47,6 @@ public sealed class FoundryOptions
     public int MaxEvidenceRepairRetries { get; set; } = 0;
     public int RetryBaseDelayMs { get; set; } = 250;
     public int MaxCompletionTokens { get; set; } = 16000;
-    public int MaxTotalTokensBudget { get; set; } = 32000;
-    public bool RetryUnknownOutcomePost { get; set; } = false;
-    public bool AllowLocalFallback { get; set; } = true;
-    public bool AllowParsingFallback { get; set; } = false;
     public int CircuitFailureThreshold { get; set; } = 5;
     public int CircuitBreakSeconds { get; set; } = 30;
     public string TokenScope { get; set; } = "https://ai.azure.com/.default";
@@ -87,6 +80,23 @@ public record ClinicalCandidate(List<CandidateMedication> Medications, List<Cand
 
 public static class ClinicalCandidateJson
 {
+    private static readonly Lazy<JsonSchema> ResponseSchema = new(() => JsonSchema.FromText(Schema!.ToJsonString()));
+
+    public static ClinicalCandidate ParseLive(string json)
+    {
+        var node = JsonNode.Parse(json) ?? throw new JsonException("Empty provider document.");
+        if (!ResponseSchema.Value.Evaluate(node, new EvaluationOptions { OutputFormat = OutputFormat.Flag }).IsValid)
+            throw new JsonException("Provider document does not match the extraction schema.");
+        var candidate=JsonSerializer.Deserialize<ClinicalCandidate>(json, Options) ?? throw new JsonException("Empty provider candidate.");
+        // Resilient grounding may reconcile known assertions with source evidence, but unsupported wire values are invalid output.
+        if(candidate.Medications.Any(m=>m.Action is not ("start" or "continue" or "hold" or "stop" or "increase" or "decrease" or "allergy" or "none")
+            || m.AssertionStatus is not ("new_order" or "current_medication" or "held" or "discontinued" or "conditional" or "historical" or "allergy" or "uncertain" or "negated"))
+            || candidate.Investigations.Any(i=>i.AssertionStatus is not ("new_order" or "conditional" or "historical" or "uncertain" or "negated") || i.Status is not ("preliminary" or "final" or "unknown"))
+            || candidate.CareAdvice!.Any(c=>!RecommendationEvidenceValidator.SupportsCareCategory(c.Category))
+            || candidate.OtherRecommendations!.Any(o=>!RecommendationEvidenceValidator.SupportsOtherSubcategory(o.Subcategory)))
+            throw new JsonException("Unsupported provider value.");
+        return candidate;
+    }
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
         TypeInfoResolver = new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver(),
@@ -116,11 +126,6 @@ public static class ClinicalCandidateJson
 }
 
 public record FoundryExtraction(ClinicalCandidate Candidate, ProviderAttemptDto Attempt, string? RawStructuredContent = null);
-public interface IClinicalExtractionProvider
-{
-    string ProviderName { get; }
-    Task<ClinicalExtractionResponse> ExtractAsync(string source, string correlationId, CancellationToken ct);
-}
 public interface IFoundryClinicalExtractor
 {
     Task<FoundryExtraction> ExtractAsync(string source, CancellationToken ct);
@@ -130,12 +135,6 @@ public interface IFoundryClinicalExtractor
         ClinicalValidationDiagnosticDto diagnostic,
         CancellationToken ct) => ExtractAsync(source, ct);
 }
-public interface ILocalClinicalExtractor : IClinicalExtractionProvider
-{
-    Task<ClinicalExtractionResponse> ExtractAsync(string source, string correlationId, bool allowVerifiedSyntheticIdentifiers, CancellationToken ct)
-        => ExtractAsync(source, correlationId, ct);
-}
-
 public sealed class FoundryAttemptException(string reason, ProviderAttemptDto attempt, bool operatorFault = false, bool outcomeUnknown = false)
     : Exception(reason)
 {

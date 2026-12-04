@@ -46,7 +46,7 @@ public sealed class AuditRemediationTests
     [Fact]
     public async Task NegativeAllergyAbbreviationsAndParentheticalTestAliasesAreNotExtraEntities()
     {
-        using var factory = new FoundryFactory { PrimaryProvider = "LocalOnnx" };
+        using var factory = new TestWebApplicationFactory();
         using var client = factory.CreateClient();
         using var response = await FoundryWorkflowTests.Submit(client, false, "Allergies: NKDA. Order Erythrocyte Sedimentation Rate (ESR) today.");
         response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
@@ -55,7 +55,7 @@ public sealed class AuditRemediationTests
     [Fact]
     public async Task CompoundAnalyteIsNotSilentlyReplacedByOneComponent()
     {
-        using var factory = new FoundryFactory { PrimaryProvider = "LocalOnnx" }; using var client = factory.CreateClient();
+        using var factory = new TestWebApplicationFactory(); using var client = factory.CreateClient();
         using var response = await FoundryWorkflowTests.Submit(client, false, "Order urine albumin-creatinine ratio.");
         response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
         Assert.DoesNotContain(result.Investigations, i => i.Name.Equals("creatinine", StringComparison.OrdinalIgnoreCase));
@@ -186,31 +186,29 @@ public sealed class AuditRemediationTests
     [InlineData(true)]
     public async Task DisabledFallbackStaysDisabled(bool viaFoundryOption)
     {
-        using var factory = new FoundryFactory { AllowFallback = false }; factory.Azure.Status = HttpStatusCode.ServiceUnavailable;
-        if (viaFoundryOption) factory.FallbackProvider = "LocalOnnx";
+        using var factory = new FoundryFactory(); factory.Azure.Status = HttpStatusCode.ServiceUnavailable;
+        _ = viaFoundryOption;
         using var client = factory.CreateClient(); using var response = await FoundryWorkflowTests.Submit(client, false);
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(0, factory.Local.Calls); Assert.Equal(0, factory.Repository.Saves);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(0, factory.Repository.Saves);
     }
     [Fact]
     public async Task TransportRetryDeadlineTriggersFallbackRatherThanUnhandledCancellation()
     {
         using var factory = new FoundryFactory { TimeoutSeconds = .02, MaxRetries = 2 }; factory.Azure.Mode = "network";
         using var client = factory.CreateClient(); using var response = await FoundryWorkflowTests.Submit(client, false);
-        response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Equal("AZURE_TIMEOUT", result.ModelMetadata.FallbackReason); Assert.Equal(1, factory.Local.Calls);
-    }
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Repository.Saves); }
     [Theory]
     [InlineData(408)] [InlineData(500)] [InlineData(502)] [InlineData(503)] [InlineData(504)]
     public async Task TransientHttpFailuresUseBoundedAttempts(int status)
     {
         using var factory = new FoundryFactory { MaxRetries = 1 }; factory.Azure.Status = (HttpStatusCode)status;
         using var client = factory.CreateClient(); using var response = await FoundryWorkflowTests.Submit(client, false);
-        response.EnsureSuccessStatusCode(); Assert.Equal(2, factory.Azure.Calls); Assert.Equal(1, factory.Local.Calls); Assert.Equal(1, factory.Repository.Saves);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(2, factory.Azure.Calls); Assert.Equal(0, factory.Repository.Saves);
     }
-    [Fact]
+    [HistoricalReportFact]
     public void DiagnoseSavedFoundryCasesOffline()
     {
-        string reportPath = Path.Combine(HeldOutBenchmarkRunner.Backend, "artifacts", "audit-remediation", "development", "microsoftfoundry-20261120T110623773.json");
+        string reportPath = Environment.GetEnvironmentVariable("APOLLO_HISTORICAL_FOUNDRY_REPORT")!;
         using var doc = JsonDocument.Parse(File.ReadAllText(reportPath));
         var receipts = doc.RootElement.GetProperty("liveBudget").GetProperty("receipts").EnumerateArray().ToArray();
         var cases = JsonDocument.Parse(File.ReadAllText(Path.Combine(HeldOutBenchmarkRunner.Backend, "tests", "Evaluation", "held_out_cases.json"))).RootElement.EnumerateArray().ToArray();
@@ -253,7 +251,7 @@ public sealed class AuditRemediationTests
                 }
             }
         }
-        string outputDirectory = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(HeldOutBenchmarkRunner.Backend, "artifacts", "audit-remediation");
+        string outputDirectory = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(HeldOutBenchmarkRunner.Backend, ".audit-evidence", "evaluation");
         Directory.CreateDirectory(outputDirectory);
         File.WriteAllLines(Path.Combine(outputDirectory, "validator-rejection-diagnosis.txt"), lines);
     }
@@ -261,13 +259,12 @@ public sealed class AuditRemediationTests
     [Fact]
     public async Task ValidationRejectionWhenFallbackDisabled_Returns422InsteadOf503()
     {
-        using var factory = new FoundryFactory { AllowFallback = false };
+        using var factory = new FoundryFactory();
         factory.Azure.Mode = "invalid-evidence";
         using var client = factory.CreateClient();
         using var response = await FoundryWorkflowTests.Submit(client, false);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Contains("AZURE_INVALID_EVIDENCE", await response.Content.ReadAsStringAsync());
-        Assert.Equal(0, factory.Local.Calls);
         Assert.Equal(0, factory.Repository.Saves);
     }
 

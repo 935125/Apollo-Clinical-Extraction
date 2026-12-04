@@ -53,13 +53,6 @@ public class FoundryEvidenceResilienceTests
         }
     }
 
-    private sealed class FailingLocalStub : ILocalClinicalExtractor
-    {
-        public string ProviderName => "LocalOnnx";
-        public Task<ClinicalExtractionResponse> ExtractAsync(string source, string correlationId, CancellationToken ct)
-            => throw new InvalidOperationException("Local ONNX must not be called when Foundry self-repair succeeds.");
-    }
-
     [Fact]
     public void Validator_AcceptsAncRecoveredResult_ThousandsSeparatorVariants_AndMouthwashOrIvInfusionRoutes()
     {
@@ -118,7 +111,6 @@ public class FoundryEvidenceResilienceTests
 
         var workflow = new ExtractionWorkflow(
             stub,
-            new FailingLocalStub(),
             new ClinicalResultValidator(),
             repo,
             Options.Create(new FoundryOptions
@@ -132,10 +124,10 @@ public class FoundryEvidenceResilienceTests
                 ApiKey = "offline-stub",
                 MaxEvidenceRepairRetries = 2
             }),
-            Options.Create(new ExtractionOptions { Provider = "MicrosoftFoundry", FallbackProvider = "LocalOnnx" }),
+            Options.Create(new ExtractionOptions { Provider = "MicrosoftFoundry", }),
             NullLogger<ExtractionWorkflow>.Instance,
             new FoundryCircuitBreaker(TimeProvider.System),
-            privacy);
+            privacy,new InMemoryInferenceExecutionLedger());
 
         var result = await workflow.ExtractAndSaveAsync(source, "corr-self-repair", "text", null, CancellationToken.None);
 

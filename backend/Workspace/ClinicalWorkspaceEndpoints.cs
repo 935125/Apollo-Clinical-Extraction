@@ -34,6 +34,13 @@ public static class ClinicalWorkspaceEndpoints
             var patient = await source.Search(EmrAuth.Doctor(http.User), uhid.Trim(), ct);
             return patient is null ? Results.NotFound(new { detail = "Patient not found or access is not authorized." }) : Results.Ok(patient);
         });
+        api.MapGet("/encounters", async (string opNumber, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
+        {
+            string trimmed = opNumber?.Trim() ?? "";
+            if (!OpNumberContract.IsValid(trimmed)) return Results.BadRequest(new { detail = "Enter a valid OP number." });
+            var patient = await source.SearchByOpNumber(EmrAuth.Doctor(http.User), trimmed, ct);
+            return patient is null ? Results.NotFound(new { detail = "OP number not found or access is not authorized." }) : Results.Ok(patient);
+        });
         api.MapGet("/recommendations", async (string uhid, string opNumber, string opNoteId, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
         {
             var note = await source.Load(EmrAuth.Doctor(http.User), uhid, opNumber, opNoteId, ct);
@@ -53,7 +60,7 @@ public static class ClinicalWorkspaceEndpoints
             Guid id = ExecutionId(note);
             var provenance = note.Identity();
             var extraction = await workflow.ExtractAndSaveAsync(note.Recommendations, id.ToString("D"), "op_recommendations", null, ct,
-                durableExtractionId: id, foundryOnly: true, sourceIdentity: provenance);
+                durableExtractionId: id, sourceIdentity: provenance);
             var result = Result(extraction,id,note,http,configuration);
             var receipt = await CompleteHospitalSave(EmrAuth.Doctor(http.User), note, id, repository, writer, configuration, clock, ct);
             return Results.Ok(result with { HospitalSave = receipt });
@@ -68,6 +75,12 @@ public static class ClinicalWorkspaceEndpoints
                 return Results.Conflict(new { code = "SOURCE_CHANGED", detail = "Recommendations have changed. Select the OP record again." });
             Guid id = ExecutionId(note);
             var extraction = await repository.GetExtractionAsync(id.ToString("D"), ct);
+            if (extraction is not null)
+            {
+                if (!ClinicalExportEndpoint.Bound(extraction,note))
+                    return Results.Conflict(new { code="EXISTING_EXTRACTION_REQUIRES_REVIEW",detail="The saved extraction does not match the selected source. Existing data were preserved." });
+                extraction=extraction with { ModelMetadata=extraction.ModelMetadata with { ReusedPersistedResult=true } };
+            }
             return Results.Ok(Result(extraction,id,note,http,configuration));
         });
     }
@@ -77,7 +90,7 @@ public static class ClinicalWorkspaceEndpoints
         string key = id.ToString("D");
         var capabilities = ClinicalExtractionWriteBackService.Capabilities(configuration);
         if (!capabilities.SafeWriteBackEligible)
-            return new("Disabled", false, EhisClinicalExtractionStoredProcedureWriter.IsUnsafeSuppliedV1(capabilities.ConfiguredProcedure)
+            return new("Disabled", false, EhisClinicalExtractionStoredProcedureWriter.IsSuppliedV1(capabilities.ConfiguredProcedure)
                 ? capabilities.BlockReason!
                 : "Hospital write-back is not configured for this source.", key);
         try

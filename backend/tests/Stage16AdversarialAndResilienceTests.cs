@@ -81,17 +81,6 @@ public class Stage16AdversarialAndResilienceTests
         }
     }
 
-    private sealed class NeverCalledLocalStub : ILocalClinicalExtractor
-    {
-        public string ProviderName => "LocalOnnx";
-        public int Calls { get; private set; }
-        public Task<ClinicalExtractionResponse> ExtractAsync(string source, string correlationId, CancellationToken ct)
-        {
-            Calls++;
-            throw new InvalidOperationException("Local ONNX fallback must not execute in this test.");
-        }
-    }
-
     private sealed class FaultInjectingSqlRepository(SqlExtractionRepository inner) : IExtractionRepository
     {
         public int RemainingWriteFailures { get; set; }
@@ -143,7 +132,6 @@ public class Stage16AdversarialAndResilienceTests
 
         return new ExtractionWorkflow(
             foundry,
-            new NeverCalledLocalStub(),
             new ClinicalResultValidator(),
             repository,
             Options.Create(new FoundryOptions
@@ -161,7 +149,6 @@ public class Stage16AdversarialAndResilienceTests
             Options.Create(new ExtractionOptions
             {
                 Provider = "MicrosoftFoundry",
-                FallbackProvider = "LocalOnnx",
                 ValidationMode = validationMode,
                 MaxFoundryCallsPerJob = maxFoundryCallsPerJob
             }),
@@ -607,7 +594,7 @@ public class Stage16AdversarialAndResilienceTests
         var faultRepo = new FaultInjectingSqlRepository(innerRepo) { RemainingWriteFailures = 1 };
         var sqlLedger = new SqlInferenceExecutionLedger(fixture.ConnectionString, "stage16-e2e-ledger-key");
         var workflow = CreateEmrWorkflow(foundryStub, faultRepo, sqlLedger);
-        var consumer = new EmrConsumer(store, faultRepo, workflow);
+        var consumer = new EmrConsumer(store, workflow);
 
         // 1. First delivery: Foundry succeeds (Calls == 1), validation succeeds, DB write fails -> Retry!
         var firstOutcome = await consumer.Process(signedEvent, CancellationToken.None);
@@ -638,8 +625,8 @@ public class Stage16AdversarialAndResilienceTests
         var crashIdentity = InferenceExecutionIdentity.Create(
             crashEventId, crashEventId, noteId, 99, "corr-crash", syntheticNote,
             "MicrosoftFoundry", "gpt-6.1-sol", FoundryClinicalExtractor.CurrentPromptVersion, ClinicalResultValidator.ValidatorVersion);
-        await memLedger.ReserveOrInspectAsync(crashIdentity, 1, TimeSpan.FromSeconds(60), CancellationToken.None);
-        await memLedger.MarkInferenceInFlightAsync(crashIdentity.ExecutionKey, CancellationToken.None);
+        var crashLease=await memLedger.ReserveOrInspectAsync(crashIdentity, 1, TimeSpan.FromSeconds(60), CancellationToken.None);
+        await memLedger.MarkInferenceInFlightAsync(crashIdentity.ExecutionKey, CancellationToken.None,crashLease.LeaseToken);
 
         // While lease is active, concurrent worker is blocked with 409 INFERENCE_ALREADY_IN_FLIGHT (0 provider calls)
         int crashStubCalls = 0;

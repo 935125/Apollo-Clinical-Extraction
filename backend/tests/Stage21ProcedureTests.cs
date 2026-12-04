@@ -205,17 +205,17 @@ public sealed class Stage21ProcedureTests
         Assert.False(caps.SuppliedV1ProductionEligible);
         Assert.False(caps.SafeWriteBackEligible);
         Assert.False(ClinicalExtractionWriteBackService.Enabled(cfg));
-        Assert.Contains("sp_update_opemrnotes_nlp_ai_extraction", caps.BlockReason!, StringComparison.Ordinal);
+        Assert.Contains(EhisClinicalExtractionStoredProcedureWriter.Name, caps.BlockReason!, StringComparison.Ordinal);
 
         using var client = v1RefusalConfigFactory.AuthorizedClient();
         await WorkspaceFactory.Csrf(client);
         v1RefusalConfigFactory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
-        using var extractResp = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note1After));
+        using var extractResp = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(await Stage20Clone.Load(client)));
         extractResp.EnsureSuccessStatusCode();
         var workspaceResult = (await extractResp.Content.ReadFromJsonAsync<WorkspaceResult>())!;
         Assert.Equal("Disabled", workspaceResult.HospitalSave!.Status);
         Assert.False(workspaceResult.HospitalSave.Committed);
-        Assert.Contains("updates every row for an OP number", workspaceResult.HospitalSave.Detail, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("affects all rows for this OP number", workspaceResult.HospitalSave.Detail, StringComparison.OrdinalIgnoreCase);
     }
 
     // =========================================================================
@@ -485,16 +485,16 @@ public sealed class Stage21ProcedureTests
         Assert.Equal("Saved", workspace.HospitalSave!.Status);
         Assert.True(workspace.HospitalSave.Committed);
         Assert.Equal(1, baseFactory.Azure.Calls);
-        Assert.Equal(0, baseFactory.Local.Calls);
         Assert.NotNull(spy);
         Assert.Equal(1, spy!.Calls);
         Assert.Equal(msgBefore, await db.MessageBytes("1"));
         Assert.Null(await db.Json("2")); // Sibling note under same OP untouched!
 
-        // Step 2: Download JSON, FHIR, and CSV -> MUST reuse persisted Apollo extraction with 0 Foundry calls & 0 procedure calls!
+        // Step 2: Download compact JSON, full audit JSON, FHIR, and CSV -> MUST reuse persisted Apollo extraction with 0 Foundry calls & 0 procedure calls!
         string id = workspace.ExtractionId.ToString("D");
+        JsonElement? downloadedCompact = null;
         JsonElement? downloadedJson = null;
-        foreach (string format in new[] { "json", "fhir", "csv" })
+        foreach (string format in new[] { "json", "audit-json", "fhir", "csv" })
         {
             using var exp = await client.GetAsync(Stage19ExportTests.Url(source, id, format));
             Assert.True(exp.IsSuccessStatusCode, $"Export {format} failed: {await exp.Content.ReadAsStringAsync()}");
@@ -502,10 +502,17 @@ public sealed class Stage21ProcedureTests
             Assert.False(string.IsNullOrWhiteSpace(body));
             if (format == "json")
             {
+                downloadedCompact = JsonSerializer.Deserialize<JsonElement>(body);
+                Assert.Equal("apollo.clinical.compact.v1", downloadedCompact.Value.GetProperty("schemaVersion").GetString());
+                Assert.DoesNotContain("\"_\"", body); // Never write UI '_' placeholders into compact JSON!
+            }
+            if (format == "audit-json")
+            {
                 downloadedJson = JsonSerializer.Deserialize<JsonElement>(body);
-                Assert.DoesNotContain("\"_\"", body); // Never write UI '_' placeholders into canonical JSON!
+                Assert.DoesNotContain("\"_\"", body); // Never write UI '_' placeholders into canonical audit JSON!
             }
         }
+        Assert.NotNull(downloadedCompact);
 
         Assert.Equal(1, baseFactory.Azure.Calls); // ZERO extra Foundry calls!
         Assert.Equal(1, spy.Calls);               // ZERO extra write-back calls!

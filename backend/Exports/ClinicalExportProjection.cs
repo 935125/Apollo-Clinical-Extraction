@@ -26,6 +26,8 @@ public sealed record ClinicalExportDocument(string SchemaVersion, ExportMetadata
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public IEnumerable<ExportEntity> Entities => Medications.Concat(Investigations).Concat(FollowUps ?? []).Concat(CareAdvice ?? []).Concat(OtherRecommendations ?? []);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? SourceText { get; init; }
 }
 public sealed record ExportMetadata(DateTimeOffset ExportedAt, string Source, string OffsetConvention);
 public sealed record ExportExtraction(string ExtractionId, string ExtractedAt, string Status, string? CompletionStatus, string VerificationStatus,
@@ -156,7 +158,8 @@ public static partial class ClinicalExportProjection
                 extraction.ModelMetadata.AzureDeployment ?? extraction.ModelMetadata.ModelDeployment,extraction.ModelMetadata.ClinicalApprovalStatus,extraction.ModelMetadata),
             meds,investigations,followups,care,other,
             new(true,extraction.ValidationSummary,findings,extraction.RecommendationCoverage,extraction.ModelMetadata.ReviewCandidates,extraction.EntityReviews,extraction.SafetyAlerts),
-            new(counts,extraction.RecommendationCoverage?.Complete,limitations.Any(l => l.Contains("not captured")) ? "legacy_limited" : partial ? "requires_review" : extraction.RecommendationCoverage is null ? "unknown" : "saved_coverage_reported",limitations),saved.PersistedData);
+            new(counts,extraction.RecommendationCoverage?.Complete,limitations.Any(l => l.Contains("not captured")) ? "legacy_limited" : partial ? "requires_review" : extraction.RecommendationCoverage is null ? "unknown" : "saved_coverage_reported",limitations),saved.PersistedData)
+            { SourceText = authorizedSource };
     }
     private static string CanonicalJson(JsonElement value) => value.ValueKind switch {
         JsonValueKind.Object => "{" + string.Join(",",value.EnumerateObject().OrderBy(p => p.Name,StringComparer.Ordinal).Select(p => JsonSerializer.Serialize(p.Name)+":"+CanonicalJson(p.Value))) + "}",

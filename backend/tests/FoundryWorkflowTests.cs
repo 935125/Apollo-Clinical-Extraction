@@ -25,16 +25,6 @@ public sealed class TrackingRepository : InMemoryExtractionRepository
         return base.SaveExtractionAsync(id, response, ct, quarantineItems);
     }
 }
-public sealed class CountingLocal(IServiceProvider services) : ILocalClinicalExtractor
-{
-    public string ProviderName => "LocalOnnx";
-    public int Calls;
-    public Task<ClinicalExtractionResponse> ExtractAsync(string source, string correlationId, CancellationToken ct)
-    {
-        Interlocked.Increment(ref Calls);
-        return new OnnxClinicalExtractor(services).ExtractAsync(source, correlationId, ct);
-    }
-}
 public sealed class SimulatedAzure : HttpMessageHandler
 {
     public int Calls;
@@ -79,6 +69,7 @@ public sealed class SimulatedAzure : HttpMessageHandler
         if (Mode == "invalid-evidence") candidate = candidate with { Medications = candidate.Medications.Select((m, n) => n == 0 ? m with { Evidence = new("fabricated evidence", 1) } : m).ToList() };
         if (Mode == "cross-drug") candidate = candidate with { Medications = candidate.Medications.Select(m => m.Name == "amlodipine" ? m with { Strength = "500 mg" } : m).ToList() };
         if (Mode == "repeated") candidate = new([], [new("CBC", "today", null, "new_order", "preliminary", new("Order a CBC today.", 2))]);
+        candidate = candidate with { FollowUps = candidate.FollowUps ?? [], CareAdvice = candidate.CareAdvice ?? [], OtherRecommendations = candidate.OtherRecommendations ?? [] };
         return new(HttpStatusCode.OK)
         {
             Content = JsonContent.Create(new
@@ -102,25 +93,20 @@ public sealed class SimulatedAzure : HttpMessageHandler
         ]);
     }
 }
-public sealed class FoundryFactory : WebApplicationFactory<Program>
+public class FoundryFactory : WebApplicationFactory<Program>
 {
     public readonly SimulatedAzure Azure = new();
     public readonly TrackingRepository Repository = new();
-    public CountingLocal Local = null!;
     public string? DatabaseConnection;
     public bool DatabaseAutoMigrate = true;
-    public bool MissingTokenizer;
-    public bool MissingModel;
     public double TimeoutSeconds = 5;
     public int MaxRetries = 0;
+    public int MaxCallsPerJob = 1;
+    public bool UseDurableLedger;
     public int MaxEvidenceRepairRetries = 0;
-    public bool AllowFallback = true;
-    public bool AllowParsingFallback;
-    public bool AllowDirectLocal = true;
     public int CircuitThreshold = 5;
     public TimeProvider? Clock;
     public string? DeploymentOverride;
-    public string? FallbackProvider;
     public string PrimaryProvider = "MicrosoftFoundry";
     public string? EndpointOverride;
     public string? ApiKeyOverride;
@@ -128,15 +114,20 @@ public sealed class FoundryFactory : WebApplicationFactory<Program>
     {
         builder.ConfigureServices(services =>
         {
+            TestHostIsolation.DisableBackgroundMessaging(services);
+            services.RemoveAll<IInferenceExecutionLedger>(); services.AddSingleton<IInferenceExecutionLedger,InMemoryInferenceExecutionLedger>();
+            if(UseDurableLedger){services.RemoveAll<IInferenceExecutionLedger>();services.AddSingleton<IInferenceExecutionLedger>(new SqlInferenceExecutionLedger(DatabaseConnection!,"synthetic-followup-key"));}
+            services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit,Apollo.Backend.Exports.InMemoryClinicalExportAudit>();
             services.RemoveAll<IExtractionRepository>();
             if (DatabaseConnection == null) services.AddSingleton<IExtractionRepository>(Repository);
             else services.AddSingleton<IExtractionRepository>(sp => new SqlExtractionRepository(DatabaseConnection,
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlExtractionRepository>>(), DatabaseAutoMigrate));
             services.PostConfigure<ExtractionOptions>(o =>
             {
-                o.AllowDirectLocal = AllowDirectLocal; o.DirectLocalReason = "isolated_test";
+
                 o.Provider = PrimaryProvider;
-                o.FallbackProvider = FallbackProvider ?? (AllowFallback ? "LocalOnnx" : "None");
+                o.MaxFoundryCallsPerJob=MaxCallsPerJob;
+
             });
             services.PostConfigure<FoundryOptions>(o =>
             {
@@ -150,24 +141,13 @@ public sealed class FoundryFactory : WebApplicationFactory<Program>
                 o.MaxRetries = MaxRetries;
                 o.MaxEvidenceRepairRetries = MaxEvidenceRepairRetries;
                 o.RetryBaseDelayMs = 25;
-                o.AllowLocalFallback = AllowFallback;
-                o.AllowParsingFallback = AllowParsingFallback;
+
+
                 o.CircuitFailureThreshold = CircuitThreshold;
             });
             if (Clock != null) { services.RemoveAll<TimeProvider>(); services.AddSingleton(Clock); }
             services.AddHttpClient<IFoundryClinicalExtractor, FoundryClinicalExtractor>().ConfigurePrimaryHttpMessageHandler(() => Azure);
-            services.RemoveAll<ILocalClinicalExtractor>();
-            services.AddSingleton<ILocalClinicalExtractor>(sp => Local = new CountingLocal(sp));
-            if (MissingTokenizer)
-            {
-                services.RemoveAll<WordPieceTokenizer>();
-                services.AddSingleton(new WordPieceTokenizer());
-            }
-            if (MissingModel)
-            {
-                services.RemoveAll<SlidingWindowOnnxEngine>();
-                services.AddSingleton(sp => new SlidingWindowOnnxEngine("missing-model.onnx", sp.GetRequiredService<WordPieceTokenizer>()));
-            }
+
         });
     }
 }
@@ -189,26 +169,12 @@ public class FoundryWorkflowTests
         Assert.Equal("gpt-6.1-sol-2026-09-29", result.ModelMetadata.Model);
         Assert.Equal(71, result.ModelMetadata.PromptTokens); Assert.Equal(29, result.ModelMetadata.CompletionTokens);
         Assert.Null(result.ModelMetadata.EstimatedCostUsd); Assert.Null(result.ModelMetadata.FallbackReason);
-        Assert.Equal(0, factory.Local.Calls); Assert.Equal(1, factory.Azure.Calls); Assert.Equal(1, factory.Repository.Saves);
+        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(1, factory.Repository.Saves);
         Assert.Single(await factory.Repository.ListExtractionsAsync());
         Assert.Equal(result.NoteText, factory.Azure.Source);
         var history = await client.GetFromJsonAsync<ClinicalExtractionResponse>("/api/v1/extractions/" + result.ExtractionId);
-        Assert.Equal(JsonSerializer.Serialize(result.ModelMetadata), JsonSerializer.Serialize(history!.ModelMetadata));
-    }
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AzureHttpOutage_ExecutesRealOnnxExactlyOnce_AndRecordsRequestReceipt(bool pdf)
-    {
-        using var factory = new FoundryFactory(); factory.Azure.Status = HttpStatusCode.ServiceUnavailable;
-        using var client = factory.CreateClient(); using var response = await Submit(client, pdf);
-        response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        AssertClinical(result);
-        Assert.Equal("onnx", result.ModelMetadata.Provider); Assert.Equal("AZURE_UNAVAILABLE", result.ModelMetadata.FallbackReason);
-        Assert.Null(result.ModelMetadata.CompletionTokens); Assert.Null(result.ModelMetadata.EstimatedCostUsd);
-        Assert.True(result.ModelMetadata.InferenceExecuted); Assert.Equal(2, result.ModelMetadata.Attempts!.Count);
-        Assert.True(result.ModelMetadata.Attempts[1].OnnxWindows > 0); Assert.True(result.ModelMetadata.Attempts[1].InferenceExecuted);
-        Assert.Equal(1, factory.Local.Calls); Assert.Equal(1, factory.Azure.Calls); Assert.Equal(1, factory.Repository.Saves);
+        Assert.True(history!.ModelMetadata.ReusedPersistedResult);
+        Assert.Equal(JsonSerializer.Serialize(result.ModelMetadata with {ReusedPersistedResult=true}), JsonSerializer.Serialize(history.ModelMetadata));
     }
     [Theory]
     [InlineData("invalid-evidence", "AZURE_INVALID_EVIDENCE")]
@@ -224,24 +190,11 @@ public class FoundryWorkflowTests
         using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(reason, error.RootElement.GetProperty("code").GetString());
         Assert.False(error.RootElement.GetProperty("routing").GetProperty("fallbackTriggered").GetBoolean());
-        Assert.Equal(0, factory.Local.Calls); Assert.Equal(0, factory.Repository.Saves);
+        Assert.Equal(0, factory.Repository.Saves);
         if (mode != "malformed") Assert.Equal(100, error.RootElement.GetProperty("routing").GetProperty("attempts")[0].GetProperty("totalTokens").GetInt32());
     }
-    [Fact]
-    public async Task Throttled429_RetriesBeforeActivatingOnnxFallback()
-    {
-        using var factory = new FoundryFactory { MaxRetries = 2 };
-        factory.Azure.Status = HttpStatusCode.TooManyRequests;
-        using var client = factory.CreateClient();
-        using var response = await Submit(client, false);
-        response.EnsureSuccessStatusCode();
-        var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Equal("AZURE_RATE_LIMITED", result.ModelMetadata.FallbackReason);
-        Assert.Equal(3, factory.Azure.Calls); // 1 initial + 2 retries
-        Assert.Equal(1, factory.Local.Calls);
-    }
     [Theory]
-    [InlineData(401, 401, "AZURE_CREDENTIALS_INVALID")]
+    [InlineData(401, 503, "AZURE_CREDENTIALS_INVALID")]
     [InlineData(404, 503, "AZURE_DEPLOYMENT_MISCONFIGURED")]
     public async Task PermanentAuthAndConfigFaults_AreNotSilentlyConcealedByFallback(int azureStatus, int expectedHttp, string expectedCode)
     {
@@ -251,39 +204,22 @@ public class FoundryWorkflowTests
         using var response = await Submit(client, false);
         Assert.Equal(expectedHttp, (int)response.StatusCode);
         Assert.Contains(expectedCode, await response.Content.ReadAsStringAsync());
-        Assert.Equal(0, factory.Local.Calls);
         Assert.Equal(0, factory.Repository.Saves);
     }
     [Fact]
-    public async Task MissingEndpointOrApiKey_FailsFastWithoutFallback()
+    public void MissingEndpointOrApiKey_PreventsStartup()
     {
         using var missingEndpoint = new FoundryFactory { EndpointOverride = "" };
-        using var client1 = missingEndpoint.CreateClient();
-        using var r1 = await Submit(client1, false);
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, r1.StatusCode);
-        Assert.Contains("AZURE_NOT_CONFIGURED", await r1.Content.ReadAsStringAsync());
-        Assert.Equal(0, missingEndpoint.Local.Calls);
-
+        var endpointError=Record.Exception(() => missingEndpoint.CreateClient());
+        Assert.True(endpointError is Microsoft.Extensions.Options.OptionsValidationException or ObjectDisposedException, endpointError?.ToString());
+        Assert.Equal("AZURE_NOT_CONFIGURED",ProviderRoutingPolicy.ConfigurationFault(new FoundryOptions()));
         using var missingKey = new FoundryFactory { ApiKeyOverride = "" };
-        using var client2 = missingKey.CreateClient();
-        using var r2 = await Submit(client2, false);
-        Assert.Equal(HttpStatusCode.Unauthorized, r2.StatusCode);
-        Assert.Contains("AZURE_CREDENTIALS_MISSING", await r2.Content.ReadAsStringAsync());
-        Assert.Equal(0, missingKey.Local.Calls);
-    }
-    [Fact]
-    public async Task LocalOnlyProviderConfiguration_BypassesCloudAndUsesLocalOnnxDirectly()
-    {
-        using var factory = new FoundryFactory { PrimaryProvider = "LocalOnnx" };
-        using var client = factory.CreateClient();
-        using var response = await Submit(client, false);
-        response.EnsureSuccessStatusCode();
-        var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Equal("onnx", result.ModelMetadata.Provider);
-        Assert.Null(result.ModelMetadata.FallbackReason);
-        Assert.Equal(0, factory.Azure.Calls);
-        Assert.Equal(1, factory.Local.Calls);
-    }
+        var keyError=Record.Exception(() => missingKey.CreateClient());
+        Assert.True(keyError is Microsoft.Extensions.Options.OptionsValidationException or ObjectDisposedException, keyError?.ToString());
+        Assert.Equal("AZURE_CREDENTIALS_MISSING",ProviderRoutingPolicy.ConfigurationFault(new FoundryOptions {
+            Endpoint="https://synthetic.openai.azure.com",DeploymentName="synthetic",TargetModel="synthetic",AuthenticationMode="ApiKey",ApiKey=""}));
+        Assert.Equal(0,missingEndpoint.Azure.Calls);Assert.Equal(0,missingKey.Azure.Calls);
+        }
     [Fact]
     public void UncertainMedication_EmitsHumanReviewRequiredWarning()
     {
@@ -297,14 +233,14 @@ public class FoundryWorkflowTests
         Assert.True(result.ValidationSummary.WarningCount >= 1);
     }
     [Theory]
-    [InlineData(403, "success", 403)]
+    [InlineData(403, "success", 503)]
     [InlineData(400, "policy", 422)]
     [InlineData(200, "refusal", 422)]
     public async Task AccessAndContentPolicyDenials_DoNotUseLocalFallback(int status, string mode, int expected)
     {
         using var factory = new FoundryFactory(); factory.Azure.Status = (HttpStatusCode)status; factory.Azure.Mode = mode;
         using var client = factory.CreateClient(); using var response = await Submit(client, false);
-        Assert.Equal(expected, (int)response.StatusCode); Assert.Equal(0, factory.Local.Calls); Assert.Equal(0, factory.Repository.Saves);
+        Assert.Equal(expected, (int)response.StatusCode); Assert.Equal(0, factory.Repository.Saves);
     }
     [Fact]
     public async Task ZeroFindings_IsSuccessfulWithoutFallback()
@@ -312,46 +248,14 @@ public class FoundryWorkflowTests
         using var factory = new FoundryFactory(); factory.Azure.Mode = "empty";
         using var client = factory.CreateClient(); using var response = await Submit(client, false, "No medications or investigations documented.");
         response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Empty(result.Medications); Assert.Empty(result.Investigations); Assert.True(result.Saved); Assert.Equal(0, factory.Local.Calls);
-    }
-    [Fact]
-    public async Task AttemptTimeout_FallsBackButCallerCancellationDoesNot()
-    {
-        using var timeoutFactory = new FoundryFactory { TimeoutSeconds = 0.04 }; timeoutFactory.Azure.Mode = "wait";
-        using var timeoutClient = timeoutFactory.CreateClient(); using var response = await Submit(timeoutClient, false);
-        response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Equal("AZURE_TIMEOUT", result.ModelMetadata.FallbackReason); Assert.Equal(1, timeoutFactory.Local.Calls);
-        using var cancelled = new FoundryFactory(); cancelled.Azure.Mode = "wait";
-        using var client = cancelled.CreateClient(); using var cts = new CancellationTokenSource();
-        var task = client.PostAsJsonAsync("/api/v1/extractions", new ClinicalExtractionRequest(Note), cts.Token);
-        await cancelled.Azure.Started.Task.WaitAsync(TimeSpan.FromSeconds(5)); cts.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
-        Assert.Equal(0, cancelled.Local.Calls); Assert.Equal(0, cancelled.Repository.Saves);
-    }
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task MissingOnnxArtifact_CannotProduceRuleOnlySuccess(bool tokenizer)
-    {
-        using var factory = new FoundryFactory { MissingModel = !tokenizer, MissingTokenizer = tokenizer }; factory.Azure.Status = HttpStatusCode.ServiceUnavailable;
-        using var client = factory.CreateClient(); using var response = await Submit(client, false);
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Contains("EXTRACTION_UNAVAILABLE", await response.Content.ReadAsStringAsync());
-        Assert.Equal(1, factory.Local.Calls); Assert.Equal(0, factory.Repository.Saves);
-    }
-    [Fact]
-    public async Task MissingLocalArtifact_DoesNotBlockPrimarySuccess()
-    {
-        using var factory = new FoundryFactory { MissingModel = true };
-        using var client = factory.CreateClient(); using var response = await Submit(client, false);
-        response.EnsureSuccessStatusCode(); Assert.Equal(0, factory.Local.Calls);
-    }
+        Assert.Empty(result.Medications); Assert.Empty(result.Investigations); Assert.True(result.Saved); }
     [Fact]
     public async Task DatabaseFailure_DoesNotRetryEitherModel()
     {
         using var factory = new FoundryFactory(); factory.Repository.FailWrites = true;
         using var client = factory.CreateClient(); using var response = await Submit(client, false);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Contains("PERSISTENCE_FAILED", await response.Content.ReadAsStringAsync());
-        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls); Assert.Equal(1, factory.Repository.Saves); Assert.Empty(await factory.Repository.ListExtractionsAsync());
+        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(1, factory.Repository.Saves); Assert.Empty(await factory.Repository.ListExtractionsAsync());
     }
     [Theory]
     [InlineData(false)]
@@ -360,7 +264,7 @@ public class FoundryWorkflowTests
     {
         using var factory = new FoundryFactory(); using var client = factory.CreateClient();
         using var response = await Submit(client, pdf, "Patient phone +91 9876543210. Start metformin.");
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode); Assert.Equal(0, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls); Assert.Equal(0, factory.Repository.Saves);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode); Assert.Equal(0, factory.Azure.Calls); Assert.Equal(0, factory.Repository.Saves);
     }
     [Fact]
     public async Task LongNote_SendsTheLastSection_AndUsesItsExactOffset()
@@ -368,8 +272,7 @@ public class FoundryWorkflowTests
         string note = string.Concat(Enumerable.Repeat("No relevant findings. ", 1800)) + "Order a CBC today.";
         using var factory = new FoundryFactory(); using var client = factory.CreateClient(); using var response = await Submit(client, false, note);
         response.EnsureSuccessStatusCode(); var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        Assert.Equal(note, factory.Azure.Source); Assert.Equal(note.IndexOf("Order a CBC"), result.Investigations[0].Evidence.Start); Assert.Equal(0, factory.Local.Calls);
-    }
+        Assert.Equal(note, factory.Azure.Source); Assert.Equal(note.IndexOf("Order a CBC"), result.Investigations[0].Evidence.Start); }
     [Fact]
     public async Task RepeatedEvidence_UsesExplicitOccurrence()
     {

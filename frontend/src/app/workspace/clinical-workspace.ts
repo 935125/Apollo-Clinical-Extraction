@@ -1,6 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
-import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
-import { ConnectedPosition } from '@angular/cdk/overlay';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,15 +10,13 @@ import { OpRecord, PatientVisits, RecommendationSnapshot, WorkspaceApi, Workspac
 
 @Component({
   selector: 'apollo-clinical-workspace', standalone: true,
-  imports: [CommonModule, FormsModule, CdkMenu, CdkMenuItem, CdkMenuTrigger], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
+  imports: [CommonModule, FormsModule], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
 })
 export class ClinicalWorkspace implements OnInit, OnDestroy {
   private readonly api = inject(WorkspaceApi);
   private readonly session = inject(EmrApi);
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
-  readonly exportTrigger = viewChild(CdkMenuTrigger);
-  readonly exportMenuPosition: ConnectedPosition[] = [{ originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 }];
   readonly exportAllowed = signal(false);
   readonly hospitalMessage = signal('');
   readonly hospitalStatus = signal<'saved' | 'disabled' | 'failed' | 'unconfirmed'>('unconfirmed');
@@ -31,13 +27,17 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     && this.ready() && !this.busy() && !this.exportLoading());
   readonly ready = signal(false);
   readonly query = signal('');
+  readonly opQuery = signal('');
   readonly patient = signal<PatientVisits | null>(null);
+  readonly maskedUhid = computed(() => this.patient() ? '••••••••' : '');
   readonly selectedKey = signal('');
   readonly source = signal<RecommendationSnapshot | null>(null);
   readonly extraction = signal<ClinicalExtractionResponse | null>(null);
   readonly busy = signal<'search' | 'source' | 'extract' | 'status' | null>(null);
   readonly message = signal('');
   readonly status = signal('');
+  /** Internal server verification state retained for policy/audit telemetry; not rendered as a verification badge. */
+  readonly verificationState = signal<WorkspaceResult['state'] | ''>('');
   readonly medicationsOpen = signal(false);
   readonly investigationsOpen = signal(false);
   readonly followUpsOpen = signal(false);
@@ -45,6 +45,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   readonly otherOpen = signal(false);
   readonly unresolvedRecommendations = computed(() => this.extraction()?.recommendationCoverage?.items.filter(i => i.disposition === 'requires_review') || []);
   readonly submitted = signal(false);
+  readonly retryAvailable = signal(false);
   private revision = 0;
   private destroyed = false;
   private request?: Subscription;
@@ -57,7 +58,8 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     const provider = m.finalExecutedProvider || m.provider;
     const name = m.model || m.azureDeployment || m.modelDeployment;
     if (!name) return '';
-    return `${name} · ${provider === 'MicrosoftFoundry' || provider === 'foundry' ? 'Microsoft Foundry' : provider || '_'}`;
+    const origin = m.reusedPersistedResult ? 'Previously saved result · ' : m.recoveredFromStagedResponse ? 'Recovered provider response · ' : '';
+    return `${origin}${name} · ${provider === 'MicrosoftFoundry' || provider === 'foundry' ? 'Microsoft Foundry' : provider || '_'}`;
   });
   async ngOnInit() {
     // Existing authenticated session first; Development loopback bootstrap remains server restricted.
@@ -84,15 +86,19 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   key(op: OpRecord) { return JSON.stringify([op.opNumber, op.opNoteId]); }
   multipleNotes(op: OpRecord) { return (this.patient()?.visits.filter(v => v.opNumber === op.opNumber).length || 0) > 1; }
   private resetResult() {
+    this.retryAvailable.set(false);
     this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
-    this.exportTrigger()?.close(); this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.exportLoading.set(false); this.exportMessage.set('');
-    this.extraction.set(null); this.status.set(''); this.submitted.set(false);
+    this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.exportLoading.set(false); this.exportMessage.set('');
+    this.extraction.set(null); this.status.set(''); this.verificationState.set(''); this.submitted.set(false);
     this.medicationsOpen.set(false); this.investigationsOpen.set(false);
     this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
   }
   private detach() { this.request?.unsubscribe(); this.request = undefined; this.revision++; this.busy.set(null); this.message.set(''); }
   changeUhid(value: string) {
     this.detach(); this.query.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
+  }
+  changeOpNumber(value: string) {
+    this.detach(); this.opQuery.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
   }
   search() {
     const uhid = this.query().trim();
@@ -103,6 +109,24 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
         if (revision !== this.revision || patient.uhid !== uhid) return;
         this.patient.set(patient); this.busy.set(null);
         if (!patient.visits.length) this.message.set('No OP visits available for this patient.');
+      }, error: error => this.fail(error, revision),
+    });
+  }
+  searchOp() {
+    const opNumber = this.opQuery().trim();
+    if (!opNumber || !this.ready()) return;
+    this.changeOpNumber(opNumber); const revision = this.revision; this.busy.set('search');
+    this.request = this.api.searchByOpNumber(opNumber).subscribe({
+      next: patient => {
+        if (revision !== this.revision) return;
+        this.patient.set(patient); this.busy.set(null);
+        if (!patient.visits.length) {
+          this.message.set('No OP visits available for this OP number.');
+          return;
+        }
+        if (patient.visits.length === 1) {
+          this.selectOp(this.key(patient.visits[0]));
+        }
       }, error: error => this.fail(error, revision),
     });
   }
@@ -129,6 +153,16 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
     });
   }
+  retryExtraction() {
+    const source = this.source();
+    if (!source || !this.retryAvailable() || this.busy()) return;
+    // Reuse the exact source identity and server execution ledger. Never create a new job to bypass its limits.
+    this.retryAvailable.set(false); this.busy.set('extract'); this.status.set('Retrying with Microsoft Foundry'); this.message.set('');
+    const revision = this.revision;
+    this.request = this.api.extract(source).subscribe({
+      next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
+    });
+  }
   checkStatus() {
     const source = this.source(); if (!source || this.busy() || !this.submitted()) return;
     this.busy.set('status'); this.message.set(''); const revision = this.revision;
@@ -139,6 +173,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   private receive(result: WorkspaceResult, revision: number) {
     if (revision !== this.revision) return;
     this.busy.set(null);
+    this.retryAvailable.set(false);
     if (result.extraction && result.extraction.saved && ['Completed', 'Partially Verified'].includes(result.state)) {
       const identity = result.extraction.modelMetadata.sourceIdentity;
       const source = this.source();
@@ -163,12 +198,19 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       this.medicationsOpen.set(false); this.investigationsOpen.set(false);
       this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
     }
-    this.status.set(result.state === 'NotCompleted' ? 'Result not yet available' : result.state);
+    this.verificationState.set(result.state);
+    this.status.set(
+      result.state === 'NotCompleted' ? 'Result not yet available'
+      : result.state === 'Partially Verified' ? 'Completed'
+      : result.state
+    );
   }
   private fail(error: HttpErrorResponse, revision: number, extraction = false) {
     if (revision !== this.revision) return;
     this.busy.set(null);
     if (extraction) this.status.set('Failed');
+    if (extraction) this.retryAvailable.set(error.status === 503 && !!error.error?.code &&
+      !['AZURE_TIMEOUT', 'AZURE_UNREACHABLE'].includes(error.error.code));
     if (error.error?.code === 'CLOUD_PROCESSING_NOT_APPROVED') {
       this.status.set('Blocked');
       this.submitted.set(false); // Preflight denial: no inference/job exists to reconcile or refresh.
@@ -183,10 +225,10 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); }
   }
   display(value: string | null | undefined) { return value?.trim() ? value : '_'; }
-  download(format: 'json' | 'fhir' | 'csv') {
+  download(format: 'json' | 'audit-json' | 'fhir' | 'csv') {
     const source = this.source(), extraction = this.extraction();
     if (!source || !extraction || !this.canExport()) return;
-    this.exportTrigger()?.close(); this.exportLoading.set(true); this.exportMessage.set('Preparing download…');
+    this.exportLoading.set(true); this.exportMessage.set('Preparing download…');
     const revision = this.revision;
     this.exportRequest = this.api.export(source, extraction.extractionId, format).subscribe({
       next: response => {
@@ -199,9 +241,11 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
           anchor.href = url;
           // Filename contains only the verified extraction UUID, never patient/encounter information.
           const safeId = extraction.extractionId.replace(/[^a-zA-Z0-9-]/g, '');
-          anchor.download = `apollo-extraction-${safeId}.${format === 'fhir' ? 'fhir.json' : format}`;
+          const ext = format === 'fhir' ? 'fhir.json' : format === 'audit-json' ? 'audit.json' : format;
+          const label = format === 'audit-json' ? 'Full audit JSON' : format.toUpperCase();
+          anchor.download = `apollo-extraction-${safeId}.${ext}`;
           this.document.body.append(anchor); anchor.click(); anchor.remove();
-          this.exportMessage.set(format.toUpperCase() + " download ready.");
+          this.exportMessage.set(`${label} download ready.`);
         } catch { this.exportMessage.set('The download could not be prepared. Please try again.'); }
         finally { if (url) URL.revokeObjectURL(url); this.exportLoading.set(false); }
       },

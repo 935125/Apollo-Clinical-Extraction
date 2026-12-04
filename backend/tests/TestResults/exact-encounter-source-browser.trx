@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="d322b96f-0c3f-4948-bff4-2ec777252ce1" name="INTERN_ALI@ATN99998C0352 2026-12-03 17:40:05" runUser="CHENNAI\INTERN_ALI" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T17:40:05.9427819+05:30" queuing="2026-12-03T17:40:05.9427824+05:30" start="2026-12-03T17:39:59.2065249+05:30" finish="2026-12-03T17:40:09.1728066+05:30" />
+  <TestSettings name="default" id="5bb650eb-8f2d-4635-a524-42d6e17b5f8e">
+    <Deployment runDeploymentRoot="INTERN_ALI_ATN99998C0352_2026-12-03_17_40_05" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="62852476-8699-4b86-ab52-46e766c13be1" testId="23b8eede-5930-a79e-7fbe-b8646c40416c" testName="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.EhisSource_OneOp_TwoEncounterNotes_SaveOnlySelectedRow_Playwright" computerName="ATN99998C0352" duration="00:00:06.0256952" startTime="2026-12-03T17:39:59.8812049+05:30" endTime="2026-12-03T17:40:05.9158926+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="62852476-8699-4b86-ab52-46e766c13be1" />
+    <UnitTestResult executionId="5b68b5f0-37bb-451a-8197-7098e069550c" testId="305ae111-2fa0-444f-7693-150a89ca3942" testName="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright" computerName="ATN99998C0352" duration="00:00:03.1873934" startTime="2026-12-03T17:40:05.9319302+05:30" endTime="2026-12-03T17:40:09.1057383+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5b68b5f0-37bb-451a-8197-7098e069550c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.EhisSource_OneOp_TwoEncounterNotes_SaveOnlySelectedRow_Playwright" storage="d:\ai extraction\backend\tests\bin\debug\net10.0\apollo.backend.tests.dll" id="23b8eede-5930-a79e-7fbe-b8646c40416c">
+      <Execution id="62852476-8699-4b86-ab52-46e766c13be1" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Debug\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests" name="EhisSource_OneOp_TwoEncounterNotes_SaveOnlySelectedRow_Playwright" />
+    </UnitTest>
+    <UnitTest name="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright" storage="d:\ai extraction\backend\tests\bin\debug\net10.0\apollo.backend.tests.dll" id="305ae111-2fa0-444f-7693-150a89ca3942">
+      <Execution id="5b68b5f0-37bb-451a-8197-7098e069550c" />
+      <TestMethod codeBase="D:\AI Extraction\backend\tests\bin\Debug\net10.0\Apollo.Backend.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests" name="SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="23b8eede-5930-a79e-7fbe-b8646c40416c" executionId="62852476-8699-4b86-ab52-46e766c13be1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="305ae111-2fa0-444f-7693-150a89ca3942" executionId="5b68b5f0-37bb-451a-8197-7098e069550c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.14)&#xD;
+[xUnit.net 00:00:00.10]   Discovering: Apollo.Backend.Tests&#xD;
+[xUnit.net 00:00:00.18]   Discovered:  Apollo.Backend.Tests&#xD;
+[xUnit.net 00:00:00.21]   Starting:    Apollo.Backend.Tests&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application started. Press Ctrl\u002BC to shut down.","State":{"{OriginalFormat}":"Application started. Press Ctrl\u002BC to shut down."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Hosting environment: Development","State":{"EnvName":"Development","{OriginalFormat}":"Hosting environment: {EnvName}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Content root path: D:\\AI Extraction\\backend","State":{"ContentRoot":"D:\\AI Extraction\\backend","{OriginalFormat}":"Content root path: {ContentRoot}"}}&#xD;
+{"EventId":8,"LogLevel":"Warning","Category":"Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery","Message":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached.","State":{"{OriginalFormat}":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached."}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"Start processing HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Start processing HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Sending HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Sending HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Received HTTP response headers after 13.8794ms - 200","State":{"ElapsedMilliseconds":13.8794,"StatusCode":200,"{OriginalFormat}":"Received HTTP response headers after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"End processing HTTP request after 21.4076ms - 200","State":{"ElapsedMilliseconds":21.4076,"StatusCode":200,"{OriginalFormat}":"End processing HTTP request after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"Start processing HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Start processing HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Sending HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Sending HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Received HTTP response headers after 0.7769ms - 200","State":{"ElapsedMilliseconds":0.7769,"StatusCode":200,"{OriginalFormat}":"Received HTTP response headers after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"End processing HTTP request after 0.9303ms - 200","State":{"ElapsedMilliseconds":0.9303,"StatusCode":200,"{OriginalFormat}":"End processing HTTP request after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application is shutting down...","State":{"{OriginalFormat}":"Application is shutting down..."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application started. Press Ctrl\u002BC to shut down.","State":{"{OriginalFormat}":"Application started. Press Ctrl\u002BC to shut down."}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Hosting environment: Development","State":{"EnvName":"Development","{OriginalFormat}":"Hosting environment: {EnvName}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Content root path: D:\\AI Extraction\\backend","State":{"ContentRoot":"D:\\AI Extraction\\backend","{OriginalFormat}":"Content root path: {ContentRoot}"}}&#xD;
+{"EventId":8,"LogLevel":"Warning","Category":"Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery","Message":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached.","State":{"{OriginalFormat}":"The \u0027Cache-Control\u0027 and \u0027Pragma\u0027 headers have been overridden and set to \u0027no-cache, no-store\u0027 and \u0027no-cache\u0027 respectively to prevent caching of this response. Any response that uses antiforgery should not be cached."}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"Start processing HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Start processing HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":100,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Sending HTTP request POST https://synthetic.openai.azure.com/openai/v1/chat/completions","State":{"HttpMethod":"POST","Uri":"https://synthetic.openai.azure.com/openai/v1/chat/completions","{OriginalFormat}":"Sending HTTP request {HttpMethod} {Uri}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.ClientHandler","Message":"Received HTTP response headers after 0.7049ms - 200","State":{"ElapsedMilliseconds":0.7049,"StatusCode":200,"{OriginalFormat}":"Received HTTP response headers after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":101,"LogLevel":"Information","Category":"System.Net.Http.HttpClient.IFoundryClinicalExtractor.LogicalHandler","Message":"End processing HTTP request after 0.8721ms - 200","State":{"ElapsedMilliseconds":0.8721,"StatusCode":200,"{OriginalFormat}":"End processing HTTP request after {ElapsedMilliseconds}ms - {StatusCode}"}}&#xD;
+{"EventId":0,"LogLevel":"Information","Category":"Microsoft.Hosting.Lifetime","Message":"Application is shutting down...","State":{"{OriginalFormat}":"Application is shutting down..."}}&#xD;
+[xUnit.net 00:00:09.46]   Finished:    Apollo.Backend.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

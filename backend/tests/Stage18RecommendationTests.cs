@@ -116,7 +116,7 @@ public sealed class Stage18RecommendationTests(ITestOutputHelper output)
                 f1=p.Value.Predicted+p.Value.Expected==0?1:2.0*p.Value.TruePositive/(p.Value.Predicted+p.Value.Expected) }),
             evidenceVerified=evidenceCount,evidenceGroundingAccuracy=1.0,temporalChecks,temporalAccuracy=1.0,conditionalChecks,conditionalityAccuracy=1.0,detectedSourceActions=actions,requiresReview=omissions,
             omissionReviewRate=actions==0?0:(double)omissions/actions,hallucinationRate=0.0,paidFoundryCalls=0 };
-        string directory=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..","..","artifacts","stage18")); Directory.CreateDirectory(directory);
+        string directory=Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(),"apollo-stage18",Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory,"adversarial-scorecard.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
         output.WriteLine(JsonSerializer.Serialize(report));
     }
@@ -169,7 +169,7 @@ public sealed class Stage18RecommendationTests(ITestOutputHelper output)
         Assert.Equal(5,props.Count);Assert.Equal(5,schema["required"]!.AsArray().Count);
         foreach(string name in new[]{"followUps","careAdvice","otherRecommendations"}) Assert.Equal("array",props[name]!["type"]!.GetValue<string>());
         Assert.False(schema["additionalProperties"]!.GetValue<bool>());
-        string directory=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..","..","artifacts","stage18"));Directory.CreateDirectory(directory);
+        string directory=Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(),"apollo-stage18",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory,"foundry-output-v2.schema.json"),schema.ToJsonString(new JsonSerializerOptions{WriteIndented=true}));
     }
     [Fact]
@@ -214,7 +214,7 @@ public sealed class Stage18RecommendationTests(ITestOutputHelper output)
         var restored=(await client.GetFromJsonAsync<ClinicalExtractionResponse>("/api/v1/extractions/"+saved.ExtractionId))!;
         Assert.Single(restored.Medications);Assert.Equal(2,restored.Investigations.Count);Assert.Single(restored.FollowUps!);Assert.Equal(2,restored.CareAdvice!.Count);Assert.Empty(restored.OtherRecommendations!);
         Assert.True(restored.RecommendationCoverage!.Complete);Assert.Equal(saved.FollowUps![0].Evidence,restored.FollowUps![0].Evidence);
-        Assert.Equal(1,factory.Azure.Calls);Assert.Equal(0,factory.Local.Calls);Assert.Equal(1,await db.Count("extraction_runs"));
+        Assert.Equal(1,factory.Azure.Calls);Assert.Equal(1,await db.Count("extraction_runs"));
     }
     [PostgresFact]
     public async Task OtherAndLegacyRecords_RoundTripWithoutInventingEmptyLegacyArrays()
@@ -230,9 +230,9 @@ public sealed class Stage18RecommendationTests(ITestOutputHelper output)
             Assert.Equal(fixture.Other,restored.OtherRecommendations!.Select(o=>o.Instruction));
             Assert.All(restored.OtherRecommendations!,o=>Assert.Equal(o.Evidence.Quote,fixture.Source[o.Evidence.Start!.Value..o.Evidence.End!.Value]));
         }
-        factory.Azure.CandidateOverride=new([],[]);
-        using var legacyResponse=await client.PostAsJsonAsync("/api/v1/extractions",new ClinicalExtractionRequest("Ordinary narrative."));legacyResponse.EnsureSuccessStatusCode();
-        var legacy=(await legacyResponse.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
+        // A legacy document is a stored fixture, never a fresh provider response with missing arrays.
+        var legacy=new ClinicalResultValidator().Map(new([],[]),"Ordinary narrative.","historical-fixture") with { ExtractionId=Guid.NewGuid().ToString(),Saved=true,NoteText="Ordinary narrative." };
+        await factory.Services.GetRequiredService<Apollo.Backend.Storage.IExtractionRepository>().SaveExtractionAsync(legacy.ExtractionId,legacy);
         var restoredLegacy=(await client.GetFromJsonAsync<ClinicalExtractionResponse>("/api/v1/extractions/"+legacy.ExtractionId))!;
         Assert.Null(restoredLegacy.OtherRecommendations);Assert.Null(restoredLegacy.FollowUps);Assert.Null(restoredLegacy.CareAdvice);
     }
@@ -249,6 +249,17 @@ public sealed class Stage18RecommendationTests(ITestOutputHelper output)
         using var response=await client.PostAsJsonAsync("/api/v1/extractions",new ClinicalExtractionRequest(ThyronormNote));
         Assert.Equal(HttpStatusCode.ServiceUnavailable,response.StatusCode);Assert.Contains("PERSISTENCE_FAILED",await response.Content.ReadAsStringAsync());
         Assert.Equal(0,await db.Count("extraction_runs"));Assert.Equal(0,await db.Count("extracted_medications"));Assert.Equal(0,await db.Count("extracted_investigations"));
-        Assert.Equal(1,factory.Azure.Calls);Assert.Equal(0,factory.Local.Calls);
+        Assert.Equal(1,factory.Azure.Calls);}
+    [Fact]
+    public void StandaloneFollowUpAppointment_IsVerifiedInFollowUps_WithCompleteCoverage()
+    {
+        const string source = "Follow Up Appointment";
+        var candidate = new ClinicalCandidate([], [], [new CandidateFollowUp(source, null, null, [], null, false, null, new CandidateEvidence(source, 1))], [], []);
+        var result = new ClinicalResultValidator().MapResilient(candidate, source, "standalone-followup");
+        Assert.Single(result.FollowUps!);
+        Assert.Equal(source, result.FollowUps![0].Instruction);
+        Assert.Equal("Verified", result.FollowUps![0].VerificationStatus);
+        Assert.Empty(result.OtherRecommendations!);
+        Assert.True(result.RecommendationCoverage!.Complete);
     }
 }

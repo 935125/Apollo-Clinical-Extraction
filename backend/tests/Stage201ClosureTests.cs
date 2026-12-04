@@ -83,6 +83,5 @@ public class Stage201ClosureTests
         Assert.Equal("report_reviewed", document.GetProperty("investigations")[0].GetProperty("orderIntent").GetString());
         Assert.Equal("under_consideration", document.GetProperty("otherRecommendations")[0].GetProperty("procedureIntent").GetString());
         Assert.Equal(1, factory.Azure.Calls);
-        Assert.Equal(0, factory.Local.Calls);
-    }
+        }
 }

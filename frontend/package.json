@@ -31,5 +31,10 @@
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
     "vitest": "^4.0.8"
+  },
+  "overrides": {
+    "tar": "8.1.0",
+    "minimatch": "11.0.10",
+    "glob": "15.0.0"
   }
 }

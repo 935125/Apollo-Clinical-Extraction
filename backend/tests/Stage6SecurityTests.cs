@@ -40,13 +40,16 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
         }));
         builder.ConfigureServices(services =>
         {
+            TestHostIsolation.DisableBackgroundMessaging(services);
             if (!DenyDataAccess)
             {
                 services.RemoveAll<IClinicalDataAccess>();
                 services.AddSingleton<IClinicalDataAccess>(new SyntheticTestRecordAccess(AllowedRecordIds));
             }
+            services.RemoveAll<IInferenceExecutionLedger>(); services.AddSingleton<IInferenceExecutionLedger,InMemoryInferenceExecutionLedger>();
+            services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit,Apollo.Backend.Exports.InMemoryClinicalExportAudit>();
             services.RemoveAll<IExtractionRepository>(); services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
-            services.PostConfigure<Apollo.Backend.Clinical.ExtractionOptions>(o => { o.AllowDirectLocal = true; o.DirectLocalReason = "isolated_test"; o.Provider = "LocalOnnx"; });
+            SyntheticApiFoundry.Configure(services);
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 options.Configuration = new OpenIdConnectConfiguration { Issuer = "https://synthetic.invalid" };

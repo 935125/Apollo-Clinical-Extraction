@@ -40,19 +40,17 @@ public class Stage7PostgresTests
     }
 
     [PostgresFact]
-    public async Task NeuralReviewCandidates_PersistWithSourceEvidence_WithoutBecomingPrescriptions()
+    public async Task FoundryHistoricalMentionsPersistWithoutBecomingActivePrescriptions()
     {
-        await using var db = new IsolatedDatabase(); await db.Initialize();
-        using var factory = new FoundryFactory { PrimaryProvider = "LocalOnnx", DatabaseConnection = db.ConnectionString };
-        using var client = factory.CreateClient();
-        const string note = "Past Medical History: Patient previously took Theophylline 200 mg daily, stopped 2 years ago.";
-        using var response = await client.PostAsJsonAsync("/api/v1/extractions", new ClinicalExtractionRequest(note)); response.EnsureSuccessStatusCode();
-        var extraction = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
-        var saved = (await client.GetFromJsonAsync<ClinicalExtractionResponse>($"/api/v1/extractions/{extraction.ExtractionId}"))!;
-        Assert.DoesNotContain(saved.Medications, m => m.Name == "Theophylline");
-        var candidate = Assert.Single(saved.ModelMetadata.ReviewCandidates!, c => c.Name == "Theophylline");
-        Assert.Equal(candidate.Evidence.Quote, note[candidate.Evidence.Start!.Value..candidate.Evidence.End!.Value]);
-        Assert.Equal("NEURAL_ONNX", saved.ModelMetadata.ExecutionMode); Assert.Equal(0, factory.Azure.Calls);
+        await using var db=new IsolatedDatabase();await db.Initialize();
+        using var factory=new FoundryFactory { DatabaseConnection=db.ConnectionString };
+        const string note="Past Medical History: Patient previously took Theophylline 200 mg daily, stopped 2 years ago.";
+        factory.Azure.CandidateOverride=new([new("Theophylline","200 mg",null,null,null,"daily",null,null,null,"none","historical",new(note,1))],[],[],[],[]);
+        using var client=factory.CreateClient();using var response=await client.PostAsJsonAsync("/api/v1/extractions",new ClinicalExtractionRequest(note));response.EnsureSuccessStatusCode();
+        var extraction=(await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
+        var stored=(await client.GetFromJsonAsync<ClinicalExtractionResponse>("/api/v1/extractions/"+extraction.ExtractionId))!;
+        Assert.All(stored.Medications,m=>Assert.Contains(m.AssertionStatus,new[]{"historical","discontinued"}));
+        Assert.Equal("MicrosoftFoundry",stored.ModelMetadata.FinalExecutedProvider);Assert.Equal(1,factory.Azure.Calls);
     }
     [PostgresFact]
     public async Task ExistingExtractionId_CannotOverwriteCandidateOrChildren()

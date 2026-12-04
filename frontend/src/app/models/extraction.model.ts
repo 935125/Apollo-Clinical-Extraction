@@ -178,6 +178,7 @@ export interface ModelMetadata {
   validationMode?: string | null;
   executionKey?: string | null;
   recoveredFromStagedResponse?: boolean | null;
+  reusedPersistedResult?: boolean | null;
   requestedPrimaryProvider?: string | null;
   finalExecutedProvider?: string | null;
   routingMode?: string | null;

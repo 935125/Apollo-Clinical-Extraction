@@ -12,6 +12,17 @@ using Xunit;
 
 namespace Apollo.Backend.Tests;
 
+public sealed class IsolatedServiceBusFactAttribute : FactAttribute
+{
+    public IsolatedServiceBusFactAttribute()
+    {
+        if(Environment.GetEnvironmentVariable("APOLLO_LIVE_SERVICE_BUS")!="1" || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION"))
+            || string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("APOLLO_TEST_SERVICEBUS_NAMESPACE"))
+            || Environment.GetEnvironmentVariable("APOLLO_TEST_SERVICEBUS_QUEUE")?.StartsWith("apollo-audit-",StringComparison.Ordinal)!=true)
+            Skip="Live Service Bus requires an explicitly enabled, dedicated apollo-audit-* queue and isolated test database.";
+    }
+}
+
 public class Stage9RealServiceBusSmokeTests
 {
     private static void EnsureAzureCliOnPath()
@@ -27,13 +38,14 @@ public class Stage9RealServiceBusSmokeTests
         }
     }
 
-    [PostgresFact]
+    [IsolatedServiceBusFact]
     public async Task RealAzureServiceBus_SendReceiveCompleteAndIdempotency_Succeeds()
     {
         EnsureAzureCliOnPath();
 
-        const string sbNamespace = "apollo-clinical-sb-dev.servicebus.windows.net";
-        const string queueName = "op-clinical-notes";
+        string sbNamespace = Environment.GetEnvironmentVariable("APOLLO_TEST_SERVICEBUS_NAMESPACE")!;
+        string queueName = Environment.GetEnvironmentVariable("APOLLO_TEST_SERVICEBUS_QUEUE")!;
+        Assert.StartsWith("apollo-audit-",queueName);
 
         var credOptions = new DefaultAzureCredentialOptions
         {
@@ -88,20 +100,18 @@ public class Stage9RealServiceBusSmokeTests
             ["Emr:Messaging:FullyQualifiedNamespace"] = sbNamespace,
             ["Emr:Messaging:QueueName"] = queueName,
             ["Emr:Messaging:InferenceEnabled"] = "false",
-            ["Extraction:Provider"] = "LocalOnnx",
-            ["Extraction:AllowDirectLocal"] = "true",
-            ["Extraction:DirectLocalReason"] = "isolated_test"
+            ["Extraction:Provider"] = "MicrosoftFoundry"
         }).Build();
 
         var broker = new AzureNoteBroker(config, credential);
 
-        // 3. Setup factory for DI-managed EmrConsumer using LocalOnnx (zero billable Foundry calls)
+        // 3. Setup factory for DI-managed EmrConsumer using the offline Foundry test double (zero billable calls)
         using var factory = new Stage9EmrFactory
         {
             DatabaseConnection = fixture.ConnectionString,
             CustomBroker = broker,
             DisableMessagingService = true,
-            PrimaryProvider = "LocalOnnx"
+            PrimaryProvider = "MicrosoftFoundry"
         };
         var consumer = factory.Services.GetRequiredService<EmrConsumer>();
 
@@ -161,7 +171,7 @@ public class Stage9RealServiceBusSmokeTests
         }
 
         // 10. Write smoke test evidence JSON
-        string evidenceDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "docs", "stage9-evidence", "servicebus"));
+        string evidenceDir = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(), "apollo-stage9-evidence"), "servicebus");
         if (!Directory.Exists(evidenceDir)) Directory.CreateDirectory(evidenceDir);
 
         var smokeEvidence = new

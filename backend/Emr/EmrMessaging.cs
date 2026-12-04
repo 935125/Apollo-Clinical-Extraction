@@ -19,8 +19,18 @@ public sealed class DisabledNoteBroker : INoteBroker
 /// <summary>Development-only simulation. Durable signed/outbox rows replay unprocessed deliveries after restart.</summary>
 public sealed class SimulatedNoteBroker : INoteBroker
 {
-    public Channel<ClinicalNoteSigned> Messages {get;}=Channel.CreateUnbounded<ClinicalNoteSigned>();
-    public Task Publish(ClinicalNoteSigned message,CancellationToken ct)=>Messages.Writer.WriteAsync(message,ct).AsTask();
+    public Channel<ClinicalNoteSigned> Messages {get;}=Channel.CreateBounded<ClinicalNoteSigned>(new BoundedChannelOptions(256) { FullMode=BoundedChannelFullMode.Wait });
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Guid,byte> pending=new();
+    public Task Publish(ClinicalNoteSigned message,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if(!pending.TryAdd(message.EventId,0))return Task.CompletedTask;
+        if(Messages.Writer.TryWrite(message))return Task.CompletedTask;
+        pending.TryRemove(message.EventId,out _);
+        // Publisher leaves the outbox unacknowledged; periodic recovery also revisits published retries.
+        throw new InvalidOperationException("SIMULATED_QUEUE_CAPACITY_EXCEEDED");
+    }
+    internal void Settled(Guid id)=>pending.TryRemove(id,out _);
 }
 public sealed class AzureNoteBroker : INoteBroker,IAsyncDisposable
 {
@@ -48,7 +58,7 @@ public sealed class AzureNoteBroker : INoteBroker,IAsyncDisposable
 }
 public enum ConsumerOutcome { Completed,Retry,DeadLetter }
 
-public sealed class EmrConsumer(EmrStore store,IExtractionRepository repository,ExtractionWorkflow workflow)
+public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
 {
     public async Task<ConsumerOutcome> Process(ClinicalNoteSigned message,CancellationToken ct)
     {
@@ -83,7 +93,7 @@ public sealed class EmrConsumer(EmrStore store,IExtractionRepository repository,
             if(EmrHash.Text(source.Text)!=source.Hash)
             { await Fail(c,message,"SOURCE_HASH_MISMATCH",ct); return ConsumerOutcome.DeadLetter; }
             await using(var check=EmrStore.Command(c,"SELECT processing_attempts FROM emr_outbox_events WHERE event_id=@id",null,("id",message.EventId)))
-                if((int)(await check.ExecuteScalarAsync(ct))!>=5) return ConsumerOutcome.DeadLetter;
+                if((int)(await check.ExecuteScalarAsync(ct))!>=5) { await Fail(c,message,"MAX_ATTEMPTS_EXCEEDED",ct);return ConsumerOutcome.DeadLetter; }
             await EmrStore.Execute(c,"UPDATE emr_outbox_events SET processing_status='Processing',processing_attempts=processing_attempts+1,processing_error=NULL WHERE event_id=@id",ct,null,("id",message.EventId));
             var privacyContext=source.PatientSynthetic && source.PatientId!=Guid.Empty && !string.IsNullOrWhiteSpace(source.PatientReference)
                 ? new ExtractionPrivacyContext(
@@ -100,8 +110,7 @@ public sealed class EmrConsumer(EmrStore store,IExtractionRepository repository,
             try
             {
                 // Fixed UUID closes the crash gap between extraction save and linkage save.
-                var result=await repository.GetExtractionAsync(message.EventId.ToString(),ct)
-                    ?? await workflow.ExtractAndSaveAsync(source.Text,message.CorrelationId.ToString(),"emr",null,ct,message.EventId,privacyContext);
+                var result=await workflow.ExtractAndSaveAsync(source.Text,message.CorrelationId.ToString(),"emr",null,ct,message.EventId,privacyContext);
                 if(result.NoteText!=source.Text || result.CorrelationId!=message.CorrelationId.ToString()) throw new InvalidEmrEventException();
                 await using var tx=await c.BeginTransactionAsync(ct);
                 await EmrStore.Execute(c,"""
@@ -162,7 +171,7 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
                 logger.LogInformation("Successfully published EMR event {EventId} to broker", claim.Event.EventId);
             }
             catch(OperationCanceledException) when(ct.IsCancellationRequested) { throw; }
-            catch(Exception e) { logger.LogWarning("EMR publication failed for event {EventId}; error {Message} (type {Type})", claim.Event.EventId, e.Message, e.GetType().Name); }
+            catch(Exception e) { logger.LogWarning("EMR publication failed for event {EventId}; error type {Type}", claim.Event.EventId, e.GetType().Name); }
             await store.Publication(claim,acknowledged,ct);
         }
     }
@@ -220,22 +229,37 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
         }
         else if(broker is SimulatedNoteBroker simulated)
         {
-            // Rehydrate acknowledged but unsettled simulation messages on restart.
-            await using(var c=await store.Open(ct))
-                foreach(var message in await EmrStore.Query<ClinicalNoteSigned>(c,"""
+            async Task Recover()
+            {
+                while(!ct.IsCancellationRequested)
+                {
+                    try
+                    {
+                        await using var c=await store.Open(ct);
+                        foreach(var message in await EmrStore.Query<ClinicalNoteSigned>(c,"""
                     SELECT jsonb_build_object('eventId',event_id,'eventType',event_type,'schemaVersion',schema_version,
                       'noteId',note_id,'noteVersion',note_version,'correlationId',correlation_id,'occurredAtUtc',occurred_at)
                     FROM emr_outbox_events o WHERE published_at IS NOT NULL AND processing_status NOT IN ('Failed','Needs Review','Completed')
                     AND NOT EXISTS(SELECT 1 FROM emr_processed_messages m WHERE m.event_id=o.event_id)
+                    ORDER BY occurred_at,event_id LIMIT 256
                     """,ct)) await simulated.Publish(message,ct);
+                    }
+                    catch(OperationCanceledException) when(ct.IsCancellationRequested){return;}
+                    catch(Exception e){logger.LogWarning("Simulated outbox recovery deferred; error type {Type}",e.GetType().Name);}
+                    await Task.Delay(TimeSpan.FromSeconds(5),ct);
+                }
+            }
+            async Task Consume()
+            {
             await foreach(var message in simulated.Messages.Reader.ReadAllAsync(ct))
             {
-                ConsumerOutcome outcome;
-                try { outcome=await services.GetRequiredService<EmrConsumer>().Process(message,ct); }
+                try { await services.GetRequiredService<EmrConsumer>().Process(message,ct); }
                 catch(OperationCanceledException) when(ct.IsCancellationRequested) { break; }
-                catch(Exception e) { logger.LogWarning("Simulated EMR delivery deferred; type {Type}",e.GetType().Name); outcome=ConsumerOutcome.Retry; }
-                if(outcome==ConsumerOutcome.Retry) { await Task.Delay(TimeSpan.FromSeconds(5),ct); await simulated.Publish(message,ct); }
+                catch(Exception e) { logger.LogWarning("Simulated EMR delivery deferred; type {Type}",e.GetType().Name); }
+                finally {simulated.Settled(message.EventId);}
             }
+            }
+            await Task.WhenAll(Recover(),Consume());
         }
     }
 }

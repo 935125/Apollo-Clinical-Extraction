@@ -86,7 +86,7 @@ public class FoundryValidatorOncologyTests
                 results.Add(new { fixture.Id, status = "REJECTED", diagnostic = rejection.Diagnostic });
             }
         }
-        string directory = Path.Combine(Root, "docs/validator-fix-evidence"); Directory.CreateDirectory(directory);
+        string directory = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(),"apollo-evaluation",Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
         string path = Path.Combine(directory, baseline ? "baseline/representative-replay.json" : "representative-replay-after.json");
         if (baseline && File.Exists(path)) throw new InvalidOperationException("Do not overwrite original replay evidence.");
         File.WriteAllText(path, JsonSerializer.Serialize(new { classification = "Synthetic representative candidates; not the unavailable original rejected GPT response", conditions = baseline ? "original validator conditions with diagnostic IDs only" : "upgraded validator", liveFoundryCalls = 0, results }, Json));

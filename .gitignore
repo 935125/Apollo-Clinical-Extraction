@@ -1,11 +1,11 @@
-# Local binaries, logs, model junction, and local databases
+# Local binaries, logs, audit evidence, and local databases
 backend/tools/
 backend/tools/data_cx/
 backend/tools/data_emr/
 backend/tools/pgsql/
 backend/logs/
 backend/.integration-postgres/
-backend/artifacts/
+backend/.audit-evidence/
 
 # .NET
 bin/

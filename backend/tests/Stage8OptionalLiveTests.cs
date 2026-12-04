@@ -33,7 +33,7 @@ public class Stage8OptionalLiveTests
     [Stage8LiveAuthorization]
     public async Task OptionalSingleAuthorizedGptRequest_NoRetries_NoFallback_NoApplicationDatabase()
     {
-        string directory = Path.Combine(Evaluation.HeldOutBenchmarkRunner.Backend,"logs","stage8-live-authorization"); Directory.CreateDirectory(directory);
+        string directory = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT")!,"stage8-live-authorization"); Directory.CreateDirectory(directory);
         // Consumed before sending. Repeated runs require a separately reviewed new authorization.
         await using var marker = new FileStream(Path.Combine(directory,"single-call.consumed"),FileMode.CreateNew);
         var budget = new Stage8SingleRequestBudget();
@@ -42,9 +42,10 @@ public class Stage8OptionalLiveTests
             builder.UseEnvironment("Development");
             builder.ConfigureServices(services =>
             {
+                LiveFoundryTestHost.Configure(services);
                 services.RemoveAll<IExtractionRepository>(); services.AddSingleton<IExtractionRepository,InMemoryExtractionRepository>();
-                services.PostConfigure<ExtractionOptions>(o => { o.Provider="MicrosoftFoundry"; o.FallbackProvider="None"; o.AllowDirectLocal=false; });
-                services.PostConfigure<FoundryOptions>(o => { o.MaxRetries=0; o.AllowLocalFallback=false; o.AllowParsingFallback=false; o.MaxCompletionTokens=2048; });
+                services.PostConfigure<ExtractionOptions>(o => { o.Provider="MicrosoftFoundry";   });
+                services.PostConfigure<FoundryOptions>(o => { o.MaxRetries=0;   o.MaxCompletionTokens=2048; });
                 services.AddHttpClient<IFoundryClinicalExtractor,FoundryClinicalExtractor>().AddHttpMessageHandler(() => budget);
             });
         });

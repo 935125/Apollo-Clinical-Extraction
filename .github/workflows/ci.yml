@@ -17,14 +17,14 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Restore dependencies
-        run: dotnet restore AIExtraction.slnx
+        run: dotnet restore AIExtraction.slnx --locked-mode
       - name: Build Solution
         run: dotnet build AIExtraction.slnx --no-restore --configuration Release
       - name: Run Tests
         run: dotnet test backend/tests/Apollo.Backend.Tests.csproj --no-build --configuration Release --verbosity normal
 
   frontend:
-    name: Frontend (Angular 21 LTS)
+    name: Frontend (Angular 21)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,4 +41,3 @@ jobs:
       - name: Build Application
         working-directory: frontend
         run: npm run build
-

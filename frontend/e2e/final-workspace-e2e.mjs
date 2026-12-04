@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const base = process.env.APOLLO_WORKSPACE_E2E_URL;
 assert(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Run through the isolated backend browser test harness.');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const evidence = path.join(root, 'docs/final-ui-evidence');
+const evidence = process.env.APOLLO_BROWSER_EVIDENCE;
+assert(evidence, 'The isolated harness must provide a fresh evidence directory.');
 fs.mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1560, height: 1050 } });
@@ -22,8 +23,8 @@ async function expanded(locator, value) {
     [await locator.getAttribute('id'), String(value)]);
   return true;
 }
-async function search(uhid) {
-  await page.getByLabel('Search Patient (UHID)').fill(uhid);
+async function search(opNumber) {
+  await page.locator('#op-search').fill(opNumber);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
 }
 async function source(op, id) {
@@ -32,14 +33,15 @@ async function source(op, id) {
 }
 try {
   await page.goto(base);
-  await page.getByLabel('Search Patient (UHID)').fill('SYN-100');
+  check('UHID input is masked and disabled', await page.locator('#uhid').isDisabled());
+  await page.locator('#op-search').fill('OP-10');
   await page.getByRole('button', { name: 'Search', exact: true }).waitFor({ state: 'visible' });
   await page.waitForFunction(() => !document.querySelector('.search-button').disabled);
   check('initial extraction disabled', await page.getByRole('button', { name: 'Extract Note', exact: true }).isDisabled());
-  check('no patient directory or queue requested on load', !requests.some(r => r.url.endsWith('/patients') || r.url.includes('/queue')));
+  check('no patient directory or queue requested on load', !requests.some(r => r.url.endsWith('/patients') || r.url.endsWith('/encounters') || r.url.includes('/queue')));
   await page.screenshot({ path: path.join(evidence, '01-empty-desktop.png'), fullPage: true });
-  await search('SYN-100');
-  await page.waitForFunction(() => document.querySelectorAll('#op option').length === 4);
+  await search('OP-10');
+  await page.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
   check('multiple visits and distinct notes preserved', (await page.locator('#op option').allTextContents()).filter(x => x.includes('OP-10')).length === 2);
   await source('OP-10', 'note-A');
   await page.getByText('Continue metformin 500 mg tablets', { exact: false }).waitFor();
@@ -72,23 +74,23 @@ try {
   check('no background polling during two idle minutes', requests.length === before);
   const counters = await (await context.request.get(base + '/__test/counters')).json();
   check('one Foundry stub invocation and no ONNX', counters.foundryCalls === 1 && counters.localCalls === 0);
-  await source('OP-20', 'note-C');
+  await search('OP-20');
   await page.getByText('No clinical recommendations available for this OP visit.').waitFor();
   check('empty OP disables extraction and clears results', await page.getByRole('button', { name: 'Extract Note', exact: true }).isDisabled() && await page.locator('table').count() === 0 && await meds.count() === 0);
+  await search('OP-10');
+  await page.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
   await source('OP-10', 'note-B'); await page.getByText('Order a CBC today.', { exact: true }).waitFor();
   check('switching notes loads exact recommendation', await page.locator('.source-text').innerText() === 'Order a CBC today.');
-  await page.getByLabel('Search Patient (UHID)').fill('INVALID');
-  check('editing UHID immediately clears source', await page.locator('.source-text').count() === 0 && await page.locator('#op').inputValue() === '');
+  await page.locator('#op-search').fill('INVALID');
+  check('editing OP number immediately clears source', await page.locator('.source-text').count() === 0 && await page.locator('#op').count() === 0);
   await page.getByRole('button', { name: 'Search', exact: true }).click(); await page.getByRole('alert').waitFor();
-  check('invalid patient has no stale OP options', await page.locator('#op option').count() === 1);
-  await search('SYN-EMPTY'); await page.getByText('No OP visits available for this patient.').waitFor();
-  check('authorized patient with no OP visits handled', await page.locator('#op').isDisabled());
+  check('invalid OP has no stale OP options', await page.locator('#op').count() === 0);
   await context.close();
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const touch = await mobile.newPage(); await touch.goto(base); await touch.locator('#uhid').fill('SYN-100');
+  const touch = await mobile.newPage(); await touch.goto(base); await touch.locator('#op-search').fill('OP-10');
   await touch.waitForFunction(() => !document.querySelector('.search-button').disabled);
-  await touch.getByRole('button', { name: 'Search', exact: true }).tap(); await touch.waitForFunction(() => document.querySelectorAll('#op option').length === 4);
+  await touch.getByRole('button', { name: 'Search', exact: true }).tap(); await touch.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
   await touch.locator('#op').selectOption(JSON.stringify(['OP-10', 'note-A'])); await touch.getByRole('button', { name: 'Extract Note', exact: true }).waitFor();
   await touch.waitForFunction(() => !document.querySelector('.extract-button').disabled); await touch.getByRole('button', { name: 'Extract Note', exact: true }).tap();
   await touch.locator('#medications-toggle').waitFor();

@@ -5,8 +5,10 @@ namespace Apollo.Backend.Clinical;
 
 public static class ClinicalReview
 {
+    private const string WeightBasedDosePattern = @"(?:\b|(?<=\d))(?:mg|mcg|µg|μg|ug|g|units?|iu)\s*/\s*kg\b";
+
     public static bool IsComplex(string scope) => Regex.IsMatch(scope,
-        @"\b(taper\w*|titrate\w*|restart\w*|then|followed\s+by|conflicting|unclear)\b|\bmg\s*/\s*kg\b|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
+        @"\b(taper\w*|titrate\w*|restart\w*|then|followed\s+by|conflicting|unclear)\b|" + WeightBasedDosePattern + @"|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
 
     public static ClinicalExtractionResponse Apply(ClinicalExtractionResponse result, bool reducedCoverage = false)
     {
@@ -55,9 +57,15 @@ public static class ClinicalReview
 
                 bool hadStrippedAttr = flags.Contains("PARTIAL_FACT_QUARANTINED");
                 string defaultClause = hasSiblingMedInQuote ? entityLocalClause : m.Evidence.Quote;
-                string? fallbackInstructions = hadStrippedAttr ? m.Instructions : (m.Instructions ?? defaultClause);
+                bool hasWeightBasedDose = Regex.IsMatch(entityLocalClause, WeightBasedDosePattern, RegexOptions.IgnoreCase);
+                bool clearingScalarFields = genuinelyAmbiguousOrChanging || (hasWeightBasedDose && !hasVerifiedSingleRelativeDose);
+                string? fallbackInstructions = hadStrippedAttr
+                    ? m.Instructions
+                    : clearingScalarFields && (m.Instructions == null || (hasWeightBasedDose && !Regex.IsMatch(m.Instructions, WeightBasedDosePattern, RegexOptions.IgnoreCase)))
+                        ? defaultClause
+                        : (m.Instructions ?? defaultClause);
 
-                revised = genuinelyAmbiguousOrChanging || (Regex.IsMatch(entityLocalClause, @"\bmg\s*/\s*kg\b", RegexOptions.IgnoreCase) && !hasVerifiedSingleRelativeDose)
+                revised = clearingScalarFields
                     ? revised with { Strength = null, Dose = null, DoseUnit = null, Frequency = null, Duration = null, Instructions = fallbackInstructions }
                     : revised with { Instructions = fallbackInstructions };
             }
@@ -73,7 +81,7 @@ public static class ClinicalReview
             }
             if (result.Medications.Count(other => other.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase)) > 1)
                 Flag("MULTIPLE_MENTIONS_REVIEW", "instructions", "Multiple mentions of this medication are retained separately. Review their timing and any conflicting directions.");
-            if (reducedCoverage) Flag("LOCAL_COVERAGE_REDUCED", "name", "LocalOnnx combines BC5CDR with catalog rules and has reduced extraction coverage. Review the source for missing entities and attributes.");
+            if (reducedCoverage) Flag("LOCAL_COVERAGE_REDUCED", "name", "Source coverage requires review for missing entities and attributes.");
             return revised with { QualityFlags = flags, Findings = findings };
         }).ToList();
 
@@ -90,7 +98,7 @@ public static class ClinicalReview
                 Flag("TIMING_NOT_DOCUMENTED", "warning", "timing", "No supported timing was extracted. Review the source; no schedule has been assumed.");
             if (i.Specimen == null && i.ClinicalCategory == "laboratory")
                 Flag("SPECIMEN_NOT_DOCUMENTED", "info", "specimen", "Specimen is not explicit in this test's source evidence; no default specimen has been assigned.");
-            Flag("LOCAL_COVERAGE_REDUCED", "warning", "name", "Local investigation extraction uses catalog rules and requires review for missing or incomplete findings.");
+            Flag("LOCAL_COVERAGE_REDUCED", "warning", "name", "Investigation coverage requires review for missing or incomplete findings.");
             return i with { QualityFlags = flags, Findings = findings };
         }).ToList();
 

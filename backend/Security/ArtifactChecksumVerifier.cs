@@ -103,34 +103,4 @@ public class ArtifactChecksumVerifier
         return verified;
     }
 
-    public static string? LocateArtifactsDirectory(string? explicitPath = null)
-    {
-        string[] candidates = [
-            explicitPath ?? "",
-            Path.Combine(Directory.GetCurrentDirectory(), "artifacts", "bc5cdr_latest"),
-            Path.Combine(Directory.GetCurrentDirectory(), "backend", "artifacts", "bc5cdr_latest"),
-            Path.Combine(Directory.GetCurrentDirectory(), "artifacts"),
-            Path.Combine(AppContext.BaseDirectory, "artifacts", "bc5cdr_latest"),
-            Path.Combine(AppContext.BaseDirectory, "artifacts"),
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "artifacts", "bc5cdr_latest"),
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "artifacts", "bc5cdr_latest"),
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "artifacts", "bc5cdr_latest"),
-            Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "NER", "artifacts", "bc5cdr_latest")
-        ];
-
-        foreach (var dir in candidates)
-        {
-            if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir))
-            {
-                string manifest = Path.Combine(dir, "artifact_manifest.json");
-                if (File.Exists(manifest))
-                {
-                    return Path.GetFullPath(dir);
-                }
-            }
-        }
-
-        return null;
-    }
 }
-

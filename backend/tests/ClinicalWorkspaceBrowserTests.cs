@@ -32,6 +32,9 @@ public class ClinicalWorkspaceBrowserTests
     public Task SeededS1Note_SyntheticAuthorization_OfflineFoundry_Playwright() => Run(true);
 
     [WorkspaceBrowserFact]
+    public Task SeededS1Note_CompleteIndependentCandidate_PreservesAllCategories_Playwright() => Run(true,completeS1:true);
+
+    [WorkspaceBrowserFact]
     public Task Stage18_Thyronorm_FiveAccordions_EmptyOther_Playwright() => Run(false, true);
 
     [WorkspaceBrowserFact]
@@ -46,11 +49,29 @@ public class ClinicalWorkspaceBrowserTests
         await using var clone=new Stage20Clone();await clone.Initialize();await Run(false,stage20:clone);
         Assert.NotNull(await clone.Json());Assert.Null(await clone.Json("2"));
     }
+    [WorkspaceBrowserFact]
+    public async Task SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright()
+    {
+        await using var clone=new Stage20Clone();await clone.Initialize();
+        using var factory=await SuppliedProcedureAuditTests.Configure(clone);
+        await Run(false,stage20:clone,overrideFactory:factory,suppliedPolicy:true);
+        Assert.Null(await clone.Json());Assert.Null(await clone.Json("2"));
+    }
 
-    private static async Task Run(bool syntheticAuthorization, bool stage18 = false, bool withOther = false, bool stage19 = false, Stage20Clone? stage20 = null)
+    [WorkspaceBrowserFact]
+    public async Task EhisSource_OneOp_TwoEncounterNotes_SaveOnlySelectedRow_Playwright()
+    {
+        await using var clone=new Stage20Clone();await clone.Initialize();
+        await Run(false,stage20:clone,exactEncounters:true);
+        Assert.Equal("1",(await clone.Json("1"))!.Value.GetProperty("source").GetProperty("opNoteId").GetString());
+        Assert.Equal("2",(await clone.Json("2"))!.Value.GetProperty("source").GetProperty("opNoteId").GetString());
+        Assert.Null(await clone.Json("3"));
+    }
+
+    private static async Task Run(bool syntheticAuthorization, bool stage18 = false, bool withOther = false, bool stage19 = false, Stage20Clone? stage20 = null, WorkspaceFactory? overrideFactory = null, bool suppliedPolicy=false,bool completeS1=false,bool exactEncounters=false)
     {
         await using var db = new IsolatedDatabase(); await db.Initialize(); await ClinicalWorkspacePostgresTests.Seed(db);
-        using var factory = stage20?.Factory() ?? new WorkspaceFactory { DatabaseConnection = db.ConnectionString,
+        using var factory = overrideFactory ?? stage20?.Factory() ?? new WorkspaceFactory { DatabaseConnection = db.ConnectionString,
             HospitalSchema = syntheticAuthorization || stage18 || stage19 ? null : db.Schema, CloudApproved = !syntheticAuthorization,
             AllowPartialExport=stage19,ValidationMode=stage19 ? "FactLevelResilient" : "Strict" };
         if (stage19)
@@ -62,6 +83,7 @@ public class ClinicalWorkspaceBrowserTests
         {
             factory.Source.Override = WorkspaceCloudAuthorizationTests.ManifestNotes().Single(n => n.Uhid == "SYN-UHID-001" && n.OpNumber == "SYN-OP-001-03");
             factory.Azure.Mode = "workspace-s1";
+            if(completeS1){factory.Azure.Mode="success";factory.Azure.CandidateOverride=FollowUpAuditTests.CompleteS1Candidate();}
         }
         if (stage18)
         {
@@ -91,7 +113,7 @@ public class ClinicalWorkspaceBrowserTests
         await using var proxy = builder.Build();
         var files = new PhysicalFileProvider(assets);
         proxy.UseStaticFiles(new StaticFileOptions { FileProvider = files });
-        proxy.MapGet("/__test/counters", () => Results.Json(new { foundryCalls = factory.Azure.Calls, localCalls = factory.Local?.Calls ?? 0 }));
+        proxy.MapGet("/__test/counters", () => Results.Json(new { foundryCalls = factory.Azure.Calls, localCalls = 0 }));
         proxy.Map("/api/{**path}", async context => {
             using var request = new HttpRequestMessage(new HttpMethod(context.Request.Method), context.Request.Path + context.Request.QueryString);
             if (context.Request.ContentLength > 0) request.Content = new StreamContent(context.Request.Body);
@@ -110,20 +132,21 @@ public class ClinicalWorkspaceBrowserTests
         // The proxy has an ephemeral origin; exercise the real origin check with that trusted test origin.
         factory.Services.GetRequiredService<IConfiguration>()["Security:AllowedOrigins:0"] = proxy.Urls.Single();
         try {
-            var start = new ProcessStartInfo("node", stage20 is not null ? "e2e/stage20-writeback-e2e.mjs" : stage19 ? "e2e/stage19-exports-e2e.mjs" : stage18 ? "e2e/stage18-recommendations-e2e.mjs" : syntheticAuthorization ? "e2e/synthetic-foundry-authorization-e2e.mjs" : "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            string evidence=Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT")??Path.GetTempPath(),"browser-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(evidence);
+            var start = new ProcessStartInfo("node", exactEncounters ? "e2e/exact-encounter-writeback-e2e.mjs" : suppliedPolicy ? "e2e/supplied-procedure-policy-e2e.mjs" : stage20 is not null ? "e2e/stage20-writeback-e2e.mjs" : stage19 ? "e2e/stage19-exports-e2e.mjs" : stage18 ? "e2e/stage18-recommendations-e2e.mjs" : syntheticAuthorization ? "e2e/synthetic-foundry-authorization-e2e.mjs" : "e2e/final-workspace-e2e.mjs") { WorkingDirectory = Path.Combine(root, "frontend"), UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
             start.Environment["APOLLO_WORKSPACE_E2E_URL"] = proxy.Urls.Single();
+            start.Environment["APOLLO_BROWSER_EVIDENCE"] = evidence;
             start.Environment["STAGE18_WITH_OTHER"] = withOther ? "1" : "0";
+            start.Environment["APOLLO_COMPLETE_S1"] = completeS1 ? "1" : "0";
             using var process = Process.Start(start)!;
             var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             try { await process.WaitForExitAsync(timeout.Token); }
             catch { process.Kill(true); throw; }
             string output = await stdout + await stderr;
-            string evidence = Path.Combine(root, "docs", stage20 is not null ? "stage21-evidence" : stage19 ? "stage19-evidence" : stage18 ? "stage18-evidence" : "final-ui-evidence"); Directory.CreateDirectory(evidence);
             await File.WriteAllTextAsync(Path.Combine(evidence, stage20 is not null ? "playwright.log" : stage19 ? "playwright.log" : stage18 ? (withOther ? "browser-all-five.log" : "browser-thyronorm.log") : syntheticAuthorization ? "synthetic-authorization-playwright.log" : "playwright-command.log"), output);
             Assert.True(process.ExitCode == 0, output);
-            Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls);
-            Assert.Equal(1, await (stage20?.Db ?? db).Count("extraction_runs"));
+            Assert.Equal(exactEncounters ? 2 : 1, factory.Azure.Calls); Assert.Equal(exactEncounters ? 2 : 1, await (stage20?.Db ?? db).Count("extraction_runs"));
         }
         finally { await proxy.StopAsync(); files.Dispose(); }
     }

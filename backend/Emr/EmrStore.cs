@@ -6,8 +6,8 @@ namespace Apollo.Backend.Emr;
 /// <summary>All doctor-facing queries join the assignment table. Roles never bypass the join.</summary>
 public sealed class EmrStore(IConfiguration configuration)
 {
-    public string ConnectionString => configuration.GetConnectionString("Emr") ?? configuration.GetConnectionString("Postgres")
-        ?? throw new InvalidOperationException("Configure ConnectionStrings:Emr or ConnectionStrings:Postgres.");
+    public string ConnectionString => Configuration.PostgresConnectionPolicy.Normalize(configuration.GetConnectionString("Emr") ?? configuration.GetConnectionString("Postgres")
+        ?? throw new InvalidOperationException("Configure ConnectionStrings:Emr or ConnectionStrings:Postgres."));
     public async Task<NpgsqlConnection> Open(CancellationToken ct = default)
     {
         var connection = new NpgsqlConnection(ConnectionString);
@@ -358,6 +358,13 @@ public sealed class EmrStore(IConfiguration configuration)
     public async Task<List<OutboxClaim>> Claim(CancellationToken ct)
     {
         await using var c = await Open(ct); Guid lease = Guid.NewGuid();
+        // A crash during the final publication attempt must not leave an unclaimable Publishing row forever.
+        await Execute(c,"""
+            UPDATE emr_outbox_events SET publication_status='Failed',last_error='PUBLICATION_ATTEMPTS_EXHAUSTED',lease_id=NULL,lease_until=NULL,
+                processing_status=CASE WHEN processing_status='Pending Publication' THEN 'Failed' ELSE processing_status END
+            WHERE published_at IS NULL AND attempt_count>=8 AND publication_status<>'Failed'
+                AND (lease_until IS NULL OR lease_until<now())
+            """,ct);
         return await Query<OutboxClaim>(c, """
             WITH eligible AS (SELECT event_id FROM emr_outbox_events
               WHERE published_at IS NULL AND attempt_count<8 AND next_retry_at<=now()

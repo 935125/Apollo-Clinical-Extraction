@@ -185,7 +185,7 @@ public class SyntheticDataPrivacyGateTests
     }
 
     [PostgresFact]
-    public async Task LocalOnnx_PermitsAuthorizedSyntheticNoteWithFictionalHeaders_AndPreservesExactSourceText()
+    public async Task OfflineFoundry_PermitsAuthorizedSyntheticNoteWithFictionalHeaders_AndPreservesExactSourceText()
     {
         await using var fixture = new Stage9EmrFixture();
         await fixture.InitializeAsync();
@@ -197,7 +197,7 @@ public class SyntheticDataPrivacyGateTests
         {
             DatabaseConnection = fixture.ConnectionString,
             CustomBroker = broker,
-            PrimaryProvider = "LocalOnnx"
+            PrimaryProvider = "MicrosoftFoundry"
         };
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
         await LoginAsync(client, "syn.ok@apollo.local", pass);
@@ -221,7 +221,7 @@ public class SyntheticDataPrivacyGateTests
     }
 
     [PostgresFact]
-    public async Task LocalOnnx_RejectsUnallowlistedPatientWithIdentifiableText_AsSourceRequiresPrivacyReview()
+    public async Task OfflineFoundry_RejectsUnallowlistedPatientWithIdentifiableText_AsSourceRequiresPrivacyReview()
     {
         await using var fixture = new Stage9EmrFixture();
         await fixture.InitializeAsync();
@@ -234,7 +234,7 @@ public class SyntheticDataPrivacyGateTests
         {
             DatabaseConnection = fixture.ConnectionString,
             CustomBroker = broker,
-            PrimaryProvider = "LocalOnnx"
+            PrimaryProvider = "MicrosoftFoundry"
         };
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
         await LoginAsync(client, "syn.block@apollo.local", pass);
@@ -263,7 +263,7 @@ public class SyntheticDataPrivacyGateTests
         {
             DatabaseConnection = fixture.ConnectionString,
             CustomBroker = broker,
-            PrimaryProvider = "LocalOnnx"
+            PrimaryProvider = "MicrosoftFoundry"
         };
         using var client = factory.CreateClient();
 

@@ -144,7 +144,7 @@ public sealed class WorkspaceCloudAuthorizationTests
             Assert.Equal("MicrosoftFoundry", result.Extraction.ModelMetadata.FinalExecutedProvider);
             Assert.Equal(note.SourceHash, result.Extraction.ModelMetadata.SourceIdentity!.SourceHash);
         }
-        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls); Assert.Equal(1, factory.Repository.Saves);
+        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(1, factory.Repository.Saves);
     }
     [Fact]
     public async Task ExactSeededText_WithoutDatabaseProvenance_RemainsBlockedBeforeInference()
@@ -153,6 +153,5 @@ public sealed class WorkspaceCloudAuthorizationTests
         using var factory = new WorkspaceFactory { CloudApproved = false }; factory.Source.Override = note;
         using var client = factory.AuthorizedClient(); await WorkspaceFactory.Csrf(client);
         using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode); Assert.Equal(0, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls);
-    }
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode); Assert.Equal(0, factory.Azure.Calls); }
 }

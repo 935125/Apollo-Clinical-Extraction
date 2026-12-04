@@ -264,7 +264,7 @@ public class Stage16HeldOutClinicalEvaluationTests
             }
         };
 
-        string outDir = Path.GetFullPath(Path.Combine(Evaluation.HeldOutBenchmarkRunner.Backend, "..", "docs", "stage16-evidence"));
+        string outDir = Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT") ?? Path.Combine(Path.GetTempPath(),"apollo-evaluation",Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(outDir);
         File.WriteAllText(
             Path.Combine(outDir, "stage16-heldout-evaluation-scorecard.json"),

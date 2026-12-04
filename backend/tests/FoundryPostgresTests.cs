@@ -20,7 +20,7 @@ public sealed class IsolatedDatabase : IAsyncDisposable
 {
     public string Schema { get; } = "foundry_test_" + Guid.NewGuid().ToString("N");
     public string ConnectionString { get; private set; } = "";
-    private string Admin => Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION")!;
+    private string Admin => new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION")!) { Pooling=false }.ConnectionString;
     public async Task Initialize()
     {
         string database = new NpgsqlConnectionStringBuilder(Admin).Database ?? "";
@@ -29,7 +29,7 @@ public sealed class IsolatedDatabase : IAsyncDisposable
         if (!Regex.IsMatch(Schema, "^foundry_test_[0-9a-f]{32}$")) throw new InvalidOperationException("Unsafe test schema");
         await using var admin = new NpgsqlConnection(Admin); await admin.OpenAsync();
         await using var create = new NpgsqlCommand($"CREATE SCHEMA \"{Schema}\";", admin); await create.ExecuteNonQueryAsync();
-        ConnectionString = new NpgsqlConnectionStringBuilder(Admin) { SearchPath = Schema + ",public", IncludeErrorDetail = false }.ConnectionString;
+        ConnectionString = new NpgsqlConnectionStringBuilder(Admin) { SearchPath = Schema + ",public", IncludeErrorDetail = false, Pooling=false }.ConnectionString;
     }
     public async Task<int> Count(string table)
     {
@@ -81,6 +81,7 @@ public class FoundryPostgresTests
                 using var factory = new FoundryFactory { DatabaseConnection = database.ConnectionString };
                 if (outage) factory.Azure.Status = HttpStatusCode.ServiceUnavailable;
                 using var client = factory.CreateClient(); using var response = await FoundryWorkflowTests.Submit(client, pdf);
+                if (outage) { Assert.Equal(HttpStatusCode.ServiceUnavailable,response.StatusCode); continue; }
                 Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
                 var result = (await response.Content.ReadFromJsonAsync<ClinicalExtractionResponse>())!;
                 var restored = await client.GetFromJsonAsync<ClinicalExtractionResponse>("/api/v1/extractions/" + result.ExtractionId);
@@ -89,12 +90,12 @@ public class FoundryPostgresTests
                 Assert.Equal(result.NoteText, restored.NoteText);
                 Assert.Equal(3, restored.Medications.Count); Assert.Equal(2, restored.Investigations.Count);
                 Assert.Contains(restored.Medications, m => m.Name.Equals("metformin", StringComparison.OrdinalIgnoreCase) && m.DoseUnit!.Contains("tablet") && m.Action == "continue");
-                Assert.Equal(outage ? 1 : 0, factory.Local.Calls);
+
             }
-        Assert.Equal(4, await database.Count("extraction_runs"));
-        Assert.Equal(12, await database.Count("extracted_medications"));
-        Assert.Equal(8, await database.Count("extracted_investigations"));
-        Assert.Equal(12, await database.Count("oov_quarantine_items")); // CBC method, chest views and Penicillin remain unresolved for each run.
+        Assert.Equal(2, await database.Count("extraction_runs"));
+        Assert.Equal(6, await database.Count("extracted_medications"));
+        Assert.Equal(4, await database.Count("extracted_investigations"));
+        Assert.Equal(6, await database.Count("oov_quarantine_items")); // CBC method, chest views and Penicillin remain unresolved for each run.
     }
     [PostgresFact]
     public async Task FailureDuringQuarantineInsert_RollsBackParentAndAllChildren_WithoutModelRetry()
@@ -117,8 +118,7 @@ public class FoundryPostgresTests
         using var client = factory.CreateClient(); using var response = await FoundryWorkflowTests.Submit(client, false);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Contains("PERSISTENCE_FAILED", await response.Content.ReadAsStringAsync());
-        Assert.Equal(1, factory.Azure.Calls); Assert.Equal(0, factory.Local.Calls);
-        foreach (string table in new[] { "extraction_runs", "extracted_medications", "extracted_investigations", "oov_quarantine_items" }) Assert.Equal(0, await database.Count(table));
+        Assert.Equal(1, factory.Azure.Calls); foreach (string table in new[] { "extraction_runs", "extracted_medications", "extracted_investigations", "oov_quarantine_items" }) Assert.Equal(0, await database.Count(table));
     }
     [PostgresFact]
     public async Task HistoricalRun_WithNullProviderMetadata_RemainsReadable()
@@ -282,4 +282,3 @@ public class FoundryPostgresTests
         Assert.True(reader.GetBoolean(0)); Assert.True(reader.GetBoolean(1)); Assert.False(reader.GetBoolean(2)); Assert.False(reader.GetBoolean(3));
     }
 }
-

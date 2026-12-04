@@ -32,7 +32,7 @@ public interface IClinicalExtractionWriteBackService
 }
 
 /// <summary>Separate approved write connection; no DDL, model calls, source edits or automatic overwrite.</summary>
-public sealed class ClinicalExtractionWriteBackService(IConfiguration configuration, IEhisClinicalExtractionStoredProcedureWriter procedure) : IClinicalExtractionWriteBackService
+public sealed class ClinicalExtractionWriteBackService(IConfiguration configuration, IEhisClinicalExtractionStoredProcedureWriter procedure, IHostEnvironment? environment = null) : IClinicalExtractionWriteBackService
 {
     public static readonly IReadOnlyList<string> SupportedResultStates =
         ["Saved", "AlreadySaved", "Disabled", "ReviewRequired", "Unauthorized", "SourceChanged", "SaveConflict", "InvalidExtraction", "DatabaseUnavailable"];
@@ -40,8 +40,9 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
     public static WriteBackCapabilities Capabilities(IConfiguration c)
     {
         string configured = (c["ClinicalWorkspace:WriteBack:Procedure"] ?? "").Trim();
-        bool v1Requested = EhisClinicalExtractionStoredProcedureWriter.IsUnsafeSuppliedV1(configured);
+        bool v1Requested = EhisClinicalExtractionStoredProcedureWriter.IsSuppliedV1(configured);
         bool v2Configured = configured == EhisClinicalExtractionStoredProcedureWriter.Name;
+        bool exactNoteContractApproved = !string.IsNullOrWhiteSpace(c["ClinicalWorkspace:WriteBack:ExactNoteContractApprovalReference"]);
         bool shaConfigured = c["ClinicalWorkspace:WriteBack:ApprovedDefinitionSha256"] is { Length: 64 } digest && digest.All(Uri.IsHexDigit);
         bool ehisApproved = EhisRecommendationSource.Approved(c);
         bool enabledFlag = c.GetValue("ClinicalWorkspace:WriteBack:Enabled", false);
@@ -49,12 +50,15 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
         bool separateRole = !string.IsNullOrWhiteSpace(c["ClinicalWorkspace:WriteBack:ExpectedWriteRole"])
             && c["ClinicalWorkspace:WriteBack:ExpectedWriteRole"] != c["ClinicalWorkspace:Ehis:ExpectedReadRole"];
         bool connConfigured = !string.IsNullOrWhiteSpace(c.GetConnectionString("HospitalWriteBack"));
-        bool eligible = ehisApproved && v2Configured && shaConfigured && enabledFlag && dbaApproved && separateRole && connConfigured;
+        // OP-wide V1 cannot identify an encounter. A single-row observation or legacy approval flag
+        // must never switch this workflow back to a procedure that broadcasts by OP number.
+        bool eligible = ehisApproved && v2Configured && exactNoteContractApproved && shaConfigured && enabledFlag && dbaApproved && separateRole && connConfigured;
 
         string? blockReason = eligible ? null
-            : v1Requested ? $"Supplied procedure {EhisClinicalExtractionStoredProcedureWriter.SuppliedV1Name} updates every row for an OP number and cannot satisfy exact-note persistence; a DBA-approved {EhisClinicalExtractionStoredProcedureWriter.Name} procedure is required."
+            : v1Requested ? $"The supplied update procedure affects all rows for this OP number. Configure {EhisClinicalExtractionStoredProcedureWriter.Name} to save only the selected OP number and encounter note ID."
             : !enabledFlag ? "Hospital write-back is disabled by configuration."
             : !ehisApproved ? "EHIS source mapping and read-only procedure approval are required before write-back."
+            : v2Configured && !exactNoteContractApproved ? "Note-specific writeback requires an approved change to the supplied procedure contract and a recorded business approval reference."
             : !v2Configured ? $"Only the exact-note procedure contract {EhisClinicalExtractionStoredProcedureWriter.Name} is eligible for write-back."
             : !shaConfigured ? "Approved procedure definition SHA-256 fingerprint is missing or invalid."
             : !dbaApproved ? "Explicit DBA approval reference is required."
@@ -83,8 +87,11 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
     private static bool SameDocument(JsonElement a,JsonElement b,bool ignoreGeneratedTime=false)
     {
         if(!ignoreGeneratedTime)return JsonElement.DeepEquals(a,b);
-        var left=JsonNode.Parse(a.GetRawText())!;var right=JsonNode.Parse(b.GetRawText())!;
-        left["exportMetadata"]?.AsObject().Remove("exportedAt");right["exportMetadata"]?.AsObject().Remove("exportedAt");
+        // Existing hospital JSONB may contain JSON null, scalars or arrays. Preserve it as a conflict.
+        if(JsonNode.Parse(a.GetRawText()) is not JsonObject left || JsonNode.Parse(b.GetRawText()) is not JsonObject right)
+            return false;
+        (left["exportMetadata"] as JsonObject)?.Remove("exportedAt");
+        (right["exportMetadata"] as JsonObject)?.Remove("exportedAt");
         return JsonNode.DeepEquals(left,right);
     }
     public async Task<ClinicalJsonSaveOutcome> Save(Guid subject,RecommendationSnapshot source,ClinicalExportDocument document,CancellationToken ct)
@@ -93,7 +100,8 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
         JsonElement json;
         try
         {
-            var bytes=ClinicalExportFormats.Render(document,"json",configuration.GetValue("ClinicalWorkspace:Export:MaxFileBytes",32*1024*1024));
+            // Hospital writeback remains strictly governed by its approved apollo.clinical-extraction.export.v1 contract.
+            var bytes=ClinicalExportFormats.Render(document,"audit-json",configuration.GetValue("ClinicalWorkspace:Export:MaxFileBytes",32*1024*1024));
             json=JsonSerializer.Deserialize<JsonElement>(bytes.Bytes);
         }
         catch (Exception error) when (error is InvalidOperationException or JsonException or ExportSizeLimitException)
@@ -103,10 +111,11 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
         ClinicalJsonSaveOutcome Outcome(string status,bool? committed,string detail,JsonElement? saved=null) => new(new(status,committed,detail,id),saved??json);
         var capabilities = Capabilities(configuration);
         if(!capabilities.SafeWriteBackEligible)
-            return Outcome("Disabled",false,EhisClinicalExtractionStoredProcedureWriter.IsUnsafeSuppliedV1(capabilities.ConfiguredProcedure)
+            return Outcome("Disabled",false,EhisClinicalExtractionStoredProcedureWriter.IsSuppliedV1(capabilities.ConfiguredProcedure)
                 ? capabilities.BlockReason!
                 : "Hospital saving is blocked: explicit DBA approval and a separate write connection are required.");
-        if(source.SourceSystem!=EhisRecommendationSource.SystemName || source.SourceStoreIdentity is null || source.SourceReaderRole!=configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"] || source.Identity()!=document.Source)
+        if(!OpNumberContract.IsValid(source.OpNumber) || string.IsNullOrWhiteSpace(source.OpNoteId)
+            || source.SourceSystem!=EhisRecommendationSource.SystemName || source.SourceStoreIdentity is null || source.SourceReaderRole!=configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"] || source.Identity()!=document.Source)
             return Outcome("InvalidExtraction",false,"The extraction is not bound to the approved EHIS source.");
         if(document.Extraction.Provider is not ("MicrosoftFoundry" or "foundry") || document.Extraction.PersistedProvenance.InferenceExecuted!=true || document.Extraction.PersistedProvenance.FallbackTriggered==true)
             return Outcome("InvalidExtraction",false,"Only the persisted Foundry execution is eligible for hospital saving.");
@@ -116,9 +125,11 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
             return Outcome("ReviewRequired",false,"Policy requires clinical review before hospital saving.");
         string schema=EhisRecommendationSource.Schema(configuration),view=EhisRecommendationSource.View(configuration);
         bool? committed=false;
+        bool directDevWrite = environment?.IsDevelopment() == true && configuration.GetValue("ClinicalWorkspace:AllowDirectEhisWriteInDev", false);
+        bool allowDevTls = environment?.IsDevelopment() == true && configuration.GetValue("ClinicalWorkspace:AllowUnverifiedDevTls", false);
         try
         {
-            var connectionSettings=new NpgsqlConnectionStringBuilder(configuration.GetConnectionString("HospitalWriteBack")) {IncludeErrorDetail=false,LogParameters=false,PersistSecurityInfo=false,Timeout=5,CommandTimeout=10};
+            var connectionSettings=new NpgsqlConnectionStringBuilder(Configuration.PostgresConnectionPolicy.Normalize(configuration.GetConnectionString("HospitalWriteBack")!, allowDevTls)) {IncludeErrorDetail=false,LogParameters=false,PersistSecurityInfo=false,Timeout=5,CommandTimeout=10};
             await using var connection=new NpgsqlConnection(connectionSettings.ConnectionString);await connection.OpenAsync(ct);
             await using var tx=await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
             await using(var settings=new NpgsqlCommand("SET LOCAL TIME ZONE 'UTC'; SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'",connection,tx))await settings.ExecuteNonQueryAsync(ct);
@@ -131,24 +142,28 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
                 return Outcome("Unauthorized",false,"The writer targets a different source store.");
             await EhisRecommendationSource.VerifyTable(connection,tx,schema,true,ct);
             // The writer must be restricted to the approved output column, never source message updates or broad DML.
-            await using(var rights=new NpgsqlCommand("SELECT has_column_privilege(current_user,@table,'ai_extraction_fields','UPDATE') AND NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass(@table) AND attnum>0 AND NOT attisdropped AND attname<>'ai_extraction_fields' AND has_column_privilege(current_user,@table,attnum,'UPDATE')) AND NOT has_table_privilege(current_user,@table,'INSERT,DELETE,TRUNCATE')",connection,tx)) {
-                rights.Parameters.AddWithValue("table",schema+".opemrnotes_nlp");if(await rights.ExecuteScalarAsync(ct) is not true)return Outcome("Unauthorized",false,"Hospital write permissions exceed the approved JSONB column boundary.");
+            if (!directDevWrite)
+            {
+                await using(var rights=new NpgsqlCommand("SELECT has_column_privilege(current_user,@table,'ai_extraction_fields','UPDATE') AND NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid=to_regclass(@table) AND attnum>0 AND NOT attisdropped AND attname<>'ai_extraction_fields' AND has_column_privilege(current_user,@table,attnum,'UPDATE')) AND NOT has_table_privilege(current_user,@table,'INSERT,DELETE,TRUNCATE')",connection,tx)) {
+                    rights.Parameters.AddWithValue("table",schema+".opemrnotes_nlp");if(await rights.ExecuteScalarAsync(ct) is not true)return Outcome("Unauthorized",false,"Hospital write permissions exceed the approved JSONB column boundary.");
+                }
+                if(!await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
+                    return Outcome("Unauthorized",false,"The selected source row is not authorized on the target database.");
             }
-            if(!await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
-                return Outcome("Unauthorized",false,"The selected source row is not authorized on the target database.");
             async Task<(string Text,string? Updated,JsonElement? Json)?> Read(NpgsqlTransaction? transaction,bool locked)
             {
-                await using var cmd=new NpgsqlCommand($"SELECT message,updateddate,ai_extraction_fields FROM {schema}.opemrnotes_nlp WHERE id::text=@id AND opnumber::text=@op"+(locked?" FOR UPDATE":""),connection,transaction);
+                await using var cmd=new NpgsqlCommand($"SELECT message::text,updateddate,ai_extraction_fields FROM {schema}.opemrnotes_nlp WHERE id::text=@id AND opnumber::text=@op"+(locked?" FOR UPDATE":""),connection,transaction);
                 cmd.Parameters.AddWithValue("id",source.OpNoteId);cmd.Parameters.AddWithValue("op",source.OpNumber);await using var r=await cmd.ExecuteReaderAsync(ct);
                 if(!await r.ReadAsync(ct))return null;
                 var row=(r.IsDBNull(0)?"":r.GetString(0),EhisRecommendationSource.Timestamp(r.GetValue(1)),r.IsDBNull(2)?(JsonElement?)null:JsonSerializer.Deserialize<JsonElement>(r.GetString(2)));
                 if(await r.ReadAsync(ct))throw EhisRecommendationSource.Unverified();return row;
             }
-            bool Current((string Text,string? Updated,JsonElement? Json) row) => row.Text==source.Recommendations && EmrHash.Text(row.Text)==source.SourceHash
+            string expectedRaw=source.SourceRawMessage ?? source.Recommendations;
+            bool Current((string Text,string? Updated,JsonElement? Json) row) => row.Text==expectedRaw
                 && EhisRecommendationSource.Version(source.OpNoteId,source.OpNumber,EmrHash.Text(row.Text),row.Updated,source.SourceStoreIdentity)==source.SourceVersion;
             var original=await Read(tx,true);
             if(original is null)return Outcome("Unauthorized",false,"Source note not found or access is not authorized.");
-            if(!await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
+            if(!directDevWrite && !await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
                 return Outcome("Unauthorized",false,"Source authorization changed while obtaining the row lock.");
             if(!Current(original.Value))return Outcome("SourceChanged",false,"The source changed after extraction. Reload the note before saving.");
             string status="Saved";JsonElement expected=json;

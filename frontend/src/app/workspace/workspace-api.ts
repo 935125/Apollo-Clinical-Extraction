@@ -19,6 +19,7 @@ export class WorkspaceApi {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/v1/emr/clinical-workspace';
   search(uhid: string) { return this.http.get<PatientVisits>(this.base + '/patients', { params: { uhid } }); }
+  searchByOpNumber(opNumber: string) { return this.http.get<PatientVisits>(this.base + '/encounters', { params: { opNumber } }); }
   load(uhid: string, op: OpRecord) {
     return this.http.get<RecommendationSnapshot>(this.base + '/recommendations', {
       params: { uhid, opNumber: op.opNumber, opNoteId: op.opNoteId },
@@ -32,7 +33,7 @@ export class WorkspaceApi {
   result(source: RecommendationSnapshot) {
     return this.http.get<WorkspaceResult>(this.base + '/result', { params: new HttpParams({ fromObject: this.identity(source) }) });
   }
-  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'fhir' | 'csv') {
+  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'audit-json' | 'fhir' | 'csv') {
     return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format },
       observe: 'response', responseType: 'blob' });
   }

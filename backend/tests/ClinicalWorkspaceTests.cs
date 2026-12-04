@@ -43,6 +43,19 @@ public sealed class SyntheticRecommendations : IRecommendationSource
         subject != Subject || uhid is not ("SYN-100" or "SYN-EMPTY") ? null :
         new(uhid, uhid == "SYN-EMPTY" ? [] : [new("OP-10", "note-A", DateTimeOffset.UtcNow),
             new("OP-10", "note-B", DateTimeOffset.UtcNow), new("OP-20", "note-C", DateTimeOffset.UtcNow)]));
+    public Task<PatientVisits?> SearchByOpNumber(Guid subject, string opNumber, CancellationToken ct)
+    {
+        if (Override is { } record && subject == Subject && record.OpNumber == opNumber)
+            return Task.FromResult<PatientVisits?>(new(record.Uhid, [new(record.OpNumber, record.OpNoteId, record.VisitDate)]));
+        if (subject != Subject) return Task.FromResult<PatientVisits?>(null);
+        var visits = opNumber switch
+        {
+            "OP-10" => new OpRecord[] { new("OP-10", "note-A", DateTimeOffset.UtcNow), new("OP-10", "note-B", DateTimeOffset.UtcNow) },
+            "OP-20" => new OpRecord[] { new("OP-20", "note-C", DateTimeOffset.UtcNow) },
+            _ => null
+        };
+        return Task.FromResult<PatientVisits?>(visits is null ? null : new("SYN-100", visits));
+    }
     public async Task<RecommendationSnapshot?> Load(Guid subject, string uhid, string opNumber, string opNoteId, CancellationToken ct)
     {
         if (Override is { } record && subject == Subject && record.Uhid == uhid && record.OpNumber == opNumber && record.OpNoteId == opNoteId) return record;
@@ -58,7 +71,6 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
     public readonly SimulatedAzure Azure = new();
     public readonly TrackingRepository Repository = new();
     public readonly SyntheticRecommendations Source = new();
-    public CountingLocal Local = null!;
     public bool CloudApproved = true;
     public bool DisableCloud;
     public bool AllowPartialExport;
@@ -83,7 +95,7 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
             ["ClinicalWorkspace:Export:Enabled"] = ExportEnabled.ToString(),
         }).AddInMemoryCollection(ExtraConfiguration));
         builder.ConfigureServices(services => {
-            if (ExportAudit is not null) services.AddSingleton(ExportAudit);
+            services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit>(ExportAudit ?? (DatabaseConnection is null ? new Apollo.Backend.Exports.InMemoryClinicalExportAudit() : new Apollo.Backend.Exports.SqlClinicalExportAudit(DatabaseConnection)));
             services.RemoveAll<IHostedService>(); // Never run a broker or paid background inference during tests.
             services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, WorkspaceTestAuth>("WorkspaceTest", _ => { });
             services.PostConfigure<AuthenticationOptions>(o => { o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = "WorkspaceTest"; });
@@ -98,16 +110,14 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
             services.RemoveAll<IInferenceExecutionLedger>();
             if (DatabaseConnection == null) services.AddSingleton<IInferenceExecutionLedger, InMemoryInferenceExecutionLedger>();
             else services.AddSingleton<IInferenceExecutionLedger>(new SqlInferenceExecutionLedger(DatabaseConnection, "synthetic-workspace-key", TimeProvider.System));
-            services.RemoveAll<ILocalClinicalExtractor>();
-            services.AddSingleton<ILocalClinicalExtractor>(sp => Local = new CountingLocal(sp));
             services.AddHttpClient<IFoundryClinicalExtractor, FoundryClinicalExtractor>().ConfigurePrimaryHttpMessageHandler(() => Azure);
             services.PostConfigure<FoundryOptions>(o => {
                 o.Endpoint = "https://synthetic.openai.azure.com/openai/v1/"; o.DeploymentName = o.Deployment = o.TargetModel = "gpt-6.1-sol";
                 o.ApiKey = "synthetic-key"; o.AuthenticationMode = "ApiKey"; o.MaxRetries = o.MaxEvidenceRepairRetries = 0;
-                o.AllowLocalFallback = true; o.TimeoutSeconds = 2;
+                 o.TimeoutSeconds = 2;
             });
             services.PostConfigure<ExtractionOptions>(o => {
-                o.Provider = "LocalOnnx"; o.FallbackProvider = "LocalOnnx"; o.AllowDirectLocal = true; o.DirectLocalReason = "isolated_test";
+                o.Provider = "MicrosoftFoundry";
                 o.DisableCloudInference = DisableCloud; o.ValidationMode = ValidationMode; o.MaxFoundryCallsPerJob = 1;
             });
         });
@@ -169,7 +179,7 @@ public class ClinicalWorkspaceTests
             Assert.Equal(note.SourceHash, result.Extraction.ModelMetadata.SourceIdentity.SourceHash);
             Assert.Contains(result.Extraction.Medications, m => m.Name == "metformin" && m.Dose == "two tablets");
         }
-        Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Local.Calls); Assert.Equal(1, f.Repository.Saves);
+        Assert.Equal(1, f.Azure.Calls); Assert.Equal(1, f.Repository.Saves);
         var saved = (await c.GetFromJsonAsync<WorkspaceResult>(WorkspaceFactory.ResultUrl(note)))!;
         Assert.NotNull(saved.Extraction); Assert.Equal(1, f.Azure.Calls);
         using var unauthorized = f.AuthorizedClient(Guid.NewGuid());
@@ -185,15 +195,14 @@ public class ClinicalWorkspaceTests
         Assert.Equal(HttpStatusCode.Conflict, (await c.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note) with { SourceHash = "stale" })).StatusCode);
         var empty = await WorkspaceFactory.Load(c, "note-C", "OP-20");
         Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(empty))).StatusCode);
-        Assert.Equal(0, f.Azure.Calls); Assert.Equal(0, f.Local.Calls);
-    }
+        Assert.Equal(0, f.Azure.Calls); }
     [Theory]
     [InlineData(false)] [InlineData(true)]
     public async Task FoundryFailureAndKillSwitch_NeverFallback(bool disabled) {
         using var f = new WorkspaceFactory { DisableCloud = disabled }; f.Azure.Status = HttpStatusCode.ServiceUnavailable;
         using var c = f.AuthorizedClient(); await WorkspaceFactory.Csrf(c); var note = await WorkspaceFactory.Load(c);
         using var response = await c.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(0, f.Local.Calls); Assert.Equal(0, f.Repository.Saves);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode); Assert.Equal(0, f.Repository.Saves);
         Assert.Equal(disabled ? 0 : 1, f.Azure.Calls);
         var status = (await c.GetFromJsonAsync<WorkspaceResult>(WorkspaceFactory.ResultUrl(note)))!;
         Assert.Null(status.Extraction); Assert.Equal("NotCompleted", status.State);
@@ -206,8 +215,7 @@ public class ClinicalWorkspaceTests
         await f.Azure.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
         using var duplicate = await c.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode); using var failed = await first;
-        Assert.False(failed.IsSuccessStatusCode); Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Local.Calls);
-    }
+        Assert.False(failed.IsSuccessStatusCode); Assert.Equal(1, f.Azure.Calls); }
     [Fact]
     public async Task SourceChange_PreventsReadingOldResultAndNeverMixesNotes() {
         using var f = new WorkspaceFactory(); using var c = f.AuthorizedClient(); await WorkspaceFactory.Csrf(c);
@@ -231,7 +239,7 @@ public class ClinicalWorkspaceTests
             using var response = await c.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
             Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         }
-        Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Local.Calls); Assert.Equal(0, f.Repository.Saves);
+        Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Repository.Saves);
     }
     [Fact]
     public async Task FactLevelResilient_QuarantinesUnsupportedDose_PersistsPartialVerification() {
@@ -244,6 +252,18 @@ public class ClinicalWorkspaceTests
         Assert.DoesNotContain(result.Extraction.Medications, m => m.Name == "amlodipine" && m.Strength == "500 mg");
         Assert.Equal("FactLevelResilient", result.Extraction.ModelMetadata.ValidationMode);
         Assert.True(result.Extraction.ValidationSummary.Audit!.RemovedAttributesCount > 0);
-        Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Local.Calls);
+        Assert.Equal(1, f.Azure.Calls); }
+    [Fact]
+    public async Task DirectOpLookup_ReturnsAllMatchingNotes_AndEnforcesValidationAndAccess() {
+        using var f = new WorkspaceFactory();
+        using var c = f.AuthorizedClient();
+        var visits = await c.GetFromJsonAsync<PatientVisits>(WorkspaceFactory.Base + "/encounters?opNumber=OP-10");
+        Assert.NotNull(visits);
+        Assert.Equal("SYN-100", visits!.Uhid);
+        Assert.Equal(["note-A", "note-B"], visits.Visits.Select(v => v.OpNoteId).ToArray());
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.GetAsync(WorkspaceFactory.Base + "/encounters?opNumber=%20")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await c.GetAsync(WorkspaceFactory.Base + "/encounters?opNumber=OP-MISSING")).StatusCode);
+        using var other = f.AuthorizedClient(Guid.NewGuid());
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(WorkspaceFactory.Base + "/encounters?opNumber=OP-10")).StatusCode);
     }
 }

@@ -14,6 +14,11 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, I
         HealthCheckContext context,
         CancellationToken cancellationToken = default)
     {
+        if (repository is not SqlExtractionRepository)
+        {
+            return HealthCheckResult.Unhealthy("Durable PostgreSQL extraction repository is not active.");
+        }
+
         string? connStr = configuration.GetConnectionString("Postgres")
             ?? configuration["ConnectionStrings:Postgres"]
             ?? configuration.GetConnectionString("Emr");
@@ -26,7 +31,7 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, I
         {
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
-            await using var conn = new NpgsqlConnection(connStr);
+            await using var conn = new NpgsqlConnection(PostgresConnectionPolicy.Normalize(connStr));
             await conn.OpenAsync(timeoutCts.Token);
             await using var cmd = new NpgsqlCommand("SELECT 1", conn);
             var scalar = await cmd.ExecuteScalarAsync(timeoutCts.Token);
@@ -96,7 +101,7 @@ public static class DevelopmentOpenApiEndpoints
         {
             title = "Apollo Clinical Extraction Platform API",
             version = "2.1.0",
-            description = "Headless ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, Azure Service Bus asynchronous processing, hybrid Microsoft Foundry GPT / Local ONNX extraction, and UHID/patient-scoped isolation. Development-only specification."
+            description = "Headless ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, Azure Service Bus asynchronous processing, Microsoft Foundry-only extraction, and UHID/patient-scoped isolation. Development-only specification."
         },
         servers = new[]
         {
@@ -116,8 +121,8 @@ public static class DevelopmentOpenApiEndpoints
             ["/health"] = new { get = Op("Infrastructure", "API liveness probe", "Returns JSON liveness status without hitting external cloud providers.", false) },
             ["/health/live"] = new { get = Op("Infrastructure", "Process liveness check", "ASP.NET Core liveness health check.", false) },
             ["/health/db"] = new { get = Op("Infrastructure", "PostgreSQL readiness check", "Verifies live PostgreSQL connectivity (SELECT 1).", false) },
-            ["/health/ready"] = new { get = Op("Infrastructure", "Full readiness check", "Checks PostgreSQL, local ONNX pipeline, and provider configuration.", false) },
-            ["/v1/routing"] = new { get = Op("Provider Routing", "Effective provider routing diagnostics", "Returns active primary/fallback provider configuration without executing inference.", false) },
+            ["/health/ready"] = new { get = Op("Infrastructure", "Full readiness check", "Checks PostgreSQL and Foundry configuration; it does not execute a paid provider request.", false) },
+            ["/v1/routing"] = new { get = Op("Provider Routing", "Effective provider routing diagnostics", "Returns effective Microsoft Foundry configuration without executing inference.", false) },
             ["/api/v1/emr/auth/csrf"] = new { get = Op("Authentication", "Issue CSRF token", "Issues XSRF-TOKEN cookie and JSON request token for state-changing requests.", false) },
             ["/api/v1/emr/auth/dev-session"] = new { post = Op("Authentication", "Development loopback session", "Development + DemoMode + localhost loopback only. Returns 403 outside local dev.", false) },
             ["/api/v1/emr/auth/login"] = new { post = Op("Authentication", "Doctor sign-in", "Authenticates synthetic doctor credentials with CSRF validation.", false) },

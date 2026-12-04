@@ -67,7 +67,7 @@ public class ClinicalWorkspacePostgresTests
         Assert.Equal("Completed", result.State); Assert.True(result.Extraction!.Saved);
         Assert.Equal(source.SourceHash, result.Extraction.ModelMetadata.SourceIdentity!.SourceHash);
         Assert.Equal(source.OpNoteId, result.Extraction.ModelMetadata.SourceIdentity.OpNoteId);
-        Assert.Equal(1, f.Azure.Calls); Assert.Equal(0, f.Local.Calls); Assert.Equal(1, await db.Count("extraction_runs"));
+        Assert.Equal(1, f.Azure.Calls); Assert.Equal(1, await db.Count("extraction_runs"));
         Assert.Equal(3, await db.Count("extracted_medications")); Assert.Equal(2, await db.Count("extracted_investigations"));
         var other = await WorkspaceFactory.Load(c, "note-B");
         Assert.Null((await c.GetFromJsonAsync<WorkspaceResult>(WorkspaceFactory.ResultUrl(other)))!.Extraction);

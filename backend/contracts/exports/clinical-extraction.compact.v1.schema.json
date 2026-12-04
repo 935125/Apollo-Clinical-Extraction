@@ -1,0 +1,619 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://apollo.example/schemas/clinical-extraction.compact.v1.schema.json",
+  "title": "Apollo Compact Clinical Extraction Export v1",
+  "description": "Compact, lossless clinical JSON export contract. Optional clinical attributes are omitted only when absent/not documented in the persisted extraction. Meaningful false values, zeros, empty arrays ([]), and explicit nulls for legacy uncaptured categories or unknown coverage are always preserved. Full execution metadata (model, deployment, prompt, tokens, attempts, embeddings, raw snapshots) stays in the linked internal audit record and full audit export (apollo.clinical-extraction.export.v1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "extractionId",
+    "extractedAt",
+    "exportedAt",
+    "source",
+    "status",
+    "medications",
+    "investigations",
+    "followUps",
+    "careAdvice",
+    "otherRecommendations",
+    "review",
+    "auditRef"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "apollo.clinical.compact.v1"
+    },
+    "extractionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extractedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uhid",
+        "opNumber",
+        "opNoteId",
+        "sourceHash",
+        "sourceVersion",
+        "text",
+        "offsetEncoding"
+      ],
+      "properties": {
+        "uhid": { "type": "string", "minLength": 1 },
+        "opNumber": { "type": "string", "minLength": 1 },
+        "opNoteId": { "type": "string", "minLength": 1 },
+        "sourceHash": { "type": "string", "minLength": 1 },
+        "sourceVersion": { "type": "string", "minLength": 1 },
+        "sourceSystem": { "type": "string", "minLength": 1 },
+        "sourceUpdatedAt": { "type": "string", "minLength": 1 },
+        "text": { "type": "string" },
+        "offsetEncoding": { "const": "UTF-16; zero-based; end-exclusive" }
+      }
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "saved",
+        "verification",
+        "sourceCoverageComplete"
+      ],
+      "properties": {
+        "saved": { "type": "boolean" },
+        "verification": {
+          "enum": ["source_grounded", "partially_verified"]
+        },
+        "clinicalApproval": { "type": "string", "minLength": 1 },
+        "sourceCoverageComplete": {
+          "type": ["boolean", "null"],
+          "description": "True when coverage is complete, false when unresolved instructions exist, null when coverage was not recorded (unknown/legacy)."
+        },
+        "completenessStatus": {
+          "enum": ["saved_coverage_reported", "requires_review", "unknown", "legacy_limited"]
+        }
+      }
+    },
+    "medications": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/medication" }
+    },
+    "investigations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/investigation" }
+    },
+    "followUps": {
+      "type": ["array", "null"],
+      "description": "Empty array when captured with zero items; null when legacy extraction predates this category (absence not established).",
+      "items": { "$ref": "#/$defs/followUp" }
+    },
+    "careAdvice": {
+      "type": ["array", "null"],
+      "description": "Empty array when captured with zero items; null when legacy extraction predates this category (absence not established).",
+      "items": { "$ref": "#/$defs/careAdvice" }
+    },
+    "otherRecommendations": {
+      "type": ["array", "null"],
+      "description": "Empty array when captured with zero items; null when legacy extraction predates this category (absence not established).",
+      "items": { "$ref": "#/$defs/otherRecommendation" }
+    },
+    "relationships": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationship" }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "entityReviews",
+        "safetyAlerts"
+      ],
+      "properties": {
+        "required": { "type": "boolean" },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detectedActions",
+            "representedActions",
+            "requiresReviewCount",
+            "complete"
+          ],
+          "properties": {
+            "detectedActions": { "type": "integer", "minimum": 0 },
+            "representedActions": { "type": "integer", "minimum": 0 },
+            "requiresReviewCount": { "type": "integer", "minimum": 0 },
+            "complete": { "type": "boolean" }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reviewIssue" }
+        },
+        "rejectedCandidates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/rejectedCandidate" }
+        },
+        "terminology": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "count"],
+          "properties": {
+            "status": { "enum": ["unresolved"] },
+            "count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldConflict" }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "entityReviews": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/entityReview" }
+        },
+        "safetyAlerts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/safetyAlert" }
+        }
+      }
+    },
+    "auditRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extractionId",
+        "auditExportFormat",
+        "auditExportSchemaVersion",
+        "auditExportSha256"
+      ],
+      "properties": {
+        "extractionId": { "type": "string", "minLength": 1 },
+        "auditExportFormat": { "const": "audit-json" },
+        "auditExportSchemaVersion": { "const": "apollo.clinical-extraction.export.v1" },
+        "auditExportSha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" }
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "quote": { "type": "string" },
+        "ungrounded": { "const": true }
+      },
+      "oneOf": [
+        {
+          "required": ["start", "end"],
+          "not": { "required": ["ungrounded"] }
+        },
+        {
+          "required": ["ungrounded"]
+        }
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceText", "representation"],
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1 },
+        "sourceText": { "type": "string", "minLength": 1 },
+        "representation": { "enum": ["quantity", "source_text"] }
+      }
+    },
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "confidence"],
+      "properties": {
+        "status": { "type": "string", "minLength": 1 },
+        "matchedCode": { "type": "string", "minLength": 1 },
+        "displayName": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number" },
+        "semanticStatus": { "type": "string", "minLength": 1 },
+        "candidateCode": { "type": "string", "minLength": 1 },
+        "terminologySource": { "type": "string", "minLength": 1 },
+        "terminologyVersion": { "type": "string", "minLength": 1 },
+        "mappingNote": { "type": "string", "minLength": 1 },
+        "matchType": { "type": "string", "minLength": 1 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "attributeSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "value", "evidence"],
+      "properties": {
+        "field": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    },
+    "entityContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assertion": { "type": "string", "minLength": 1 },
+        "granularAssertionClass": { "type": "string", "minLength": 1 },
+        "temporality": { "type": "string", "minLength": 1 },
+        "section": { "type": "string", "minLength": 1 },
+        "doseCategory": { "type": "string", "minLength": 1 },
+        "intentClass": { "type": "string", "minLength": 1 },
+        "normalizedIngredient": { "type": "string", "minLength": 1 },
+        "documentedBrand": { "type": "string", "minLength": 1 },
+        "mentionSpan": { "$ref": "#/$defs/span" },
+        "attributes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/attributeSpan" }
+        }
+      }
+    },
+    "administrationComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentIndex", "phase", "dose", "evidence"],
+      "properties": {
+        "componentIndex": { "type": "integer", "minimum": 0 },
+        "phase": { "type": "string", "minLength": 1 },
+        "dose": { "type": "string", "minLength": 1 },
+        "doseUnit": { "type": "string", "minLength": 1 },
+        "route": { "type": "string", "minLength": 1 },
+        "frequency": { "type": "string", "minLength": 1 },
+        "duration": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relationType", "sourceNodeId", "targetFieldOrNode", "value", "status"],
+      "properties": {
+        "relationType": { "type": "string", "minLength": 1 },
+        "sourceNodeId": { "type": "string", "minLength": 1 },
+        "targetFieldOrNode": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" },
+        "status": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    },
+    "fieldConflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "sources", "reason"],
+      "properties": {
+        "entityId": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "minLength": 1 },
+        "sources": {
+          "type": "object",
+          "additionalProperties": { "type": ["string", "null"] }
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "medication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "assertionStatus", "verification", "evidence"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string", "minLength": 1 },
+        "strength": { "$ref": "#/$defs/quantity" },
+        "dose": { "$ref": "#/$defs/quantity" },
+        "route": { "type": "string", "minLength": 1 },
+        "frequency": { "type": "string", "minLength": 1 },
+        "duration": { "type": "string", "minLength": 1 },
+        "formulation": { "type": "string", "minLength": 1 },
+        "instructions": { "type": "string", "minLength": 1 },
+        "administrationTiming": { "type": "string", "minLength": 1 },
+        "startTiming": { "type": "string", "minLength": 1 },
+        "stopTiming": { "type": "string", "minLength": 1 },
+        "prnIndication": { "type": "string", "minLength": 1 },
+        "condition": { "type": "string", "minLength": 1 },
+        "relatedClinicalEvent": { "type": "string", "minLength": 1 },
+        "relevantDate": { "type": "string", "minLength": 1 },
+        "assertionStatus": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "normalization": { "$ref": "#/$defs/normalization" },
+        "verification": { "enum": ["source_grounded", "requires_review"] },
+        "evidence": { "$ref": "#/$defs/span" },
+        "sourceVerification": { "type": "string", "minLength": 1 },
+        "context": { "$ref": "#/$defs/entityContext" },
+        "administrationComponents": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/administrationComponent" }
+        },
+        "relationships": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relationship" }
+        },
+        "quarantined": { "const": true },
+        "uncertaintyReason": { "type": "string", "minLength": 1 },
+        "ruleModified": { "const": true },
+        "modifications": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "triggeredAlertIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "qualityFlags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldConflict" }
+        }
+      }
+    },
+    "investigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "assertionStatus", "verification", "evidence"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "name": { "type": "string", "minLength": 1 },
+        "timing": { "type": "string", "minLength": 1 },
+        "specimen": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "assertionStatus": { "type": "string", "minLength": 1 },
+        "normalization": { "$ref": "#/$defs/normalization" },
+        "status": { "type": "string", "minLength": 1 },
+        "clinicalCategory": { "type": "string", "minLength": 1 },
+        "orderIntent": { "type": "string", "minLength": 1 },
+        "reportStatus": { "type": "string", "minLength": 1 },
+        "result": { "type": "string", "minLength": 1 },
+        "resultUnit": { "type": "string", "minLength": 1 },
+        "resultStatus": { "type": "string", "minLength": 1 },
+        "condition": { "type": "string", "minLength": 1 },
+        "relevantDate": { "type": "string", "minLength": 1 },
+        "verification": { "enum": ["source_grounded", "requires_review"] },
+        "evidence": { "$ref": "#/$defs/span" },
+        "sourceVerification": { "type": "string", "minLength": 1 },
+        "context": { "$ref": "#/$defs/entityContext" },
+        "quarantined": { "const": true },
+        "uncertaintyReason": { "type": "string", "minLength": 1 },
+        "ruleModified": { "const": true },
+        "modifications": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "triggeredAlertIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "qualityFlags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldConflict" }
+        }
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "instruction", "conditional", "assertionStatus", "verification", "evidence"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "instruction": { "type": "string", "minLength": 1 },
+        "timing": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "documentsToBring": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "specialty": { "type": "string", "minLength": 1 },
+        "conditional": { "type": "boolean" },
+        "condition": { "type": "string", "minLength": 1 },
+        "assertionStatus": { "type": "string", "minLength": 1 },
+        "verification": { "enum": ["source_grounded", "requires_review"] },
+        "evidence": { "$ref": "#/$defs/span" },
+        "additionalEvidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/span" }
+        },
+        "sourceVerification": { "type": "string", "minLength": 1 },
+        "reviewReasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "careAdvice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "category", "instruction", "assertionStatus", "verification", "evidence"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "category": { "type": "string", "minLength": 1 },
+        "instruction": { "type": "string", "minLength": 1 },
+        "frequency": { "type": "string", "minLength": 1 },
+        "duration": { "type": "string", "minLength": 1 },
+        "goal": { "type": "string", "minLength": 1 },
+        "condition": { "type": "string", "minLength": 1 },
+        "assertionStatus": { "type": "string", "minLength": 1 },
+        "verification": { "enum": ["source_grounded", "requires_review"] },
+        "evidence": { "$ref": "#/$defs/span" },
+        "additionalEvidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/span" }
+        },
+        "sourceVerification": { "type": "string", "minLength": 1 },
+        "reviewReasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "otherRecommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "instruction", "assertionStatus", "verification", "evidence"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "subcategory": { "type": "string", "minLength": 1 },
+        "instruction": { "type": "string", "minLength": 1 },
+        "timing": { "type": "string", "minLength": 1 },
+        "condition": { "type": "string", "minLength": 1 },
+        "procedureIntent": { "type": "string", "minLength": 1 },
+        "assertionStatus": { "type": "string", "minLength": 1 },
+        "verification": { "enum": ["source_grounded", "requires_review"] },
+        "evidence": { "$ref": "#/$defs/span" },
+        "additionalEvidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/span" }
+        },
+        "sourceVerification": { "type": "string", "minLength": 1 },
+        "reviewReasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        }
+      }
+    },
+    "reviewIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": {
+        "category": { "type": "string", "minLength": 1 },
+        "mention": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    },
+    "rejectedCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "reason", "status"],
+      "properties": {
+        "category": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    },
+    "entityReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewId",
+        "entityType",
+        "entityIndex",
+        "reviewStatus",
+        "originalEntity",
+        "originalEvidence",
+        "reviewAction",
+        "reviewerIdentity",
+        "authMode",
+        "reviewedAt",
+        "versionNumber"
+      ],
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1 },
+        "entityType": { "type": "string", "minLength": 1 },
+        "entityIndex": { "type": "integer", "minimum": 0 },
+        "reviewStatus": { "type": "string", "minLength": 1 },
+        "originalEntity": { "type": "object" },
+        "correctedEntity": { "type": "object" },
+        "originalEvidence": { "$ref": "#/$defs/span" },
+        "reviewAction": { "type": "string", "minLength": 1 },
+        "reviewerIdentity": { "type": "string", "minLength": 1 },
+        "authMode": { "type": "string", "minLength": 1 },
+        "reviewComment": { "type": "string" },
+        "reviewedAt": { "type": "string", "minLength": 1 },
+        "versionNumber": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "safetyAlert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alertId",
+        "severity",
+        "category",
+        "title",
+        "description",
+        "involvedEntities",
+        "recommendation",
+        "alertType",
+        "temporality"
+      ],
+      "properties": {
+        "alertId": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "involvedEntities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "recommendation": { "type": "string", "minLength": 1 },
+        "alertType": { "type": "string", "minLength": 1 },
+        "temporality": { "type": "string", "minLength": 1 },
+        "thresholdCriterion": { "type": "string", "minLength": 1 },
+        "observedFact": { "type": "string", "minLength": 1 },
+        "evidence": { "$ref": "#/$defs/span" }
+      }
+    }
+  }
+}

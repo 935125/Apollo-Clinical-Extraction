@@ -887,7 +887,7 @@ public class FhirR4Mapper
                     {
                         ["who"] = new Dictionary<string, object?>
                         {
-                            ["display"] = $"{extraction.ModelMetadata.FinalExecutedProvider ?? extraction.ModelMetadata.Provider ?? "LocalOnnx"}:{extraction.ModelMetadata.Model ?? extraction.ModelMetadata.ModelDeployment} ({extraction.ModelMetadata.ValidatorVersion ?? "validator"})"
+                            ["display"] = $"{extraction.ModelMetadata.FinalExecutedProvider ?? extraction.ModelMetadata.Provider ?? "unknown_legacy_provider"}:{extraction.ModelMetadata.Model ?? extraction.ModelMetadata.ModelDeployment} ({extraction.ModelMetadata.ValidatorVersion ?? "validator"})"
                         }
                     }
                 }

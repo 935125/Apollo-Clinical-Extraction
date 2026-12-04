@@ -138,7 +138,7 @@ public sealed class Stage19ExportTests
             Assert.Contains(saved.ExtractionId,response.Content.Headers.ContentDisposition!.FileName);Assert.DoesNotContain(Source().Uhid,response.Content.Headers.ContentDisposition!.ToString());
         }
         var responses=await Task.WhenAll(Enumerable.Range(0,3).Select(_=>client.GetAsync(Url(Source(),saved.ExtractionId,"json"))));Assert.All(responses,r=>Assert.Equal(HttpStatusCode.OK,r.StatusCode));foreach(var r in responses) r.Dispose();
-        Assert.Equal(0,factory.Azure.Calls);Assert.Equal(0,factory.Local?.Calls ?? 0);Assert.Equal(1,factory.Repository.Saves);
+        Assert.Equal(0,factory.Azure.Calls);Assert.Equal(1,factory.Repository.Saves);
         var audit=Assert.IsType<InMemoryClinicalExportAudit>(factory.Services.GetRequiredService<IClinicalExportAudit>());Assert.Equal(6,audit.Records.Count);
         Assert.Equal(saved.Medications,(await factory.Repository.GetExtractionAsync(saved.ExtractionId))!.Medications);
     }
@@ -175,7 +175,7 @@ public sealed class Stage19ExportTests
         await using(var command=new NpgsqlCommand("SELECT (SELECT count(*) FROM extraction_runs),(SELECT count(*) FROM clinical_export_audit)",connection)) { await using var reader=await command.ExecuteReaderAsync();Assert.True(await reader.ReadAsync());Assert.Equal(1,reader.GetInt64(0));Assert.Equal(3,reader.GetInt64(1)); }
         await using(var legacy=new NpgsqlCommand("UPDATE extraction_runs SET export_snapshot_json=NULL,recommendations_json=NULL,recommendation_coverage_json=NULL WHERE extraction_id=@id",connection)) { legacy.Parameters.AddWithValue("id",Guid.Parse(saved.ExtractionId));await legacy.ExecuteNonQueryAsync(); }
         data=await repository.GetPersistedExportAsync(saved.ExtractionId);Assert.Null(data!.Extraction.OtherRecommendations);Assert.NotEmpty(data.Limitations);Assert.True(data.PersistedData.TryGetProperty("storage",out _));
-        Assert.Equal(0,f.Azure.Calls);Assert.Equal(0,f.Local?.Calls ?? 0);
+        Assert.Equal(0,f.Azure.Calls);
     }
     [Fact]
     public void MissingWholeEvidence_IsNullAndRequiresReviewWithoutManufacturedQuotes()

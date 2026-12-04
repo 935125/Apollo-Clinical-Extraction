@@ -122,12 +122,30 @@ describe('Clinical extraction workspace', () => {
     http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, modelMetadata: { ...result.modelMetadata, sourceIdentity: { ...source, opNumber: 'WRONG' } } } });
     expect(component.extraction()).toBeNull(); expect(component.status()).toBe('Failed');
   });
+  it('retries a known service failure with the same selected source and preserves a saved result', () => {
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ code: 'EXTRACTION_CAPACITY_EXCEEDED', detail: 'Service busy. Retry later.' }, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Retry with Microsoft Foundry');
+    component.extraction.set(result);
+    component.retryExtraction();
+    const retry = http.expectOne(base + '/extract');
+    expect(retry.request.body).toEqual({ uhid: source.uhid, opNumber: source.opNumber, opNoteId: source.opNoteId, sourceHash: source.sourceHash, sourceVersion: source.sourceVersion });
+    retry.flush({ code: 'STORAGE_UNAVAILABLE', detail: 'Storage unavailable.' }, { status: 503, statusText: 'Unavailable' });
+    expect(component.extraction()).toEqual(result);
+  });
+  it.each(['AZURE_TIMEOUT', 'AZURE_UNREACHABLE'])('offers status recovery for uncertain %s without another extraction', code => {
+    select(); component.extract(); http.expectOne(base + '/extract').flush({ code, detail: 'Provider outcome needs review.' }, { status: 503, statusText: 'Unavailable' });
+    expect(component.retryAvailable()).toBe(false); component.retryExtraction(); http.expectNone(base + '/extract');
+  });
   it('cleans up subscriptions on navigation', () => {
     component.changeUhid('PENDING'); component.search(); const request = http.expectOne(r => r.url === base + '/patients'); fixture.destroy(); expect(request.cancelled).toBe(true);
   });
-  it('displays persisted partially verified results with accordions closed', () => {
+  it('displays persisted partially verified results with accordions closed and hides verification badges while retaining internal state', () => {
     select(); component.extract(); http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: result }); fixture.detectChanges();
-    expect(component.status()).toBe('Partially Verified'); expect(component.extraction()).toEqual(result);
+    expect(component.verificationState()).toBe('Partially Verified');
+    expect(component.status()).toBe('Completed');
+    expect(fixture.nativeElement.querySelector('.results-panel').textContent).not.toMatch(/Partially Verified|Source-grounded|\bVerified\b/);
+    expect(component.extraction()).toEqual(result);
     expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
   });
   it('invalidates a changed source and prevents extracting its old snapshot', () => {
@@ -162,7 +180,8 @@ describe('Clinical extraction workspace', () => {
     expect(fixture.nativeElement.querySelectorAll('#followups-content tbody tr')).toHaveLength(1);
     expect(fixture.nativeElement.querySelectorAll('#care-advice-content tbody tr')).toHaveLength(2);
     expect(fixture.nativeElement.textContent).toContain('Provide a medical certificate.');
-    expect(fixture.nativeElement.textContent).not.toMatch(/RX-SECRET|LOINC-SECRET|Not documented|undefined/);
+    expect(fixture.nativeElement.textContent).not.toMatch(/RX-SECRET|LOINC-SECRET|Not documented|undefined|Source evidence|Source characters|Partially Verified|Source-grounded|\bVerified\b/);
+    expect(fixture.nativeElement.querySelectorAll('.results-panel details, .results-panel blockquote')).toHaveLength(0);
     buttons[0].click(); fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Administration: before breakfast');
     expect(fixture.nativeElement.querySelector('#other-content td:nth-child(3)').textContent).toBe('_');
     buttons[4].click(); fixture.detectChanges(); expect(component.otherOpen()).toBe(false);
@@ -182,18 +201,21 @@ describe('Clinical extraction workspace', () => {
       if (action === 'extraction') { component.extract(); http.expectOne(base + '/extract').flush({ state: 'Processing', extraction: null }); } }
     expect([component.medicationsOpen(),component.investigationsOpen(),component.followUpsOpen(),component.careAdviceOpen(),component.otherOpen()]).toEqual([false,false,false,false,false]);
   });
-  it('makes missing source instructions visible for review without inventing an Other extraction', () => {
+  it('makes missing source instructions visible for review without inventing an Other extraction or showing evidence quotes/offsets', () => {
     completeStage18(true);
     component.extraction.update(r => r && ({ ...r, recommendationCoverage: { version: 'v1', complete: false, detectedActions: 1, representedActions: 0, requiresReviewCount: 1, rejectedCandidates: [], items: [{ evidence: { quote: 'Arrange specialist consultation.', verified: true, start: 10, end: 42 }, category: 'otherRecommendations', disposition: 'requires_review', reason: 'Source instruction not represented.' }] } }));
     component.otherOpen.set(true); fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Source instructions requiring review');
+    expect(fixture.nativeElement.textContent).toContain('Additional instructions for clinical review');
     expect(fixture.nativeElement.textContent).toContain('Arrange specialist consultation.');
+    expect(fixture.nativeElement.querySelectorAll('.results-panel details, .results-panel blockquote')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('.results-panel').textContent).not.toMatch(/Source characters|Source evidence|not fully represented|Partially Verified|Source-grounded|\bVerified\b/);
     expect(fixture.nativeElement.querySelector('#other-toggle .count').textContent).toBe('0');
   });
-  it('disables exports until the server grants permission for a verified saved result', () => {
-    expect(fixture.nativeElement.querySelector('.export-button').disabled).toBe(true);
+  it('does not render the browser Extract download UI element and disables exports until server permission is granted', () => {
+    expect(fixture.nativeElement.querySelector('.export-button')).toBeNull();
     complete(); expect(component.canExport()).toBe(false); component.download('json'); http.expectNone(r => r.url === base + '/export');
     component.exportAllowed.set(true); fixture.detectChanges(); expect(component.canExport()).toBe(true);
+    expect(fixture.nativeElement.querySelector('.export-button')).toBeNull();
   });
   it('keeps JSON download compatible with a backend that does not advertise save-json', () => {
     complete(); component.exportAllowed.set(true); component.download('json');
@@ -201,7 +223,7 @@ describe('Clinical extraction workspace', () => {
     pending.flush(null, { status: 503, statusText: 'Unavailable' });
     http.expectNone(r => r.url.includes('/save-json'));
   });
-  it.each(['json', 'fhir', 'csv'] as const)('downloads %s from the backend with identity, prevents duplicate clicks and revokes object URLs', format => {
+  it.each(['json', 'audit-json', 'fhir', 'csv'] as const)('downloads %s from the backend with identity, prevents duplicate clicks and revokes object URLs', format => {
     complete(); component.exportAllowed.set(true);
     const create = vi.fn(() => 'blob:test'), revoke = vi.fn();
     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create });
@@ -237,12 +259,35 @@ describe('Clinical extraction workspace', () => {
       hospitalSave: { status, committed, detail, extractionId: result.extractionId } });
     fixture.detectChanges();
     const statusEl = fixture.nativeElement.querySelector('.hospital-status');
-    expect(statusEl.textContent).toContain(detail);
     const expectedAttr = committed ? 'saved' : status === 'Disabled' ? 'disabled' : 'failed';
-    expect(statusEl.getAttribute('data-hospital-status')).toBe(expectedAttr);
+    expect(component.hospitalStatus()).toBe(expectedAttr);
+    expect(component.hospitalMessage()).toContain(detail);
+    if (status === 'Disabled') {
+      expect(statusEl).toBeNull();
+    } else {
+      expect(statusEl.textContent).toContain(detail);
+      expect(statusEl.getAttribute('data-hospital-status')).toBe(expectedAttr);
+    }
     expect(component.extraction()).not.toBeNull();
     expect(component.exportMessage()).toBe('');
     http.expectNone(r => r.url.includes('/save-json'));
+  });
+  it('shows the approved source-policy block without discarding the selected extraction', () => {
+    select(); component.extract();
+    const detail = 'The supplied update procedure affects all rows for this OP number. Writeback is blocked because the source policy requires approval; matching rows contain different messages.';
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: result,
+      hospitalSave: { status: 'ReviewRequired', committed: false, detail, extractionId: result.extractionId } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.hospital-status').textContent).toContain('source policy requires approval');
+    expect(component.extraction()?.modelMetadata.sourceIdentity?.opNoteId).toBe(source.opNoteId);
+    expect(component.source()?.sourceHash).toBe(source.sourceHash);
+  });
+  it('labels a reused extraction as a previously saved result', () => {
+    select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extractionId: 'run-1', extraction: {
+      ...result, modelMetadata: { ...result.modelMetadata, reusedPersistedResult: true }
+    }});
+    fixture.detectChanges(); expect(component.provenance()).toContain('Previously saved result');
   });
   it('marks hospital status unconfirmed when receipt is omitted or mismatched and never claims hospital save succeeded', () => {
     select(); component.extract();
@@ -259,5 +304,31 @@ describe('Clinical extraction workspace', () => {
     expect(component.submitted()).toBe(false);
     expect(component.canExtract()).toBe(true);
     expect(fixture.nativeElement.querySelector('.status-button')).toBeNull();
+  });
+  it('masks and disables UHID while allowing direct OP-number search with single-note auto-load and multi-note selection', () => {
+    const uhidInput: HTMLInputElement = fixture.nativeElement.querySelector('#uhid');
+    expect(uhidInput).not.toBeNull();
+    expect(uhidInput.disabled).toBe(true);
+    expect(uhidInput.readOnly).toBe(true);
+    expect(uhidInput.getAttribute('aria-disabled')).toBe('true');
+
+    // Single-note OP auto-loads recommendations directly
+    component.changeOpNumber('OP-SYN-10');
+    component.searchOp();
+    http.expectOne(r => r.url === base + '/encounters' && r.params.get('opNumber') === 'OP-SYN-10').flush({ uhid: 'SYN-100', visits: [op] });
+    http.expectOne(r => r.url === base + '/recommendations' && r.params.get('opNumber') === 'OP-SYN-10' && r.params.get('opNoteId') === 'note-A').flush(source);
+    fixture.detectChanges();
+    expect(component.source()?.recommendations).toBe(source.recommendations);
+    expect(uhidInput.value).toBe('••••••••');
+    expect(fixture.nativeElement.querySelector('.patient-reference').textContent).toContain('••••••••');
+    expect(fixture.nativeElement.querySelector('.patient-reference').textContent).not.toContain('SYN-100');
+
+    // Multi-note OP shows all matching notes in #op for explicit selection without auto-loading
+    component.changeOpNumber('OP-SYN-10');
+    component.searchOp();
+    http.expectOne(r => r.url === base + '/encounters' && r.params.get('opNumber') === 'OP-SYN-10').flush({ uhid: 'SYN-100', visits: [op, op2] });
+    fixture.detectChanges();
+    expect(component.source()).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('#op option')).toHaveLength(3);
   });
 });

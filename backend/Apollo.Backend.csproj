@@ -9,37 +9,44 @@
     <RootNamespace>Apollo.Backend</RootNamespace>
     <UserSecretsId>Apollo-AIExtraction-Local</UserSecretsId>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
-    <PackageReference Include="Azure.AI.OpenAI" Version="2.1.0" />
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
     <PackageReference Include="Hl7.Fhir.R4" Version="6.4.0" />
     <PackageReference Include="JsonSchema.Net" Version="7.3.4" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
     <PackageReference Include="Npgsql" Version="9.0.3" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="tests\**\*.cs;artifacts\**;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <Content Remove="tests\**\*;artifacts\**;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <EmbeddedResource Remove="tests\**\*;artifacts\**;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <None Remove="tests\**\*;artifacts\**;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+    <Compile Remove="tests\**\*.cs;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+    <Content Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+    <EmbeddedResource Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+    <None Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Clinical\terminology-verification.json" />
     <EmbeddedResource Include="Clinical\Terminology\clinical-recognition-v1.json" />
-    <EmbeddedResource Include="..\tests\clinical-workspace-demo\seed.json" LogicalName="Apollo.Backend.Workspace.synthetic-workspace-15-v1.json" />
+    <Content Remove="Workspace\synthetic-workspace-15-v1.json" />
+    <EmbeddedResource Include="Workspace\synthetic-workspace-15-v1.json" LogicalName="Apollo.Backend.Workspace.synthetic-workspace-15-v1.json" />
     <EmbeddedResource Include="db\platform\migrations\V0009__doctor_emr.sql" />
     <EmbeddedResource Include="db\platform\migrations\V0010__stage16_schema_recovery_and_inference_ledger.sql" />
     <EmbeddedResource Include="db\platform\migrations\V0011__complete_recommendation_categories.sql" />
     <EmbeddedResource Include="db\platform\migrations\V0012__structured_exports.sql" />
+    <EmbeddedResource Include="db\platform\migrations\V0013__compact_export_audit_formats.sql" />
     <EmbeddedResource Include="contracts\exports\clinical-extraction.export.v1.schema.json" />
+    <EmbeddedResource Include="contracts\exports\clinical-extraction.compact.v1.schema.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\frontend\dist\cx-review-ui\browser\**\*"
+             Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
 

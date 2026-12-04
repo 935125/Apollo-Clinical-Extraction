@@ -95,7 +95,7 @@ public class Stage12_1UhidIsolationTests
         var encB = await fixture.SeedEncounterAsync(docB, "P910002", "ENC-910003");
 
         var broker = new SimulatedNoteBroker();
-        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = broker, PrimaryProvider = "LocalOnnx" };
+        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = broker, PrimaryProvider = "MicrosoftFoundry" };
 
         using var clientA = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
         await LoginAsync(clientA, "iso.a@apollo.local", passA);
@@ -151,7 +151,7 @@ public class Stage12_1UhidIsolationTests
         Assert.Contains(detailV4.PatientNotes, pn => pn.EncounterReference == "ENC-910002" && pn.NoteVersion == 2);
 
         // 4. Backend validation warnings & provider provenance remain active and persisted in API response
-        Assert.Equal("onnx", detailV4.Extraction.ModelMetadata.Provider);
+        Assert.Equal("foundry", detailV4.Extraction.ModelMetadata.Provider);
         Assert.True(detailV4.Extraction.ValidationSummary.WarningCount > 0, "Backend validation must remain active even when frontend hides warning panels");
 
         // 5. Cross-patient & tampered parameter enforcement on server

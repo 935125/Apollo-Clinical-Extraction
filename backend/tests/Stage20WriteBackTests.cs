@@ -47,7 +47,11 @@ public sealed class Stage20Clone : IAsyncDisposable
             """;
         await using(var cmd=new NpgsqlCommand(ddl,c))await cmd.ExecuteNonQueryAsync();
         string proposal = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..","..","..","..","db","hospital-proposals","STAGE21__exact_note_v2_REVIEW_ONLY.sql"));
-        string fixtureProcedure = (await File.ReadAllTextAsync(proposal)).Replace("ehis.", $"\"{Schema}\".", StringComparison.Ordinal);
+        // Replace SQL object references while preserving the logical sourceSystem value in the JSON guard.
+        string fixtureProcedure = (await File.ReadAllTextAsync(proposal))
+            .Replace("'ehis.opemrnotes_nlp'", "'__logical_ehis_source__'", StringComparison.Ordinal)
+            .Replace("ehis.", $"\"{Schema}\".", StringComparison.Ordinal)
+            .Replace("'__logical_ehis_source__'", "'ehis.opemrnotes_nlp'", StringComparison.Ordinal);
         await Execute(fixtureProcedure);
         // Isolated fixture ACLs only. Remove PostgreSQL's implicit procedure privilege before approving the fingerprint.
         await Execute($"""REVOKE ALL ON PROCEDURE "{Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 FROM PUBLIC; GRANT EXECUTE ON PROCEDURE "{Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 TO "{Writer}";""");
@@ -66,6 +70,7 @@ public sealed class Stage20Clone : IAsyncDisposable
         ["ClinicalWorkspace:SourceKind"]="EhisProcedure",["ClinicalWorkspace:Ehis:Schema"]=Schema,["ClinicalWorkspace:Ehis:MappingApproved"]="true",["ClinicalWorkspace:Ehis:ProcedureReadOnlyApproved"]="true",
         ["ClinicalWorkspace:Ehis:ApprovalReference"]="OFFLINE-SYNTHETIC-CLONE-ONLY",["ClinicalWorkspace:Ehis:ExpectedReadRole"]=Reader,
         ["ConnectionStrings:HospitalReadOnly"]=ReadConnection,["ConnectionStrings:HospitalWriteBack"]=WriteConnection,
+        ["ClinicalWorkspace:WriteBack:ExactNoteContractApprovalReference"]="OFFLINE-SYNTHETIC-PROPOSAL-ONLY",
         ["ClinicalWorkspace:WriteBack:Procedure"]=EhisClinicalExtractionStoredProcedureWriter.Name,["ClinicalWorkspace:WriteBack:ApprovedDefinitionSha256"]=ProcedureDigest,
         ["ClinicalWorkspace:WriteBack:Enabled"]=enabled.ToString(),["ClinicalWorkspace:WriteBack:DbaApprovalReference"]="OFFLINE-SYNTHETIC-CLONE-ONLY",["ClinicalWorkspace:WriteBack:ExpectedWriteRole"]=Writer,["ClinicalWorkspace:WriteBack:AllowPartiallyVerified"]="true"
     }};
@@ -129,7 +134,7 @@ public sealed class Stage20WriteBackTests
         ClinicalExportFormats.ValidateJson(System.Text.Json.Nodes.JsonNode.Parse(downloaded.GetRawText())!);
         var duplicate=await Extract(f,c,first);Assert.Equal("AlreadySaved",duplicate.HospitalSave!.Status);
         foreach(string format in new[]{"fhir","csv"})Assert.True((await c.GetAsync(Stage19ExportTests.Url(first,result.ExtractionId.ToString(),format))).IsSuccessStatusCode);
-        Assert.Equal(1,f.Azure.Calls);Assert.Equal(0,f.Local.Calls);Assert.Equal(1,await db.Db.Count("extraction_runs"));
+        Assert.Equal(1,f.Azure.Calls);Assert.Equal(1,await db.Db.Count("extraction_runs"));
         await using var readOnly=new NpgsqlConnection(db.ReadConnection);await readOnly.OpenAsync();await using var denied=new NpgsqlCommand($"UPDATE \"{db.Schema}\".opemrnotes_nlp SET ai_extraction_fields='{{}}'",readOnly);
         Assert.Equal("42501",(await Assert.ThrowsAsync<PostgresException>(()=>denied.ExecuteNonQueryAsync())).SqlState);
     }

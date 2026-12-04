@@ -92,19 +92,20 @@ public sealed class FoundryLiveSmokeTests(ITestOutputHelper output)
         Assert.True(reconstructed.ReconstructedText.Length > 1000, $"Unexpected length: {reconstructed.ReconstructedText.Length}");
         Assert.Contains("Azithromycin 500 mg orally once daily for 3 days", reconstructed.ReconstructedText);
 
-        string artifactDir = Path.Combine(HeldOutBenchmarkRunner.Backend, "artifacts", "live-final-verification");
+        string artifactDir = Path.Combine(Environment.GetEnvironmentVariable("APOLLO_EVALUATION_OUTPUT_ROOT")!, "live-pdf");
         Directory.CreateDirectory(artifactDir);
 
         await using var database = new IsolatedDatabase();
         await database.Initialize();
 
         var captureHandler = new SingleCallCaptureHandler();
-        string correlationId = "live-final-" + Guid.NewGuid().ToString("N")[..12];
+        string correlationId = Guid.NewGuid().ToString("D");
 
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.ConfigureServices(services =>
             {
+                LiveFoundryTestHost.Configure(services);
                 services.RemoveAll<IExtractionRepository>();
                 services.AddSingleton<IExtractionRepository>(sp => new SqlExtractionRepository(
                     database.ConnectionString,
@@ -113,13 +114,13 @@ public sealed class FoundryLiveSmokeTests(ITestOutputHelper output)
                 services.PostConfigure<ExtractionOptions>(o =>
                 {
                     o.Provider = "MicrosoftFoundry";
-                    o.FallbackProvider = "None";
+
                     o.EnableSyntheticDiagnosticCapture = true;
                     o.SyntheticDiagnosticOutputDirectory = artifactDir;
                 });
                 services.PostConfigure<FoundryOptions>(o =>
                 {
-                    o.AllowLocalFallback = false;
+
                     o.MaxRetries = 0;
                     o.MaxCompletionTokens = 6000;
                     o.TimeoutSeconds = 90;
@@ -279,12 +280,13 @@ public sealed class FoundryLiveSmokeTests(ITestOutputHelper output)
         {
             builder.ConfigureServices(services =>
             {
+                LiveFoundryTestHost.Configure(services);
                 services.RemoveAll<IExtractionRepository>();
                 services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
                 services.PostConfigure<ExtractionOptions>(o =>
                 {
                     o.Provider = "MicrosoftFoundry";
-                    o.FallbackProvider = "None";
+
                 });
             });
         });
@@ -309,12 +311,13 @@ public sealed class FoundryLiveSmokeTests(ITestOutputHelper output)
         {
             builder.ConfigureServices(services =>
             {
+                LiveFoundryTestHost.Configure(services);
                 services.RemoveAll<IExtractionRepository>();
                 services.AddSingleton<IExtractionRepository, InMemoryExtractionRepository>();
                 services.PostConfigure<ExtractionOptions>(o =>
                 {
                     o.Provider = "MicrosoftFoundry";
-                    o.FallbackProvider = "None";
+
                 });
             });
         });
@@ -329,4 +332,3 @@ public sealed class FoundryLiveSmokeTests(ITestOutputHelper output)
         Assert.Equal("foundry", result.ModelMetadata.Provider);
     }
 }
-

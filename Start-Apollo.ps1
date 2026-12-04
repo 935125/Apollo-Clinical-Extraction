@@ -6,7 +6,8 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $root 'Apollo-LaunchEnvironment.ps1')
 $routing = Initialize-ApolloLaunchEnvironment $root
 if ($ConfigurationOnly) { $routing | ConvertTo-Json -Compress; return }
-Write-Host ("Environment: {0}; primary: {1}; fallback: {2}" -f $routing.environment, $routing.primaryProvider, $routing.fallbackProvider)
+if ($routing.environment -ine 'Development') { throw 'The Windows launcher is for Development. Publish the application and configure the production identity, TLS and databases for deployment.' }
+Write-Host ("Environment: {0}; provider: {1}" -f $routing.environment, $routing.primaryProvider)
 
 $pgCtl = Join-Path $root 'backend\tools\pgsql\bin\pg_ctl.exe'
 $pgIsReady = Join-Path $root 'backend\tools\pgsql\bin\pg_isready.exe'

@@ -93,8 +93,7 @@ public sealed class Stage9EmrFactory : WebApplicationFactory<Program>
     public INoteBroker? CustomBroker { get; init; }
     public bool DisableMessagingService { get; init; } = false;
     // Test factories must never inherit a billable live provider from a developer's .env.
-    public string PrimaryProvider { get; init; } = "LocalOnnx";
-    public string FallbackProvider { get; init; } = "LocalOnnx";
+    public string PrimaryProvider { get; init; } = "MicrosoftFoundry";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -106,15 +105,13 @@ public sealed class Stage9EmrFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:Postgres"] = DatabaseConnection,
                 ["ConnectionStrings:Emr"] = DatabaseConnection,
                 ["Extraction:Provider"] = PrimaryProvider,
-                ["Extraction:FallbackProvider"] = FallbackProvider,
-                ["Extraction:AllowDirectLocal"] = "true",
-                ["Extraction:DirectLocalReason"] = "isolated_test",
                 ["Security:LocalDemoMode"] = "true",
                 ["Emr:Messaging:Mode"] = CustomBroker is not null ? "Custom" : "Simulated"
             });
         });
         builder.ConfigureServices(services =>
         {
+            SyntheticApiFoundry.Configure(services);
             if (DisableMessagingService)
             {
                 services.RemoveAll<Microsoft.Extensions.Hosting.IHostedService>();
@@ -562,8 +559,7 @@ public class Stage9EmrTests
         {
             DatabaseConnection = fixture.ConnectionString,
             PrimaryProvider = "MicrosoftFoundry",
-            FallbackProvider = "LocalOnnx"
-        };
+            };
         using var client = factory.CreateClient();
 
         // 1. Verify routing diagnostics
@@ -571,8 +567,7 @@ public class Stage9EmrTests
         Assert.Equal(HttpStatusCode.OK, diagResp.StatusCode);
         var diag = await diagResp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("MicrosoftFoundry", diag.GetProperty("requestedPrimaryProvider").GetString());
-        Assert.Equal("LocalOnnx", diag.GetProperty("fallbackProvider").GetString());
-        Assert.Equal("gpt-6.1-sol", diag.GetProperty("foundryDeployment").GetString());
+        Assert.Equal("synthetic-fixture", diag.GetProperty("foundryDeployment").GetString());
         Assert.False(diag.GetProperty("extractionInferenceExecuted").GetBoolean());
     }
 

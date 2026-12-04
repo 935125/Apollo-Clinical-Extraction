@@ -49,7 +49,7 @@ internal static class FoundryClinicalSupport
     internal static bool RelativeDose(string text) =>
         Regex.IsMatch(
             text.Replace("m²", "m2", StringComparison.Ordinal).Replace('\u03BC', 'u').Replace('\u00B5', 'u'),
-            @"\b(?:mg|mcg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m\s*2|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b",
+            @"(?:\b|(?<=\d))(?:mg|mcg|ug|g|units?|iu|mL)\s*/\s*(?:(?:m\s*2|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|(?:hr|h|min))\b",
             RegexOptions.IgnoreCase);
 
     internal static bool TruncatesRelativeDose(string? value, string attributes)

@@ -78,23 +78,7 @@ public static class ClinicalScope
 
 public sealed class ClinicalResultValidator
 {
-    public const string ValidatorVersion = "stage18-prod-v1";
-
-    /// <summary>Local provider entry point.</summary>
-    public void ValidateLocal(ClinicalExtractionResponse result, string source)
-    {
-        LocalEvidenceValidator.Validate(result, source);
-        if (result.ModelMetadata.LocalPipelineVersion != "CandidateV2") return;
-        foreach (var medication in result.Medications)
-        {
-            var attributes = medication.Provenance?.ClinicalContext?.Attributes
-                ?? throw new InvalidClinicalEvidenceException();
-            foreach (var field in new[] { ("strength", medication.Strength), ("dose", medication.Dose), ("route", medication.Route),
-                ("frequency", medication.Frequency), ("duration", medication.Duration), ("formulation", medication.Formulation) })
-                if (field.Item2 != null && !attributes.Any(a => a.Field == field.Item1 && a.Value == field.Item2))
-                    throw new InvalidClinicalEvidenceException();
-        }
-    }
+    public const string ValidatorVersion = "stage18-prod-v2-followup";
 
     private static readonly HashSet<string> NonFormularyClassTerms = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -578,7 +562,9 @@ public sealed class ClinicalResultValidator
                 if (candDuration != null && !Supported(candDuration, attributes) && !SupportsInfusionDuration(candDuration, attributes))
                     StripOrThrowAttribute(ref candDuration, ClinicalValidationField.duration, ClinicalValidationRule.MEDICATION_DURATION_UNSUPPORTED, "duration not grounded in medication's own attribute span");
 
-                if (candInstructions != null && !Supported(candInstructions, attributes))
+                bool singleEntityQuote = evidence.Start is int qStart && evidence.End is int qEnd &&
+                    !boundaries.Any(b => (b.Start != entity.Start || b.End != entity.End) && b.Start >= qStart && b.End <= qEnd);
+                if (candInstructions != null && !Supported(candInstructions, attributes) && !(singleEntityQuote && Supported(candInstructions, evidence.Quote)))
                     StripOrThrowAttribute(ref candInstructions, ClinicalValidationField.instructions, ClinicalValidationRule.MEDICATION_INSTRUCTIONS_UNSUPPORTED, "instructions not grounded in medication's own attribute span");
 
                 string? effectiveStrength = candStrength;
@@ -1318,7 +1304,7 @@ public sealed class ClinicalResultValidator
         foreach (Match rxMatch in rxPatternMatches)
         {
             string drugToken = rxMatch.Groups["drug"].Value.Trim();
-            if (Apollo.Backend.Nlp.SlidingWindowOnnxEngine.FalsePositiveStoplist.Contains(drugToken) ||
+            if (ClinicalTextRules.FalsePositiveStoplist.Contains(drugToken) ||
                 NonFormularyClassTerms.Contains(drugToken) ||
                 extractedNames.Contains(drugToken) ||
                 checkedConcepts.Contains(drugToken))

@@ -57,39 +57,20 @@ builder.Services.AddCors(options =>
 builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy("Backend alive"), tags: ["live"])
     .AddCheck<PostgresReadinessHealthCheck>("database", tags: ["ready", "db"])
-    .AddCheck<OnnxReadinessHealthCheck>("pipeline", tags: ["ready"])
     .AddCheck<ProviderConfigurationHealthCheck>("provider_configuration", tags: ["ready"]);
-
-// NLP & Pipeline Singletons
-builder.Services.AddSingleton<WordPieceTokenizer>(sp =>
-{
-    var config = sp.GetRequiredService<IConfiguration>();
-    string directory = config["LocalOnnx:ArtifactDirectory"] ?? Path.Combine(builder.Environment.ContentRootPath, "artifacts", "bc5cdr_latest");
-    return new WordPieceTokenizer(config["LocalOnnx:TokenizerPath"] ?? Path.Combine(directory, "clinical_tokenizer.json"));
-});
-builder.Services.AddSingleton<SlidingWindowOnnxEngine>(sp =>
-{
-    var config = sp.GetRequiredService<IConfiguration>();
-    string directory = config["LocalOnnx:ArtifactDirectory"] ?? Path.Combine(builder.Environment.ContentRootPath, "artifacts", "bc5cdr_latest");
-    return new SlidingWindowOnnxEngine(config["LocalOnnx:ModelPath"] ?? Path.Combine(directory, "onnx", "model_int8.onnx"), sp.GetRequiredService<WordPieceTokenizer>());
-});
 
 builder.AddClinicalApiSecurity();
 builder.AddDoctorEmr();
 builder.Services.AddSingleton<IRecommendationSource>(sp => sp.GetRequiredService<IConfiguration>()["ClinicalWorkspace:SourceKind"] switch {
-    "EhisProcedure" => new EhisRecommendationSource(sp.GetRequiredService<IConfiguration>()),
-    null or "Wards" => new HospitalRecommendationSource(sp.GetRequiredService<IConfiguration>(),sp.GetRequiredService<IHostEnvironment>()),
+    null or "EhisProcedure" => new EhisRecommendationSource(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<IHostEnvironment>()),
+    "Wards" => new HospitalRecommendationSource(sp.GetRequiredService<IConfiguration>(),sp.GetRequiredService<IHostEnvironment>()),
     _ => throw EhisRecommendationSource.Unverified()
 });
 builder.Services.AddSingleton<IEhisClinicalExtractionStoredProcedureWriter, EhisClinicalExtractionStoredProcedureWriter>();
 builder.Services.AddSingleton<IClinicalExtractionWriteBackService, ClinicalExtractionWriteBackService>();
 
-builder.Services.AddSingleton<ClinicalPipelineService>();
-builder.Services.AddOptions<LocalClinicalPipelineOptions>()
-    .Bind(builder.Configuration.GetSection(LocalClinicalPipelineOptions.SectionName))
-    .Validate(o => o.IsValid, "LocalOnnx:PipelineVersion must be Legacy or CandidateV2")
-    .Validate(o => o.TimeoutSeconds is > 0 and <= 300, "LocalOnnx:TimeoutSeconds must be within (0,300]");
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ExtractionCapacity>();
 builder.Services.AddSingleton<FoundryCircuitBreaker>();
 builder.Services.AddHostedService<ProviderStartupDiagnostics>();
 builder.Services.Configure<ExtractionOptions>(builder.Configuration.GetSection(ExtractionOptions.SectionName));
@@ -115,8 +96,6 @@ builder.Services.AddSingleton<TokenCredential>(sp =>
 });
 builder.Services.AddHttpClient<IFoundryClinicalExtractor, FoundryClinicalExtractor>(client => client.Timeout = Timeout.InfiniteTimeSpan)
     .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
-builder.Services.AddSingleton<ILocalClinicalExtractor, OnnxClinicalExtractor>();
-builder.Services.AddTransient<MicrosoftFoundryExtractionAdapter>();
 builder.Services.AddSingleton<ClinicalResultValidator>();
 builder.Services.AddTransient<ExtractionWorkflow>();
 builder.Services.AddSingleton<ClinicalSafetyRuleEngine>();
@@ -135,30 +114,44 @@ builder.Services.AddSingleton<IInferenceExecutionLedger>(sp =>
     var clock = sp.GetRequiredService<TimeProvider>();
     var config = sp.GetRequiredService<IConfiguration>();
     string keyMaterial = config["Security:LedgerEncryptionKey"]
-        ?? config.GetConnectionString("Postgres")
-        ?? "Apollo.Stage16.LocalLedgerKey";
+        ?? (builder.Environment.IsDevelopment() ? config.GetConnectionString("Postgres") : null)
+        ?? throw new InvalidOperationException("Configure a persistent Security:LedgerEncryptionKey in the deployment secret store.");
     if (repo is SqlExtractionRepository sqlRepo && !string.IsNullOrWhiteSpace(sqlRepo.ConnectionString))
     {
         return new SqlInferenceExecutionLedger(sqlRepo.ConnectionString, keyMaterial, clock);
     }
-    return new InMemoryInferenceExecutionLedger(clock, keyMaterial);
+    throw new InvalidOperationException("A durable PostgreSQL execution ledger is required.");
 });
 
 builder.Services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit>(sp =>
     sp.GetRequiredService<IExtractionRepository>() is SqlExtractionRepository sql
         ? new Apollo.Backend.Exports.SqlClinicalExportAudit(sql.ConnectionString!)
-        : new Apollo.Backend.Exports.InMemoryClinicalExportAudit());
+        : throw new InvalidOperationException("A durable PostgreSQL export audit is required."));
 var app = builder.Build();
 
 app.UseExceptionHandler(handler => handler.Run(async http =>
 {
     var error = http.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
     app.Logger.LogError("API operation failed; error type {ErrorType}", error?.GetType().Name);
+    if (error is PIILeakageException)
+    {
+        http.Response.StatusCode = 422;
+        await http.Response.WriteAsJsonAsync(new { code="PII_LEAKAGE_DETECTED", detail="PII/PHI detected. Processing was blocked." });
+        return;
+    }
     http.Response.StatusCode = error is ClinicalExtractionException clinical ? clinical.Status : 503;
     await http.Response.WriteAsJsonAsync(new { code = error is ClinicalExtractionException known ? known.Code : "SERVICE_UNAVAILABLE",
         detail = error is ClinicalExtractionException safe ? safe.Message : "The operation could not complete. Retry after reloading the latest state.",
         routing = (error as ClinicalExtractionException)?.Routing });
 }));
+app.Use(async (http,next)=>
+{
+    // Correlation headers can otherwise carry patient identifiers into provider headers, logs and filenames.
+    string correlation=Guid.TryParse(http.Request.Headers["X-Correlation-ID"].FirstOrDefault(),out var supplied)
+        ? supplied.ToString("D") : Guid.NewGuid().ToString("D");
+    http.Request.Headers["X-Correlation-ID"]=correlation;http.Response.Headers["X-Correlation-ID"]=correlation;
+    await next();
+});
 app.UseRouting();
 app.UseCors("AllowAll");
 app.UseClinicalApiSecurity();
@@ -166,7 +159,9 @@ app.MapDoctorEmr();
 app.MapClinicalWorkspace();
 
 // Serve static frontend assets if directory exists
-string staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist", "cx-review-ui", "browser");
+string staticDir = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+if (!Directory.Exists(staticDir))
+    staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist", "cx-review-ui", "browser");
 if (!Directory.Exists(staticDir))
     staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist");
 if (Directory.Exists(staticDir))
@@ -354,7 +349,7 @@ app.MapGet("/api/v1/extractions/{id}", async (
         );
     }
 
-    return Results.Ok(extraction);
+    return Results.Ok(extraction with { ModelMetadata=extraction.ModelMetadata with { ReusedPersistedResult=true } });
 });
 
 // ----------------------------------------------------------------------------
@@ -675,44 +670,11 @@ app.MapGet("/api/v1/active-learning/state", (ActiveLearningFeedbackService activ
     return Results.Ok(activeLearning.GetState());
 });
 
-app.MapPost("/api/v1/safety/evaluate", (
-    [FromBody] ClinicalExtractionRequest? req,
-    ClinicalPipelineService pipeline) =>
-{
-    if (req == null || string.IsNullOrWhiteSpace(req.NoteText))
-    {
-        return Results.BadRequest(new { error = "NoteText is required." });
-    }
-
-    var extraction = pipeline.ProcessPlatformExtraction(req, Guid.NewGuid().ToString("D"));
-    return Results.Ok(extraction.SafetyAlerts ?? []);
-});
-
-// ----------------------------------------------------------------------------
-// Apollo Studio Endpoint: /v1/ner/predict
-// ----------------------------------------------------------------------------
-app.MapPost("/v1/ner/predict", (
-    [FromBody] ClinicalNERRequest? request,
-    ClinicalPipelineService pipeline) =>
-{
-    if (request == null || string.IsNullOrWhiteSpace(request.Text))
-    {
-        return Results.BadRequest(new { error = "Request body or 'text' cannot be empty" });
-    }
-
-    try
-    {
-        var result = pipeline.ProcessApolloNer(request);
-        return Results.Ok(result);
-    }
-    catch (PIILeakageException piiEx)
-    {
-        return Results.Json(new PiiErrorResponse(
-            Message: "PII/PHI detected in text. Processing blocked to prevent data leakage.",
-            Flagged: piiEx.FlaggedIdentifiers
-        ), statusCode: (int)HttpStatusCode.UnprocessableEntity);
-    }
-});
+// Legacy extraction entry points use the same Foundry validation and persistence boundary.
+app.MapPost("/api/v1/safety/evaluate", async (ClinicalExtractionRequest request, ExtractionWorkflow workflow, CancellationToken ct) =>
+    Results.Ok((await workflow.ExtractAndSaveAsync(request.NoteText, Guid.NewGuid().ToString("D"), "text", null, ct)).SafetyAlerts ?? []));
+app.MapPost("/v1/ner/predict", async (ClinicalNERRequest request, ExtractionWorkflow workflow, CancellationToken ct) =>
+    Results.Ok(FoundryNerProjection.Map(await workflow.ExtractAndSaveAsync(request.Text, Guid.NewGuid().ToString("D"), "text", null, ct),request)));
 
 // ----------------------------------------------------------------------------
 // PDF Extraction Endpoints: /v1/ner/predict/pdf and /predict/pdf
@@ -842,7 +804,6 @@ if (File.Exists(frontendIndex))
 app.Run();
 
 // ----------------------------------------------------------------------------
-// Helper to locate model artifacts across workspace directories
+// Public entry point for the API test host.
 // ----------------------------------------------------------------------------
 public partial class Program { }
-

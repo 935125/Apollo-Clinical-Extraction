@@ -40,8 +40,7 @@ public sealed record QueueListResponse(
     IReadOnlyList<QueueItemDto> Items,
     int Total,
     DateTimeOffset ServerTimeUtc,
-    string RequestedPrimaryProvider,
-    string FallbackProvider);
+    string RequestedPrimaryProvider);
 public sealed record PatientNoteOptionDto(
     Guid NoteId,
     Guid EncounterId,

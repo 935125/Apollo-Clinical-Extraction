@@ -60,17 +60,18 @@ public static class EmrEndpoints
         {
             var (items, total) = await store.QueueItems(EmrAuth.Doctor(http.User), search, state, limit ?? 10, offset ?? 0, ct);
             var extractionOpts = cfg.GetSection("Extraction").Get<ExtractionOptions>() ?? new();
-            return Results.Ok(new QueueListResponse(items, total, DateTimeOffset.UtcNow, extractionOpts.Provider, extractionOpts.FallbackProvider));
+            return Results.Ok(new QueueListResponse(items, total, DateTimeOffset.UtcNow, extractionOpts.Provider));
         });
         queue.MapGet("/{noteId:guid}", async (Guid noteId, int? version, string? patient, HttpContext http, EmrStore store, IExtractionRepository repository, CancellationToken ct) =>
         {
             Guid doctor = EmrAuth.Doctor(http.User);
             var header = await store.QueueEntryHeader(doctor, noteId, version, patient, ct);
             if (header is null) return Results.NotFound(new { code = "QUEUE_ENTRY_NOT_FOUND", detail = "Queue entry was not found or is not assigned to this account." });
-            var extraction = header.ExtractionId is { } extId
+            var loaded = header.ExtractionId is { } extId
                 ? await repository.GetExtractionAsync(extId.ToString(), ct)
                     ?? throw new ClinicalExtractionException("EXTRACTION_RECORD_MISSING", 503, "Linked extraction record exists in EMR metadata but could not be loaded from storage.")
                 : null;
+            var extraction = loaded is null ? null : loaded with { ModelMetadata = loaded.ModelMetadata with { ReusedPersistedResult = true } };
             var patientNotes = await store.PatientNotesForPatient(doctor, header.PatientId, ct);
             return Results.Ok(new QueueEntryDetailDto(
                 header.NoteId, header.EncounterId, header.NoteVersion, header.PatientReference, header.EncounterReference,
@@ -147,7 +148,9 @@ public static class EmrEndpoints
         {
             var note=await store.Note(EmrAuth.Doctor(http.User),id,ct); if(note is null) return Results.NotFound();
             if(note.ExtractionId is null) return Results.Conflict(new {code="EXTRACTION_NOT_READY"});
-            return Results.Ok(await repository.GetExtractionAsync(note.ExtractionId.Value.ToString(),ct));
+            var extraction=await repository.GetExtractionAsync(note.ExtractionId.Value.ToString(),ct)
+                ?? throw new ClinicalExtractionException("EXTRACTION_RECORD_MISSING",503,"Linked extraction record exists in EMR metadata but could not be loaded from storage.");
+            return Results.Ok(extraction with { ModelMetadata=extraction.ModelMetadata with { ReusedPersistedResult=true } });
         });
         api.MapPost("/notes/{id:guid}/pdf",async(Guid id,HttpContext http,EmrStore store,CancellationToken ct)=>await ImportPdf(id,http,store,ct,false)).DisableAntiforgery(); // Explicit endpoint filter validates CSRF before reading the form.
         api.MapPost("/encounters/{id:guid}/pdf",async(Guid id,HttpContext http,EmrStore store,CancellationToken ct)=>await ImportPdf(id,http,store,ct,true)).DisableAntiforgery();

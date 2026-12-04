@@ -40,7 +40,7 @@ public class Stage13Top10QueueAndForensicsTests
         var enc3 = await fixture.SeedEncounterAsync(docA, "P930003", "ENC-930003");
 
         var broker = new SimulatedNoteBroker();
-        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = broker, PrimaryProvider = "LocalOnnx" };
+        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = broker, PrimaryProvider = "MicrosoftFoundry" };
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
         await LoginAsync(client, "top10.a@apollo.local", passA);
 

@@ -108,7 +108,7 @@ public sealed record LedgerReservationOutcome(
     int ProviderCallsRequested,
     int ProviderCallsCompleted,
     FoundryExtraction? StagedResponse = null,
-    string? LastErrorCode = null);
+    string? LastErrorCode = null, string? LeaseToken = null);
 
 public sealed record InferenceLedgerSnapshot(
     string ExecutionKey,
@@ -129,35 +129,35 @@ public interface IInferenceExecutionLedger
         TimeSpan leaseDuration,
         CancellationToken ct);
 
-    Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct);
+    Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct, string? leaseToken = null);
 
     Task RecordResponseReceivedAsync(
         string executionKey,
         string executedProvider,
         FoundryExtraction response,
-        CancellationToken ct);
+        CancellationToken ct, string? leaseToken = null);
 
     Task RecordValidationOutcomeAsync(
         string executionKey,
         bool accepted,
         string? errorCode,
-        CancellationToken ct);
+        CancellationToken ct, string? leaseToken = null);
 
     Task RecordPersistenceFailureAsync(
         string executionKey,
         string errorCode,
-        CancellationToken ct);
+        CancellationToken ct, string? leaseToken = null);
 
     Task RecordPreInferenceOrTransientFailureAsync(
         string executionKey,
         string errorCode,
         bool outcomeUnknown,
-        CancellationToken ct);
+        CancellationToken ct, string? leaseToken = null);
 
     Task MarkCompletedAsync(
         string executionKey,
         string executedProvider,
-        CancellationToken ct);
+        CancellationToken ct, string? leaseToken = null);
 
     Task<InferenceLedgerSnapshot?> GetSnapshotAsync(string executionKey, CancellationToken ct);
 }
@@ -231,291 +231,13 @@ internal static class StagedPayloadProtector
     }
 }
 
-public sealed class InMemoryInferenceExecutionLedger(TimeProvider? clock = null, string? keyMaterial = "in-memory-stage16") : IInferenceExecutionLedger
-{
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-    private readonly object _gate = new();
-    private readonly Dictionary<string, MutableEntry> _entries = new(StringComparer.Ordinal);
-
-    private sealed class MutableEntry
-    {
-        public required InferenceExecutionIdentity Identity { get; init; }
-        public string State { get; set; } = InferenceLifecycleStates.Received;
-        public string? ExecutedProvider { get; set; }
-        public int CallsRequested { get; set; }
-        public int CallsCompleted { get; set; }
-        public int? PromptTokens { get; set; }
-        public int? CompletionTokens { get; set; }
-        public int? TotalTokens { get; set; }
-        public string? LastError { get; set; }
-        public byte[]? EncryptedPayload { get; set; }
-        public DateTimeOffset? LeaseUntil { get; set; }
-    }
-
-    public Task<LedgerReservationOutcome> ReserveOrInspectAsync(
-        InferenceExecutionIdentity identity,
-        int maxProviderCallsPerJob,
-        TimeSpan leaseDuration,
-        CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        var now = _clock.GetUtcNow();
-        lock (_gate)
-        {
-            if (!_entries.TryGetValue(identity.ExecutionKey, out var entry))
-            {
-                entry = new MutableEntry
-                {
-                    Identity = identity,
-                    State = InferenceLifecycleStates.InferenceReserved,
-                    LeaseUntil = now.Add(leaseDuration)
-                };
-                _entries[identity.ExecutionKey] = entry;
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.ProceedWithInference,
-                    entry.State,
-                    0,
-                    0));
-            }
-
-            if (entry.State is InferenceLifecycleStates.Completed or InferenceLifecycleStates.Persisted)
-            {
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.AlreadyCompleted,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted));
-            }
-
-            if (entry.State == InferenceLifecycleStates.ValidationRejected)
-            {
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.BlockedTerminalRejection,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted,
-                    null,
-                    entry.LastError));
-            }
-
-            if (entry.State is InferenceLifecycleStates.ResponseReceived
-                or InferenceLifecycleStates.Validated
-                or InferenceLifecycleStates.PersistenceRecoveryRequired)
-            {
-                var staged = StagedPayloadProtector.Open(entry.EncryptedPayload, identity.ExecutionKey, keyMaterial);
-                if (staged != null)
-                {
-                    entry.LeaseUntil = now.Add(leaseDuration);
-                    return Task.FromResult(new LedgerReservationOutcome(
-                        LedgerReservationDecision.ResumeFromStagedResponse,
-                        entry.State,
-                        entry.CallsRequested,
-                        entry.CallsCompleted,
-                        staged,
-                        entry.LastError));
-                }
-
-                entry.State = InferenceLifecycleStates.ManualReconciliationRequired;
-                entry.LastError = "STAGED_RESPONSE_UNAVAILABLE";
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.BlockedManualReconciliationRequired,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted,
-                    null,
-                    entry.LastError));
-            }
-
-            if (entry.State == InferenceLifecycleStates.InferenceReserved)
-            {
-                if (entry.LeaseUntil.HasValue && entry.LeaseUntil.Value > now)
-                {
-                    return Task.FromResult(new LedgerReservationOutcome(
-                        LedgerReservationDecision.BlockedConcurrentInFlight,
-                        entry.State,
-                        entry.CallsRequested,
-                        entry.CallsCompleted));
-                }
-                // Lease expired before MarkInferenceInFlightAsync (callsRequested == 0 -> crash before inference): safe to reclaim.
-            }
-
-            if (entry.State == InferenceLifecycleStates.InferenceInFlight)
-            {
-                if (entry.LeaseUntil.HasValue && entry.LeaseUntil.Value > now)
-                {
-                    return Task.FromResult(new LedgerReservationOutcome(
-                        LedgerReservationDecision.BlockedConcurrentInFlight,
-                        entry.State,
-                        entry.CallsRequested,
-                        entry.CallsCompleted));
-                }
-
-                // Lease expired while provider call was in flight -> unknown upstream outcome; never auto re-bill.
-                entry.State = InferenceLifecycleStates.ManualReconciliationRequired;
-                entry.LastError = "INFERENCE_OUTCOME_UNKNOWN";
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.BlockedManualReconciliationRequired,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted,
-                    null,
-                    entry.LastError));
-            }
-
-            if (entry.State is InferenceLifecycleStates.InferenceOutcomeUnknown or InferenceLifecycleStates.ManualReconciliationRequired)
-            {
-                entry.State = InferenceLifecycleStates.ManualReconciliationRequired;
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.BlockedManualReconciliationRequired,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted,
-                    null,
-                    entry.LastError ?? "MANUAL_RECONCILIATION_REQUIRED"));
-            }
-
-            if (entry.CallsRequested >= Math.Max(1, maxProviderCallsPerJob))
-            {
-                entry.State = InferenceLifecycleStates.BlockedBudgetExceeded;
-                entry.LastError = "INFERENCE_BUDGET_EXCEEDED";
-                return Task.FromResult(new LedgerReservationOutcome(
-                    LedgerReservationDecision.BlockedBudgetExceeded,
-                    entry.State,
-                    entry.CallsRequested,
-                    entry.CallsCompleted,
-                    null,
-                    entry.LastError));
-            }
-
-            entry.State = InferenceLifecycleStates.InferenceReserved;
-            entry.LeaseUntil = now.Add(leaseDuration);
-            return Task.FromResult(new LedgerReservationOutcome(
-                LedgerReservationDecision.ProceedWithInference,
-                entry.State,
-                entry.CallsRequested,
-                entry.CallsCompleted));
-        }
-    }
-
-    public Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = InferenceLifecycleStates.InferenceInFlight;
-                entry.CallsRequested++;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task RecordResponseReceivedAsync(string executionKey, string executedProvider, FoundryExtraction response, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = InferenceLifecycleStates.ResponseReceived;
-                entry.ExecutedProvider = executedProvider;
-                entry.CallsCompleted++;
-                entry.PromptTokens = response.Attempt.PromptTokens;
-                entry.CompletionTokens = response.Attempt.CompletionTokens;
-                entry.TotalTokens = response.Attempt.TotalTokens;
-                entry.EncryptedPayload = StagedPayloadProtector.Seal(response, executionKey, keyMaterial);
-                entry.LastError = null;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task RecordValidationOutcomeAsync(string executionKey, bool accepted, string? errorCode, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = accepted ? InferenceLifecycleStates.Validated : InferenceLifecycleStates.ValidationRejected;
-                entry.LastError = errorCode;
-                if (!accepted) entry.EncryptedPayload = null;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task RecordPersistenceFailureAsync(string executionKey, string errorCode, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = InferenceLifecycleStates.PersistenceRecoveryRequired;
-                entry.LastError = errorCode;
-                entry.LeaseUntil = null;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task RecordPreInferenceOrTransientFailureAsync(string executionKey, string errorCode, bool outcomeUnknown, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = outcomeUnknown
-                    ? InferenceLifecycleStates.InferenceOutcomeUnknown
-                    : InferenceLifecycleStates.RetryablePreInferenceFailure;
-                entry.LastError = errorCode;
-                entry.LeaseUntil = null;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task MarkCompletedAsync(string executionKey, string executedProvider, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (_entries.TryGetValue(executionKey, out var entry))
-            {
-                entry.State = InferenceLifecycleStates.Completed;
-                entry.ExecutedProvider = executedProvider;
-                entry.EncryptedPayload = null;
-                entry.LastError = null;
-                entry.LeaseUntil = null;
-            }
-        }
-        return Task.CompletedTask;
-    }
-
-    public Task<InferenceLedgerSnapshot?> GetSnapshotAsync(string executionKey, CancellationToken ct)
-    {
-        lock (_gate)
-        {
-            if (!_entries.TryGetValue(executionKey, out var entry))
-                return Task.FromResult<InferenceLedgerSnapshot?>(null);
-            return Task.FromResult<InferenceLedgerSnapshot?>(new InferenceLedgerSnapshot(
-                executionKey,
-                entry.Identity.ExtractionId,
-                entry.Identity.EventId,
-                entry.Identity.SourceHash,
-                entry.State,
-                entry.CallsRequested,
-                entry.CallsCompleted,
-                entry.LastError,
-                entry.EncryptedPayload is { Length: > 0 }));
-        }
-    }
-}
-
 public sealed class SqlInferenceExecutionLedger(
     string connectionString,
     string keyMaterial,
     TimeProvider? clock = null) : IInferenceExecutionLedger
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-    private readonly string _workerId = $"{Environment.MachineName}:{Environment.ProcessId}";
+
 
     public async Task<LedgerReservationOutcome> ReserveOrInspectAsync(
         InferenceExecutionIdentity identity,
@@ -525,12 +247,30 @@ public sealed class SqlInferenceExecutionLedger(
     {
         var now = _clock.GetUtcNow();
         var leaseUntil = now.Add(leaseDuration);
+        string leaseToken=Guid.NewGuid().ToString("N");
 
         try
         {
             await using var conn = new NpgsqlConnection(connectionString);
             await conn.OpenAsync(ct);
             await using var tx = await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
+
+            // A rolling configuration/prompt change must not reset a durable job's paid-call budget or bypass its prior lease.
+            await using(var jobLock=new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended(@identity,0))",conn,tx))
+            {
+                jobLock.Parameters.AddWithValue("identity","inference-ledger:"+identity.ExtractionId.ToString("D"));
+                await jobLock.ExecuteNonQueryAsync(ct);
+            }
+            await using(var previous=new NpgsqlCommand("""
+                SELECT lifecycle_state,provider_calls_requested,provider_calls_completed
+                FROM inference_execution_ledger WHERE extraction_id=@id AND execution_key<>@key LIMIT 1
+                """,conn,tx))
+            {
+                previous.Parameters.AddWithValue("id",identity.ExtractionId);previous.Parameters.AddWithValue("key",identity.ExecutionKey);
+                await using var reader=await previous.ExecuteReaderAsync(ct);
+                if(await reader.ReadAsync(ct))
+                    return new(LedgerReservationDecision.BlockedManualReconciliationRequired,reader.GetString(0),reader.GetInt32(1),reader.GetInt32(2),null,"EXECUTION_CONFIGURATION_CHANGED");
+            }
 
             // Insert initial reservation if absent, then lock row FOR UPDATE
             await using (var insCmd = new NpgsqlCommand("""
@@ -601,13 +341,18 @@ public sealed class SqlInferenceExecutionLedger(
                 or InferenceLifecycleStates.Validated
                 or InferenceLifecycleStates.PersistenceRecoveryRequired)
             {
+                if(existingLease > now)
+                {
+                    await tx.CommitAsync(ct);
+                    return new(LedgerReservationDecision.BlockedConcurrentInFlight,state,callsReq,callsComp);
+                }
                 FoundryExtraction? staged = null;
                 try { staged = StagedPayloadProtector.Open(encryptedPayload, identity.ExecutionKey, keyMaterial); }
-                catch (CryptographicException) { staged = null; }
+                catch (Exception error) when(error is CryptographicException or JsonException) { staged = null; }
 
                 if (staged != null)
                 {
-                    await UpdateStateAsync(conn, tx, identity.ExecutionKey, state, lastError, _workerId, leaseUntil, now, ct);
+                    await UpdateStateAsync(conn, tx, identity.ExecutionKey, state, lastError, leaseToken, leaseUntil, now, ct);
                     await tx.CommitAsync(ct);
                     return new LedgerReservationOutcome(
                         LedgerReservationDecision.ResumeFromStagedResponse,
@@ -615,7 +360,7 @@ public sealed class SqlInferenceExecutionLedger(
                         callsReq,
                         callsComp,
                         staged,
-                        lastError);
+                        lastError,leaseToken);
                 }
 
                 await UpdateStateAsync(conn, tx, identity.ExecutionKey, InferenceLifecycleStates.ManualReconciliationRequired, "STAGED_RESPONSE_UNAVAILABLE", null, null, now, ct);
@@ -684,13 +429,13 @@ public sealed class SqlInferenceExecutionLedger(
                     "INFERENCE_BUDGET_EXCEEDED");
             }
 
-            await UpdateStateAsync(conn, tx, identity.ExecutionKey, InferenceLifecycleStates.InferenceReserved, null, _workerId, leaseUntil, now, ct);
+            await UpdateStateAsync(conn, tx, identity.ExecutionKey, InferenceLifecycleStates.InferenceReserved, null, leaseToken, leaseUntil, now, ct);
             await tx.CommitAsync(ct);
             return new LedgerReservationOutcome(
                 LedgerReservationDecision.ProceedWithInference,
                 InferenceLifecycleStates.InferenceReserved,
                 callsReq,
-                callsComp);
+                callsComp,LeaseToken:leaseToken);
         }
         catch (PostgresException pgEx) when (pgEx.SqlState is "42P01" or "42703")
         {
@@ -702,7 +447,7 @@ public sealed class SqlInferenceExecutionLedger(
         }
     }
 
-    public async Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct)
+    public async Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
             UPDATE inference_execution_ledger
@@ -710,9 +455,10 @@ public sealed class SqlInferenceExecutionLedger(
                 provider_calls_requested = provider_calls_requested + 1,
                 updated_at = @now
             WHERE execution_key = @key
-              AND lifecycle_state NOT IN ('COMPLETED', 'VALIDATION_REJECTED');
+              AND lifecycle_state IN ('INFERENCE_RESERVED','RESPONSE_RECEIVED') AND lease_owner=@lease AND lease_until>@now;
             """, ct,
             ("key", executionKey),
+            ("lease",leaseToken),
             ("now", _clock.GetUtcNow()));
     }
 
@@ -720,7 +466,7 @@ public sealed class SqlInferenceExecutionLedger(
         string executionKey,
         string executedProvider,
         FoundryExtraction response,
-        CancellationToken ct)
+        CancellationToken ct, string? leaseToken = null)
     {
         byte[] sealedPayload = StagedPayloadProtector.Seal(response, executionKey, keyMaterial);
         await using var conn = new NpgsqlConnection(connectionString);
@@ -736,40 +482,42 @@ public sealed class SqlInferenceExecutionLedger(
                 encrypted_candidate_payload = @payload,
                 last_error_code = NULL,
                 updated_at = @now
-            WHERE execution_key = @key;
+            WHERE execution_key = @key AND lease_owner=@lease;
             """, conn);
         cmd.Parameters.AddWithValue("key", executionKey);
+        cmd.Parameters.AddWithValue("lease",leaseToken ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("prov", executedProvider);
         cmd.Parameters.AddWithValue("pt", (object?)response.Attempt.PromptTokens ?? DBNull.Value);
         cmd.Parameters.AddWithValue("ctok", (object?)response.Attempt.CompletionTokens ?? DBNull.Value);
         cmd.Parameters.AddWithValue("tt", (object?)response.Attempt.TotalTokens ?? DBNull.Value);
         cmd.Parameters.Add(new NpgsqlParameter("payload", NpgsqlDbType.Bytea) { Value = sealedPayload });
         cmd.Parameters.AddWithValue("now", _clock.GetUtcNow());
-        await cmd.ExecuteNonQueryAsync(ct);
+        if(await cmd.ExecuteNonQueryAsync(ct)!=1) throw LeaseLost();
     }
 
-    public async Task RecordValidationOutcomeAsync(string executionKey, bool accepted, string? errorCode, CancellationToken ct)
+    public async Task RecordValidationOutcomeAsync(string executionKey, bool accepted, string? errorCode, CancellationToken ct, string? leaseToken = null)
     {
         string state = accepted ? InferenceLifecycleStates.Validated : InferenceLifecycleStates.ValidationRejected;
         string sql = accepted
             ? """
               UPDATE inference_execution_ledger
               SET lifecycle_state = @state, last_error_code = @err, updated_at = @now
-              WHERE execution_key = @key;
+              WHERE execution_key = @key AND lease_owner=@lease;
               """
             : """
               UPDATE inference_execution_ledger
               SET lifecycle_state = @state, last_error_code = @err, encrypted_candidate_payload = NULL, lease_owner = NULL, lease_until = NULL, updated_at = @now
-              WHERE execution_key = @key;
+              WHERE execution_key = @key AND lease_owner=@lease;
               """;
         await ExecuteNonQueryAsync(sql, ct,
             ("key", executionKey),
+            ("lease",leaseToken),
             ("state", state),
             ("err", errorCode),
             ("now", _clock.GetUtcNow()));
     }
 
-    public async Task RecordPersistenceFailureAsync(string executionKey, string errorCode, CancellationToken ct)
+    public async Task RecordPersistenceFailureAsync(string executionKey, string errorCode, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
             UPDATE inference_execution_ledger
@@ -778,14 +526,15 @@ public sealed class SqlInferenceExecutionLedger(
                 lease_owner = NULL,
                 lease_until = NULL,
                 updated_at = @now
-            WHERE execution_key = @key;
+            WHERE execution_key = @key AND lease_owner=@lease;
             """, ct,
             ("key", executionKey),
+            ("lease",leaseToken),
             ("err", errorCode),
             ("now", _clock.GetUtcNow()));
     }
 
-    public async Task RecordPreInferenceOrTransientFailureAsync(string executionKey, string errorCode, bool outcomeUnknown, CancellationToken ct)
+    public async Task RecordPreInferenceOrTransientFailureAsync(string executionKey, string errorCode, bool outcomeUnknown, CancellationToken ct, string? leaseToken = null)
     {
         string state = outcomeUnknown
             ? InferenceLifecycleStates.InferenceOutcomeUnknown
@@ -797,15 +546,16 @@ public sealed class SqlInferenceExecutionLedger(
                 lease_owner = NULL,
                 lease_until = NULL,
                 updated_at = @now
-            WHERE execution_key = @key;
+            WHERE execution_key = @key AND lease_owner=@lease;
             """, ct,
             ("key", executionKey),
+            ("lease",leaseToken),
             ("state", state),
             ("err", errorCode),
             ("now", _clock.GetUtcNow()));
     }
 
-    public async Task MarkCompletedAsync(string executionKey, string executedProvider, CancellationToken ct)
+    public async Task MarkCompletedAsync(string executionKey, string executedProvider, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
             UPDATE inference_execution_ledger
@@ -816,9 +566,10 @@ public sealed class SqlInferenceExecutionLedger(
                 lease_owner = NULL,
                 lease_until = NULL,
                 updated_at = @now
-            WHERE execution_key = @key;
+            WHERE execution_key = @key AND (@lease::text IS NULL OR lease_owner=@lease OR lifecycle_state='COMPLETED');
             """, ct,
             ("key", executionKey),
+            ("lease",leaseToken),
             ("prov", executedProvider),
             ("now", _clock.GetUtcNow()));
     }
@@ -886,6 +637,8 @@ public sealed class SqlInferenceExecutionLedger(
         await using var cmd = new NpgsqlCommand(sql, conn);
         foreach (var (name, val) in parameters)
             cmd.Parameters.AddWithValue(name, val ?? DBNull.Value);
-        await cmd.ExecuteNonQueryAsync(ct);
+        int changed=await cmd.ExecuteNonQueryAsync(ct);
+        if(changed!=1 && !(sql.Contains("@lease::text IS NULL",StringComparison.Ordinal) && parameters.Any(p=>p.Name=="lease" && p.Value is null)))throw LeaseLost();
     }
+    private static ClinicalExtractionException LeaseLost()=>new("INFERENCE_LEASE_LOST",409,"Another execution owns this job. Check the saved status; no new provider request was permitted.");
 }

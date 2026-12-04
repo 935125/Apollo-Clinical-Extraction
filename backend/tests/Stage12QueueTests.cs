@@ -30,7 +30,7 @@ public class Stage12QueueTests
         var encB = await fixture.SeedEncounterAsync(docB, "P900102", "ENC-900102");
 
         var simBroker = new SimulatedNoteBroker();
-        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = simBroker, PrimaryProvider = "LocalOnnx" };
+        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, CustomBroker = simBroker, PrimaryProvider = "MicrosoftFoundry" };
 
         // 1. Unauthenticated access to /api/v1/queue MUST return 401
         using var unauth = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
@@ -93,7 +93,7 @@ public class Stage12QueueTests
         Assert.NotNull(afterRespA);
         Assert.Single(afterRespA.Items);
         Assert.Equal("Ready", afterRespA.Items[0].QueueState);
-        Assert.Equal("onnx", afterRespA.Items[0].Provider);
+        Assert.Equal("foundry", afterRespA.Items[0].Provider);
         Assert.NotNull(afterRespA.Items[0].ExtractionId);
 
         // 8. Open detail /api/v1/queue/{noteId} -> full immutable note text, SHA-256 hash, extraction results, zero duplicate finding codes per entity
@@ -116,7 +116,7 @@ public class Stage12QueueTests
         await fixture.InitializeAsync();
         await fixture.SeedDoctorAsync("doctor.krishnan@apollo.local", "Dr. K. Krishnan", "Doctor", "DevSeedPass123456!");
 
-        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, PrimaryProvider = "LocalOnnx" };
+        using var factory = new Stage9EmrFactory { DatabaseConnection = fixture.ConnectionString, PrimaryProvider = "MicrosoftFoundry" };
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
 
         var devResp = await client.PostAsync("/api/v1/emr/auth/dev-session", null);

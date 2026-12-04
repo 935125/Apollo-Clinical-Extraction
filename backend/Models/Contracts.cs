@@ -187,7 +187,8 @@ public record ModelMetadataDto(
     [property: JsonPropertyName("recoveredFromStagedResponse")] bool? RecoveredFromStagedResponse = null,
     [property: JsonPropertyName("clinicalApprovalStatus")] string? ClinicalApprovalStatus = "machine_validated_unapproved",
     [property: JsonPropertyName("documentComplexityClass")] string? DocumentComplexityClass = null,
-    [property: JsonPropertyName("sourceIdentity")] ClinicalSourceIdentityDto? SourceIdentity = null
+    [property: JsonPropertyName("sourceIdentity")] ClinicalSourceIdentityDto? SourceIdentity = null,
+    [property: JsonPropertyName("reusedPersistedResult")] bool? ReusedPersistedResult = null
 );
 
 public record ClinicalSourceIdentityDto(string Uhid, string OpNumber, string OpNoteId, string SourceHash, string SourceVersion,
@@ -447,7 +448,7 @@ public record ClinicalEntityResponse(
     [property: JsonPropertyName("text")] string Text,
     [property: JsonPropertyName("start_char")] int StartChar,
     [property: JsonPropertyName("end_char")] int EndChar,
-    [property: JsonPropertyName("confidence")] double Confidence,
+    [property: JsonPropertyName("confidence")] double? Confidence,
     [property: JsonPropertyName("assertion")] string Assertion = "PRESENT",
     [property: JsonPropertyName("certainty")] string? Certainty = null,
     [property: JsonPropertyName("temporality")] string? Temporality = null,

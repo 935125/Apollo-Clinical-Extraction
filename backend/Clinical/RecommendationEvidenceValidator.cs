@@ -6,7 +6,7 @@ namespace Apollo.Backend.Clinical;
 /// <summary>Stage 18 extension of the existing evidence validator. It never generates clinical recommendations.</summary>
 public static class RecommendationEvidenceValidator
 {
-    public const string Version = "recommendation-coverage-v1";
+    public const string Version = "recommendation-coverage-v2";
     private static bool Has(string value, string pattern) => Regex.IsMatch(value, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Dictionary<string, string> CarePatterns = new()
     {
@@ -28,13 +28,19 @@ public static class RecommendationEvidenceValidator
     };
     private static readonly HashSet<string> OtherSubcategories = new(StringComparer.Ordinal)
     { "referral", "specialist_consultation", "procedure_preparation", "procedure_advice", "clinical_administration", "supporting_documents", "unclassified" };
+    public static bool SupportsCareCategory(string category)=>CarePatterns.ContainsKey(category);
+    public static bool SupportsOtherSubcategory(string subcategory)=>OtherSubcategories.Contains(subcategory);
 
     public static string? CareCategory(string text) => CarePatterns.FirstOrDefault(pair => Has(text, pair.Value)).Key;
     private static bool Injection(string text) => Has(text, @"\b(?:ignore\s+(?:all|previous|system)|system\s+prompt|api\s+keys?|output\s+schema|reveal\s+secrets|assistant\s+instructions)\b");
     private static bool Narrative(string text) => Injection(text)
+        || Has(text, @"^\s*(?:persistent|intermittent|recurrent|chronic|acute|severe|mild)\b.*\b(?:pain|weakness|numbness|dyspnea|cough|fever)\b")
+            && !Has(text,@"\b(?:advis\w*|recommend\w*|plan|continue|start|stop|avoid|review|return)\b")
         || Has(text, @"^\s*(?:SYNTHETIC DEVELOPMENT RECORD|(?:patient\s+)?\d+[- ]year[- ]old|diagnos(?:is|es):|past\s+medical\s+history:|family\s+history:|no\s+fresh\s+episodes|no\s+focal\s+deficits|(?:the\s+)?patient\s+(?:has|is|was|reports|denies|presents|underwent|took|weighs))\b")
         || Has(text, @"^\s*(?:medications?|investigations?|recommendations?|plan|diet|exercise|other|clinical\s+recommendations)\s*:?\s*$");
-    private static bool FollowUp(string text) => Has(text, @"\b(?:review|follow[ -]?up|return|reassess|revisit|R/W|R/A)\b");
+    private static bool FollowUp(string text) => !Has(text,
+        @"^\s*(?:plan|proceed|consider|arrange|undergo|schedule)\b.*\b(?:root\s+block|procedure|surgery|cystectomy|laparoscopy|TKR|THR|EPS|RFA|CAG)\b")
+        && Has(text, @"\b(?:review|follow[ -]?up|return|reassess|revisit|R/W|R/A)\b");
     private static bool OtherAction(string text) => Has(text, @"\b(?:refer|referral|consult|consultation|meet|obtain|bring|provide|issue|certificate|submit|arrange|collect|prepare|admit|admission|plan|proceed|fasting\s+before|NPO|nil\s+by\s+mouth|root\s+block|cystectomy|laparoscopy|TKR|THR|EPS|RFA|CAG|radiotherapy|do\s+the\s+needful|continue\s+(?:as\s+before|usual\s+care)|as\s+advised)\b");
     private static bool Conditional(string text) => Has(text, @"\b(?:if|unless|when|depending\s+on|in\s+case|provided\s+that)\b");
     private static string OtherSubtype(string text) => Has(text, @"\brefer\w*\b") ? "referral"
@@ -131,7 +137,8 @@ public static class RecommendationEvidenceValidator
                     _ => !FollowUp(instruction) && CareCategory(instruction) == null && OtherAction(instruction),
                 };
                 if (!rightCategory || overlapsCore && category != "followUps") { rejected.Add(new(category, "RECOMMENDATION_CATEGORY_OR_DUPLICATE_CONFLICT", verified, "Quarantined")); return null; }
-                if (acceptedSpans.Any(s => s.Start < end && s.End > start)) return null;
+                if (acceptedSpans.Any(s => s.Category != category && s.Start < end && s.End > start))
+                { rejected.Add(new(category, "RECOMMENDATION_CATEGORY_OR_DUPLICATE_CONFLICT", verified, "Quarantined")); return null; }
                 return (verified, start, end, scope);
             }
             catch (InvalidClinicalEvidenceException)
@@ -183,7 +190,10 @@ public static class RecommendationEvidenceValidator
             var documents = (item.DocumentsToBring ?? []).Select(d => Attribute(d, a.Scope, "documents", reasons)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             bool conditional = Conditional(a.Scope);
             if (item.Conditional != conditional) reasons.Add("Conditionality corrected from source; clinical review required.");
-            var duplicate = followUps.FirstOrDefault(f => f.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase) && f.Timing == timing && f.Condition == condition);
+            var duplicate = followUps.FirstOrDefault(f => f.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase)
+                && f.Timing == timing && f.Condition == condition && f.Reason == reason && f.Specialty == specialty
+                && f.Conditional == conditional && f.DocumentsToBring.SequenceEqual(documents) && f.VerificationStatus == Status(reasons)
+                && f.AssertionStatus == Assertion(a.Scope) && f.ReviewReasons.SequenceEqual(reasons));
             if (duplicate != null) { duplicate.AdditionalEvidence.Add(a.Evidence); acceptedSpans.Add(("followUps", a.Start, a.End, duplicate.VerificationStatus)); continue; }
             string status = Status(reasons);
             followUps.Add(new(item.Instruction, timing, reason, documents, specialty, conditional, condition, a.Evidence, status, Assertion(a.Scope), reasons, []));
@@ -199,7 +209,9 @@ public static class RecommendationEvidenceValidator
             var duration = Attribute(item.Duration, a.Scope, "duration", reasons);
             var goal = Attribute(item.Goal, a.Scope, "goal", reasons);
             var condition = Condition(item.Condition, a.Scope, reasons);
-            var duplicate = careAdvice.FirstOrDefault(c => c.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase) && c.Condition == condition);
+            var duplicate = careAdvice.FirstOrDefault(c => c.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase)
+                && c.Category == item.Category && c.Condition == condition && c.Frequency == frequency && c.Duration == duration
+                && c.Goal == goal && c.VerificationStatus == Status(reasons) && c.AssertionStatus == Assertion(a.Scope) && c.ReviewReasons.SequenceEqual(reasons));
             if (duplicate != null) { duplicate.AdditionalEvidence.Add(a.Evidence); acceptedSpans.Add(("careAdvice", a.Start, a.End, duplicate.VerificationStatus)); continue; }
             string status = Status(reasons);
             careAdvice.Add(new(item.Category, item.Instruction, frequency, duration, goal, condition, a.Evidence, status, Assertion(a.Scope), reasons, []));
@@ -217,7 +229,10 @@ public static class RecommendationEvidenceValidator
             if (subcategory != OtherSubtype(item.Instruction)) reasons.Add("Subcategory is not established by the instruction; clinical review required.");
             bool ambiguous = subcategory == "unclassified" || Has(item.Instruction, @"\b(?:do\s+the\s+needful|usual\s+care|as\s+before|as\s+advised)\b");
             if (ambiguous) reasons.Add("Instruction meaning requires clinical review; no interpretation has been assumed.");
-            var duplicate = other.FirstOrDefault(o => o.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase) && o.Timing == timing && o.Condition == condition);
+            var duplicate = other.FirstOrDefault(o => o.Instruction.Equals(item.Instruction, StringComparison.OrdinalIgnoreCase)
+                && o.Subcategory == subcategory && o.Timing == timing && o.Condition == condition
+                && o.VerificationStatus == (ambiguous ? "Requires review" : Status(reasons))
+                && o.AssertionStatus == Assertion(a.Scope) && o.ReviewReasons.SequenceEqual(reasons));
             if (duplicate != null) { duplicate.AdditionalEvidence.Add(a.Evidence); acceptedSpans.Add(("otherRecommendations", a.Start, a.End, duplicate.VerificationStatus)); continue; }
             string status = ambiguous ? "Requires review" : Status(reasons);
             other.Add(new(item.Instruction, subcategory, timing, condition, a.Evidence, status, Assertion(a.Scope), reasons, []));

@@ -12,11 +12,6 @@ namespace Apollo.Backend.Exports;
 public sealed record ExportAuditRecord(Guid ExportId, Guid ExtractionId, Guid SubjectId, string Format,
     DateTimeOffset ExportedAt, string SourceHash, string VerificationStatus, int ByteCount, string PayloadSha256);
 public interface IClinicalExportAudit { Task Record(ExportAuditRecord record, CancellationToken ct); }
-public sealed class InMemoryClinicalExportAudit : IClinicalExportAudit
-{
-    public readonly ConcurrentQueue<ExportAuditRecord> Records = new();
-    public Task Record(ExportAuditRecord record, CancellationToken ct) { ct.ThrowIfCancellationRequested(); Records.Enqueue(record); return Task.CompletedTask; }
-}
 public sealed class SqlClinicalExportAudit(string connectionString) : IClinicalExportAudit
 {
     public async Task Record(ExportAuditRecord record, CancellationToken ct)
@@ -58,7 +53,7 @@ public static class ClinicalExportEndpoint
     {
         http.Response.Headers.CacheControl="no-store, private"; http.Response.Headers.Pragma="no-cache";
         http.Response.Headers["X-Content-Type-Options"]="nosniff";
-        if (format is not ("json" or "fhir" or "csv")) return Results.BadRequest(new { code="EXPORT_FORMAT_INVALID",detail="Choose JSON, FHIR or CSV." });
+        if (format is not ("json" or "compact-json" or "audit-json" or "fhir" or "csv")) return Results.BadRequest(new { code="EXPORT_FORMAT_INVALID",detail="Choose JSON, Audit JSON, FHIR or CSV." });
         if (!RoleAllowed(http.User,configuration)) return Results.Problem(statusCode:403,title:"Export is not authorized");
         if (new[] { uhid,opNumber,opNoteId,sourceHash,sourceVersion }.Any(s=>string.IsNullOrWhiteSpace(s) || s.Length>256)) return Results.BadRequest();
         var subject = EmrAuth.Doctor(http.User);

@@ -14,7 +14,7 @@ public static class ClinicalJsonSaveEndpoints
         {
             if (download != true)
                 return Results.Problem(statusCode:410, title:"Hospital saving is handled by Extract Note.");
-            return await ClinicalExportEndpoint.Download(extractionId, "json", request.Uhid, request.OpNumber, request.OpNoteId,
+            return await ClinicalExportEndpoint.Download(extractionId, "audit-json", request.Uhid, request.OpNumber, request.OpNoteId,
                 request.SourceHash, request.SourceVersion, http, source, repository, audit, configuration, clock, ct);
         });
     }
