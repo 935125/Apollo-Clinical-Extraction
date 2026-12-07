@@ -1,0 +1,246 @@
+{
+  "date": "2026-12-07",
+  "baselineCommit": "51517814d8ea836762819821cb2b2a604d70c064",
+  "evidenceRoot": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449",
+  "backendSuites": {
+    "adversarial-targeted.trx": {
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "candidate-artifact.trx": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "complete-debug.trx": {
+      "total": 465,
+      "passed": 445,
+      "failed": 3,
+      "skipped": 17
+    },
+    "complete-release.trx": {
+      "total": 465,
+      "passed": 445,
+      "failed": 3,
+      "skipped": 17
+    },
+    "final-debug.trx": {
+      "total": 465,
+      "passed": 448,
+      "failed": 0,
+      "skipped": 17
+    },
+    "final-release.trx": {
+      "total": 465,
+      "passed": 448,
+      "failed": 0,
+      "skipped": 17
+    },
+    "initial-remediation.trx": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "phase2-reproduction.trx": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "qualification-debug.trx": {
+      "total": 465,
+      "passed": 448,
+      "failed": 0,
+      "skipped": 17
+    },
+    "qualification-release.trx": {
+      "total": 465,
+      "passed": 448,
+      "failed": 0,
+      "skipped": 17
+    }
+  },
+  "finalRunNames": [
+    "qualification-debug.trx",
+    "qualification-release.trx"
+  ],
+  "frontend": {
+    "total": 104,
+    "passed": 104,
+    "failed": 0
+  },
+  "mandatoryDisposableSql": {
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "skipped": 0
+  },
+  "newAdversarialSql": {
+    "total": 15,
+    "passed": 15
+  },
+  "postgresBackedChromium": {
+    "total": 9,
+    "passed": 9
+  },
+  "guardFinal": {
+    "total": 30,
+    "passed": 30,
+    "initialAggregate": "NOT VERIFIED; serialization interrupted, all individual logs retained"
+  },
+  "perTestEvidenceRows": 3044,
+  "phase2PassedTestIdsPreserved": 432,
+  "originalCriticalTestUnchanged": true,
+  "candidate": {
+    "result": "PASS",
+    "files": 55,
+    "fingerprintsUnchangedAcrossActualCandidateTests": true,
+    "matchesTestedBackendAssembly": true,
+    "candidateRoot": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\release-candidate\\application",
+    "archive": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\Apollo-Phase3-local-review-candidate.zip",
+    "archiveSha256": "535bdd837944e58f0726a5692c2c73898a97a801ff22926c34f6e7947c2b827c",
+    "productionApproved": false,
+    "securityMigrationSha256": "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1"
+  },
+  "postgresRestart": {
+    "limitation": "One local synthetic server; not institutional failover, broker restart or key custody.",
+    "immediateStopRecovery": true,
+    "postRestartDirectDmlDeniedExit": 3,
+    "result": "PASS",
+    "before": {
+      "database": "cx_audit_test_fresh_13b89e181eb94e83ad67427a52be136f",
+      "securityVersion": "V0014",
+      "securitySha256": "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1",
+      "sourceSha256": "80a00009264ea2635215dc0f6a0480cfde1f26e90c26491fe33e06e073229acc",
+      "rls": true,
+      "runtimeNonPrivileged": true,
+      "principalCount": 1,
+      "migrationCount": 4,
+      "serverStarted": "2026-12-07T12:58:18.976619+05:30"
+    },
+    "after": {
+      "database": "cx_audit_test_fresh_13b89e181eb94e83ad67427a52be136f",
+      "securityVersion": "V0014",
+      "securitySha256": "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1",
+      "sourceSha256": "80a00009264ea2635215dc0f6a0480cfde1f26e90c26491fe33e06e073229acc",
+      "rls": true,
+      "runtimeNonPrivileged": true,
+      "principalCount": 1,
+      "migrationCount": 4,
+      "serverStarted": "2026-12-07T14:39:53.819199+05:30"
+    },
+    "ownedClusterStopped": true
+  },
+  "productionRecommendation": "NO-GO",
+  "decisions": {
+    "buildAndPackage": "PASS",
+    "localDatabaseSecurity": "PASS",
+    "clinicalApplication": "BLOCKED",
+    "productionWritebackDisabled": "BLOCKED",
+    "productionWritebackEnabled": "BLOCKED",
+    "pdf": "OUT OF SCOPE"
+  },
+  "externalGates": {
+    "institutionalAuthentication": {
+      "status": "BLOCKED",
+      "dependency": "Official issuer/JWKS/audience/session, rotation, revocation and institutional staging acceptance."
+    },
+    "clinicalSubjectDatabaseBinding": {
+      "status": "BLOCKED",
+      "dependency": "Approved issuer/immutable subject to clinical subject to authenticated database-principal provisioning and separate connection pools. The local shared single-subject fixture is not an institutional contract."
+    },
+    "institutionalDatabaseDeploymentPrivileges": {
+      "status": "NOT VERIFIED",
+      "dependency": "DBA approval, actual distinct databases/TLS/roles/memberships/view locking and deployment of an institution-approved security migration. Disposable V0014 refuses institutional targets."
+    },
+    "productionKeyCustody": {
+      "status": "BLOCKED",
+      "dependency": "Approved key service, least-privilege access, retained secondary keys, multi-host recovery, backup custody and audited rotation."
+    },
+    "productionFoundryIdentity": {
+      "status": "NOT VERIFIED",
+      "dependency": "Actual deployment service identity and key/token lifecycle. Phase 2 API-key/CLI Entra probes remain historical evidence; Phase 3 makes no additional paid request."
+    },
+    "brokerDurability": {
+      "status": "BLOCKED",
+      "dependency": "Dedicated approved disposable Service Bus queue, send/receive/dead-letter permissions and real lock/settlement/restart failure acceptance. No resources provisioned."
+    },
+    "clinicalWorkflowApproval": {
+      "status": "BLOCKED",
+      "dependency": "Independent annotated corpus, terminology/privacy/evidence review, clinician workflow acceptance and governance approval."
+    },
+    "hostedDeploymentQualification": {
+      "status": "NOT VERIFIED",
+      "dependency": "Hosted CI, real deployment transport/readiness/volume/restore and operational acceptance. No deployment authorized."
+    },
+    "writebackApproval": {
+      "status": "BLOCKED",
+      "dependency": "Explicit institutional writeback authorization, deployed routine/security fingerprints and unknown-commit reconciliation acceptance. Writeback stays disabled."
+    }
+  },
+  "limitations": [
+    "Synthetic loopback trust is not institutional authentication/TLS",
+    "No institution-approved IdP/clinical subject/database credential bridge",
+    "Current static connection configuration does not supply a multi-clinician credential/delegation service",
+    "Production key custody and multi-host recovery unavailable",
+    "No approved dedicated Service Bus queue; all broker simulation remains synthetic",
+    "No additional paid Foundry requests; Phase 2 probes historical only",
+    "Hosted CI/container/deployment and clinical corpus approval not executed",
+    "Initial launcher and guard serialization diagnostics retained without inventing completed evidence"
+  ],
+  "rawFileCount": 689,
+  "nestedFreshChildHostCases": {
+    "total": 12,
+    "passed": 12,
+    "evidence": "Parent TRXs assert child exit 0; no separate child TRX/stdout retained; subset of parent workflow coverage."
+  },
+  "configurationParse": {
+    "date": "2026-12-07",
+    "result": "PASS",
+    "checks": [
+      {
+        "name": "CI YAML parses with installed Prettier",
+        "file": ".github/workflows/ci.yml",
+        "sha256": "b47c3b2325a15cb05a55fd9fdce92011cfb3e3e694083086dc069377b40ba6c9",
+        "result": "PASS"
+      },
+      {
+        "name": "PowerShell Parser.ParseFile",
+        "file": "scripts/Assert-ReleaseQualification.ps1",
+        "sha256": "6d0f8d8ca6c605c637b17dc85d03d99474bb350f927ec0ff561f990a1c61d1ed",
+        "result": "PASS"
+      },
+      {
+        "name": "PowerShell Parser.ParseFile",
+        "file": "scripts/New-QualificationManifest.ps1",
+        "sha256": "5d49de53b4a9b1c669ef1970abd8d4ad525f5b48d25320a749d6c7b4b1a5ee3d",
+        "result": "PASS"
+      }
+    ],
+    "limitation": "Actual local parser checks only; hosted CI not executed."
+  },
+  "finalChecks": {
+    "historicalAndExcludedFingerprintsPreserved": 70,
+    "originalCriticalTestUnchanged": true,
+    "ownedClusterStopped": true,
+    "privateRecoveryKeyInputsAbsent": true,
+    "additionalPaidInferenceRequests": 0,
+    "institutionalQueriesOrUpdates": 0,
+    "deploymentPerformed": false,
+    "gitCommitOrPushPerformed": false,
+    "sourcePhase3ExistingChanged": 8,
+    "newImplementationAndGuardSupportFiles": 5
+  },
+  "fileChanges": {
+    "existingChanged": 8,
+    "added": 710,
+    "removed": 0,
+    "newImplementationAndGuardSupport": 5,
+    "newAuditReports": 11,
+    "newRawEvidenceFiles": 689
+  }
+}

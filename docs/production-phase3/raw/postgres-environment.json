@@ -1,0 +1,8 @@
+{
+  "port": 50938,
+  "dataDirectory": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\postgres\\data",
+  "database": "cx_audit_test_phase3",
+  "role": "apollo_phase3_admin",
+  "bind": "127.0.0.1",
+  "authentication": "Synthetic loopback-only trust; not institutional authentication"
+}

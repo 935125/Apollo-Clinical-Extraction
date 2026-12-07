@@ -20,8 +20,8 @@ try {
   await page.waitForFunction(() => !document.querySelector('.extract-button').disabled);
   await page.getByRole('button', { name: 'Extract Note', exact: true }).click();
   await page.locator('.accordion-toggle').first().waitFor();
-  // Disabled legacy writeback follows the workspace's existing hidden-status convention.
-  assert.equal(await page.locator('.hospital-status').count(), 0);
+  // The current workspace visibly reports the safe disabled legacy-writeback outcome.
+  await page.locator('.hospital-status[data-hospital-status="disabled"]').waitFor();
   assert.equal(await page.locator('.accordion-toggle').count(), 5);
   assert.equal(await page.locator('#op').inputValue(), JSON.stringify(['SYN-OP-20', '1']));
   const counters = await (await page.request.get(base + '/__test/counters')).json();

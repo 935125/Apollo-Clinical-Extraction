@@ -7,6 +7,87 @@ on:
     branches: [main, develop]
 
 jobs:
+  release-qualification:
+    name: Disposable PostgreSQL, browser and published artifact qualification
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: cx_audit_test_ci
+          POSTGRES_USER: postgres
+          # This service is disposable and bound only to CI loopback. Never copy this to deployments.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:55463:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cx_audit_test_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      TEST_POSTGRES_CONNECTION: Host=127.0.0.1;Port=55463;Database=cx_audit_test_ci;Username=postgres;Pooling=false
+      APOLLO_TEST_DATABASE_DISPOSABLE: '1'
+      APOLLO_WORKSPACE_BROWSER: '1'
+      APOLLO_PUBLISH_ROOT: ${{ github.workspace }}/artifacts/publish
+      APOLLO_EVALUATION_OUTPUT_ROOT: ${{ github.workspace }}/artifacts/evidence
+      APOLLO_RELEASE_TEST_FILTER: 'FullyQualifiedName!~Pdf&DisplayName!~pdf: True&DisplayName!~isPdf: True'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - name: Install matching PostgreSQL backup clients
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18
+          echo "APOLLO_PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump" >> "$GITHUB_ENV"
+          echo "APOLLO_PG_RESTORE=/usr/lib/postgresql/18/bin/pg_restore" >> "$GITHUB_ENV"
+      - name: Mark the CI-owned disposable database before fixtures can mutate it
+        run: |
+          psql -h 127.0.0.1 -p 55463 -U postgres -d cx_audit_test_ci -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT current_database(), current_user;
+          COMMENT ON DATABASE cx_audit_test_ci IS 'apollo-disposable-synthetic-test-only';
+          CREATE ROLE cx_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+          CREATE EXTENSION IF NOT EXISTS vector;
+          SQL
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test -- --watch=false
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: node frontend/node_modules/playwright/cli.js install --with-deps chromium
+      - run: node frontend/e2e/remediation-workspace-e2e.mjs
+      - run: dotnet restore AIExtraction.slnx --locked-mode
+      - run: dotnet build AIExtraction.slnx -c Release --no-restore
+      - run: dotnet publish backend/Apollo.Backend.csproj -c Release --no-restore -o artifacts/publish
+      - name: Run mandatory database, browser and publish regressions
+        run: dotnet test backend/tests/Apollo.Backend.Tests.csproj -c Release --no-build --filter "$APOLLO_RELEASE_TEST_FILTER" --logger 'trx;LogFileName=qualification.trx' --results-directory artifacts/test-results
+      - name: Copy qualified candidate and bind test and migration fingerprints
+        shell: pwsh
+        run: ./scripts/New-QualificationManifest.ps1 -TrxPath artifacts/test-results/qualification.trx -PublishRoot artifacts/publish -CandidateRoot artifacts/review-candidate -TestedBackendAssembly backend/tests/bin/Release/net10.0/Apollo.Backend.dll -SecurityVerificationReceipt artifacts/evidence/adversarial-sql/v0014-reapplication.json -OutputPath artifacts/qualification-manifest.json
+      - name: Verify local qualification, exact test inventory and candidate integrity
+        if: always()
+        shell: pwsh
+        run: ./scripts/Assert-ReleaseQualification.ps1 -TrxPath artifacts/test-results/qualification.trx -QualificationManifestPath artifacts/qualification-manifest.json -Scope LocalQualification
+      - name: Block promotion while mandatory institutional gates remain unresolved
+        if: always()
+        shell: pwsh
+        run: ./scripts/Assert-ReleaseQualification.ps1 -TrxPath artifacts/test-results/qualification.trx -QualificationManifestPath artifacts/qualification-manifest.json -ExternalGateEvidencePath docs/production-phase3/PRODUCTION_GATES.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-qualification-evidence
+          path: |
+            artifacts/test-results
+            artifacts/evidence
+            artifacts/review-candidate
+            artifacts/qualification-manifest.json
   backend:
     name: Backend (.NET 10)
     runs-on: ubuntu-latest

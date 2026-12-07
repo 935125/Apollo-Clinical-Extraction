@@ -112,10 +112,13 @@ public static class EmrEndpoints
             catch(EmrNotFoundException) { return Results.NotFound(new {code="RESOURCE_NOT_FOUND"}); }
             catch(EmrConflictException) { return Results.Conflict(new {code="NOTE_VERSION_CONFLICT",detail="This note has changed or is already signed. Reload the latest version before continuing."}); }
         });
-        api.MapGet("/auth/me",(HttpContext http) => Results.Ok(new DoctorProfile(EmrAuth.Doctor(http.User),http.User.FindFirstValue("login")!,http.User.FindFirstValue("name")!,http.User.FindFirstValue("roles")!)));
+        api.MapGet("/auth/me",(HttpContext http) => Results.Ok(new DoctorProfile(EmrAuth.Doctor(http.User),
+            http.User.FindFirstValue("login") ?? "institutional-session", http.User.FindFirstValue("name") ?? "Authorized clinician",
+            http.User.FindFirstValue(Apollo.Backend.Security.ClinicalSubjectIdentity.RoleClaim) ?? http.User.FindFirstValue("roles")!)));
         api.MapPost("/auth/logout",async (HttpContext http,DoctorSessions sessions,CancellationToken ct) =>
         {
-            await sessions.Logout(EmrAuth.Doctor(http.User),Guid.Parse(http.User.FindFirstValue("sid")!),ct);
+            if (EmrAuth.IsDoctorSession(http.User) && Guid.TryParse(http.User.FindFirstValue("sid"), out var sid))
+                await sessions.Logout(EmrAuth.Doctor(http.User),sid,ct);
             await http.SignOutAsync(EmrAuth.Scheme); return Results.NoContent();
         });
         api.MapGet("/encounters",async (HttpContext http,EmrStore store,CancellationToken ct) => Results.Ok(await store.Encounters(EmrAuth.Doctor(http.User),ct)));
@@ -198,7 +201,8 @@ public static class EmrEndpoints
         using var bytes=new MemoryStream(); await file.CopyToAsync(bytes,ct); byte[] content=bytes.ToArray();
         if(content.Length<5 || System.Text.Encoding.ASCII.GetString(content,0,5)!="%PDF-") return Results.BadRequest(new {code="INVALID_PDF"});
         string text;
-        try { bytes.Position=0; text=PdfTextReconstructor.ExtractText(bytes); }
+        try { text=await http.RequestServices.GetRequiredService<PdfProcessingService>().Extract(file,ct); }
+        catch(ClinicalExtractionException e) { return Results.Problem(statusCode:e.Status,title:"PDF processing rejected",detail:e.Message,extensions:new Dictionary<string,object?> { ["code"]=e.Code }); }
         catch(Exception e) when(e is not OperationCanceledException) { return Results.BadRequest(new {code="INVALID_PDF",detail="This PDF could not be read. Upload an unencrypted, text-based PDF."}); }
         if(string.IsNullOrWhiteSpace(text)) return Results.UnprocessableEntity(new {code="OCR_REQUIRED",detail="No embedded text was found. This document requires OCR. Paste the note or upload a text-based PDF."});
         if(!ValidText(text)) return InvalidText();

@@ -22,14 +22,21 @@ public static class ClinicalApiSecurity
         bool demo = IsDemo(builder.Configuration, builder.Environment);
         string? authority = builder.Configuration["Security:Authority"];
         string? audience = builder.Configuration["Security:Audience"];
+        string bearerScheme = builder.Configuration["Security:AuthenticationScheme"] ?? JwtBearerDefaults.AuthenticationScheme;
+        string subjectClaim = builder.Configuration["Security:SubjectClaim"] ?? "sub";
+        if (string.IsNullOrWhiteSpace(bearerScheme) || bearerScheme is "ApolloDoctor" or "ApolloSessionOrBearer"
+            || string.IsNullOrWhiteSpace(subjectClaim) || subjectClaim is "email" or "preferred_username" or "name")
+            throw new InvalidOperationException("Configure a distinct JWT authentication scheme and an immutable subject claim.");
         // Fail fast at startup outside demo mode if institutional HTTPS OIDC authority/audience are missing.
         if (!demo && (!Uri.TryCreate(authority, UriKind.Absolute, out var uri) || uri.Scheme != "https" || string.IsNullOrWhiteSpace(audience)))
             throw new InvalidOperationException("Secure mode requires an HTTPS Security:Authority and Security:Audience. Local demo is Development-only.");
 
         // Default to deny-all until an institutional IClinicalDataAccess implementation is explicitly wired.
         builder.Services.AddSingleton<IClinicalDataAccess, DenyUnconfiguredClinicalAccess>();
+        builder.Services.Configure<ClinicalSubjectMappingOptions>(builder.Configuration.GetSection("Security:ClinicalSubjectMapping"));
+        builder.Services.AddSingleton<IClinicalSubjectResolver, ConfiguredClinicalSubjectResolver>();
         // Enforce signed, non-expired JWTs over HTTPS metadata with raw OIDC claim names ("sub", "roles") and 30s clock skew.
-        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+        builder.Services.AddAuthentication(bearerScheme).AddJwtBearer(bearerScheme, options =>
         {
             options.Authority = authority;
             options.Audience = audience;
@@ -40,7 +47,16 @@ public static class ClinicalApiSecurity
             {
                 ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true,
                 ValidateIssuerSigningKey = true, RequireSignedTokens = true, RequireExpirationTime = true,
-                NameClaimType = "sub", RoleClaimType = "roles", ClockSkew = TimeSpan.FromSeconds(30)
+                NameClaimType = subjectClaim, RoleClaimType = "roles", ClockSkew = TimeSpan.FromSeconds(30)
+            };
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = context =>
+                {
+                    var mapping = context.HttpContext.RequestServices.GetRequiredService<IClinicalSubjectResolver>().Resolve(context.Principal!);
+                    ClinicalSubjectIdentity.Apply(context.Principal!, mapping);
+                    return Task.CompletedTask;
+                }
             };
         });
         // Fallback authorization policy applied to all non-anonymous endpoints:
@@ -81,7 +97,7 @@ public static class ClinicalApiSecurity
 
     // Installs transport security, non-cacheable headers, loopback-only demo enforcement, Origin checks,
     // auth/rate-limit middleware, and the record-level clinical data access boundary in strict order.
-    public static void UseClinicalApiSecurity(this WebApplication app)
+    public static void UseClinicalApiSecurity(this WebApplication app, Action<WebApplication>? servePublicAssets = null)
     {
         bool demo = IsDemo(app.Configuration, app.Environment);
         if (!demo) { app.UseHsts(); app.UseHttpsRedirection(); }
@@ -115,6 +131,8 @@ public static class ClinicalApiSecurity
             }
             await next();
         });
+        // Built public SPA assets must load before fallback authorization, after transport/header checks.
+        servePublicAssets?.Invoke(app);
         app.UseAuthentication();
         app.UseRateLimiter();
         app.UseAuthorization();

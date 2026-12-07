@@ -643,10 +643,11 @@ dotnet test backend/tests/Apollo.Backend.Tests.csproj --no-restore
 
 ### Database integration tests
 
-Database integration tests require a disposable PostgreSQL database whose name matches `cx_audit_test*`. Provide its connection string through `TEST_POSTGRES_CONNECTION`.
+Database integration tests require an explicitly approved disposable loopback PostgreSQL database named `cx_audit_test*`, an explicit role and no connection `Options` override. Before fixture mutations, the harness verifies the actual database, role and database comment `apollo-disposable-synthetic-test-only`. A DBA/test-environment owner must set that marker only on a disposable synthetic database. Database naming alone is insufficient authorization. Provide its connection through `TEST_POSTGRES_CONNECTION` and set `APOLLO_TEST_DATABASE_DISPOSABLE=1` only after confirming these prerequisites. Never mark an application or hospital database disposable.
 
 ```powershell
 $env:TEST_POSTGRES_CONNECTION = "<disposable-test-database-connection>"
+$env:APOLLO_TEST_DATABASE_DISPOSABLE = "1" # Only after the disposable target/role/marker are verified.
 dotnet test backend/tests/Apollo.Backend.Tests.csproj --no-restore
 ```
 
@@ -887,3 +888,80 @@ Deployment and use should follow the organization's approved clinical review, in
 ---
 
 **Apollo Clinical Extraction Platform** | Microsoft Foundry only | Evidence-linked clinical extraction | Versioned exports | Approved exact-note EHIS writeback
+
+## Remediation integration and release gates
+
+The active frontend is `PortalShell` plus the single lazy `ClinicalWorkspace` route. The older workbench (`app.ts`), login, dashboard and editor are reference implementations retained with tests; they are not active routes. Supported NER/safety APIs remain available through Foundry. Historical V1 SQL is retained for audit and compatibility analysis, but V1 cannot authorize application writeback. No database scripts or privileges were changed by this remediation.
+
+### Institutional authentication and clinical subjects
+
+No institutional production identity/session or subject-mapping contract is currently approved. Production clinical rollout remains blocked. Foundry's Entra ID support does not identify the hospital's clinician identity provider.
+
+Standard ASP.NET Core JWT middleware supports `Security__Authority` (trusted HTTPS OIDC issuer/metadata authority), `Security__Audience`, `Security__AuthenticationScheme` (default `Bearer`) and `Security__SubjectClaim` (default immutable `sub`). Signatures, issuer, audience and lifetime are validated before mapping. Missing issuer/audience fails secure startup. The browser currently expects its clinical portal to provide the approved session/token integration; it does not implement an institutional login callback or store bearer credentials itself.
+
+`IClinicalSubjectResolver` is the server-side extension point. Its default protected-configuration adapter uses `Security:ClinicalSubjectMapping:ApprovalReference` and `Mappings[]` entries with `Issuer`, immutable `Subject`, `ClinicalSubjectId` (approved UUID), `Role` and `Active`. These values must come from the institution; no deployment mappings or approvals are shipped. Missing, duplicate, inactive or unapproved entries deny clinical access. Only Doctor, ClinicalReviewer and Administrator mapping roles qualify. Token-supplied internal mapping claims are removed, and mapped roles come from the server adapter. For a different approved session system, register its standard ASP.NET authentication handler and bridge only verified identities through this resolver and DoctorEmr policy; review the cookie/bearer scheme selector with that integration.
+
+The resolved UUID is passed to the existing EHIS `apollo_clinical_access` entitlement checks. This does not assume new hospital columns or relationships. `ClinicalWorkspace:Ehis:AccessView` can no longer be empty or `none`; a missing view fails closed. The separate standalone `IClinicalDataAccess` adapter still defaults to deny until institutionally implemented. Development local sessions remain Development/loopback gated, and Production rejects local Development-issued cookies before any session database lookup; Production must never run with Development as a workaround.
+
+Staging acceptance requires real approved issuer/key rotation and audience checks, session creation/expiry/logout, mapping revocation/ambiguity, current EHIS assignment and cross-patient/exact-note denials, extraction/export/audit isolation, and the actual browser portal flow. Synthetic JWT tests do not establish institutional approval.
+
+### Ledger persistence and worker activation
+
+Outside Development, `Security__LedgerEncryptionKey` must be persistent secret material shared by authorized replicas: at least 32 UTF-8 bytes with adequate randomness (generate cryptographically, do not use a memorable phrase). Startup rejects blank, invalid or obviously weak primary keys. The existing AES-GCM v1 payload and SHA-256 key derivation are unchanged. The first entry in a semicolon/comma-separated key ring encrypts; retained secondary entries decrypt historical payloads, including previously accepted shorter keys. Deploy the old key as secondary during an approved rotation, verify old/new records and backup restore, and retain it until all required ciphertext is no longer needed. Loss of keys is loss of recoverability; never log keys or rotate by replacing them with ephemeral process values. Development-only connection-string fallback remains for compatibility.
+
+Signed-note processing is restored but defaults to `Emr:Messaging:WorkerEnabled=false`. Explicit activation requires supported `Mode` (`Simulated` only in Development, or `AzureServiceBus`). Outside Development it also requires `ProcessingApproved=true` and a real `ApprovalReference`. Existing namespace/queue/connection or managed credential settings remain applicable. Do not enable processing until platform migrations, broker RBAC, duplicate handling, retry/dead-letter ownership, durable recovery and shutdown are qualified. The hosted service publishes the durable outbox and consumes through the existing Foundry-only consumer; it does not enable hospital writeback. A disabled worker does not resolve the database/broker loop dependencies.
+
+### Clinical state, PDFs and export references
+
+Partial results display an explicit clinical review warning and reasons, including withheld fields; an empty category does not prove clinical absence. Validation failures cannot be presented as completed. Session invalidation clears clinical source/results, pending requests and cached encounters; response revisions prevent an earlier user/session from refilling state.
+
+`PdfProcessing` defaults are 20 MiB upload, 100 pages, 65,536 extracted characters, 20 seconds, 2 concurrent parses and a 256 MiB managed heap ceiling per parser (MaxManagedHeapBytes, configurable from 64 MiB to 1 GiB). Configure only within the validated bounds. Parsing requires a 64-bit runtime and runs in an owned subprocess over pipes, with no clinical temporary file. The worker verifies that its managed heap ceiling took effect before opening the PDF. Deadline/cancellation terminates that process before releasing capacity. Scanned/image-only PDFs require OCR outside this text-only path. OS/container memory ceilings and representative compressed-PDF load tests remain deployment prerequisites; the managed heap ceiling does not cap native allocations or total process working set. See the official [.NET GC heap-limit settings](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#heap-hard-limit).
+
+Compact and full audit JSON retain their existing schema versions and exact byte-hash semantics. Compact exports expose `X-Apollo-Audit-Exported-At` and `X-Apollo-Audit-Sha256`. Retrieve its matching full audit using `format=audit-json` plus `auditExportedAt` and `auditSha256`; the workspace carries these values automatically after a compact download. The server reconstructs and verifies the exact full-audit bytes before responding. If underlying review/audit state has changed, it returns 409 `AUDIT_REFERENCE_UNAVAILABLE`; download a fresh compact reference. Immutable historical artifact retention is a separate operational/storage requirement, not supplied by this timestamp anchor.
+
+Privacy screening now recognizes supported Unicode name labels and scripts before any cloud call. It is finite heuristic screening, not a guarantee of de-identification for every language or free-form identifier. Clinical governance and approved external-processing policy remain required.
+
+### Qualification and production publication
+
+The `release-qualification` CI job owns a fresh pgvector service bound to loopback, marks it disposable, runs mandatory database/browser suites, publishes Angular with the backend and starts that actual Production artifact over ephemeral HTTPS with synthetic settings. Trust authentication in that ephemeral CI service is not a deployment configuration. `scripts/Assert-ReleaseQualification.ps1` rejects failed tests and skipped mandatory suites. Optional live Foundry/Service Bus/evaluation runs require separate authorization; their skips cannot qualify the database or browser gates.
+
+For local isolated artifact checks, build Angular first, publish to a fresh directory, set `APOLLO_PUBLISH_ROOT` to it, and run `PublishedArtifactSmokeTests`. The smoke test uses a pinned ephemeral certificate and synthetic settings, clears inherited service configuration, and checks local readiness denial without contacting institutional databases, identity or inference services. `appsettings.Development.json` is excluded from publish. Run `node frontend/e2e/remediation-workspace-e2e.mjs` for a real Chromium UI check using synthetic routes; this does not replace the PostgreSQL-backed browser suite.
+
+Phase 2 corrected the administrative runner to apply V0009 through V0013 with one transaction owner per migration. Reapplication and the untouched V0001-V0013 sequence passed on disposable PostgreSQL 18.7. No production migration was executed. Do not deploy by running administrative CLI flags against production. Read-only rollout still requires the approved identity, EHIS mapping/TLS/least-privilege, platform schema, Foundry governance, key persistence and operational acceptance evidence. Writeback remains disabled; direct-DML mutation boundaries and the exact-note V2 procedure require DBA remediation and independent approval.
+
+```mermaid
+flowchart LR
+    ID["Approved institutional identity"] --> MAP["Verified issuer + immutable subject mapping"]
+    MAP --> EHIS["EHIS entitlement to exact note"]
+    EHIS --> F["Foundry-only extraction"]
+    F --> V["Validated clinical projection"]
+    V --> UI["Review warnings and authorized export"]
+    V --> OFF["Hospital writeback disabled"]
+```
+
+Current evidence, unresolved dependencies and separate release decisions are recorded in [the remediation reports](docs/production-remediation/08_FINAL_PRODUCTION_READINESS.md).
+
+
+## Phase 2 text-release qualification
+
+Current release recommendation: **NO-GO**. The independent database release test proves that the shipped shared-role grants can directly update an unassigned synthetic EHIS note without the application or V2 routine. That failed assertion remains in the suite and the CI gate rejects it. Hospital SQL and privileges were not changed; institution-approved DBA remediation is required.
+
+The final text-scope suite reports 450 tests: 432 passed, 1 failed, 17 skipped in both Debug and Release. All nine real PostgreSQL-backed Chromium scenarios pass, using synthetic authenticated principals and Foundry responses. Actual Foundry API-key and Entra authentication each passed one synthetic text inference, durable SQL persistence and replay with no second request. PostgreSQL backup/restore, fresh application-process ledger recovery and owned-server immediate-stop recovery also passed. These results do not establish institutional clinician authentication, production key custody, broker durability or clinical approval.
+
+Phase 2 excludes PDF qualification and preserves its existing code/endpoints. Its explicit test filter is `FullyQualifiedName!~Pdf&DisplayName!~pdf: True&DisplayName!~isPdf: True`; the 12 excluded cases are outside this release scope, not infrastructure skips. The CI qualification service now targets PostgreSQL 18 with matching backup clients. Remote Linux CI and container persistence have not been executed locally.
+
+Production readiness now checks approved subject-mapping configuration, required durable-store catalogs/migration versions and approved EHIS metadata without reading patient rows or sending inference. It fails closed for missing prerequisites. Same-database checks outside Development ignore credential/role differences and normalize loopback aliases; Development retains its existing explicit shared-clone compatibility. Real institutional host/proxy separation and approvals still require staging evidence.
+
+See the [Phase 2 readiness audit](docs/production-qualification/01_PRODUCTION_READINESS_AUDIT.md), [per-test evidence](docs/production-qualification/PER_TEST_EVIDENCE.csv) and [release blockers](docs/production-qualification/06_REMAINING_BLOCKERS_AND_RELEASE_GATE.md). The separately copied and hash-checked candidate archive is a review artifact; it is not production-approved or deployed. Hospital writeback and automatic worker activation remain disabled.
+
+## Phase 3 database security qualification
+
+APOLLO-P0-002 is resolved in the disposable deployment contract. Its original assertion is unchanged. New V0014 installs a protected authenticated-database-principal binding, forced row-level policies, a constrained/pinned V2 definer and a trigger that rejects direct runtime output mutations. Runtime connections in these fixtures authenticate as actual constrained LOGIN roles; they no longer reuse an administrative login with a role option. Existing V0001-V0013 and hospital SQL proposals remain unchanged historical artifacts.
+
+V0014 explicitly refuses unmarked, non-test or non-loopback targets. It is not an institution-approved hospital migration and is never run by application startup or the platform migration CLI. The old invoker-only deployment/hardening proposals do not satisfy the new authorization contract and must not be promoted as a Phase 3 deployment. Production source access requires the approved migration/guard fingerprints and controlled routine owner; missing prerequisites deny access.
+
+Final Debug and Release text-scope suites each report 465 cases: 448 passed, zero failed, 17 optional skips. All 15 new adversarial SQL cases and all nine PostgreSQL-backed Chromium scenarios pass. Angular remains 104/104. Fresh migration/reapplication, encrypted ledger recovery and restart preservation of the database authorization boundary pass locally. Phase 3 makes no additional paid Foundry request and does not contact an institutional database or broker.
+
+The current connection configuration does not implement an institutional multi-clinician database credential/delegation service. Distinct approved database-principal bindings and separate pools, actual institutional authentication, production key custody, broker durability, deployment privileges and clinical acceptance remain mandatory release dependencies. **Production stays NO-GO**, with writeback and worker defaults disabled. The guard defaults to Production promotion and rejects unresolved external gates; `LocalQualification` explicitly reports local evidence only.
+
+See the [Phase 3 executive summary](docs/production-phase3/00_PHASE3_EXECUTIVE_SUMMARY.md), [database design](docs/production-phase3/03_DATABASE_AUTHORIZATION_DESIGN.md), [complete results](docs/production-phase3/08_COMPLETE_REGRESSION_RESULTS.md) and [remaining gates](docs/production-phase3/10_REMAINING_BLOCKERS_AND_RELEASE_GATE.md). All prior reports/raw evidence and PDF implementations/endpoints remain preserved.

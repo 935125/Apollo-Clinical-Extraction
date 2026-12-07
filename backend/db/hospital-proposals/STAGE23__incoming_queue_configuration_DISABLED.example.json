@@ -1,0 +1,22 @@
+{
+  "ClinicalWorkspace": {
+    "SourceKind": "EhisProcedure",
+    "Ehis": {
+      "Schema": "ehis",
+      "AccessView": "apollo_clinical_access",
+      "MappingApproved": false,
+      "ProcedureReadOnlyApproved": false,
+      "ApprovalReference": "",
+      "ExpectedReadRole": "",
+      "ListProcedure": "",
+      "ListProcedureApproved": false,
+      "ListProcedureApprovalReference": "",
+      "ListProcedureSha256": ""
+    },
+    "IncomingQueue": {
+      "MaxPageSize": 100,
+      "DefaultPageSize": 25,
+      "MaxRangeDays": 31
+    }
+  }
+}

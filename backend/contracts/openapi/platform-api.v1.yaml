@@ -1,9 +1,12 @@
+# Historical Milestone 0 design reference; not the active release HTTP contract.
+# Use endpoint source and the Development /openapi/v1.json document for implemented routes.
+# Its former Entra-specific identity assumptions do not establish institutional approval.
 openapi: 3.1.0
 info:
   title: Clinical Extraction Platform — Review & Operations API
   version: 1.0.0-draft
   description: |
-    AUTHORITATIVE HTTP contract for the CX Review & Ops API (Milestone 0 draft).
+    HISTORICAL design reference for the CX Review & Ops API (Milestone 0 draft).
     Conventions (see docs/api/api-spec.md):
     * JSON camelCase; timestamps RFC 3339 UTC; IDs are UUID strings unless EMR-originated (opaque strings).
     * Errors: RFC 9457 `application/problem+json` with extension members `code` and `traceId`.

@@ -109,7 +109,7 @@ public static class DevelopmentOpenApiEndpoints
         {
             title = "Apollo Clinical Extraction Platform API",
             version = "2.1.0",
-            description = "Headless ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, Azure Service Bus asynchronous processing, Microsoft Foundry-only extraction, and UHID/patient-scoped isolation. Development-only specification."
+            description = "ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, explicitly opt-in signed-note processing, Microsoft Foundry-only extraction, and patient-scoped isolation. Production identity and subject mapping require institutional approval; missing mappings deny workspace access. Hospital writeback defaults disabled. Development-only specification."
         },
         servers = new[]
         {
@@ -121,7 +121,7 @@ public static class DevelopmentOpenApiEndpoints
             {
                 doctorCookie = new { type = "apiKey", @in = "cookie", name = "Apollo.Doctor", description = "Server-side Doctor session cookie issued by /api/v1/emr/auth/login or /api/v1/emr/auth/dev-session." },
                 xsrfHeader = new { type = "apiKey", @in = "header", name = "X-XSRF-TOKEN", description = "Anti-forgery token returned by GET /api/v1/emr/auth/csrf." },
-                bearerAuth = new { type = "http", scheme = "bearer", bearerFormat = "JWT", description = "Institutional JWT Bearer token for non-demo deployments." }
+                bearerAuth = new { type = "http", scheme = "bearer", bearerFormat = "JWT", description = "Verified institutional JWT; workspace access additionally requires one active approved server-side issuer/subject mapping and EHIS entitlement. Browser session integration remains institution-specific." }
             }
         },
         paths = new Dictionary<string, object>

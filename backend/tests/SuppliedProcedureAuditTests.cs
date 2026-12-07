@@ -116,6 +116,14 @@ public class SuppliedProcedureAuditTests
             cmd.Parameters.AddWithValue("op",source.OpNumber);await cmd.ExecuteNonQueryAsync(ct);return("Saved",1);
         }
     }
+    private sealed class WrongReceiptWriter(IEhisClinicalExtractionStoredProcedureWriter approved) : IEhisClinicalExtractionStoredProcedureWriter
+    {
+        public async Task<(string Status,int Rows)> Execute(NpgsqlConnection c,NpgsqlTransaction tx,string schema,Guid subject,RecommendationSnapshot source,JsonElement json,CancellationToken ct)
+        {
+            Assert.Equal(("Saved",1),await approved.Execute(c,tx,schema,subject,source,json,ct));
+            return ("Saved",0); // Successful authorized DML followed by a mismatched receipt must roll back.
+        }
+    }
     [PostgresFact]
     public async Task MismatchedReadbackRollsBackAndConcurrentSavesCannotOverwrite()
     {
@@ -127,7 +135,10 @@ public class SuppliedProcedureAuditTests
         var result=await Extract(c,note);var document=await Document(f,note,result.ExtractionId);
         var config=f.Services.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>();config["ClinicalWorkspace:WriteBack:Enabled"]="true";
         var corrupt=new ClinicalExtractionWriteBackService(config,new CorruptingWriter());
-        Assert.Equal("SaveConflict",(await corrupt.Save(SyntheticRecommendations.Subject,note,document,default)).Receipt.Status);Assert.Null(await db.Json());
+        // The database now prevents the old direct-corruption adapter before read-back can occur.
+        Assert.Equal("Unauthorized",(await corrupt.Save(SyntheticRecommendations.Subject,note,document,default)).Receipt.Status);Assert.Null(await db.Json());
+        var mismatch=new ClinicalExtractionWriteBackService(config,new WrongReceiptWriter(new EhisClinicalExtractionStoredProcedureWriter(config)));
+        Assert.Equal("SaveConflict",(await mismatch.Save(SyntheticRecommendations.Subject,note,document,default)).Receipt.Status);Assert.Null(await db.Json());
         var writer=f.Services.GetRequiredService<IClinicalExtractionWriteBackService>();
         var concurrent=await Task.WhenAll(writer.Save(SyntheticRecommendations.Subject,note,document,default),writer.Save(SyntheticRecommendations.Subject,note,document,default));
         Assert.Contains(concurrent,r=>r.Receipt.Status=="Saved");Assert.All(concurrent,r=>Assert.Contains(r.Receipt.Status,new[]{"Saved","AlreadySaved","SourceChanged"}));

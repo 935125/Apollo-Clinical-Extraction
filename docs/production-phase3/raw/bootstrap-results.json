@@ -1,0 +1,70 @@
+[
+    {
+        "exit":  0,
+        "migration":  "V0001__baseline_platform.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0002__extraction_runs_persistence.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0003__oov_quarantine_active_learning.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0004__semantic_vector_search_and_safety.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0005__unified_text_pdf_extractions.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0006__provider_provenance.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0007__runtime_role_grants.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0008__clinical_review_audit.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0009__doctor_emr.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0010__stage16_schema_recovery_and_inference_ledger.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0011__complete_recommendation_categories.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0012__structured_exports.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "V0013__compact_export_audit_formats.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "bootstrap-hospital-contract.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "bootstrap-V0014.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "bootstrap-bind-principal.sql"
+    },
+    {
+        "exit":  0,
+        "migration":  "bootstrap-V0014.sql"
+    }
+]

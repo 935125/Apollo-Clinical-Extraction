@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "sqlState": null,
+  "affectedRows": 1,
+  "sourcePreserved": true,
+  "neighborsPreserved": true,
+  "auditDocumentPreserved": true,
+  "provider": "synthetic Foundry adapter; no cloud request"
+}

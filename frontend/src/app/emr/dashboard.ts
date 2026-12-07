@@ -1,4 +1,5 @@
 /**
+ * Reference-only dashboard, retained with compatibility tests; not an active application route.
  * Outpatient clinician dashboard and encounter workspace view.
  * Renders KPI summaries, searchable/filterable/sortable encounter or patient tables,
  * and a modal encounter picker for creating new structured clinical notes.

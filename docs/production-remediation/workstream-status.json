@@ -1,0 +1,189 @@
+[
+  {
+    "id": "FIX-01",
+    "issue": "Patient entitlement validation",
+    "originalAuditId": "APOLLO-P0-001",
+    "severity": "Critical",
+    "status": "FIXED — VERIFICATION PENDING",
+    "files": [
+      "backend/Workspace/EhisRecommendationSource.cs",
+      "backend/tests/RemediationAccessTests.cs",
+      "backend/tests/ExactEncounterWriteBackTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-02",
+    "issue": "Production authentication",
+    "originalAuditId": "APOLLO-P1-001",
+    "severity": "High",
+    "status": "PARTIALLY RESOLVED",
+    "files": [
+      "backend/Security/ClinicalApiSecurity.cs",
+      "backend/Emr/EmrAuth.cs",
+      "backend/Emr/EmrEndpoints.cs",
+      "backend/tests/Stage6SecurityTests.cs",
+      "backend/tests/RemediationIdentityTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-03",
+    "issue": "Clinical subject mapping",
+    "originalAuditId": "APOLLO-P1-001",
+    "severity": "High",
+    "status": "PARTIALLY RESOLVED",
+    "files": [
+      "backend/Security/ClinicalSubjectMapping.cs",
+      "backend/Security/ClinicalApiSecurity.cs",
+      "backend/Emr/EmrAuth.cs",
+      "backend/Emr/EmrEndpoints.cs",
+      "backend/tests/RemediationIdentityTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-04",
+    "issue": "Ledger encryption validation",
+    "originalAuditId": "APOLLO-P1-002",
+    "severity": "High",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "backend/Security/LedgerKeyConfiguration.cs",
+      "backend/Storage/InferenceExecutionLedger.cs",
+      "backend/Program.cs",
+      "backend/tests/RemediationLedgerKeyTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-05",
+    "issue": "EHIS message parsing",
+    "originalAuditId": "APOLLO-P1-003",
+    "severity": "High",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "backend/Workspace/EhisRecommendationSource.cs",
+      "backend/tests/EhisRecommendationTextTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-06",
+    "issue": "Signed-note worker",
+    "originalAuditId": "APOLLO-P1-004",
+    "severity": "High",
+    "status": "FIXED — VERIFICATION PENDING",
+    "files": [
+      "backend/Emr/SignedNoteProcessing.cs",
+      "backend/Emr/EmrMessaging.cs",
+      "backend/Emr/EmrAuth.cs",
+      "backend/appsettings.json",
+      "backend/tests/RemediationWorkerTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-07",
+    "issue": "Tests and release qualification",
+    "originalAuditId": "APOLLO-P1-007",
+    "severity": "High",
+    "status": "FIXED — VERIFICATION PENDING",
+    "files": [
+      ".github/workflows/ci.yml",
+      "scripts/Assert-ReleaseQualification.ps1",
+      "backend/tests/FoundryPostgresTests.cs",
+      "backend/tests/RemediationDatabaseSafetyTests.cs",
+      "backend/tests/PublishedArtifactSmokeTests.cs",
+      "backend/Apollo.Backend.csproj",
+      "backend/Program.cs",
+      "backend/Security/ClinicalApiSecurity.cs",
+      "frontend/e2e/remediation-workspace-e2e.mjs",
+      "frontend/e2e/saved-export-harness.mjs",
+      "frontend/e2e/stage19-exports-e2e.mjs",
+      "frontend/e2e/stage20-writeback-e2e.mjs",
+      "frontend/e2e/supplied-procedure-policy-e2e.mjs",
+      "frontend/e2e/synthetic-foundry-authorization-e2e.mjs"
+    ]
+  },
+  {
+    "id": "FIX-08",
+    "issue": "Partial clinical result handling",
+    "originalAuditId": "APOLLO-P2-003",
+    "severity": "Medium",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "frontend/src/app/workspace/clinical-workspace.ts",
+      "frontend/src/app/workspace/clinical-workspace.html",
+      "frontend/src/app/workspace/clinical-workspace.spec.ts",
+      "frontend/e2e/remediation-workspace-e2e.mjs",
+      "frontend/e2e/synthetic-foundry-authorization-e2e.mjs"
+    ]
+  },
+  {
+    "id": "FIX-09",
+    "issue": "Session data cleanup",
+    "originalAuditId": "APOLLO-P2-004",
+    "severity": "Medium",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "frontend/src/app/emr/emr-api.ts",
+      "frontend/src/app/emr/session-safety.spec.ts",
+      "frontend/src/app/workspace/clinical-workspace.ts",
+      "frontend/src/app/workspace/clinical-workspace.spec.ts",
+      "frontend/e2e/remediation-workspace-e2e.mjs"
+    ]
+  },
+  {
+    "id": "FIX-10",
+    "issue": "PDF processing safety",
+    "originalAuditId": "APOLLO-P2-007",
+    "severity": "Medium",
+    "status": "FIXED — VERIFICATION PENDING",
+    "files": [
+      "backend/Clinical/PdfProcessingService.cs",
+      "backend/Clinical/PdfTextReconstructor.cs",
+      "backend/Program.cs",
+      "backend/Emr/EmrEndpoints.cs",
+      "backend/appsettings.json",
+      "backend/tests/RemediationPdfTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-11",
+    "issue": "Multilingual privacy screening",
+    "originalAuditId": "APOLLO-P2-010",
+    "severity": "Medium",
+    "status": "FIXED — VERIFICATION PENDING",
+    "files": [
+      "backend/Security/ZeroLeakageValidator.cs",
+      "backend/tests/RemediationPrivacyTests.cs"
+    ]
+  },
+  {
+    "id": "FIX-12",
+    "issue": "Export and audit integrity",
+    "originalAuditId": "APOLLO-P2-011",
+    "severity": "Medium",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "backend/Exports/ClinicalExportEndpoint.cs",
+      "backend/Program.cs",
+      "backend/tests/RemediationExportReferenceTests.cs",
+      "frontend/src/app/workspace/workspace-api.ts",
+      "frontend/src/app/workspace/clinical-workspace.ts",
+      "frontend/src/app/workspace/clinical-workspace.spec.ts",
+      "frontend/e2e/saved-export-harness.mjs"
+    ]
+  },
+  {
+    "id": "FIX-13",
+    "issue": "Legacy cleanup and documentation",
+    "originalAuditId": "APOLLO-P3-001",
+    "severity": "Low",
+    "status": "FIXED AND VERIFIED",
+    "files": [
+      "README.md",
+      "backend/contracts/openapi/platform-api.v1.yaml",
+      "backend/Configuration/OpenApiEndpoints.cs",
+      "frontend/src/app/app.ts",
+      "frontend/src/app/emr/login.ts",
+      "frontend/src/app/emr/dashboard.ts",
+      "frontend/src/app/emr/note-editor.ts"
+    ]
+  }
+]

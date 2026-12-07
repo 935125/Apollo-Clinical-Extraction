@@ -1,0 +1,14 @@
+[
+    {
+        "exit":  0,
+        "command":  "angular-tests"
+    },
+    {
+        "exit":  0,
+        "command":  "angular-build"
+    },
+    {
+        "exit":  0,
+        "command":  "standalone-chromium"
+    }
+]

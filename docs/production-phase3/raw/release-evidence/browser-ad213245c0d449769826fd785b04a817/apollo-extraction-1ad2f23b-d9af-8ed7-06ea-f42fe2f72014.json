@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "apollo.clinical.compact.v1",
+  "extractionId": "1ad2f23b-d9af-8ed7-06ea-f42fe2f72014",
+  "extractedAt": "2026-12-07T08:56:52.6195351\u002B00:00",
+  "exportedAt": "2026-12-07T08:56:55.1806741\u002B00:00",
+  "source": {
+    "uhid": "SYN-UHID-20",
+    "opNumber": "SYN-OP-20",
+    "opNoteId": "1",
+    "sourceHash": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+    "sourceVersion": "ehis.content.v2:ehis.v1:CF340AE3896D324154EC4A45DF664C29E2F384A2568EA0297BD9953BEBF501A8",
+    "sourceSystem": "ehis.opemrnotes_nlp",
+    "text": "SYNTHETIC DEVELOPMENT RECORD - NOT A REAL PATIENT.\n\nMRI LS spine report reviewed.\nContinue physiotherapy and regular back exercises.\nContinue GABAPIN 300 mg twice daily for one month.\nLeft S1 root block to be considered if leg pain persists.\nDo not lift weights for three months.",
+    "offsetEncoding": "UTF-16; zero-based; end-exclusive"
+  },
+  "status": {
+    "saved": true,
+    "verification": "partially_verified",
+    "clinicalApproval": "machine_validated_unapproved",
+    "sourceCoverageComplete": false
+  },
+  "medications": [
+    {
+      "id": "b50654d2-20d5-50bb-8373-725a6af739e8",
+      "name": "GABAPIN",
+      "strength": {
+        "value": 300,
+        "unit": "mg",
+        "sourceText": "300 mg",
+        "representation": "quantity"
+      },
+      "frequency": "twice daily",
+      "duration": "one month",
+      "assertionStatus": "current_medication",
+      "action": "continue",
+      "normalization": {
+        "status": "unmatched",
+        "confidence": 0,
+        "semanticStatus": "unresolved",
+        "terminologySource": "RxNorm",
+        "terminologyVersion": "02-Nov-2026",
+        "mappingNote": "Unlisted medication mention; routed to OOV quarantine."
+      },
+      "verification": "requires_review",
+      "evidence": {
+        "start": 133,
+        "end": 183
+      },
+      "sourceVerification": "Verified",
+      "context": {
+        "assertion": "continued",
+        "granularAssertionClass": "Continued",
+        "temporality": "current",
+        "doseCategory": "product_strength_only",
+        "attributes": [
+          {
+            "field": "dose",
+            "value": "300 mg",
+            "evidence": {
+              "start": 150,
+              "end": 156
+            }
+          },
+          {
+            "field": "frequency",
+            "value": "BID",
+            "evidence": {
+              "start": 157,
+              "end": 168
+            }
+          }
+        ]
+      },
+      "quarantined": true,
+      "findings": [
+        {
+          "code": "TERMINOLOGY_UNMATCHED",
+          "severity": "warning",
+          "field": "name",
+          "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
+        },
+        {
+          "code": "INCOMPLETE_PRESCRIPTION",
+          "severity": "warning",
+          "field": "dose",
+          "message": "Unresolved prescription attributes: dose (administered form quantity; product strength alone does not specify administered dose), route. Human review is required."
+        }
+      ]
+    }
+  ],
+  "investigations": [
+    {
+      "id": "0910ec5c-4d5b-5283-82d4-1696124a5df2",
+      "name": "MRI LS spine",
+      "assertionStatus": "historical",
+      "normalization": {
+        "status": "unmatched",
+        "confidence": 0,
+        "semanticStatus": "unresolved",
+        "terminologySource": "LOINC",
+        "terminologyVersion": "2.83",
+        "mappingNote": "Unlisted investigation mention; routed to OOV quarantine."
+      },
+      "status": "unknown",
+      "clinicalCategory": "imaging",
+      "orderIntent": "report_reviewed",
+      "reportStatus": "reviewed",
+      "verification": "requires_review",
+      "evidence": {
+        "start": 52,
+        "end": 81
+      },
+      "context": {
+        "assertion": "report_reviewed",
+        "temporality": "past",
+        "intentClass": "Performed"
+      },
+      "quarantined": true,
+      "findings": [
+        {
+          "code": "TERMINOLOGY_UNMATCHED",
+          "severity": "info",
+          "field": "name",
+          "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
+        }
+      ]
+    }
+  ],
+  "followUps": [],
+  "careAdvice": [
+    {
+      "id": "aadd6b31-de62-5789-ae7e-c69246b099c2",
+      "category": "exercise",
+      "instruction": "Continue physiotherapy",
+      "assertionStatus": "recommended",
+      "verification": "source_grounded",
+      "evidence": {
+        "start": 82,
+        "end": 132
+      },
+      "sourceVerification": "Verified"
+    },
+    {
+      "id": "f43b9b0c-2184-5f6e-ac95-740c7ea025ac",
+      "category": "exercise",
+      "instruction": "regular back exercises",
+      "assertionStatus": "recommended",
+      "verification": "source_grounded",
+      "evidence": {
+        "start": 82,
+        "end": 132
+      },
+      "sourceVerification": "Verified"
+    },
+    {
+      "id": "bcdef1da-d96f-5f66-a2cc-15b95f047141",
+      "category": "precautions",
+      "instruction": "Do not lift weights for three months.",
+      "duration": "three months",
+      "assertionStatus": "recommended",
+      "verification": "source_grounded",
+      "evidence": {
+        "start": 242,
+        "end": 279
+      },
+      "sourceVerification": "Verified"
+    }
+  ],
+  "otherRecommendations": [
+    {
+      "id": "59205098-3817-582e-81de-8d5d3e03fdaf",
+      "subcategory": "procedure_advice",
+      "instruction": "Left S1 root block to be considered if leg pain persists.",
+      "condition": "if leg pain persists",
+      "procedureIntent": "under_consideration",
+      "assertionStatus": "conditional",
+      "verification": "source_grounded",
+      "evidence": {
+        "start": 184,
+        "end": 241
+      },
+      "sourceVerification": "Verified"
+    }
+  ],
+  "review": {
+    "required": true,
+    "coverage": {
+      "detectedActions": 6,
+      "representedActions": 5,
+      "requiresReviewCount": 1,
+      "complete": false
+    },
+    "issues": [
+      {
+        "reason": "Source instruction is missing, ambiguous, or only partially verified; review the exact source.",
+        "evidence": {
+          "start": 133,
+          "end": 183
+        }
+      }
+    ],
+    "terminology": {
+      "status": "unresolved",
+      "count": 2
+    },
+    "entityReviews": [],
+    "safetyAlerts": []
+  },
+  "auditRef": {
+    "extractionId": "1ad2f23b-d9af-8ed7-06ea-f42fe2f72014",
+    "auditExportFormat": "audit-json",
+    "auditExportSchemaVersion": "apollo.clinical-extraction.export.v1",
+    "auditExportSha256": "066e7a27899fc1178a9697f28a369ad2d489c2ba8468b0c81cc1c12367b6a420"
+  }
+}

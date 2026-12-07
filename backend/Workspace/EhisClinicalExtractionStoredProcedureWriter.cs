@@ -3,7 +3,7 @@
 //
 // Executes the exact-note PostgreSQL stored procedure (sp_update_opemrnotes_nlp_ai_extraction_v2)
 // inside an active write-back transaction. Before calling CALL, inspects pg_proc to verify
-// exact argument signature, non-SECURITY DEFINER status, restricted PUBLIC execute ACLs,
+// exact argument signature, constrained/pinned SECURITY DEFINER ownership, restricted PUBLIC execute ACLs,
 // and DBA-approved SHA-256 function definition hash; fails closed on any mismatch.
 // ============================================================================
 using System.Text.Json;
@@ -33,12 +33,13 @@ public sealed class EhisClinicalExtractionStoredProcedureWriter(IConfiguration c
     {
         if (configuration["ClinicalWorkspace:WriteBack:Procedure"]?.Trim() != Name)
             throw EhisRecommendationSource.Unverified();
+        await EhisDatabaseAuthorization.Verify(configuration,connection,transaction,schema,subject,ct);
         // Read the native ID and timestamp types from the same table that was locked and bound to the persisted source.
         // The DBA pins the inspected function definition including schema. An overload or a different definition fails closed.
         const string metadata = """
             SELECT id_type.typname, version_type.typname,
                    encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),
-                   p.prokind='p' AND NOT p.prosecdef AND has_function_privilege(current_user,p.oid,'EXECUTE')
+                   p.prokind='p' AND p.prosecdef AND has_function_privilege(current_user,p.oid,'EXECUTE')
                    AND NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
                                    WHERE a.grantee=0 AND a.privilege_type='EXECUTE')
                    AND p.proallargtypes=ARRAY[id_col.atttypid,'varchar'::regtype,'uuid'::regtype,'text'::regtype,

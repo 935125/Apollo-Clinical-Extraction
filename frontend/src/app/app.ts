@@ -1,4 +1,6 @@
 /**
+ * Reference-only workbench: the production bootstrap uses PortalShell and ClinicalWorkspace.
+ * Retained with its regression tests for compatibility; this component is not an active route.
  * Clinical Extraction Workbench and deep-linked EMR Result Inspector component (`app-root`).
  * Supports direct text/PDF extraction (for non-doctor reviewer workflows), synthetic presets,
  * evidence-highlighted source inspection, entity-level clinical review/correction versioning,

@@ -1,0 +1,29 @@
+{
+    "limitation":  "One local synthetic server; not institutional failover, broker restart or key custody.",
+    "immediateStopRecovery":  true,
+    "postRestartDirectDmlDeniedExit":  3,
+    "result":  "PASS",
+    "before":  {
+                   "database":  "cx_audit_test_fresh_13b89e181eb94e83ad67427a52be136f",
+                   "securityVersion":  "V0014",
+                   "securitySha256":  "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1",
+                   "sourceSha256":  "80a00009264ea2635215dc0f6a0480cfde1f26e90c26491fe33e06e073229acc",
+                   "rls":  true,
+                   "runtimeNonPrivileged":  true,
+                   "principalCount":  1,
+                   "migrationCount":  4,
+                   "serverStarted":  "2026-12-07T12:58:18.976619+05:30"
+               },
+    "after":  {
+                  "database":  "cx_audit_test_fresh_13b89e181eb94e83ad67427a52be136f",
+                  "securityVersion":  "V0014",
+                  "securitySha256":  "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1",
+                  "sourceSha256":  "80a00009264ea2635215dc0f6a0480cfde1f26e90c26491fe33e06e073229acc",
+                  "rls":  true,
+                  "runtimeNonPrivileged":  true,
+                  "principalCount":  1,
+                  "migrationCount":  4,
+                  "serverStarted":  "2026-12-07T14:39:53.819199+05:30"
+              },
+    "ownedClusterStopped":  true
+}

@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "hospitalSaveBlocked": true,
+  "selectedNote": "1",
+  "counters": {
+    "foundryCalls": 1,
+    "localCalls": 0
+  }
+}

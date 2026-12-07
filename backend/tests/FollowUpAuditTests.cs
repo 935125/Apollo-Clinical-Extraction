@@ -288,6 +288,7 @@ public class FollowUpAuditTests
                 ["ConnectionStrings:Postgres"] = "Host=127.0.0.1;Port=55463;Database=cx_audit_test;Username=audit_admin",
                 ["ConnectionStrings:HospitalReadOnly"] = "Host=127.0.0.1;Port=55463;Database=cx_audit_test;Username=audit_admin;Options=-c role=ehis_reader"
             }).Build();
-        Assert.False(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig));
+        Assert.True(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig));
+        Assert.False(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig, allowDevelopmentSharedDatabase: true));
     }
 }

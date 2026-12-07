@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "synthetic": true,
+  "op": "SYN-OP-20",
+  "notes": [
+    "1",
+    "2"
+  ],
+  "counters": {
+    "foundryCalls": 2,
+    "localCalls": 0
+  }
+}

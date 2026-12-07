@@ -66,11 +66,16 @@ public static class ClinicalExportEndpoint
     // Core export handler: validates format/role/source, builds the canonical projection, renders the
     // requested format within configured size limits, re-verifies source access, logs audit, and streams bytes.
     public static async Task<IResult> Download(Guid extractionId,string format,string uhid,string opNumber,string opNoteId,string sourceHash,string sourceVersion,
-            HttpContext http,IRecommendationSource source,IExtractionRepository repository,IClinicalExportAudit audit,IConfiguration configuration,TimeProvider clock,CancellationToken ct)
+            HttpContext http,IRecommendationSource source,IExtractionRepository repository,IClinicalExportAudit audit,IConfiguration configuration,TimeProvider clock,CancellationToken ct,
+            DateTimeOffset? auditExportedAt = null, string? auditSha256 = null)
     {
         http.Response.Headers.CacheControl="no-store, private"; http.Response.Headers.Pragma="no-cache";
         http.Response.Headers["X-Content-Type-Options"]="nosniff";
         if (format is not ("json" or "compact-json" or "audit-json" or "fhir" or "csv")) return Results.BadRequest(new { code="EXPORT_FORMAT_INVALID",detail="Choose JSON, Audit JSON, FHIR or CSV." });
+        bool referenced = auditExportedAt.HasValue || auditSha256 is not null;
+        if (referenced && (format != "audit-json" || !auditExportedAt.HasValue || auditSha256 is not { Length: 64 }
+            || !auditSha256.All(Uri.IsHexDigit) || auditExportedAt.Value > clock.GetUtcNow().AddMinutes(1)))
+            return Results.BadRequest(new { code="AUDIT_REFERENCE_INVALID", detail="Supply the compact export timestamp and SHA-256 together when resolving its full audit artifact." });
         if (!RoleAllowed(http.User,configuration)) return Results.Problem(statusCode:403,title:"Export is not authorized");
         if (new[] { uhid,opNumber,opNoteId,sourceHash,sourceVersion }.Any(s=>string.IsNullOrWhiteSpace(s) || s.Length>256)) return Results.BadRequest();
         var subject = EmrAuth.Doctor(http.User);
@@ -86,19 +91,29 @@ public static class ClinicalExportEndpoint
             if (saved is null || !Guid.TryParse(saved.Extraction.ExtractionId,out var persistedId) || persistedId != extractionId || !Bound(saved.Extraction,note)) return Results.NotFound();
             if (note.Recommendations.Length > configuration.GetValue("ClinicalWorkspace:Export:MaxSourceCharacters",2_000_000))
                 return Results.Problem(statusCode:413,title:"Source exceeds the configured export size limit");
-            var projection = ClinicalExportProjection.Build(saved,note.Recommendations,clock.GetUtcNow());
+            var projection = ClinicalExportProjection.Build(saved,note.Recommendations,auditExportedAt?.ToUniversalTime() ?? clock.GetUtcNow());
             if (projection.Extraction.VerificationStatus == "partially_verified" && !PartialAllowed(configuration, note, http.RequestServices.GetRequiredService<IHostEnvironment>()))
                 return Results.Problem(statusCode:409,title:"Clinical review required",detail:"Policy does not allow exporting this partially verified extraction.",extensions:new Dictionary<string,object?> { ["code"]="PARTIAL_EXPORT_NOT_APPROVED" });
             ExportFile file;
             try { file = ClinicalExportFormats.Render(projection,format,configuration.GetValue("ClinicalWorkspace:Export:MaxFileBytes",32*1024*1024)); }
             catch (ExportSizeLimitException) { return Results.Problem(statusCode:413,title:"Export exceeds the configured file size limit"); }
+            // Preserve the published SHA-256 definition: exact UTF-8 full-audit bytes, including exportedAt.
+            // Reauthorize normally, and never return different bytes as the referenced audit artifact.
+            if (referenced && !CryptographicOperations.FixedTimeEquals(SHA256.HashData(file.Bytes), Convert.FromHexString(auditSha256!)))
+                return Results.Conflict(new { code="AUDIT_REFERENCE_UNAVAILABLE", detail="The saved audit state has changed. Download a fresh compact export; no mismatched audit artifact was returned." });
             // Reauthorize after generation as well, including revocation and changed source versions.
             var latest = await source.Load(subject,uhid,opNumber,opNoteId,ct);
             if (latest is null) return Results.NotFound();
             if (latest.SourceHash != note.SourceHash || latest.SourceVersion != note.SourceVersion)
                 return Results.Conflict(new { code="SOURCE_CHANGED",detail="Recommendations changed while preparing the export. Reload the OP record." });
-            await audit.Record(new(Guid.NewGuid(),extractionId,subject,format,projection.ExportMetadata.ExportedAt,note.SourceHash,
+            await audit.Record(new(Guid.NewGuid(),extractionId,subject,format,clock.GetUtcNow(),note.SourceHash,
                 projection.Extraction.VerificationStatus,file.Bytes.Length,Convert.ToHexString(SHA256.HashData(file.Bytes))),ct);
+            if (format is "json" or "compact-json")
+            {
+                using var compact = System.Text.Json.JsonDocument.Parse(file.Bytes);
+                http.Response.Headers["X-Apollo-Audit-Exported-At"] = projection.ExportMetadata.ExportedAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+                http.Response.Headers["X-Apollo-Audit-Sha256"] = compact.RootElement.GetProperty("auditRef").GetProperty("auditExportSha256").GetString();
+            }
             return Results.File(file.Bytes,file.ContentType,$"apollo-extraction-{extractionId:D}.{file.Extension}",enableRangeProcessing:false);
         }
         finally { Capacity.Release(); }

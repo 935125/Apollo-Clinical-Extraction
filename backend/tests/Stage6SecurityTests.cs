@@ -23,12 +23,15 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
 {
     internal static readonly SymmetricSecurityKey Key = new(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("Stage6 isolated synthetic JWT fixture signing material")));
     public bool Demo { get; init; }
+    public bool NoSigningKeys { get; init; }
     public bool DenyDataAccess { get; init; }
     public HashSet<string>? AllowedRecordIds { get; init; }
     public int Limit { get; init; } = 240;
+    public string EnvironmentName { get; init; } = "Development";
+    public Dictionary<string, string?> IdentityConfiguration { get; init; } = [];
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("Security:LocalDemoMode", Demo.ToString());
         builder.UseSetting("Security:Authority", "https://synthetic.invalid");
         builder.UseSetting("Security:Audience", "apollo-test");
@@ -37,7 +40,7 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
         {
             ["Security:LocalDemoMode"] = Demo.ToString(), ["Security:Authority"] = "https://synthetic.invalid",
             ["Security:Audience"] = "apollo-test", ["Security:RequestsPerMinute"] = Limit.ToString()
-        }));
+        }).AddInMemoryCollection(IdentityConfiguration));
         builder.ConfigureServices(services =>
         {
             TestHostIsolation.DisableBackgroundMessaging(services);
@@ -58,14 +61,20 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
                 options.TokenValidationParameters.ValidIssuer = "https://synthetic.invalid";
                 options.TokenValidationParameters.ValidAudience = "apollo-test";
                 options.TokenValidationParameters.IssuerSigningKey = Key;
+                if (NoSigningKeys)
+                {
+                    options.Configuration.SigningKeys.Clear();
+                    options.TokenValidationParameters.IssuerSigningKey = null;
+                    options.TokenValidationParameters.IssuerSigningKeys = [];
+                }
             });
         });
     }
-    public static string Token(string role, string audience = "apollo-test", bool expired = false, bool wrongKey = false) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+    public static string Token(string role, string audience = "apollo-test", bool expired = false, bool wrongKey = false, string issuer = "https://synthetic.invalid", bool notYetValid = false) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
     {
-        Issuer = "https://synthetic.invalid", Audience = audience,
+        Issuer = issuer, Audience = audience,
         Subject = new ClaimsIdentity([new Claim("sub", "synthetic-test-subject"), new Claim("roles", role)]),
-        NotBefore = DateTime.UtcNow.AddHours(-2), Expires = expired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow.AddMinutes(5),
+        NotBefore = notYetValid ? DateTime.UtcNow.AddHours(1) : DateTime.UtcNow.AddHours(-2), Expires = notYetValid ? DateTime.UtcNow.AddHours(2) : expired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow.AddMinutes(5),
         SigningCredentials = new SigningCredentials(wrongKey ? new SymmetricSecurityKey(new byte[32]) : Key, SecurityAlgorithms.HmacSha256)
     });
 }

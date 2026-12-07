@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "sqlState": "42501",
+  "affectedRows": 0,
+  "beforeSha256": "38aeda05d8cc7d5864b571e68c69248427da6aeb01084865f3442f6c61eef2ca",
+  "afterSha256": "38aeda05d8cc7d5864b571e68c69248427da6aeb01084865f3442f6c61eef2ca",
+  "constrainedLogin": true,
+  "applicationGuardsInvoked": false
+}

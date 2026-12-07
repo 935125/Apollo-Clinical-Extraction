@@ -1,0 +1,22 @@
+[
+    {
+        "exit":  0,
+        "command":  "clean-debug"
+    },
+    {
+        "exit":  0,
+        "command":  "clean-release"
+    },
+    {
+        "exit":  0,
+        "command":  "locked-restore"
+    },
+    {
+        "exit":  0,
+        "command":  "build-debug"
+    },
+    {
+        "exit":  0,
+        "command":  "build-release"
+    }
+]

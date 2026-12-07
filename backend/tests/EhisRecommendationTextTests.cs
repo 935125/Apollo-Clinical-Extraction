@@ -25,9 +25,38 @@ public sealed class EhisRecommendationTextTests
     [InlineData("Blood tests for CBP, ESR, Creatinine and review.")]
     [InlineData("  Review after one week.\nBring reports.\n")]
     [InlineData("{Patient reports cold sensitivity; review advised.}")]
-    [InlineData("{\"unrelated\":\"value\"}")]
     public void UnwrappedFreeText_IsPreserved(string text) =>
         Assert.Equal(text,EhisRecommendationSource.ExtractRecommendations(text,false));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SupportedNestedAndStringEnvelopesPreserveUnicodeAndEscapes(bool jsonb)
+    {
+        const string text = "  🩺 Review \"reports\".\nहिंदी தமிழ் follow-up.  ";
+        Assert.Equal(text, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(text), jsonb));
+        Assert.Equal(text, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(new { message = new { note = text } }), jsonb));
+        Assert.Equal("", EhisRecommendationSource.ExtractRecommendations(null, jsonb));
+        Assert.Equal("", EhisRecommendationSource.ExtractRecommendations("{\"note\":null}", jsonb));
+        // A clinical string containing JSON is not deserialized a second time.
+        const string literal = "{\"note\":\"quoted source\"}";
+        Assert.Equal(literal, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(literal), jsonb));
+    }
+
+    [Theory]
+    [InlineData("{\"unrelated\":\"metadata\"}")]
+    [InlineData("{\"note\":\"incomplete\"")]
+    [InlineData("{\"note\":[\"unsupported\"]}")]
+    [InlineData("{\"note\":\"one\",\"text\":\"different\"}")]
+    [InlineData("[\"unsupported\"]")]
+    public void UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(string raw)
+    {
+        foreach (bool jsonb in new[] { false, true })
+        {
+            var error = Assert.Throws<Apollo.Backend.Clinical.ClinicalExtractionException>(() => EhisRecommendationSource.ExtractRecommendations(raw, jsonb));
+            Assert.Equal("EHIS_MESSAGE_FORMAT_UNSUPPORTED", error.Code);
+        }
+    }
 
     [PostgresFact]
     public async Task NoteEnvelope_LoadsAsFreeText_AndWriteBackPreservesOriginalMessage()

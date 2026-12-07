@@ -5,7 +5,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Router, CanActivateFn, CanDeactivateFn } from '@angular/router';
-import { firstValueFrom, catchError, throwError } from 'rxjs';
+import { firstValueFrom, catchError, throwError, Subject } from 'rxjs';
 
 /** Authenticated clinician identity returned by `/api/v1/emr/auth/*`. */
 export interface Doctor { id: string; login: string; displayName: string; role: string; }
@@ -31,29 +31,53 @@ export class EmrApi {
   readonly doctor = signal<Doctor | null>(null);
   /** Cached list of encounters from the most recent `encounters()` fetch. */
   readonly encountersCache = signal<Encounter[]>([]);
+  private readonly invalidation = new Subject<void>();
+  readonly sessionInvalidated = this.invalidation.asObservable();
+  private sessionRevision = 0;
+  get revision() { return this.sessionRevision; }
+  invalidateSession() {
+    this.sessionRevision++;
+    this.doctor.set(null); this.encountersCache.set([]); this.sessionRequest = undefined;
+    this.invalidation.next();
+  }
+  acceptDoctor(doctor: Doctor) {
+    if (this.doctor() && this.doctor()!.id !== doctor.id) this.invalidateSession();
+    this.doctor.set(doctor);
+  }
   // Deduplicates concurrent `/auth/me` probes triggered by route guards and components.
   private sessionRequest?: Promise<Doctor | null>;
   /** Returns the cached doctor or queries `/auth/me` once to restore an existing cookie session. */
   async session(): Promise<Doctor | null> {
     if (this.doctor()) return this.doctor();
-    return this.sessionRequest ??= firstValueFrom(this.http.get<Doctor>(this.base + '/auth/me'))
-      .then(d => { this.doctor.set(d); return d; }).catch(() => null).finally(() => this.sessionRequest = undefined);
+    if (this.sessionRequest) return this.sessionRequest;
+    const revision = this.sessionRevision;
+    const pending = firstValueFrom(this.http.get<Doctor>(this.base + '/auth/me'))
+      .then(d => { if (revision !== this.sessionRevision) return null; this.acceptDoctor(d); return d; })
+      .catch(() => null).finally(() => { if (this.sessionRequest === pending) this.sessionRequest = undefined; });
+    return this.sessionRequest = pending;
   }
   /** Fetches a fresh antiforgery cookie (`XSRF-TOKEN`) from the backend for subsequent mutating requests. */
   async csrf() { await firstValueFrom(this.http.get(this.base + '/auth/csrf')); }
   /** Authenticates the clinician, primes CSRF cookies before and after login (token rotation), and updates session state. */
   async login(login: string, password: string) {
+    this.invalidateSession(); const revision = this.sessionRevision;
     await this.csrf();
     const d = await firstValueFrom(this.http.post<Doctor>(this.base + '/auth/login', { login, password }));
-    this.doctor.set(d); await this.csrf(); return d;
+    if (revision !== this.sessionRevision) throw new Error('The session changed during sign-in. Sign in again.');
+    this.acceptDoctor(d); await this.csrf(); return d;
   }
   /** Terminates the server session and clears local doctor and encounter cache signals. */
-  async logout() { await firstValueFrom(this.http.post(this.base + '/auth/logout', {})); this.doctor.set(null); this.encountersCache.set([]); }
+  async logout() {
+    const request = firstValueFrom(this.http.post(this.base + '/auth/logout', {}));
+    this.invalidateSession();
+    await request;
+  }
   /** Loads encounters assigned to the current doctor and refreshes `encountersCache`. */
   async encounters() {
+    const revision = this.sessionRevision;
     const list = await firstValueFrom(this.http.get<Encounter[]>(this.base + '/encounters'));
-    this.encountersCache.set(list);
-    return list;
+    if (revision !== this.sessionRevision) return [];
+    this.encountersCache.set(list); return list;
   }
   /** Fetches a single encounter by ID. */
   encounter(id: string) { return firstValueFrom(this.http.get<Encounter>(this.base + '/encounters/' + id)); }
@@ -96,6 +120,7 @@ function getXsrfCookie(): string | null {
  */
 export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
   const api = inject(EmrApi);
+  const revision = api.revision;
   const method = request.method.toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !request.headers.has('X-XSRF-TOKEN')) {
     const token = getXsrfCookie();
@@ -106,8 +131,8 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
     }
   }
   return next(request).pipe(catchError((error: HttpErrorResponse) => {
-    if (error.status === 401 && api.doctor() && !request.url.endsWith('/auth/login') && !request.url.endsWith('/auth/dev-session')) {
-      api.doctor.set(null);
+    if (error.status === 401 && revision === api.revision && api.doctor() && !request.url.endsWith('/auth/login') && !request.url.endsWith('/auth/dev-session')) {
+      api.invalidateSession();
     }
     return throwError(() => error);
   }));

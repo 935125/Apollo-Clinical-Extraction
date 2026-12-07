@@ -1,65 +1,13 @@
-import { chromium } from 'playwright';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Historical menu assertions replaced with the current API-only workspace export contract.
+import { runSavedExportScenario } from './saved-export-harness.mjs';
 
-const base = process.env.APOLLO_WORKSPACE_E2E_URL;
-assert(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Only the isolated offline harness is supported.');
-const evidence = process.env.APOLLO_BROWSER_EVIDENCE;
-assert(evidence, 'The isolated harness must provide a fresh evidence directory.');
-fs.mkdirSync(evidence, { recursive: true });
-const checks = [], files = {};
-const check = (name, value) => { assert(value, name); checks.push(name); };
-const browser = await chromium.launch({ headless: true });
-try {
-  const page = await browser.newPage({ viewport: { width: 1580, height: 1040 }, acceptDownloads: true, hasTouch: true });
-  const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(base);
-  const trigger = page.getByRole('button', { name: 'Extract saved results', exact: true });
-  check('export disabled before saved extraction', await trigger.isDisabled());
-  await page.locator('#op-search').fill('SYN-OP-20');
-  await page.waitForFunction(() => !document.querySelector('.search-button').disabled);
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await page.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
-  await page.locator('#op').selectOption(JSON.stringify(['SYN-OP-20', '1']));
-  await page.waitForFunction(() => !document.querySelector('.extract-button').disabled);
-  await page.getByRole('button', { name: 'Extract Note', exact: true }).click();
-  await page.locator('#other-toggle').waitFor();
-  await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
-  check('mandatory six-item note has five category counts', (await page.locator('.accordion-toggle .count').allTextContents()).join(',') === '1,1,0,3,1');
-  check('five accordions remain collapsed', await page.locator('.accordion-toggle').evaluateAll(bs => bs.length === 5 && bs.every(b => b.getAttribute('aria-expanded') === 'false')));
-  check('menu closed by default', await page.getByRole('menu').count() === 0);
-  check('hospital commit is verified before the export menu opens', (await page.locator('.hospital-status').innerText()).includes('committed and read-back verified'));
-  const downloads = [];
-  page.on('request', r => { if (r.url().includes('/clinical-workspace/')) downloads.push([r.method(), new URL(r.url()).pathname]); });
-  await trigger.click(); await page.getByRole('menu').waitFor();
-  check('four download options (compact JSON, full audit JSON, FHIR, CSV)', await page.getByRole('menuitem').count() === 4);
-  await page.screenshot({ path: path.join(evidence, '01-export-menu-desktop.png'), fullPage: true });
-  await page.keyboard.press('Escape'); check('Escape closes menu', await page.getByRole('menu').count() === 0);
-  check('Escape restores trigger focus', await trigger.evaluate(el => el === document.activeElement));
-  await trigger.click(); await trigger.click(); check('trigger toggles closed', await page.getByRole('menu').count() === 0);
-  await trigger.click(); await page.locator('#results-heading').click(); check('outside click closes menu', await page.getByRole('menu').count() === 0);
-  await trigger.focus(); await page.keyboard.press('ArrowDown');
-  await page.getByRole('menu').waitFor(); await page.keyboard.press('End');
-  check('keyboard navigates to last option', await page.getByRole('menuitem', { name: 'Extract CSV' }).evaluate(el => el === document.activeElement));
-  await page.keyboard.press('Home'); check('keyboard navigates to first option', await page.getByRole('menuitem', { name: 'Extract JSON' }).evaluate(el => el === document.activeElement));
-  const before = await (await page.request.get(base + '/__test/counters')).json();
-  for (const [format, menuLabel, ext] of [['json', 'Extract JSON', 'json'], ['audit-json', 'Extract Full Audit JSON', 'audit.json'], ['fhir', 'Extract FHIR', 'fhir.json'], ['csv', 'Extract CSV', 'csv']]) {
-    if (!(await page.getByRole('menu').count())) await trigger.click();
-    const event = page.waitForEvent('download');
-    await page.getByRole('menuitem', { name: menuLabel, exact: true }).click();
-    const download = await event;
-    check(`${format} filename is non-PHI`, /^apollo-extraction-[0-9a-f-]+\.(?:json|audit\.json|fhir\.json|csv)$/.test(download.suggestedFilename()));
-    const destination = path.join(evidence, `synthetic-mandatory.${ext}`);
-    await download.saveAs(destination); files[format] = fs.readFileSync(destination, 'utf8').replace(/^\uFEFF/, '');
-    await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
-    check(`${format} menu closed after selection`, await page.getByRole('menu').count() === 0);
-    check(`${format} success feedback`, (await page.locator('.export-feedback').innerText()).includes('download ready'));
-    if (format === 'json') check('download feedback is independent of the hospital receipt', (await page.locator('.export-feedback').innerText()) === 'JSON download ready.');
-  }
+await runSavedExportScenario(true, async ({ page, files, check }) => {
   const json = JSON.parse(files.json), auditJson = JSON.parse(files['audit-json']), fhir = JSON.parse(files.fhir);
-  check('EHIS source and updated timestamp preserved', json.source.sourceSystem === 'ehis.opemrnotes_nlp' && !!json.source.sourceUpdatedAt);
+  // sourceUpdatedAt is optional in v1 exports and deliberately excluded from ehis.content.v2 identity:
+  // successful V2 writeback changes it. Verify the immutable content binding here; SQL checks verify the timestamp.
+  check('EHIS immutable source identity preserved across writeback', json.source.sourceSystem === 'ehis.opemrnotes_nlp'
+    && json.source.sourceVersion.startsWith('ehis.content.v2:') && /^[a-f0-9]{64}$/i.test(json.source.sourceHash)
+    && json.source.opNoteId === '1' && auditJson.source.sourceVersion === json.source.sourceVersion);
   check('compact JSON is versioned with actual saved association', json.schemaVersion === 'apollo.clinical.compact.v1' && json.source.uhid === 'SYN-UHID-20');
   check('full audit JSON matches hospital contract schemaVersion', auditJson.schemaVersion === 'apollo.clinical-extraction.export.v1' && auditJson.extraction.extractionId === json.auditRef.extractionId);
   const facts = ['medications', 'investigations', 'followUps', 'careAdvice', 'otherRecommendations'].flatMap(c => json[c]);
@@ -80,17 +28,4 @@ try {
   check('FHIR references resolve', references(fhir).every(r => urls.has(r)));
   check('CSV contains all six stable identities', facts.every(e => files.csv.includes(e.id)));
   check('downloads include closed accordion content', await page.locator('table').count() === 0 && files.csv.includes('Do not lift weights'));
-  await page.setViewportSize({ width: 390, height: 844 }); await trigger.tap();
-  await page.screenshot({ path: path.join(evidence, '02-export-menu-mobile.png'), fullPage: true });
-  const box = await page.getByRole('menu').boundingBox(); check('menu fits mobile viewport', box && box.x >= 0 && box.x + box.width <= 390);
-  check('touch opens export menu', await page.getByRole('menuitem').count() === 4);
-  await page.keyboard.press('Escape');
-  const repeated = page.waitForEvent('download'); await trigger.click(); await page.getByRole('menuitem', { name: 'Extract JSON', exact: true }).click(); await repeated;
-  check('five downloads only call the read-only export route', downloads.length === 5 && downloads.every(([method, path]) => method === 'GET' && path.endsWith('/export')));
-  const after = await (await page.request.get(base + '/__test/counters')).json();
-  check('all repeated downloads cause zero new Foundry or ONNX calls', before.foundryCalls === 1 && after.foundryCalls === 1 && before.localCalls === 0 && after.localCalls === 0);
-  await page.locator('#op-search').fill('DIFFERENT'); check('changing OP disables export', await trigger.isDisabled());
-  check('no runtime errors', errors.length === 0);
-  fs.writeFileSync(path.join(evidence, 'browser-checks.json'), JSON.stringify({ offline: true, paidFoundryCalls: 0, stubbedExtractionCalls: 1, exportInferenceCalls: 0, checks }, null, 2));
-  console.log(JSON.stringify({ passed: checks.length, checks }));
-} finally { await browser.close(); }
+});

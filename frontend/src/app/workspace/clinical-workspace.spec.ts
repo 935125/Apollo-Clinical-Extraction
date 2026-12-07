@@ -6,6 +6,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ClinicalWorkspace } from './clinical-workspace';
 import { RecommendationSnapshot } from './workspace-api';
 import { ClinicalExtractionResponse } from '../models/extraction.model';
+import { EmrApi } from '../emr/emr-api';
 
 const base = '/api/v1/emr/clinical-workspace';
 const op = { opNumber: 'OP-SYN-10', opNoteId: 'note-A', visitDate: '2026-11-30T10:00:00Z' };
@@ -140,13 +141,37 @@ describe('Clinical extraction workspace', () => {
   it('cleans up subscriptions on navigation', () => {
     component.changeUhid('PENDING'); component.search(); const request = http.expectOne(r => r.url === base + '/patients'); fixture.destroy(); expect(request.cancelled).toBe(true);
   });
-  it('displays persisted partially verified results with accordions closed and hides verification badges while retaining internal state', () => {
+  it('preserves partial results but visibly requires clinical review with accordions closed', () => {
     select(); component.extract(); http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: result }); fixture.detectChanges();
     expect(component.verificationState()).toBe('Partially Verified');
-    expect(component.status()).toBe('Completed');
-    expect(fixture.nativeElement.querySelector('.results-panel').textContent).not.toMatch(/Partially Verified|Source-grounded|\bVerified\b/);
+    expect(component.status()).toContain('Partially verified');
+    expect(fixture.nativeElement.querySelector('.results-panel').textContent).toContain('Some recommendations or attributes were withheld');
     expect(component.extraction()).toEqual(result);
     expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
+  });
+  it('clears all patient state and cancels outstanding requests on session invalidation', () => {
+    complete(); component.checkStatus(); const pending = http.expectOne(r => r.url === base + '/result');
+    TestBed.inject(EmrApi).invalidateSession(); fixture.detectChanges();
+    expect(pending.cancelled).toBe(true); expect(component.patient()).toBeNull(); expect(component.source()).toBeNull();
+    expect(component.extraction()).toBeNull(); expect(component.query()).toBe(''); expect(component.opQuery()).toBe('');
+    expect(component.selectedKey()).toBe(''); expect(component.ready()).toBe(false); expect(component.canExport()).toBe(false);
+    expect(fixture.nativeElement.textContent).not.toContain(source.recommendations);
+  });
+  it('clears clinical data when the active request returns an expired-session response', () => {
+    complete(); component.checkStatus(); http.expectOne(r => r.url === base + '/result').flush({}, { status: 401, statusText: 'expired' });
+    expect(component.source()).toBeNull(); expect(component.extraction()).toBeNull(); expect(component.ready()).toBe(false);
+  });
+  it('shows withheld field reasons and distinguishes empty from failed validation', () => {
+    select(); component.extract();
+    const partial = { ...result, medications: [{ ...result.medications[0], findings: [{ code: 'SOURCE_GROUNDING', severity: 'warning', field: 'dose', message: 'Dose was withheld because it was not supported by this medication clause.' }] }] };
+    http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: partial }); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Dose was withheld');
+    component.changeOpNumber('OP-SYN-10'); select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, medications: [], investigations: [] } }); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No validated recommendations were extracted.');
+    component.changeOpNumber('OP-SYN-10'); select(); component.extract();
+    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, validationSummary: { hasErrors: true } } });
+    expect(component.extraction()).toBeNull(); expect(component.status()).toBe('Failed'); expect(component.exportAllowed()).toBe(false);
   });
   it('invalidates a changed source and prevents extracting its old snapshot', () => {
     select(); component.extract(); http.expectOne(base + '/extract').flush({ code: 'SOURCE_CHANGED', detail: 'Recommendations have changed.' }, { status: 409, statusText: 'Conflict' });
@@ -222,6 +247,25 @@ describe('Clinical extraction workspace', () => {
     const pending = http.expectOne(r => r.url === base + '/export' && r.params.get('format') === 'json');
     pending.flush(null, { status: 503, statusText: 'Unavailable' });
     http.expectNone(r => r.url.includes('/save-json'));
+  });
+  it('carries the compact audit anchor to the full audit and clears it after a source change', () => {
+    complete(); component.exportAllowed.set(true);
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    component.download('json');
+    http.expectOne(r => r.url === base + '/export').flush(new Blob(['compact']), { headers: {
+      'X-Apollo-Audit-Exported-At': '2026-12-01T10:00:00Z', 'X-Apollo-Audit-Sha256': 'a'.repeat(64),
+    } });
+    component.download('audit-json');
+    const audit = http.expectOne(r => r.url === base + '/export');
+    expect(audit.request.params.get('auditSha256')).toBe('a'.repeat(64));
+    expect(audit.request.params.get('auditExportedAt')).toBe('2026-12-01T10:00:00Z');
+    audit.flush(new Blob(['audit']));
+    component.changeUhid('DIFFERENT'); complete(); component.exportAllowed.set(true); component.download('audit-json');
+    const fresh = http.expectOne(r => r.url === base + '/export');
+    expect(fresh.request.params.has('auditSha256')).toBe(false); fresh.flush(new Blob(['fresh audit']));
+    click.mockRestore();
   });
   it.each(['json', 'audit-json', 'fhir', 'csv'] as const)('downloads %s from the backend with identity, prevents duplicate clicks and revokes object URLs', format => {
     complete(); component.exportAllowed.set(true);
@@ -346,5 +390,21 @@ describe('Clinical extraction workspace', () => {
     expect(component.hospitalStatus()).toBe('saved');
     expect(component.hospitalRetryable()).toBe(false);
     http.expectNone(base + '/extract');
+  });
+  it('opens an exact note by (opNumber, opNoteId) from Multiple Notes without substituting another note sharing the OP', () => {
+    component.openExactNote('OP-SYN-10', 'note-B');
+    http.expectOne(r => r.url === base + '/encounters' && r.params.get('opNumber') === 'OP-SYN-10').flush({ uhid: 'SYN-100', visits: [op, op2] });
+    http.expectOne(r => r.url === base + '/recommendations' && r.params.get('opNumber') === 'OP-SYN-10' && r.params.get('opNoteId') === 'note-B')
+      .flush({ ...source, ...op2, recommendations: 'Second note text only.' });
+    fixture.detectChanges();
+    expect(component.source()?.opNoteId).toBe('note-B');
+    expect(component.source()?.recommendations).toBe('Second note text only.');
+
+    // Missing/mismatched note ID fails closed without loading another note
+    component.openExactNote('OP-SYN-10', 'note-MISSING');
+    http.expectOne(r => r.url === base + '/encounters' && r.params.get('opNumber') === 'OP-SYN-10').flush({ uhid: 'SYN-100', visits: [op, op2] });
+    http.expectNone(r => r.url === base + '/recommendations');
+    expect(component.source()).toBeNull();
+    expect(component.message()).toContain('could not be verified');
   });
 });

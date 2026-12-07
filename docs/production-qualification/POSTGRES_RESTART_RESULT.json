@@ -1,0 +1,18 @@
+{
+  "limitation": "One synthetic local cluster; this is not institutional failover, broker recovery or production key custody.",
+  "committedApplicationMigrationStatePreserved": true,
+  "immediateStopAndRecovery": true,
+  "classification": "VERIFIED",
+  "after": {
+    "migrationHash": "fbaf54a9e9aa1e9cc8162f8d35d5232f",
+    "migrationCount": 4,
+    "serverStarted": "2026-12-07T12:25:50.424483+05:30"
+  },
+  "before": {
+    "migrationHash": "fbaf54a9e9aa1e9cc8162f8d35d5232f",
+    "migrationCount": 4,
+    "serverStarted": "2026-12-07T11:49:47.418299+05:30"
+  },
+  "disposable": true,
+  "ownedClusterStopped": true
+}

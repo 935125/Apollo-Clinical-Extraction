@@ -63,26 +63,32 @@ public static partial class PdfTextReconstructor
         return Reconstruct(ms).ReconstructedText;
     }
 
-    public static PdfReconstructionResult Reconstruct(Stream pdfStream)
+    public static PdfReconstructionResult Reconstruct(Stream pdfStream, int maxPages = 100, int maxCharacters = 65536, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         using var document = PdfDocument.Open(pdfStream);
-        return Reconstruct(document);
+        return Reconstruct(document, maxPages, maxCharacters, ct);
     }
 
     /// <summary>
     /// Reconstructs all pages of an opened PdfPig document into reading-order lines, paired table rows,
     /// and a global UTF-16 character-to-bounding-box coordinate map.
     /// </summary>
-    public static PdfReconstructionResult Reconstruct(PdfDocument document)
+    public static PdfReconstructionResult Reconstruct(PdfDocument document, int maxPages = 100, int maxCharacters = 65536, CancellationToken ct = default)
     {
+        if (document.NumberOfPages > maxPages) throw new ClinicalExtractionException("PDF_PAGE_LIMIT", 413, "The PDF exceeds the configured page limit.");
         var rawPages = new List<string>();
         var reconstructedPages = new List<PdfReconstructedPage>();
         var globalSpans = new List<PdfLineCoordinateSpan>();
         int globalCharOffset = 0;
+        int rawCharacters = 0;
 
         foreach (var page in document.GetPages())
         {
+            ct.ThrowIfCancellationRequested();
             string rawPageText = page.Text ?? string.Empty;
+            rawCharacters += rawPageText.Length;
+            if (rawCharacters > maxCharacters) throw new ClinicalExtractionException("PDF_TEXT_LIMIT", 413, "The PDF exceeds the configured text limit.");
             rawPages.Add(rawPageText);
 
             var words = page.GetWords()
@@ -127,6 +133,7 @@ public static partial class PdfTextReconstructor
 
         string rawConcat = string.Join("\n\n", rawPages);
         string fullReconstructed = string.Join("\n\n", reconstructedPages.Select(p => p.ReconstructedText).Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (fullReconstructed.Length > maxCharacters) throw new ClinicalExtractionException("PDF_TEXT_LIMIT", 413, "The PDF exceeds the configured text limit.");
         return new PdfReconstructionResult(rawConcat, fullReconstructed, reconstructedPages, globalSpans);
     }
 

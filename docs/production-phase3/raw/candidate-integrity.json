@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "files": 55,
+  "fingerprintsUnchangedAcrossActualCandidateTests": true,
+  "matchesTestedBackendAssembly": true,
+  "candidateRoot": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\release-candidate\\application",
+  "archive": "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\Apollo-Phase3-local-review-candidate.zip",
+  "archiveSha256": "535bdd837944e58f0726a5692c2c73898a97a801ff22926c34f6e7947c2b827c",
+  "productionApproved": false,
+  "securityMigrationSha256": "d41523288b94491262384339db6179600fbf9e93b4e572eb6c9d3d9e084158d1"
+}

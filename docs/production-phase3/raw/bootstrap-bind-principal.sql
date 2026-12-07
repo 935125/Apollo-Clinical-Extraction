@@ -1,0 +1,1 @@
+INSERT INTO "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_ehis".apollo_database_principals VALUES('foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_user'::regrole::oid,'74000000-0000-4000-8000-000000000001',true);

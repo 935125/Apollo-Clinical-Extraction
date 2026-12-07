@@ -1,0 +1,2103 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 4769120..ff10a31 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -7,6 +7,78 @@ on:
+     branches: [main, develop]
+ 
+ jobs:
++  release-qualification:
++    name: Disposable PostgreSQL, browser and published artifact qualification
++    runs-on: ubuntu-latest
++    services:
++      postgres:
++        image: pgvector/pgvector:pg18
++        env:
++          POSTGRES_DB: cx_audit_test_ci
++          POSTGRES_USER: postgres
++          # This service is disposable and bound only to CI loopback. Never copy this to deployments.
++          POSTGRES_HOST_AUTH_METHOD: trust
++        ports:
++          - 127.0.0.1:55463:5432
++        options: >-
++          --health-cmd "pg_isready -U postgres -d cx_audit_test_ci"
++          --health-interval 5s --health-timeout 5s --health-retries 12
++    env:
++      TEST_POSTGRES_CONNECTION: Host=127.0.0.1;Port=55463;Database=cx_audit_test_ci;Username=postgres;Pooling=false
++      APOLLO_TEST_DATABASE_DISPOSABLE: '1'
++      APOLLO_WORKSPACE_BROWSER: '1'
++      APOLLO_PUBLISH_ROOT: ${{ github.workspace }}/artifacts/publish
++      APOLLO_EVALUATION_OUTPUT_ROOT: ${{ github.workspace }}/artifacts/evidence
++      APOLLO_RELEASE_TEST_FILTER: 'FullyQualifiedName!~Pdf&DisplayName!~pdf: True&DisplayName!~isPdf: True'
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-dotnet@v4
++        with:
++          dotnet-version: '10.0.x'
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '24.12.0'
++      - name: Install matching PostgreSQL backup clients
++        run: |
++          sudo apt-get update
++          sudo apt-get install -y postgresql-common
++          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
++          sudo apt-get install -y postgresql-client-18
++          echo "APOLLO_PG_DUMP=/usr/lib/postgresql/18/bin/pg_dump" >> "$GITHUB_ENV"
++          echo "APOLLO_PG_RESTORE=/usr/lib/postgresql/18/bin/pg_restore" >> "$GITHUB_ENV"
++      - name: Mark the CI-owned disposable database before fixtures can mutate it
++        run: |
++          psql -h 127.0.0.1 -p 55463 -U postgres -d cx_audit_test_ci -v ON_ERROR_STOP=1 <<'SQL'
++          SELECT current_database(), current_user;
++          COMMENT ON DATABASE cx_audit_test_ci IS 'apollo-disposable-synthetic-test-only';
++          CREATE ROLE cx_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
++          REVOKE CREATE ON SCHEMA public FROM PUBLIC;
++          CREATE EXTENSION IF NOT EXISTS vector;
++          SQL
++      - run: npm ci
++        working-directory: frontend
++      - run: npm test -- --watch=false
++        working-directory: frontend
++      - run: npm run build
++        working-directory: frontend
++      - run: node frontend/node_modules/playwright/cli.js install --with-deps chromium
++      - run: node frontend/e2e/remediation-workspace-e2e.mjs
++      - run: dotnet restore AIExtraction.slnx --locked-mode
++      - run: dotnet build AIExtraction.slnx -c Release --no-restore
++      - run: dotnet publish backend/Apollo.Backend.csproj -c Release --no-restore -o artifacts/publish
++      - name: Run mandatory database, browser and publish regressions
++        run: dotnet test backend/tests/Apollo.Backend.Tests.csproj -c Release --no-build --filter "$APOLLO_RELEASE_TEST_FILTER" --logger 'trx;LogFileName=qualification.trx' --results-directory artifacts/test-results
++      - name: Reject skipped mandatory suites
++        if: always()
++        shell: pwsh
++        run: ./scripts/Assert-ReleaseQualification.ps1 -TrxPath artifacts/test-results/qualification.trx
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: release-qualification-evidence
++          path: |
++            artifacts/test-results
++            artifacts/evidence
+   backend:
+     name: Backend (.NET 10)
+     runs-on: ubuntu-latest
+diff --git a/README.md b/README.md
+index 0831572..5e80388 100644
+--- a/README.md
++++ b/README.md
+@@ -643,10 +643,11 @@ dotnet test backend/tests/Apollo.Backend.Tests.csproj --no-restore
+ 
+ ### Database integration tests
+ 
+-Database integration tests require a disposable PostgreSQL database whose name matches `cx_audit_test*`. Provide its connection string through `TEST_POSTGRES_CONNECTION`.
++Database integration tests require an explicitly approved disposable loopback PostgreSQL database named `cx_audit_test*`, an explicit role and no connection `Options` override. Before fixture mutations, the harness verifies the actual database, role and database comment `apollo-disposable-synthetic-test-only`. A DBA/test-environment owner must set that marker only on a disposable synthetic database. Database naming alone is insufficient authorization. Provide its connection through `TEST_POSTGRES_CONNECTION` and set `APOLLO_TEST_DATABASE_DISPOSABLE=1` only after confirming these prerequisites. Never mark an application or hospital database disposable.
+ 
+ ```powershell
+ $env:TEST_POSTGRES_CONNECTION = "<disposable-test-database-connection>"
++$env:APOLLO_TEST_DATABASE_DISPOSABLE = "1" # Only after the disposable target/role/marker are verified.
+ dotnet test backend/tests/Apollo.Backend.Tests.csproj --no-restore
+ ```
+ 
+@@ -887,3 +888,68 @@ Deployment and use should follow the organization's approved clinical review, in
+ ---
+ 
+ **Apollo Clinical Extraction Platform** | Microsoft Foundry only | Evidence-linked clinical extraction | Versioned exports | Approved exact-note EHIS writeback
++
++## Remediation integration and release gates
++
++The active frontend is `PortalShell` plus the single lazy `ClinicalWorkspace` route. The older workbench (`app.ts`), login, dashboard and editor are reference implementations retained with tests; they are not active routes. Supported NER/safety APIs remain available through Foundry. Historical V1 SQL is retained for audit and compatibility analysis, but V1 cannot authorize application writeback. No database scripts or privileges were changed by this remediation.
++
++### Institutional authentication and clinical subjects
++
++No institutional production identity/session or subject-mapping contract is currently approved. Production clinical rollout remains blocked. Foundry's Entra ID support does not identify the hospital's clinician identity provider.
++
++Standard ASP.NET Core JWT middleware supports `Security__Authority` (trusted HTTPS OIDC issuer/metadata authority), `Security__Audience`, `Security__AuthenticationScheme` (default `Bearer`) and `Security__SubjectClaim` (default immutable `sub`). Signatures, issuer, audience and lifetime are validated before mapping. Missing issuer/audience fails secure startup. The browser currently expects its clinical portal to provide the approved session/token integration; it does not implement an institutional login callback or store bearer credentials itself.
++
++`IClinicalSubjectResolver` is the server-side extension point. Its default protected-configuration adapter uses `Security:ClinicalSubjectMapping:ApprovalReference` and `Mappings[]` entries with `Issuer`, immutable `Subject`, `ClinicalSubjectId` (approved UUID), `Role` and `Active`. These values must come from the institution; no deployment mappings or approvals are shipped. Missing, duplicate, inactive or unapproved entries deny clinical access. Only Doctor, ClinicalReviewer and Administrator mapping roles qualify. Token-supplied internal mapping claims are removed, and mapped roles come from the server adapter. For a different approved session system, register its standard ASP.NET authentication handler and bridge only verified identities through this resolver and DoctorEmr policy; review the cookie/bearer scheme selector with that integration.
++
++The resolved UUID is passed to the existing EHIS `apollo_clinical_access` entitlement checks. This does not assume new hospital columns or relationships. `ClinicalWorkspace:Ehis:AccessView` can no longer be empty or `none`; a missing view fails closed. The separate standalone `IClinicalDataAccess` adapter still defaults to deny until institutionally implemented. Development local sessions remain Development/loopback gated, and Production rejects local Development-issued cookies before any session database lookup; Production must never run with Development as a workaround.
++
++Staging acceptance requires real approved issuer/key rotation and audience checks, session creation/expiry/logout, mapping revocation/ambiguity, current EHIS assignment and cross-patient/exact-note denials, extraction/export/audit isolation, and the actual browser portal flow. Synthetic JWT tests do not establish institutional approval.
++
++### Ledger persistence and worker activation
++
++Outside Development, `Security__LedgerEncryptionKey` must be persistent secret material shared by authorized replicas: at least 32 UTF-8 bytes with adequate randomness (generate cryptographically, do not use a memorable phrase). Startup rejects blank, invalid or obviously weak primary keys. The existing AES-GCM v1 payload and SHA-256 key derivation are unchanged. The first entry in a semicolon/comma-separated key ring encrypts; retained secondary entries decrypt historical payloads, including previously accepted shorter keys. Deploy the old key as secondary during an approved rotation, verify old/new records and backup restore, and retain it until all required ciphertext is no longer needed. Loss of keys is loss of recoverability; never log keys or rotate by replacing them with ephemeral process values. Development-only connection-string fallback remains for compatibility.
++
++Signed-note processing is restored but defaults to `Emr:Messaging:WorkerEnabled=false`. Explicit activation requires supported `Mode` (`Simulated` only in Development, or `AzureServiceBus`). Outside Development it also requires `ProcessingApproved=true` and a real `ApprovalReference`. Existing namespace/queue/connection or managed credential settings remain applicable. Do not enable processing until platform migrations, broker RBAC, duplicate handling, retry/dead-letter ownership, durable recovery and shutdown are qualified. The hosted service publishes the durable outbox and consumes through the existing Foundry-only consumer; it does not enable hospital writeback. A disabled worker does not resolve the database/broker loop dependencies.
++
++### Clinical state, PDFs and export references
++
++Partial results display an explicit clinical review warning and reasons, including withheld fields; an empty category does not prove clinical absence. Validation failures cannot be presented as completed. Session invalidation clears clinical source/results, pending requests and cached encounters; response revisions prevent an earlier user/session from refilling state.
++
++`PdfProcessing` defaults are 20 MiB upload, 100 pages, 65,536 extracted characters, 20 seconds, 2 concurrent parses and a 256 MiB managed heap ceiling per parser (MaxManagedHeapBytes, configurable from 64 MiB to 1 GiB). Configure only within the validated bounds. Parsing requires a 64-bit runtime and runs in an owned subprocess over pipes, with no clinical temporary file. The worker verifies that its managed heap ceiling took effect before opening the PDF. Deadline/cancellation terminates that process before releasing capacity. Scanned/image-only PDFs require OCR outside this text-only path. OS/container memory ceilings and representative compressed-PDF load tests remain deployment prerequisites; the managed heap ceiling does not cap native allocations or total process working set. See the official [.NET GC heap-limit settings](https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#heap-hard-limit).
++
++Compact and full audit JSON retain their existing schema versions and exact byte-hash semantics. Compact exports expose `X-Apollo-Audit-Exported-At` and `X-Apollo-Audit-Sha256`. Retrieve its matching full audit using `format=audit-json` plus `auditExportedAt` and `auditSha256`; the workspace carries these values automatically after a compact download. The server reconstructs and verifies the exact full-audit bytes before responding. If underlying review/audit state has changed, it returns 409 `AUDIT_REFERENCE_UNAVAILABLE`; download a fresh compact reference. Immutable historical artifact retention is a separate operational/storage requirement, not supplied by this timestamp anchor.
++
++Privacy screening now recognizes supported Unicode name labels and scripts before any cloud call. It is finite heuristic screening, not a guarantee of de-identification for every language or free-form identifier. Clinical governance and approved external-processing policy remain required.
++
++### Qualification and production publication
++
++The `release-qualification` CI job owns a fresh pgvector service bound to loopback, marks it disposable, runs mandatory database/browser suites, publishes Angular with the backend and starts that actual Production artifact over ephemeral HTTPS with synthetic settings. Trust authentication in that ephemeral CI service is not a deployment configuration. `scripts/Assert-ReleaseQualification.ps1` rejects failed tests and skipped mandatory suites. Optional live Foundry/Service Bus/evaluation runs require separate authorization; their skips cannot qualify the database or browser gates.
++
++For local isolated artifact checks, build Angular first, publish to a fresh directory, set `APOLLO_PUBLISH_ROOT` to it, and run `PublishedArtifactSmokeTests`. The smoke test uses a pinned ephemeral certificate and synthetic settings, clears inherited service configuration, and checks local readiness denial without contacting institutional databases, identity or inference services. `appsettings.Development.json` is excluded from publish. Run `node frontend/e2e/remediation-workspace-e2e.mjs` for a real Chromium UI check using synthetic routes; this does not replace the PostgreSQL-backed browser suite.
++
++Phase 2 corrected the administrative runner to apply V0009 through V0013 with one transaction owner per migration. Reapplication and the untouched V0001-V0013 sequence passed on disposable PostgreSQL 18.7. No production migration was executed. Do not deploy by running administrative CLI flags against production. Read-only rollout still requires the approved identity, EHIS mapping/TLS/least-privilege, platform schema, Foundry governance, key persistence and operational acceptance evidence. Writeback remains disabled; direct-DML mutation boundaries and the exact-note V2 procedure require DBA remediation and independent approval.
++
++```mermaid
++flowchart LR
++    ID["Approved institutional identity"] --> MAP["Verified issuer + immutable subject mapping"]
++    MAP --> EHIS["EHIS entitlement to exact note"]
++    EHIS --> F["Foundry-only extraction"]
++    F --> V["Validated clinical projection"]
++    V --> UI["Review warnings and authorized export"]
++    V --> OFF["Hospital writeback disabled"]
++```
++
++Current evidence, unresolved dependencies and separate release decisions are recorded in [the remediation reports](docs/production-remediation/08_FINAL_PRODUCTION_READINESS.md).
++
++
++## Phase 2 text-release qualification
++
++Current release recommendation: **NO-GO**. The independent database release test proves that the shipped shared-role grants can directly update an unassigned synthetic EHIS note without the application or V2 routine. That failed assertion remains in the suite and the CI gate rejects it. Hospital SQL and privileges were not changed; institution-approved DBA remediation is required.
++
++The final text-scope suite reports 450 tests: 432 passed, 1 failed, 17 skipped in both Debug and Release. All nine real PostgreSQL-backed Chromium scenarios pass, using synthetic authenticated principals and Foundry responses. Actual Foundry API-key and Entra authentication each passed one synthetic text inference, durable SQL persistence and replay with no second request. PostgreSQL backup/restore, fresh application-process ledger recovery and owned-server immediate-stop recovery also passed. These results do not establish institutional clinician authentication, production key custody, broker durability or clinical approval.
++
++Phase 2 excludes PDF qualification and preserves its existing code/endpoints. Its explicit test filter is `FullyQualifiedName!~Pdf&DisplayName!~pdf: True&DisplayName!~isPdf: True`; the 12 excluded cases are outside this release scope, not infrastructure skips. The CI qualification service now targets PostgreSQL 18 with matching backup clients. Remote Linux CI and container persistence have not been executed locally.
++
++Production readiness now checks approved subject-mapping configuration, required durable-store catalogs/migration versions and approved EHIS metadata without reading patient rows or sending inference. It fails closed for missing prerequisites. Same-database checks outside Development ignore credential/role differences and normalize loopback aliases; Development retains its existing explicit shared-clone compatibility. Real institutional host/proxy separation and approvals still require staging evidence.
++
++See the [Phase 2 readiness audit](docs/production-qualification/01_PRODUCTION_READINESS_AUDIT.md), [per-test evidence](docs/production-qualification/PER_TEST_EVIDENCE.csv) and [release blockers](docs/production-qualification/06_REMAINING_BLOCKERS_AND_RELEASE_GATE.md). The separately copied and hash-checked candidate archive is a review artifact; it is not production-approved or deployed. Hospital writeback and automatic worker activation remain disabled.
+diff --git a/backend/Apollo.Backend.csproj b/backend/Apollo.Backend.csproj
+index 994d35a..3fbb01c 100644
+--- a/backend/Apollo.Backend.csproj
++++ b/backend/Apollo.Backend.csproj
+@@ -23,10 +23,10 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <Compile Remove="tests\**\*.cs;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+-    <Content Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+-    <EmbeddedResource Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+-    <None Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
++    <Compile Remove="tests\**\*.cs;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
++    <Content Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
++    <EmbeddedResource Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
++    <None Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+@@ -44,6 +44,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
++    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+     <None Include="..\frontend\dist\cx-review-ui\browser\**\*"
+              Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
+              CopyToPublishDirectory="PreserveNewest" />
+diff --git a/backend/Clinical/PdfTextReconstructor.cs b/backend/Clinical/PdfTextReconstructor.cs
+index 1788f36..1806945 100644
+--- a/backend/Clinical/PdfTextReconstructor.cs
++++ b/backend/Clinical/PdfTextReconstructor.cs
+@@ -63,26 +63,32 @@ public static partial class PdfTextReconstructor
+         return Reconstruct(ms).ReconstructedText;
+     }
+ 
+-    public static PdfReconstructionResult Reconstruct(Stream pdfStream)
++    public static PdfReconstructionResult Reconstruct(Stream pdfStream, int maxPages = 100, int maxCharacters = 65536, CancellationToken ct = default)
+     {
++        ct.ThrowIfCancellationRequested();
+         using var document = PdfDocument.Open(pdfStream);
+-        return Reconstruct(document);
++        return Reconstruct(document, maxPages, maxCharacters, ct);
+     }
+ 
+     /// <summary>
+     /// Reconstructs all pages of an opened PdfPig document into reading-order lines, paired table rows,
+     /// and a global UTF-16 character-to-bounding-box coordinate map.
+     /// </summary>
+-    public static PdfReconstructionResult Reconstruct(PdfDocument document)
++    public static PdfReconstructionResult Reconstruct(PdfDocument document, int maxPages = 100, int maxCharacters = 65536, CancellationToken ct = default)
+     {
++        if (document.NumberOfPages > maxPages) throw new ClinicalExtractionException("PDF_PAGE_LIMIT", 413, "The PDF exceeds the configured page limit.");
+         var rawPages = new List<string>();
+         var reconstructedPages = new List<PdfReconstructedPage>();
+         var globalSpans = new List<PdfLineCoordinateSpan>();
+         int globalCharOffset = 0;
++        int rawCharacters = 0;
+ 
+         foreach (var page in document.GetPages())
+         {
++            ct.ThrowIfCancellationRequested();
+             string rawPageText = page.Text ?? string.Empty;
++            rawCharacters += rawPageText.Length;
++            if (rawCharacters > maxCharacters) throw new ClinicalExtractionException("PDF_TEXT_LIMIT", 413, "The PDF exceeds the configured text limit.");
+             rawPages.Add(rawPageText);
+ 
+             var words = page.GetWords()
+@@ -127,6 +133,7 @@ public static partial class PdfTextReconstructor
+ 
+         string rawConcat = string.Join("\n\n", rawPages);
+         string fullReconstructed = string.Join("\n\n", reconstructedPages.Select(p => p.ReconstructedText).Where(t => !string.IsNullOrWhiteSpace(t)));
++        if (fullReconstructed.Length > maxCharacters) throw new ClinicalExtractionException("PDF_TEXT_LIMIT", 413, "The PDF exceeds the configured text limit.");
+         return new PdfReconstructionResult(rawConcat, fullReconstructed, reconstructedPages, globalSpans);
+     }
+ 
+diff --git a/backend/Configuration/OpenApiEndpoints.cs b/backend/Configuration/OpenApiEndpoints.cs
+index 4b9dd61..7620c02 100644
+--- a/backend/Configuration/OpenApiEndpoints.cs
++++ b/backend/Configuration/OpenApiEndpoints.cs
+@@ -109,7 +109,7 @@ public static class DevelopmentOpenApiEndpoints
+         {
+             title = "Apollo Clinical Extraction Platform API",
+             version = "2.1.0",
+-            description = "Headless ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, Azure Service Bus asynchronous processing, Microsoft Foundry-only extraction, and UHID/patient-scoped isolation. Development-only specification."
++            description = "ASP.NET Core .NET 10 clinical extraction API with PostgreSQL persistence, transactional outbox, explicitly opt-in signed-note processing, Microsoft Foundry-only extraction, and patient-scoped isolation. Production identity and subject mapping require institutional approval; missing mappings deny workspace access. Hospital writeback defaults disabled. Development-only specification."
+         },
+         servers = new[]
+         {
+@@ -121,7 +121,7 @@ public static class DevelopmentOpenApiEndpoints
+             {
+                 doctorCookie = new { type = "apiKey", @in = "cookie", name = "Apollo.Doctor", description = "Server-side Doctor session cookie issued by /api/v1/emr/auth/login or /api/v1/emr/auth/dev-session." },
+                 xsrfHeader = new { type = "apiKey", @in = "header", name = "X-XSRF-TOKEN", description = "Anti-forgery token returned by GET /api/v1/emr/auth/csrf." },
+-                bearerAuth = new { type = "http", scheme = "bearer", bearerFormat = "JWT", description = "Institutional JWT Bearer token for non-demo deployments." }
++                bearerAuth = new { type = "http", scheme = "bearer", bearerFormat = "JWT", description = "Verified institutional JWT; workspace access additionally requires one active approved server-side issuer/subject mapping and EHIS entitlement. Browser session integration remains institution-specific." }
+             }
+         },
+         paths = new Dictionary<string, object>
+diff --git a/backend/Emr/EmrAdmin.cs b/backend/Emr/EmrAdmin.cs
+index 2765537..a6b689a 100644
+--- a/backend/Emr/EmrAdmin.cs
++++ b/backend/Emr/EmrAdmin.cs
+@@ -1,4 +1,4 @@
+-// CLI administrative runner for explicit EMR/platform SQL migrations (V0009-V0012) and
++// CLI administrative runner for explicit EMR/platform SQL migrations (V0009-V0013) and
+ // Development-only synthetic doctor/patient/encounter seeding with hashed credentials.
+ using Microsoft.AspNetCore.Identity;
+ using Apollo.Backend.Storage;
+@@ -15,62 +15,35 @@ public static class EmrAdmin
+         var store = new EmrStore(builder.Configuration);
+         if(migrate)
+         {
+-            // Existing platform schema must already be installed. No auto-DDL on app startup.
+-            // Apply V0009 (EMR core tables) and V0010 (inference execution ledger) atomically in one transaction.
+-            await using var c=await store.Open(); await using var tx=await c.BeginTransactionAsync();
+-            string sql;
+-            await using (var stream = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0009__doctor_emr.sql"))
++            // V0009 has no transaction wrapper. V0010-V0013 own BEGIN/COMMIT in their reviewed SQL.
++            // Never nest an Npgsql transaction around script-owned transactions.
++            await using var migrationConnection = await store.Open();
++            foreach (string migration in new[] {
++                "V0009__doctor_emr.sql", "V0010__stage16_schema_recovery_and_inference_ledger.sql",
++                "V0011__complete_recommendation_categories.sql", "V0012__structured_exports.sql",
++                "V0013__compact_export_audit_formats.sql" })
+             {
+-                if (stream != null)
++                string sql;
++                await using var resource = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations." + migration);
++                if (resource is not null)
+                 {
+-                    using var reader = new StreamReader(stream);
+-                    sql = await reader.ReadToEndAsync();
++                    using var reader = new StreamReader(resource); sql = await reader.ReadToEndAsync();
+                 }
+                 else
+                 {
+-                    string diskPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0009__doctor_emr.sql"));
+-                    if (!File.Exists(diskPath))
+-                    {
+-                        throw new InvalidOperationException($"Migration V0009__doctor_emr.sql not found. Tried embedded resource and relative path: {diskPath}. Ensure migrations are included in deployment or build artifacts.");
+-                    }
+-                    sql = await File.ReadAllTextAsync(diskPath);
++                    string path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", migration));
++                    if (!File.Exists(path)) throw new InvalidOperationException("Required platform migration resource is missing: " + migration);
++                    sql = await File.ReadAllTextAsync(path);
+                 }
+-            }
+-            await EmrStore.Execute(c, sql, default, tx);
+-            string v10Sql;
+-            await using (var v10Stream = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0010__stage16_schema_recovery_and_inference_ledger.sql"))
+-            {
+-                if (v10Stream != null)
+-                {
+-                    using var reader = new StreamReader(v10Stream);
+-                    v10Sql = await reader.ReadToEndAsync();
+-                }
+-                else
++                if (migration.StartsWith("V0009", StringComparison.Ordinal))
+                 {
+-                    string v10Path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0010__stage16_schema_recovery_and_inference_ledger.sql"));
+-                    if (!File.Exists(v10Path))
+-                    {
+-                        throw new InvalidOperationException($"Migration V0010__stage16_schema_recovery_and_inference_ledger.sql not found. Tried embedded resource and relative path: {v10Path}. Ensure migrations are included in deployment or build artifacts.");
+-                    }
+-                    v10Sql = await File.ReadAllTextAsync(v10Path);
++                    await using var migrationTransaction = await migrationConnection.BeginTransactionAsync();
++                    await EmrStore.Execute(migrationConnection, sql, default, migrationTransaction);
++                    await migrationTransaction.CommitAsync();
+                 }
++                else await EmrStore.Execute(migrationConnection, sql);
+             }
+-            await EmrStore.Execute(c, v10Sql, default, tx);
+-            await tx.CommitAsync();
+-            // Apply Stage 18 (complete recommendation categories) and Stage 19 (structured export audit/snapshots).
+-            await using (var stage18 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0011__complete_recommendation_categories.sql")
+-                ?? throw new InvalidOperationException("Stage 18 migration resource is missing."))
+-            {
+-                using var reader = new StreamReader(stage18);
+-                await EmrStore.Execute(c, await reader.ReadToEndAsync());
+-            }
+-            await using (var stage19 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0012__structured_exports.sql")
+-                ?? throw new InvalidOperationException("Stage 19 migration resource is missing."))
+-            {
+-                using var reader = new StreamReader(stage19);
+-                await EmrStore.Execute(c, await reader.ReadToEndAsync());
+-            }
+-            Console.WriteLine("EMR, inference ledger, recommendation and structured export migrations applied.");
++            Console.WriteLine("EMR/platform migrations through V0013 applied. Each migration committed under its declared transaction owner.");
+         }
+         if(!seed) return;
+         // Guardrail: synthetic clinician seeding is strictly blocked outside Development and requires a strong local password.
+diff --git a/backend/Emr/EmrAuth.cs b/backend/Emr/EmrAuth.cs
+index f7df2a5..38bc44d 100644
+--- a/backend/Emr/EmrAuth.cs
++++ b/backend/Emr/EmrAuth.cs
+@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
+ using Microsoft.AspNetCore.Identity;
+ using System.Threading.RateLimiting;
+ using Microsoft.AspNetCore.RateLimiting;
++using Apollo.Backend.Security;
+ 
+ namespace Apollo.Backend.Emr;
+ 
+@@ -18,13 +19,17 @@ public static class EmrAuth
+     // Cookie authentication scheme name for server-validated doctor sessions.
+     public const string Scheme = "ApolloDoctor";
+     // Extracts the authenticated doctor's UUID from the "sub" claim.
+-    public static Guid Doctor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sub")!);
++    public static Guid Doctor(ClaimsPrincipal user) => IsDoctorSession(user) && Guid.TryParse(user.FindFirstValue("sub"), out var local) && local != Guid.Empty
++        ? local : ClinicalSubjectIdentity.TryGet(user, out var mapped) ? mapped
++        : throw new Apollo.Backend.Clinical.ClinicalExtractionException("CLINICAL_SUBJECT_NOT_MAPPED", 403, "An approved clinical subject mapping is required.");
+     // Returns true when the current principal was issued by the local EMR session authority.
+-    public static bool IsDoctorSession(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true && user.FindFirstValue("iss") == "apollo-local-emr";
++    public static bool IsDoctorSession(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true
++        && user.Identity.AuthenticationType == Scheme && user.FindFirstValue("iss") == "apollo-local-emr";
+     // Registers EMR storage/session services, Strict SameSite antiforgery cookies, dual Cookie/JWT policy scheme,
+     // DoctorEmr authorization policy, login rate limiter, and messaging worker services.
+     public static void AddDoctorEmr(this WebApplicationBuilder builder)
+     {
++        string bearerScheme = builder.Configuration["Security:AuthenticationScheme"] ?? JwtBearerDefaults.AuthenticationScheme;
+         builder.Services.AddSingleton<EmrStore>();
+         builder.Services.AddSingleton<DoctorSessions>();
+         // Antiforgery token delivered via X-XSRF-TOKEN header paired with a SameSite=Strict cookie.
+@@ -35,8 +40,8 @@ public static class EmrAuth
+             o.DefaultScheme = "ApolloSessionOrBearer"; o.DefaultChallengeScheme = "ApolloSessionOrBearer";
+         }).AddPolicyScheme("ApolloSessionOrBearer", null, o => o.ForwardDefaultSelector = http =>
+             http.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+-                ? JwtBearerDefaults.AuthenticationScheme
+-                : http.Request.Cookies.ContainsKey("Apollo.Doctor") || http.Request.Path.StartsWithSegments("/api/v1/emr") || http.Request.Path.StartsWithSegments("/api/v1/queue") ? Scheme : JwtBearerDefaults.AuthenticationScheme)
++                ? bearerScheme
++                : http.Request.Cookies.ContainsKey("Apollo.Doctor") || http.Request.Path.StartsWithSegments("/api/v1/emr") || http.Request.Path.StartsWithSegments("/api/v1/queue") ? Scheme : bearerScheme)
+         // HttpOnly, SameSite=Strict, non-sliding 30-minute cookie whose session ID ("sid") is revalidated in PostgreSQL on every request.
+         .AddCookie(Scheme, o =>
+         {
+@@ -47,25 +52,30 @@ public static class EmrAuth
+             o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+             o.Events.OnValidatePrincipal = async ctx =>
+             {
+-                if (!Guid.TryParse(ctx.Principal?.FindFirstValue("sid"), out var sid) ||
++                if (!builder.Environment.IsDevelopment() && ctx.Principal?.FindFirstValue("iss") == "apollo-local-emr" ||
++                    !Guid.TryParse(ctx.Principal?.FindFirstValue("sid"), out var sid) ||
+                     !await ctx.HttpContext.RequestServices.GetRequiredService<DoctorSessions>().Valid(sid, ctx.HttpContext.RequestAborted))
+                 { ctx.RejectPrincipal(); await ctx.HttpContext.SignOutAsync(Scheme); }
+             };
+         });
+-        builder.Services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes(Scheme)
+-            .RequireAuthenticatedUser().RequireClaim("iss", "apollo-local-emr").RequireRole("Doctor", "ClinicalReviewer", "Administrator")));
++        builder.Services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes(Scheme, bearerScheme)
++            .RequireAuthenticatedUser().RequireAssertion(c =>
++                (IsDoctorSession(c.User) || ClinicalSubjectIdentity.TryGet(c.User, out _))
++                && (c.User.IsInRole("Doctor") || c.User.IsInRole("ClinicalReviewer") || c.User.IsInRole("Administrator")))));
+         // Throttle doctor sign-in attempts to 8 requests per minute per client IP to mitigate credential stuffing.
+         builder.Services.AddRateLimiter(o => o.AddPolicy("doctor-login", http => RateLimitPartition.GetFixedWindowLimiter(
+             http.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
+             { PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true })));
+         builder.Services.AddSingleton<SimulatedNoteBroker>();
+-        // Deferred: Azure Service Bus broker wiring is commented out until polling/Service Bus is enabled.
+-        // builder.Services.AddSingleton<INoteBroker>(sp => builder.Configuration["Emr:Messaging:Mode"] == "AzureServiceBus"
+-        //     ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
+-        //     : builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
+-        //         ? sp.GetRequiredService<SimulatedNoteBroker>() : new DisabledNoteBroker());
+-        builder.Services.AddSingleton<INoteBroker, DisabledNoteBroker>();
++        builder.Services.AddSingleton<INoteBroker>(sp =>
++            builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
++                ? sp.GetRequiredService<SimulatedNoteBroker>()
++                : SignedNoteProcessing.Enabled(builder.Configuration, builder.Environment)
++                    ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
++                    : new DisabledNoteBroker());
++        builder.Services.AddSingleton<INoteOutbox, DurableNoteOutbox>();
+         builder.Services.AddTransient<EmrConsumer>();
++        builder.Services.AddTransient<IEmrEventConsumer>(sp => sp.GetRequiredService<EmrConsumer>());
+         builder.Services.AddHostedService<EmrMessagingService>();
+     }
+     // Validates the anti-forgery cookie and X-XSRF-TOKEN header on state-changing requests.
+diff --git a/backend/Emr/EmrEndpoints.cs b/backend/Emr/EmrEndpoints.cs
+index 3a41122..cc59146 100644
+--- a/backend/Emr/EmrEndpoints.cs
++++ b/backend/Emr/EmrEndpoints.cs
+@@ -112,10 +112,13 @@ public static class EmrEndpoints
+             catch(EmrNotFoundException) { return Results.NotFound(new {code="RESOURCE_NOT_FOUND"}); }
+             catch(EmrConflictException) { return Results.Conflict(new {code="NOTE_VERSION_CONFLICT",detail="This note has changed or is already signed. Reload the latest version before continuing."}); }
+         });
+-        api.MapGet("/auth/me",(HttpContext http) => Results.Ok(new DoctorProfile(EmrAuth.Doctor(http.User),http.User.FindFirstValue("login")!,http.User.FindFirstValue("name")!,http.User.FindFirstValue("roles")!)));
++        api.MapGet("/auth/me",(HttpContext http) => Results.Ok(new DoctorProfile(EmrAuth.Doctor(http.User),
++            http.User.FindFirstValue("login") ?? "institutional-session", http.User.FindFirstValue("name") ?? "Authorized clinician",
++            http.User.FindFirstValue(Apollo.Backend.Security.ClinicalSubjectIdentity.RoleClaim) ?? http.User.FindFirstValue("roles")!)));
+         api.MapPost("/auth/logout",async (HttpContext http,DoctorSessions sessions,CancellationToken ct) =>
+         {
+-            await sessions.Logout(EmrAuth.Doctor(http.User),Guid.Parse(http.User.FindFirstValue("sid")!),ct);
++            if (EmrAuth.IsDoctorSession(http.User) && Guid.TryParse(http.User.FindFirstValue("sid"), out var sid))
++                await sessions.Logout(EmrAuth.Doctor(http.User),sid,ct);
+             await http.SignOutAsync(EmrAuth.Scheme); return Results.NoContent();
+         });
+         api.MapGet("/encounters",async (HttpContext http,EmrStore store,CancellationToken ct) => Results.Ok(await store.Encounters(EmrAuth.Doctor(http.User),ct)));
+@@ -198,7 +201,8 @@ public static class EmrEndpoints
+         using var bytes=new MemoryStream(); await file.CopyToAsync(bytes,ct); byte[] content=bytes.ToArray();
+         if(content.Length<5 || System.Text.Encoding.ASCII.GetString(content,0,5)!="%PDF-") return Results.BadRequest(new {code="INVALID_PDF"});
+         string text;
+-        try { bytes.Position=0; text=PdfTextReconstructor.ExtractText(bytes); }
++        try { text=await http.RequestServices.GetRequiredService<PdfProcessingService>().Extract(file,ct); }
++        catch(ClinicalExtractionException e) { return Results.Problem(statusCode:e.Status,title:"PDF processing rejected",detail:e.Message,extensions:new Dictionary<string,object?> { ["code"]=e.Code }); }
+         catch(Exception e) when(e is not OperationCanceledException) { return Results.BadRequest(new {code="INVALID_PDF",detail="This PDF could not be read. Upload an unencrypted, text-based PDF."}); }
+         if(string.IsNullOrWhiteSpace(text)) return Results.UnprocessableEntity(new {code="OCR_REQUIRED",detail="No embedded text was found. This document requires OCR. Paste the note or upload a text-based PDF."});
+         if(!ValidText(text)) return InvalidText();
+diff --git a/backend/Emr/EmrMessaging.cs b/backend/Emr/EmrMessaging.cs
+index 62f1182..bae32ec 100644
+--- a/backend/Emr/EmrMessaging.cs
++++ b/backend/Emr/EmrMessaging.cs
+@@ -68,7 +68,7 @@ public enum ConsumerOutcome { Completed,Retry,DeadLetter }
+ 
+ // Idempotent event consumer that verifies immutable note hashes, runs clinical extraction under a PostgreSQL
+ // session advisory lock, and atomically records emr_extraction_links + emr_processed_messages.
+-public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
++public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow) : IEmrEventConsumer
+ {
+     // Processes one ClinicalNoteSigned event with at-most-once execution per EventId and bounded retry handling (max 5 attempts).
+     public async Task<ConsumerOutcome> Process(ClinicalNoteSigned message,CancellationToken ct)
+@@ -159,35 +159,32 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
+         EmrStore.Execute(c,"UPDATE emr_outbox_events SET processing_status='Failed',processing_error=@error WHERE event_id=@id",ct,null,("id",message.EventId),("error",code));
+ }
+ 
+-// Hosted background service responsible for outbox publication and consumer loops (currently deferred in ExecuteAsync).
++// Explicitly enabled durable outbox publication and consumption; no hospital writeback dependency.
+ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration config,IHostEnvironment environment,ILogger<EmrMessagingService> logger) : BackgroundService
+ {
+-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
++    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+     {
+-        // Deferred: background outbox polling and Azure Service Bus integration are commented out for now.
+-        _ = services;
+-        _ = config;
+-        _ = environment;
+-        _ = stoppingToken;
+-        logger.LogInformation("EMR background polling and Azure Service Bus integration are disabled.");
+-        return Task.CompletedTask;
+-
+-        /*
++        if (!SignedNoteProcessing.Enabled(config, environment))
++        {
++            logger.LogInformation("Signed-note worker disabled; durable events remain queued.");
++            return;
++        }
+         string mode=config["Emr:Messaging:Mode"] ?? "Disabled";
+         if(mode is "Disabled" or "Custom") return;
+         if(mode is not ("AzureServiceBus" or "Simulated") || mode=="Simulated"&&!environment.IsDevelopment())
+             throw new InvalidOperationException("Invalid EMR messaging mode. Simulation is Development-only.");
+-        var store=services.GetRequiredService<EmrStore>();
++        var outbox=services.GetRequiredService<INoteOutbox>();
+         var broker=services.GetRequiredService<INoteBroker>();
+         bool inference=config.GetValue("Emr:Messaging:InferenceEnabled",false);
+         logger.LogInformation("EMR messaging mode {Mode}; inference enabled {Enabled}",mode,inference);
+-        await Task.WhenAll(PublishLoop(store,broker,stoppingToken),inference?ConsumeLoop(store,broker,stoppingToken):Task.CompletedTask);
+-        */
++        await Task.WhenAll(PublishLoop(outbox,broker,stoppingToken),inference?ConsumeLoop(outbox,broker,stoppingToken):Task.CompletedTask);
+     }
+     // Claims one batch of eligible outbox events, publishes each to the broker, and records acknowledgment/retry backoff in PostgreSQL.
+-    public async Task PublishOnce(EmrStore store,INoteBroker broker,CancellationToken ct)
++    public Task PublishOnce(EmrStore store,INoteBroker broker,CancellationToken ct) => PublishOnce(new DurableNoteOutbox(store), broker, ct);
++
++    public async Task PublishOnce(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
+     {
+-        foreach(var claim in await store.Claim(ct))
++        foreach(var claim in await outbox.Claim(ct))
+         {
+             bool acknowledged=false;
+             try
+@@ -199,27 +196,33 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
+             }
+             catch(OperationCanceledException) when(ct.IsCancellationRequested) { throw; }
+             catch(Exception e) { logger.LogWarning("EMR publication failed for event {EventId}; error type {Type}", claim.Event.EventId, e.GetType().Name); }
+-            await store.Publication(claim,acknowledged,ct);
++            await outbox.Publication(claim,acknowledged,ct);
+         }
+     }
+ 
+-    /*
+-    // Deferred: background outbox polling loop and Azure Service Bus / Simulated consumer loops.
+-    private async Task PublishLoop(EmrStore store,INoteBroker broker,CancellationToken ct)
++    private int PollMilliseconds => Math.Clamp(config.GetValue("Emr:Messaging:PollIntervalMilliseconds", 3000), 100, 60000);
++
++    private async Task PublishLoop(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
+     {
+         while(!ct.IsCancellationRequested)
+         {
+-            try { await PublishOnce(store,broker,ct); }
++            try { await PublishOnce(outbox,broker,ct); }
+             catch(OperationCanceledException) when(ct.IsCancellationRequested) { break; }
+             catch(Exception e) { logger.LogWarning("EMR publisher unavailable; type {Type}",e.GetType().Name); }
+-            await Task.Delay(TimeSpan.FromSeconds(3),ct);
++            await Task.Delay(PollMilliseconds,ct);
+         }
+     }
+-    private async Task ConsumeLoop(EmrStore store,INoteBroker broker,CancellationToken ct)
++    private async Task ConsumeLoop(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
+     {
+         if(broker is AzureNoteBroker azure)
+         {
+             await using var processor=azure.Processor();
++            async Task StopProcessor()
++            {
++                using var shutdown = new CancellationTokenSource(TimeSpan.FromSeconds(10));
++                try { if (processor.IsProcessing) await processor.StopProcessingAsync(shutdown.Token); }
++                catch (Exception error) { logger.LogWarning("EMR processor shutdown incomplete; error type {Type}", error.GetType().Name); }
++            }
+             processor.ProcessMessageAsync+=async args=>
+             {
+                 ClinicalNoteSigned? message;
+@@ -229,7 +232,7 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
+                 { await args.DeadLetterMessageAsync(args.Message,"INVALID_EVENT_SCHEMA","Invalid clinical event contract.",args.CancellationToken); return; }
+                 logger.LogInformation("Received clinical event {EventId} for note {NoteId} v{Version}; processing...", message.EventId, message.NoteId, message.NoteVersion);
+                 using var scope = services.CreateScope();
+-                var consumer = scope.ServiceProvider.GetRequiredService<EmrConsumer>();
++                var consumer = scope.ServiceProvider.GetRequiredService<IEmrEventConsumer>();
+                 var result=await consumer.Process(message,args.CancellationToken);
+                 logger.LogInformation("Clinical event {EventId} outcome: {Outcome}", message.EventId, result);
+                 if(result==ConsumerOutcome.Completed) await args.CompleteMessageAsync(args.Message,args.CancellationToken);
+@@ -251,11 +254,11 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
+                 catch(Exception e)
+                 {
+                     logger.LogWarning("EMR receiver unavailable; type {Type}; retrying in 15s", e.GetType().Name);
+-                    try { if (processor.IsProcessing) await processor.StopProcessingAsync(CancellationToken.None); } catch { }
++                    await StopProcessor();
+                     await Task.Delay(TimeSpan.FromSeconds(15),ct);
+                 }
+             }
+-            try { if (processor.IsProcessing) await processor.StopProcessingAsync(CancellationToken.None); } catch { }
++            await StopProcessor();
+         }
+         else if(broker is SimulatedNoteBroker simulated)
+         {
+@@ -265,25 +268,18 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
+                 {
+                     try
+                     {
+-                        await using var c=await store.Open(ct);
+-                        foreach(var message in await EmrStore.Query<ClinicalNoteSigned>(c,"""
+-                    SELECT jsonb_build_object('eventId',event_id,'eventType',event_type,'schemaVersion',schema_version,
+-                      'noteId',note_id,'noteVersion',note_version,'correlationId',correlation_id,'occurredAtUtc',occurred_at)
+-                    FROM emr_outbox_events o WHERE published_at IS NOT NULL AND processing_status NOT IN ('Failed','Needs Review','Completed')
+-                    AND NOT EXISTS(SELECT 1 FROM emr_processed_messages m WHERE m.event_id=o.event_id)
+-                    ORDER BY occurred_at,event_id LIMIT 256
+-                    """,ct)) await simulated.Publish(message,ct);
++                        foreach(var message in await outbox.Recover(ct)) await simulated.Publish(message,ct);
+                     }
+                     catch(OperationCanceledException) when(ct.IsCancellationRequested){return;}
+                     catch(Exception e){logger.LogWarning("Simulated outbox recovery deferred; error type {Type}",e.GetType().Name);}
+-                    await Task.Delay(TimeSpan.FromSeconds(5),ct);
++                    await Task.Delay(PollMilliseconds,ct);
+                 }
+             }
+             async Task Consume()
+             {
+             await foreach(var message in simulated.Messages.Reader.ReadAllAsync(ct))
+             {
+-                try { await services.GetRequiredService<EmrConsumer>().Process(message,ct); }
++                try { using var scope = services.CreateScope(); await scope.ServiceProvider.GetRequiredService<IEmrEventConsumer>().Process(message,ct); }
+                 catch(OperationCanceledException) when(ct.IsCancellationRequested) { break; }
+                 catch(Exception e) { logger.LogWarning("Simulated EMR delivery deferred; type {Type}",e.GetType().Name); }
+                 finally {simulated.Settled(message.EventId);}
+@@ -292,5 +288,4 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
+             await Task.WhenAll(Recover(),Consume());
+         }
+     }
+-    */
+ }
+diff --git a/backend/Exports/ClinicalExportEndpoint.cs b/backend/Exports/ClinicalExportEndpoint.cs
+index 7f908c4..ace6324 100644
+--- a/backend/Exports/ClinicalExportEndpoint.cs
++++ b/backend/Exports/ClinicalExportEndpoint.cs
+@@ -66,11 +66,16 @@ public static class ClinicalExportEndpoint
+     // Core export handler: validates format/role/source, builds the canonical projection, renders the
+     // requested format within configured size limits, re-verifies source access, logs audit, and streams bytes.
+     public static async Task<IResult> Download(Guid extractionId,string format,string uhid,string opNumber,string opNoteId,string sourceHash,string sourceVersion,
+-            HttpContext http,IRecommendationSource source,IExtractionRepository repository,IClinicalExportAudit audit,IConfiguration configuration,TimeProvider clock,CancellationToken ct)
++            HttpContext http,IRecommendationSource source,IExtractionRepository repository,IClinicalExportAudit audit,IConfiguration configuration,TimeProvider clock,CancellationToken ct,
++            DateTimeOffset? auditExportedAt = null, string? auditSha256 = null)
+     {
+         http.Response.Headers.CacheControl="no-store, private"; http.Response.Headers.Pragma="no-cache";
+         http.Response.Headers["X-Content-Type-Options"]="nosniff";
+         if (format is not ("json" or "compact-json" or "audit-json" or "fhir" or "csv")) return Results.BadRequest(new { code="EXPORT_FORMAT_INVALID",detail="Choose JSON, Audit JSON, FHIR or CSV." });
++        bool referenced = auditExportedAt.HasValue || auditSha256 is not null;
++        if (referenced && (format != "audit-json" || !auditExportedAt.HasValue || auditSha256 is not { Length: 64 }
++            || !auditSha256.All(Uri.IsHexDigit) || auditExportedAt.Value > clock.GetUtcNow().AddMinutes(1)))
++            return Results.BadRequest(new { code="AUDIT_REFERENCE_INVALID", detail="Supply the compact export timestamp and SHA-256 together when resolving its full audit artifact." });
+         if (!RoleAllowed(http.User,configuration)) return Results.Problem(statusCode:403,title:"Export is not authorized");
+         if (new[] { uhid,opNumber,opNoteId,sourceHash,sourceVersion }.Any(s=>string.IsNullOrWhiteSpace(s) || s.Length>256)) return Results.BadRequest();
+         var subject = EmrAuth.Doctor(http.User);
+@@ -86,19 +91,29 @@ public static class ClinicalExportEndpoint
+             if (saved is null || !Guid.TryParse(saved.Extraction.ExtractionId,out var persistedId) || persistedId != extractionId || !Bound(saved.Extraction,note)) return Results.NotFound();
+             if (note.Recommendations.Length > configuration.GetValue("ClinicalWorkspace:Export:MaxSourceCharacters",2_000_000))
+                 return Results.Problem(statusCode:413,title:"Source exceeds the configured export size limit");
+-            var projection = ClinicalExportProjection.Build(saved,note.Recommendations,clock.GetUtcNow());
++            var projection = ClinicalExportProjection.Build(saved,note.Recommendations,auditExportedAt?.ToUniversalTime() ?? clock.GetUtcNow());
+             if (projection.Extraction.VerificationStatus == "partially_verified" && !PartialAllowed(configuration, note, http.RequestServices.GetRequiredService<IHostEnvironment>()))
+                 return Results.Problem(statusCode:409,title:"Clinical review required",detail:"Policy does not allow exporting this partially verified extraction.",extensions:new Dictionary<string,object?> { ["code"]="PARTIAL_EXPORT_NOT_APPROVED" });
+             ExportFile file;
+             try { file = ClinicalExportFormats.Render(projection,format,configuration.GetValue("ClinicalWorkspace:Export:MaxFileBytes",32*1024*1024)); }
+             catch (ExportSizeLimitException) { return Results.Problem(statusCode:413,title:"Export exceeds the configured file size limit"); }
++            // Preserve the published SHA-256 definition: exact UTF-8 full-audit bytes, including exportedAt.
++            // Reauthorize normally, and never return different bytes as the referenced audit artifact.
++            if (referenced && !CryptographicOperations.FixedTimeEquals(SHA256.HashData(file.Bytes), Convert.FromHexString(auditSha256!)))
++                return Results.Conflict(new { code="AUDIT_REFERENCE_UNAVAILABLE", detail="The saved audit state has changed. Download a fresh compact export; no mismatched audit artifact was returned." });
+             // Reauthorize after generation as well, including revocation and changed source versions.
+             var latest = await source.Load(subject,uhid,opNumber,opNoteId,ct);
+             if (latest is null) return Results.NotFound();
+             if (latest.SourceHash != note.SourceHash || latest.SourceVersion != note.SourceVersion)
+                 return Results.Conflict(new { code="SOURCE_CHANGED",detail="Recommendations changed while preparing the export. Reload the OP record." });
+-            await audit.Record(new(Guid.NewGuid(),extractionId,subject,format,projection.ExportMetadata.ExportedAt,note.SourceHash,
++            await audit.Record(new(Guid.NewGuid(),extractionId,subject,format,clock.GetUtcNow(),note.SourceHash,
+                 projection.Extraction.VerificationStatus,file.Bytes.Length,Convert.ToHexString(SHA256.HashData(file.Bytes))),ct);
++            if (format is "json" or "compact-json")
++            {
++                using var compact = System.Text.Json.JsonDocument.Parse(file.Bytes);
++                http.Response.Headers["X-Apollo-Audit-Exported-At"] = projection.ExportMetadata.ExportedAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
++                http.Response.Headers["X-Apollo-Audit-Sha256"] = compact.RootElement.GetProperty("auditRef").GetProperty("auditExportSha256").GetString();
++            }
+             return Results.File(file.Bytes,file.ContentType,$"apollo-extraction-{extractionId:D}.{file.Extension}",enableRangeProcessing:false);
+         }
+         finally { Capacity.Release(); }
+diff --git a/backend/Program.cs b/backend/Program.cs
+index e5e2896..605b8f3 100644
+--- a/backend/Program.cs
++++ b/backend/Program.cs
+@@ -27,6 +27,11 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
+ using UglyToad.PdfPig;
+ 
+ // Handle one-shot CLI administration and provider routing diagnostics before starting the web host.
++if (args.FirstOrDefault() == "--pdf-worker")
++{
++    Environment.ExitCode = await PdfProcessingService.RunWorker(args);
++    return;
++}
+ bool diagnosticsOnly = args.Contains("--routing-diagnostics", StringComparer.Ordinal);
+ var builder = WebApplication.CreateBuilder(args.Where(a => a != "--routing-diagnostics").ToArray());
+ builder.AddLocalDevelopmentDefaults();
+@@ -59,7 +64,7 @@ builder.Services.AddCors(options =>
+                 ?? ["http://localhost:4200", "http://127.0.0.1:4200"])
+               .AllowAnyMethod()
+               .AllowAnyHeader()
+-              .WithExposedHeaders("X-Correlation-ID","X-Apollo-Writeback-Status","X-Apollo-Writeback-Receipt");
++              .WithExposedHeaders("X-Correlation-ID","X-Apollo-Writeback-Status","X-Apollo-Writeback-Receipt","X-Apollo-Audit-Exported-At","X-Apollo-Audit-Sha256");
+     });
+ });
+ 
+@@ -67,6 +72,7 @@ builder.Services.AddCors(options =>
+ builder.Services.AddHealthChecks()
+     .AddCheck("self", () => HealthCheckResult.Healthy("Backend alive"), tags: ["live"])
+     .AddCheck<PostgresReadinessHealthCheck>("database", tags: ["ready", "db"])
++    .AddCheck<ClinicalReadinessHealthCheck>("clinical_dependencies", tags: ["ready"])
+     .AddCheck<ProviderConfigurationHealthCheck>("provider_configuration", tags: ["ready"]);
+ 
+ // Register clinical API security, Doctor EMR auth/session services, and the configured
+@@ -87,8 +93,11 @@ builder.Services.AddSingleton<IClinicalExtractionWriteBackService, ClinicalExtra
+ // and a redirect-disabled HttpClient to prevent SSRF or credential leakage on redirects.
+ builder.Services.AddSingleton(TimeProvider.System);
+ builder.Services.AddSingleton<ExtractionCapacity>();
++builder.Services.Configure<PdfProcessingOptions>(builder.Configuration.GetSection("PdfProcessing"));
++builder.Services.AddSingleton<PdfProcessingService>();
+ builder.Services.AddSingleton<FoundryCircuitBreaker>();
+ builder.Services.AddHostedService<ProviderStartupDiagnostics>();
++builder.Services.AddHostedService<LedgerKeyStartupValidation>();
+ builder.Services.Configure<ExtractionOptions>(builder.Configuration.GetSection(ExtractionOptions.SectionName));
+ builder.Services.Configure<FoundryOptions>(builder.Configuration.GetSection(FoundryOptions.SectionName));
+ builder.Services.Configure<SyntheticDataPrivacyOptions>(builder.Configuration.GetSection(SyntheticDataPrivacyOptions.SectionName));
+@@ -131,9 +140,7 @@ builder.Services.AddSingleton<IInferenceExecutionLedger>(sp =>
+     var repo = sp.GetRequiredService<IExtractionRepository>();
+     var clock = sp.GetRequiredService<TimeProvider>();
+     var config = sp.GetRequiredService<IConfiguration>();
+-    string keyMaterial = config["Security:LedgerEncryptionKey"]
+-        ?? (builder.Environment.IsDevelopment() ? config.GetConnectionString("Postgres") : null)
+-        ?? throw new InvalidOperationException("Configure a persistent Security:LedgerEncryptionKey in the deployment secret store.");
++    string keyMaterial = LedgerKeyConfiguration.Resolve(config, builder.Environment);
+     if (repo is SqlExtractionRepository sqlRepo && !string.IsNullOrWhiteSpace(sqlRepo.ConnectionString))
+     {
+         return new SqlInferenceExecutionLedger(sqlRepo.ConnectionString, keyMaterial, clock);
+@@ -175,27 +182,28 @@ app.Use(async (http,next)=>
+ });
+ app.UseRouting();
+ app.UseCors("AllowAll");
+-app.UseClinicalApiSecurity();
+-app.MapDoctorEmr();
+-app.MapClinicalWorkspace();
+-
+-// Serve static frontend assets if directory exists
++// Resolve the built public frontend once; serve it inside the security pipeline after HTTPS/header checks.
+ string staticDir = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+ if (!Directory.Exists(staticDir))
+     staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist", "cx-review-ui", "browser");
+ if (!Directory.Exists(staticDir))
+     staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist");
+-if (Directory.Exists(staticDir))
++app.UseClinicalApiSecurity(publicApp =>
+ {
+-    app.UseDefaultFiles(new DefaultFilesOptions
++  if (Directory.Exists(staticDir))
++  {
++    publicApp.UseDefaultFiles(new DefaultFilesOptions
+     {
+         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(staticDir)
+     });
+-    app.UseStaticFiles(new StaticFileOptions
++    publicApp.UseStaticFiles(new StaticFileOptions
+     {
+         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(staticDir)
+     });
+-}
++  }
++});
++app.MapDoctorEmr();
++app.MapClinicalWorkspace();
+ 
+ // ----------------------------------------------------------------------------
+ // Health & Development OpenAPI Endpoints
+@@ -709,7 +717,7 @@ app.MapPost("/v1/ner/predict", async (ClinicalNERRequest request, ExtractionWork
+ // Shared multipart PDF upload handler: enforces the 20 MiB file limit, reconstructs
+ // embedded text via PdfPig (rejecting scanned/OCR-only PDFs), and routes through the
+ // same PHI-screened ExtractionWorkflow used for plain-text notes.
+-var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow) =>
++var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow, PdfProcessingService pdfProcessing) =>
+ {
+     var httpRequest = httpContext.Request;
+     string correlationId = httpRequest.Headers["X-Correlation-ID"].FirstOrDefault()
+@@ -743,9 +751,15 @@ var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow) =>
+     string extractedText;
+     try
+     {
+-        using var stream = file.OpenReadStream();
+-        extractedText = PdfTextReconstructor.ExtractText(stream);
++        extractedText = await pdfProcessing.Extract(file, httpContext.RequestAborted);
+     }
++    catch (ClinicalExtractionException ex)
++    {
++        return Results.Problem(statusCode: ex.Status, title: "PDF processing rejected", detail: ex.Message,
++            extensions: new Dictionary<string, object?> { ["code"] = ex.Code, ["correlationId"] = correlationId });
++    }
++    catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
++    { return Results.StatusCode(499); }
+     catch (Exception ex)
+     {
+         app.Logger.LogInformation("Rejected invalid PDF; error type {ErrorType}", ex.GetType().Name);
+diff --git a/backend/Security/ClinicalApiSecurity.cs b/backend/Security/ClinicalApiSecurity.cs
+index 2d5a67d..6934e24 100644
+--- a/backend/Security/ClinicalApiSecurity.cs
++++ b/backend/Security/ClinicalApiSecurity.cs
+@@ -22,14 +22,21 @@ public static class ClinicalApiSecurity
+         bool demo = IsDemo(builder.Configuration, builder.Environment);
+         string? authority = builder.Configuration["Security:Authority"];
+         string? audience = builder.Configuration["Security:Audience"];
++        string bearerScheme = builder.Configuration["Security:AuthenticationScheme"] ?? JwtBearerDefaults.AuthenticationScheme;
++        string subjectClaim = builder.Configuration["Security:SubjectClaim"] ?? "sub";
++        if (string.IsNullOrWhiteSpace(bearerScheme) || bearerScheme is "ApolloDoctor" or "ApolloSessionOrBearer"
++            || string.IsNullOrWhiteSpace(subjectClaim) || subjectClaim is "email" or "preferred_username" or "name")
++            throw new InvalidOperationException("Configure a distinct JWT authentication scheme and an immutable subject claim.");
+         // Fail fast at startup outside demo mode if institutional HTTPS OIDC authority/audience are missing.
+         if (!demo && (!Uri.TryCreate(authority, UriKind.Absolute, out var uri) || uri.Scheme != "https" || string.IsNullOrWhiteSpace(audience)))
+             throw new InvalidOperationException("Secure mode requires an HTTPS Security:Authority and Security:Audience. Local demo is Development-only.");
+ 
+         // Default to deny-all until an institutional IClinicalDataAccess implementation is explicitly wired.
+         builder.Services.AddSingleton<IClinicalDataAccess, DenyUnconfiguredClinicalAccess>();
++        builder.Services.Configure<ClinicalSubjectMappingOptions>(builder.Configuration.GetSection("Security:ClinicalSubjectMapping"));
++        builder.Services.AddSingleton<IClinicalSubjectResolver, ConfiguredClinicalSubjectResolver>();
+         // Enforce signed, non-expired JWTs over HTTPS metadata with raw OIDC claim names ("sub", "roles") and 30s clock skew.
+-        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
++        builder.Services.AddAuthentication(bearerScheme).AddJwtBearer(bearerScheme, options =>
+         {
+             options.Authority = authority;
+             options.Audience = audience;
+@@ -40,7 +47,16 @@ public static class ClinicalApiSecurity
+             {
+                 ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true,
+                 ValidateIssuerSigningKey = true, RequireSignedTokens = true, RequireExpirationTime = true,
+-                NameClaimType = "sub", RoleClaimType = "roles", ClockSkew = TimeSpan.FromSeconds(30)
++                NameClaimType = subjectClaim, RoleClaimType = "roles", ClockSkew = TimeSpan.FromSeconds(30)
++            };
++            options.Events = new JwtBearerEvents
++            {
++                OnTokenValidated = context =>
++                {
++                    var mapping = context.HttpContext.RequestServices.GetRequiredService<IClinicalSubjectResolver>().Resolve(context.Principal!);
++                    ClinicalSubjectIdentity.Apply(context.Principal!, mapping);
++                    return Task.CompletedTask;
++                }
+             };
+         });
+         // Fallback authorization policy applied to all non-anonymous endpoints:
+@@ -81,7 +97,7 @@ public static class ClinicalApiSecurity
+ 
+     // Installs transport security, non-cacheable headers, loopback-only demo enforcement, Origin checks,
+     // auth/rate-limit middleware, and the record-level clinical data access boundary in strict order.
+-    public static void UseClinicalApiSecurity(this WebApplication app)
++    public static void UseClinicalApiSecurity(this WebApplication app, Action<WebApplication>? servePublicAssets = null)
+     {
+         bool demo = IsDemo(app.Configuration, app.Environment);
+         if (!demo) { app.UseHsts(); app.UseHttpsRedirection(); }
+@@ -115,6 +131,8 @@ public static class ClinicalApiSecurity
+             }
+             await next();
+         });
++        // Built public SPA assets must load before fallback authorization, after transport/header checks.
++        servePublicAssets?.Invoke(app);
+         app.UseAuthentication();
+         app.UseRateLimiter();
+         app.UseAuthorization();
+diff --git a/backend/Security/ZeroLeakageValidator.cs b/backend/Security/ZeroLeakageValidator.cs
+index 623053b..7a2827f 100644
+--- a/backend/Security/ZeroLeakageValidator.cs
++++ b/backend/Security/ZeroLeakageValidator.cs
+@@ -67,10 +67,11 @@ public partial class ZeroLeakageValidator
+     [GeneratedRegex(@"\b(?:pin(?:\s?code)?|zip(?:\s?code)?|postal\s+code)\s*[:\-]?\s*\d{5,6}(?:-\d{4})?\b|\b\d{1,5}[A-Z]?[,/\- ]+(?:[A-Za-z0-9.']+\s+){0,5}(?:road|street|lane|marg|nagar|colony|avenue|sector|layout|apartments?|society|chowk|bazaar|enclave)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+     private static partial Regex AddressRegex();
+ 
+-    [GeneratedRegex(@"\b(?:patient(?:'s)?\s+name|pt\.?\s+name|name\s+of\s+(?:the\s+)?patient|full\s+name|first\s+name|last\s+name)\s*[:=]\s*[A-Za-z'’\-]+(?:\s+[A-Za-z'’\-]+){0,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
++    // Extend the existing NAME detector; this is screening, not certified de-identification.
++    [GeneratedRegex(@"(?<![\p{L}\p{M}])(?:patient(?:'s)?\s+name|pt\.?\s+name|name\s+of\s+(?:the\s+)?patient|full\s+name|first\s+name|last\s+name|\u0930\u094b\u0917\u0940\s*\u0915\u093e\s*\u0928\u093e\u092e|\u0928\u093e\u092e|\u0ba8\u0bcb\u0baf\u0bbe\u0bb3\u0bbf(?:\u0baf\u0bbf\u0ba9\u0bcd)?\s*\u0baa\u0bc6\u0baf\u0bb0\u0bcd|\u0baa\u0bc6\u0baf\u0bb0\u0bcd)\s*[:=]\s*[\p{L}\p{M}'\u2019\-]+(?:\s+[\p{L}\p{M}'\u2019\-]+){0,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
+     private static partial Regex PatientNameLabelRegex();
+ 
+-    [GeneratedRegex(@"\b(?:mr|mrs|ms|miss|master|shri|smt|dr|prof)\b\.?\s+[A-Z][a-zA-Z'’\-]+(?:\s+[A-Z][a-zA-Z'’\-]+){0,2}", RegexOptions.CultureInvariant)]
++    [GeneratedRegex(@"(?<![\p{L}\p{M}])(?i:mr|mrs|ms|miss|master|shri|smt|dr|prof|\u0936\u094d\u0930\u0940|\u0936\u094d\u0930\u0940\u092e\u0924\u0940|\u0ba4\u0bbf\u0bb0\u0bc1|\u0ba4\u0bbf\u0bb0\u0bc1\u0bae\u0ba4\u0bbf)\.?\s+[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019\-]+(?:\s+[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019\-]+){0,2}", RegexOptions.CultureInvariant, 250)]
+     private static partial Regex SalutationNameRegex();
+ 
+     [GeneratedRegex(@"\b(?<n>\d{2,3})\s*(?:years?[- ]old|years?|yrs?|y/?o|yo|y\.o\.?)\b|\baged?\s*[:\-]?\s*(?<n>\d{2,3})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+diff --git a/backend/Storage/InferenceExecutionLedger.cs b/backend/Storage/InferenceExecutionLedger.cs
+index 88efe02..0575f76 100644
+--- a/backend/Storage/InferenceExecutionLedger.cs
++++ b/backend/Storage/InferenceExecutionLedger.cs
+@@ -180,20 +180,16 @@ public interface IInferenceExecutionLedger
+ /// </summary>
+ internal static class StagedPayloadProtector
+ {
+-    // Ephemeral per-process fallback key used only when no persistent key material is configured.
+-    private static readonly byte[] FallbackProcessKey = RandomNumberGenerator.GetBytes(32);
+-
+     // Derives one or more 256-bit keys (delimited by ';' or ',') to support seamless key rotation during decryption.
+     private static IReadOnlyList<byte[]> ResolveKeyRing(string? configuredMaterial)
+     {
+-        if (string.IsNullOrWhiteSpace(configuredMaterial))
+-            return [FallbackProcessKey];
++        Apollo.Backend.Security.LedgerKeyConfiguration.Validate(configuredMaterial, requireStrongPrimary: false);
+         var segments = configuredMaterial
+             .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+             .Where(s => s.Length > 0)
+             .Select(s => SHA256.HashData(Encoding.UTF8.GetBytes("Apollo.Stage16.LedgerKey:" + s)))
+             .ToList();
+-        return segments.Count > 0 ? segments : [FallbackProcessKey];
++        return segments;
+     }
+ 
+     // Encrypts a FoundryExtraction using AES-256-GCM with the primary key and executionKey as AAD (envelope: [ver=1][12B nonce][16B tag][ciphertext]).
+diff --git a/backend/Workspace/EhisRecommendationSource.cs b/backend/Workspace/EhisRecommendationSource.cs
+index 9e769cd..a1304a3 100644
+--- a/backend/Workspace/EhisRecommendationSource.cs
++++ b/backend/Workspace/EhisRecommendationSource.cs
+@@ -4,7 +4,7 @@
+ // Connects to the hospital EHIS PostgreSQL database using strictly READ ONLY
+ // RepeatableRead transactions and an approved low-privilege read role. Verifies
+ // table schema, unique note ID index, read procedure metadata (sp_get_opemrnotes_nlp),
+-// optional clinician entitlement view, and cross-checks cursor output against the
++// mandatory clinician entitlement view, and cross-checks cursor output against the
+ // underlying opemrnotes_nlp row before constructing a content-addressed snapshot.
+ // ============================================================================
+ using System.Data;
+@@ -24,15 +24,14 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+     public static ClinicalExtractionException Unverified() => new("EHIS_SOURCE_NOT_VERIFIED",503,"The EHIS source procedure, note identity and entitlement mapping require DBA approval.");
+     public static string Schema(IConfiguration c) => Identifier(c["ClinicalWorkspace:Ehis:Schema"] ?? "ehis");
+     public static string View(IConfiguration c) => Identifier(c["ClinicalWorkspace:Ehis:AccessView"] ?? "apollo_clinical_access");
+-    // Resolves the optional clinician entitlement view; empty or "none" enables direct OP-number cursor lookup.
+-    public static string? OptionalView(IConfiguration c)
++    // Compatibility name retained: entitlement is mandatory, including in Development.
++    public static string OptionalView(IConfiguration c)
+     {
+         string? configured = c["ClinicalWorkspace:Ehis:AccessView"];
+         if (configured is null) return Identifier("apollo_clinical_access");
+         string trimmed = configured.Trim();
+-        return string.IsNullOrEmpty(trimmed) || string.Equals(trimmed, "none", StringComparison.OrdinalIgnoreCase)
+-            ? null
+-            : Identifier(trimmed);
++        if (string.IsNullOrEmpty(trimmed) || string.Equals(trimmed, "none", StringComparison.OrdinalIgnoreCase)) throw Unverified();
++        return Identifier(trimmed);
+     }
+     // Validates PostgreSQL identifiers against a strict lowercase allowlist to prevent SQL injection.
+     private static string Identifier(string s) => Regex.IsMatch(s,"^[a-z_][a-z0-9_]*$",RegexOptions.CultureInvariant) ? '"'+s+'"' : throw Unverified();
+@@ -40,7 +39,10 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+     public static bool Approved(IConfiguration c) => c["ClinicalWorkspace:SourceKind"] == "EhisProcedure"
+         && c.GetValue("ClinicalWorkspace:Ehis:MappingApproved",false) && c.GetValue("ClinicalWorkspace:Ehis:ProcedureReadOnlyApproved",false)
+         && !string.IsNullOrWhiteSpace(c["ClinicalWorkspace:Ehis:ApprovalReference"])
+-        && !string.IsNullOrWhiteSpace(c["ClinicalWorkspace:Ehis:ExpectedReadRole"]);
++        && !string.IsNullOrWhiteSpace(c["ClinicalWorkspace:Ehis:ExpectedReadRole"])
++        && (c["ClinicalWorkspace:Ehis:AccessView"] is not { } view
++            || Regex.IsMatch(view.Trim(), "^[a-z_][a-z0-9_]*$", RegexOptions.CultureInvariant)
++                && !view.Trim().Equals("none", StringComparison.OrdinalIgnoreCase));
+     public static string? Timestamp(object value) => value is DBNull ? null : value is DateTime dt ? dt.ToString("O",CultureInfo.InvariantCulture) : throw Unverified();
+     public static string Version(string id,string op,string hash,string? updated,string storeIdentity) => "ehis.v1:"+EmrHash.Text(JsonSerializer.Serialize(new[]{SystemName,storeIdentity,id,op,hash,updated}));
+     // Computes a stable hash identifying the exact target database, server address/port, and table OID
+@@ -58,30 +60,34 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+         cmd.Parameters.AddWithValue("subject",subject);cmd.Parameters.AddWithValue("uhid",uhid);cmd.Parameters.AddWithValue("op",op);cmd.Parameters.AddWithValue("id",id);
+         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
+     }
+-    // Extracts the plain clinical free text when opemrnotes_nlp.message is stored as JSONB (e.g. {"note": "..."}).
+-    public static string ExtractRecommendations(string raw, bool isJsonb)
++    // Storage type does not decide message semantics. Decode JSON exactly once and retain raw source separately.
++    public static string ExtractRecommendations(string? raw, bool isJsonb)
+     {
+-        if (!isJsonb || string.IsNullOrWhiteSpace(raw)) return raw;
++        if (string.IsNullOrWhiteSpace(raw)) return raw ?? "";
++        string trimmed = raw.TrimStart();
++        bool structured = isJsonb || trimmed.StartsWith('"') || trimmed.StartsWith('[')
++            || Regex.IsMatch(trimmed, "^\\{\\s*\"");
++        if (!structured) return raw;
++        static ClinicalExtractionException Unsupported() => new("EHIS_MESSAGE_FORMAT_UNSUPPORTED", 422,
++            "The clinical message has an unsupported or malformed envelope. No clinical content was extracted.");
+         try
+         {
+-            using var doc = JsonDocument.Parse(raw);
+-            if (doc.RootElement.ValueKind == JsonValueKind.String)
+-                return doc.RootElement.GetString() ?? "";
+-            if (doc.RootElement.ValueKind != JsonValueKind.Object) return raw;
+-            if (!doc.RootElement.TryGetProperty("recommendations", out var rec)
+-                && !doc.RootElement.TryGetProperty("note", out rec)
+-                && !doc.RootElement.TryGetProperty("notes", out rec)
+-                && !doc.RootElement.TryGetProperty("text", out rec)
+-                && !doc.RootElement.TryGetProperty("message", out rec))
+-                return raw;
+-            return rec.ValueKind switch
++            using var doc = JsonDocument.Parse(raw, new JsonDocumentOptions { MaxDepth = 16 });
++            string Unwrap(JsonElement node, int depth)
+             {
+-                JsonValueKind.String => rec.GetString() ?? "",
+-                JsonValueKind.Null => "",
+-                _ => throw Unverified()
+-            };
++                if (depth > 8) throw Unsupported();
++                if (node.ValueKind == JsonValueKind.Null) return "";
++                if (node.ValueKind == JsonValueKind.String) return node.GetString() ?? "";
++                if (node.ValueKind != JsonValueKind.Object) throw Unsupported();
++                var fields = node.EnumerateObject().Where(p => p.Name is "recommendations" or "note" or "notes" or "text" or "message").ToArray();
++                if (fields.Length == 0) throw Unsupported();
++                var texts = fields.Select(p => Unwrap(p.Value, depth + 1)).Distinct(StringComparer.Ordinal).ToArray();
++                if (texts.Length != 1) throw Unsupported();
++                return texts[0];
++            }
++            return Unwrap(doc.RootElement, 0);
+         }
+-        catch (JsonException) { throw Unverified(); }
++        catch (JsonException) { throw Unsupported(); }
+     }
+     // Verifies required columns, expected PostgreSQL types, optional jsonb output column, and
+     // a valid single-column unique index on opemrnotes_nlp.id; fails closed if anything differs.
+@@ -105,7 +111,7 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+         return columns["message"];
+     }
+     // Safety guard ensuring the hospital read-only connection does not point at Apollo's own database.
+-    public static bool MatchesApplicationDatabase(IConfiguration c)
++    public static bool MatchesApplicationDatabase(IConfiguration c, bool allowDevelopmentSharedDatabase = false)
+     {
+         string? hospitalRaw = c.GetConnectionString("HospitalReadOnly");
+         string? appRaw = c.GetConnectionString("Postgres") ?? c["ConnectionStrings:Postgres"];
+@@ -114,11 +120,13 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+         {
+             var h = new NpgsqlConnectionStringBuilder(hospitalRaw);
+             var a = new NpgsqlConnectionStringBuilder(appRaw);
+-            return string.Equals(h.Host ?? "", a.Host ?? "", StringComparison.OrdinalIgnoreCase)
++            static string Host(string? value) => (value ?? "").TrimEnd('.').ToLowerInvariant() is var host
++                && (host == "localhost" || System.Net.IPAddress.TryParse(host, out var address) && System.Net.IPAddress.IsLoopback(address)) ? "loopback" : host;
++            return string.Equals(Host(h.Host), Host(a.Host), StringComparison.Ordinal)
+                 && h.Port == a.Port
+                 && string.Equals(h.Database ?? "", a.Database ?? "", StringComparison.OrdinalIgnoreCase)
+-                && string.Equals(h.Username ?? "", a.Username ?? "", StringComparison.OrdinalIgnoreCase)
+-                && string.Equals(h.Options ?? "", a.Options ?? "", StringComparison.Ordinal);
++                && (!allowDevelopmentSharedDatabase || string.Equals(h.Username ?? "", a.Username ?? "", StringComparison.OrdinalIgnoreCase)
++                    && string.Equals(h.Options ?? "", a.Options ?? "", StringComparison.Ordinal));
+         }
+         catch (ArgumentException) { return false; }
+     }
+@@ -142,9 +150,9 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+     }
+     // Opens a READ ONLY RepeatableRead transaction, validates the connected role and least-privilege
+     // table grants, and verifies the opemrnotes_nlp schema before any query runs.
+-    private async Task<(NpgsqlConnection C,NpgsqlTransaction Tx,string Schema,string? View,bool MessageIsJsonb)> Open(CancellationToken ct)
++    private async Task<(NpgsqlConnection C,NpgsqlTransaction Tx,string Schema,string View,bool MessageIsJsonb)> Open(CancellationToken ct)
+     {
+-        if(!Approved(configuration) || MatchesApplicationDatabase(configuration))throw Unverified();
++        if(!Approved(configuration) || MatchesApplicationDatabase(configuration, allowDevelopmentSharedDatabase: environment?.IsDevelopment() == true))throw Unverified();
+         bool disableCertVerification = Configuration.PostgresConnectionPolicy.DisableCertificateVerificationInDevelopment(configuration, environment);
+         var settings=new NpgsqlConnectionStringBuilder(Configuration.PostgresConnectionPolicy.Normalize(configuration.GetConnectionString("HospitalReadOnly") ?? throw Unverified(), disableCertVerification)) {IncludeErrorDetail=false,LogParameters=false,PersistSecurityInfo=false,Timeout=5,CommandTimeout=10};
+         var c=new NpgsqlConnection(settings.ConnectionString);
+@@ -163,6 +171,18 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+             return(c,tx,Schema(configuration),OptionalView(configuration),messageType=="jsonb");
+         } catch { await c.DisposeAsync();throw; }
+     }
++    // Checks approved catalogs without retrieving patient rows or calling the clinical procedure.
++    internal async Task VerifyReadiness(CancellationToken ct)
++    {
++        var data = await Open(ct); await using var connection = data.C; await using var transaction = data.Tx;
++        await VerifyReadProcedure(connection, transaction, data.Schema, ct);
++        await using var view = new NpgsqlCommand("SELECT count(*)=5 FROM pg_attribute WHERE attrelid=to_regclass(@view) AND attnum>0 AND NOT attisdropped AND attname=ANY(@names)", connection, transaction);
++        view.Parameters.AddWithValue("view", data.Schema + "." + data.View);
++        view.Parameters.AddWithValue("names", new[] { "subject_id", "uhid", "opnumber", "opnote_id", "visit_date" });
++        if (await view.ExecuteScalarAsync(ct) is not true) throw Unverified();
++        await transaction.CommitAsync(ct);
++    }
++
+     // Wraps database operations so driver/format errors never leak clinical data into HTTP logs or responses.
+     private static async Task<T> Guard<T>(Func<Task<T>> operation)
+     {
+@@ -177,8 +197,8 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+     public Task<PatientVisits?> Search(Guid subject,string uhid,CancellationToken ct) => Guard(()=>SearchCore(subject,uhid,ct));
+     private async Task<PatientVisits?> SearchCore(Guid subject,string uhid,CancellationToken ct)
+     {
++        if (subject == Guid.Empty) return null;
+         var d=await Open(ct);await using var c=d.C;await using var tx=d.Tx;
+-        if(d.View is null) return null; // UHID lookup requires an entitlement view; use OP-number search via sp_get_opemrnotes_nlp.
+         // An entitlement alone must not manufacture a selectable note. Read identities from the actual EHIS table.
+         await using var cmd=new NpgsqlCommand($"""
+             SELECT DISTINCT n.opnumber::text,n.id::text,a.visit_date
+@@ -197,39 +217,13 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+         }
+         return authorized ? new(uhid,visits) : null;
+     }
+-    // Lists encounters for an OP number via the entitlement view, or directly via sp_get_opemrnotes_nlp
+-    // refcursor when AccessView is explicitly disabled ("none").
++    // Lists encounters only through the mandatory clinician entitlement view.
+     public Task<PatientVisits?> SearchByOpNumber(Guid subject,string opNumber,CancellationToken ct) => Guard(()=>SearchByOpNumberCore(subject,opNumber,ct));
+     private async Task<PatientVisits?> SearchByOpNumberCore(Guid subject,string opNumber,CancellationToken ct)
+     {
++        if (subject == Guid.Empty) return null;
+         if(!OpNumberContract.IsValid(opNumber))throw new ClinicalExtractionException("INVALID_OP_NUMBER",400,"Enter a nonblank OP number of at most 50 Unicode characters.");
+         var d=await Open(ct);await using var c=d.C;await using var tx=d.Tx;
+-        if(d.View is null)
+-        {
+-            await VerifyReadProcedure(c,tx,d.Schema,ct);
+-            string cursor="apollo_"+Guid.NewGuid().ToString("N");
+-            await using(var call=new NpgsqlCommand($"CALL {d.Schema}.sp_get_opemrnotes_nlp(@op,@cursor)",c,tx)) {
+-                call.Parameters.Add(new("op",NpgsqlTypes.NpgsqlDbType.Varchar){Value=opNumber});call.Parameters.Add(new("cursor",NpgsqlTypes.NpgsqlDbType.Refcursor){Value=cursor});
+-                var returned=await call.ExecuteScalarAsync(ct);
+-                if(returned is not string returnedCursor || !string.Equals(returnedCursor,cursor,StringComparison.Ordinal))throw Unverified();
+-            }
+-            var directVisits=new List<OpRecord>();
+-            var identities=new HashSet<string>();
+-            await using(var fetch=new NpgsqlCommand($"FETCH ALL FROM \"{cursor}\"",c,tx))
+-            await using(var cr=await fetch.ExecuteReaderAsync(ct)) {
+-                if(cr.FieldCount!=5 || !new[]{"id","opnumber","message","createddate","updateddate"}.SequenceEqual(Enumerable.Range(0,5).Select(cr.GetName)))throw Unverified();
+-                while(await cr.ReadAsync(ct)) {
+-                    string id=Convert.ToString(cr.GetValue(0),CultureInfo.InvariantCulture) ?? throw Unverified();
+-                    if(cr.GetString(1)!=opNumber || !identities.Add(id))throw Unverified();
+-                    DateTimeOffset visitDate=!cr.IsDBNull(4)?AsUtcOffset(cr.GetValue(4)):!cr.IsDBNull(3)?AsUtcOffset(cr.GetValue(3)):DateTimeOffset.UtcNow;
+-                    directVisits.Add(new(opNumber,id,visitDate));
+-                }
+-            }
+-            await using(var close=new NpgsqlCommand($"CLOSE \"{cursor}\"",c,tx)) await close.ExecuteNonQueryAsync(ct);
+-            await tx.CommitAsync(ct);
+-            directVisits.Sort((a,b)=>b.VisitDate.CompareTo(a.VisitDate) is var cmp && cmp!=0 ? cmp : string.CompareOrdinal(a.OpNoteId,b.OpNoteId));
+-            return directVisits.Count==0 ? null : new($"OP-REF:{opNumber}",directVisits);
+-        }
+         await using var cmd=new NpgsqlCommand($"""
+             SELECT DISTINCT a.uhid,n.opnumber::text,n.id::text,a.visit_date
+             FROM {d.Schema}.{d.View} a
+@@ -255,6 +249,7 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+     public Task<RecommendationSnapshot?> Load(Guid subject,string uhid,string opNumber,string opNoteId,CancellationToken ct) => Guard(()=>LoadCore(subject,uhid,opNumber,opNoteId,ct));
+     private async Task<RecommendationSnapshot?> LoadCore(Guid subject,string uhid,string opNumber,string opNoteId,CancellationToken ct)
+     {
++        if (subject == Guid.Empty) return null;
+         if(!OpNumberContract.IsValid(opNumber))throw new ClinicalExtractionException("INVALID_OP_NUMBER",400,"Enter a nonblank OP number of at most 50 Unicode characters.");
+         var d=await Open(ct);await using var c=d.C;await using var tx=d.Tx;
+         DateTimeOffset? entitledVisit=null;
+@@ -307,6 +302,6 @@ public sealed class EhisRecommendationSource(IConfiguration configuration, IHost
+         // Exact-note V2 stamps updateddate on saving JSON, so content identity survives writeback-only timestamp updates
+         // while SourceUpdatedAt preserves the exact observed timestamp for optimistic concurrency before writeback.
+         string version = "ehis.content.v2:" + Version(opNoteId,opNumber,rawHash,null,store);
+-        return new(uhid,opNumber,opNoteId,visit,clinicalText,hash,version,SourceSystem:SystemName,SourceUpdatedAt:updated,SourceStoreIdentity:store,SourceReaderRole:configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"],SourceRawMessage:d.MessageIsJsonb?text:null);
++        return new(uhid,opNumber,opNoteId,visit,clinicalText,hash,version,SourceSystem:SystemName,SourceUpdatedAt:updated,SourceStoreIdentity:store,SourceReaderRole:configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"],SourceRawMessage:text);
+     }
+ }
+diff --git a/backend/appsettings.json b/backend/appsettings.json
+index 218371c..7f9aa0a 100644
+--- a/backend/appsettings.json
++++ b/backend/appsettings.json
+@@ -44,6 +44,21 @@
+   "Persistence": {
+     "AutoMigrate": false
+   },
++  "PdfProcessing": {
++    "MaxUploadBytes": 20971520,
++    "MaxPages": 100,
++    "MaxExtractedCharacters": 65536,
++    "TimeoutSeconds": 20,
++    "MaxConcurrentParses": 2,
++    "MaxManagedHeapBytes": 268435456
++  },
++  "Emr": {
++    "Messaging": {
++      "WorkerEnabled": false,
++      "ProcessingApproved": false,
++      "ApprovalReference": ""
++    }
++  },
+   "Foundry": {
+     "Endpoint": "",
+     "DeploymentName": "",
+@@ -64,6 +79,12 @@
+     },
+     "Authority": "",
+     "Audience": "",
++    "AuthenticationScheme": "Bearer",
++    "SubjectClaim": "sub",
++    "ClinicalSubjectMapping": {
++      "ApprovalReference": "",
++      "Mappings": []
++    },
+     "RequestsPerMinute": 240,
+     "AllowedOrigins": [
+       "http://localhost:4200",
+diff --git a/backend/contracts/openapi/platform-api.v1.yaml b/backend/contracts/openapi/platform-api.v1.yaml
+index 47d4143..a829d6f 100644
+--- a/backend/contracts/openapi/platform-api.v1.yaml
++++ b/backend/contracts/openapi/platform-api.v1.yaml
+@@ -1,9 +1,12 @@
++# Historical Milestone 0 design reference; not the active release HTTP contract.
++# Use endpoint source and the Development /openapi/v1.json document for implemented routes.
++# Its former Entra-specific identity assumptions do not establish institutional approval.
+ openapi: 3.1.0
+ info:
+   title: Clinical Extraction Platform — Review & Operations API
+   version: 1.0.0-draft
+   description: |
+-    AUTHORITATIVE HTTP contract for the CX Review & Ops API (Milestone 0 draft).
++    HISTORICAL design reference for the CX Review & Ops API (Milestone 0 draft).
+     Conventions (see docs/api/api-spec.md):
+     * JSON camelCase; timestamps RFC 3339 UTC; IDs are UUID strings unless EMR-originated (opaque strings).
+     * Errors: RFC 9457 `application/problem+json` with extension members `code` and `traceId`.
+diff --git a/backend/tests/ClinicalWorkspaceBrowserTests.cs b/backend/tests/ClinicalWorkspaceBrowserTests.cs
+index 91b9566..a2707b0 100644
+--- a/backend/tests/ClinicalWorkspaceBrowserTests.cs
++++ b/backend/tests/ClinicalWorkspaceBrowserTests.cs
+@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
+ using Apollo.Backend.Clinical;
+ using Apollo.Backend.Emr;
+ using Apollo.Backend.Workspace;
++using Npgsql;
+ 
+ namespace Apollo.Backend.Tests;
+ 
+@@ -46,8 +47,17 @@ public class ClinicalWorkspaceBrowserTests
+     [WorkspaceBrowserFact]
+     public async Task Stage20_Procedure_Jsonb_WriteBack_Download_Playwright()
+     {
+-        await using var clone=new Stage20Clone();await clone.Initialize();await Run(false,stage20:clone);
++        await using var clone=new Stage20Clone();await clone.Initialize();
++        await using var connection = new NpgsqlConnection(clone.ApolloConnection); await connection.OpenAsync();
++        await using var previous = new NpgsqlCommand($"SELECT updateddate FROM \"{clone.Schema}\".opemrnotes_nlp WHERE id='2'", connection);
++        object? otherTimestamp = await previous.ExecuteScalarAsync(); DateTime before = DateTime.UtcNow.AddSeconds(-1);
++        await Run(false,stage20:clone);
+         Assert.NotNull(await clone.Json());Assert.Null(await clone.Json("2"));
++        await using var timestamps = new NpgsqlCommand($"SELECT a.updateddate BETWEEN @before AND @after, b.updateddate=@other FROM \"{clone.Schema}\".opemrnotes_nlp a CROSS JOIN \"{clone.Schema}\".opemrnotes_nlp b WHERE a.id='1' AND b.id='2'", connection);
++        timestamps.Parameters.AddWithValue("before", before); timestamps.Parameters.AddWithValue("after", DateTime.UtcNow.AddSeconds(1));
++        timestamps.Parameters.AddWithValue("other", otherTimestamp!);
++        await using var reader = await timestamps.ExecuteReaderAsync(); Assert.True(await reader.ReadAsync());
++        Assert.True(reader.GetBoolean(0)); Assert.True(reader.GetBoolean(1));
+     }
+     [WorkspaceBrowserFact]
+     public async Task SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright()
+diff --git a/backend/tests/ClinicalWorkspaceTests.cs b/backend/tests/ClinicalWorkspaceTests.cs
+index 5a88368..5502be7 100644
+--- a/backend/tests/ClinicalWorkspaceTests.cs
++++ b/backend/tests/ClinicalWorkspaceTests.cs
+@@ -28,7 +28,7 @@ public sealed class WorkspaceTestAuth(IOptionsMonitor<AuthenticationSchemeOption
+     {
+         if (!Guid.TryParse(Request.Headers["X-Test-Subject"], out var subject)) return Task.FromResult(AuthenticateResult.NoResult());
+         var user = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", subject.ToString()),
+-            new Claim("iss", "apollo-local-emr"), new Claim("roles", "Doctor")], Scheme.Name, "sub", "roles"));
++            new Claim("iss", "apollo-local-emr"), new Claim("roles", "Doctor")], EmrAuth.Scheme, "sub", "roles"));
+         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(user, Scheme.Name)));
+     }
+ }
+diff --git a/backend/tests/EhisRecommendationTextTests.cs b/backend/tests/EhisRecommendationTextTests.cs
+index 16b0e35..4e61791 100644
+--- a/backend/tests/EhisRecommendationTextTests.cs
++++ b/backend/tests/EhisRecommendationTextTests.cs
+@@ -25,10 +25,39 @@ public sealed class EhisRecommendationTextTests
+     [InlineData("Blood tests for CBP, ESR, Creatinine and review.")]
+     [InlineData("  Review after one week.\nBring reports.\n")]
+     [InlineData("{Patient reports cold sensitivity; review advised.}")]
+-    [InlineData("{\"unrelated\":\"value\"}")]
+     public void UnwrappedFreeText_IsPreserved(string text) =>
+         Assert.Equal(text,EhisRecommendationSource.ExtractRecommendations(text,false));
+ 
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void SupportedNestedAndStringEnvelopesPreserveUnicodeAndEscapes(bool jsonb)
++    {
++        const string text = "  🩺 Review \"reports\".\nहिंदी தமிழ் follow-up.  ";
++        Assert.Equal(text, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(text), jsonb));
++        Assert.Equal(text, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(new { message = new { note = text } }), jsonb));
++        Assert.Equal("", EhisRecommendationSource.ExtractRecommendations(null, jsonb));
++        Assert.Equal("", EhisRecommendationSource.ExtractRecommendations("{\"note\":null}", jsonb));
++        // A clinical string containing JSON is not deserialized a second time.
++        const string literal = "{\"note\":\"quoted source\"}";
++        Assert.Equal(literal, EhisRecommendationSource.ExtractRecommendations(JsonSerializer.Serialize(literal), jsonb));
++    }
++
++    [Theory]
++    [InlineData("{\"unrelated\":\"metadata\"}")]
++    [InlineData("{\"note\":\"incomplete\"")]
++    [InlineData("{\"note\":[\"unsupported\"]}")]
++    [InlineData("{\"note\":\"one\",\"text\":\"different\"}")]
++    [InlineData("[\"unsupported\"]")]
++    public void UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(string raw)
++    {
++        foreach (bool jsonb in new[] { false, true })
++        {
++            var error = Assert.Throws<Apollo.Backend.Clinical.ClinicalExtractionException>(() => EhisRecommendationSource.ExtractRecommendations(raw, jsonb));
++            Assert.Equal("EHIS_MESSAGE_FORMAT_UNSUPPORTED", error.Code);
++        }
++    }
++
+     [PostgresFact]
+     public async Task NoteEnvelope_LoadsAsFreeText_AndWriteBackPreservesOriginalMessage()
+     {
+diff --git a/backend/tests/ExactEncounterWriteBackTests.cs b/backend/tests/ExactEncounterWriteBackTests.cs
+index 0f4608c..694e590 100644
+--- a/backend/tests/ExactEncounterWriteBackTests.cs
++++ b/backend/tests/ExactEncounterWriteBackTests.cs
+@@ -1,3 +1,4 @@
++using System.Net;
+ using System.Net.Http.Json;
+ using System.Text.Json;
+ using System.Text.Json.Nodes;
+@@ -378,40 +379,24 @@ public sealed class ExactEncounterWriteBackTests
+     }
+ 
+     [PostgresFact]
+-    public async Task DirectSpGetContract_WithoutAccessView_LoadsByOpNumberAndWritesExactNoteV2()
++    public async Task MissingEntitlementView_RejectsSearchLoadAndExtractionWithoutHospitalMutation()
+     {
+         await using var db = new Stage20Clone();
+         await db.Initialize("timestamp", deployableProcedure: true, intId: true, jsonbMessage: true);
+-        // Mirror live ehishyd: no apollo_clinical_access view exists; OP search and load run via sp_get_opemrnotes_nlp.
+         await db.Execute($"""DROP VIEW "{db.Schema}".apollo_clinical_access;""");
+         using var factory = db.Factory();
+         factory.ExtraConfiguration["ClinicalWorkspace:Ehis:AccessView"] = "";
+-        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
+         using var client = factory.AuthorizedClient();
+         await WorkspaceFactory.Csrf(client);
+-
+-        var visits = await client.GetFromJsonAsync<PatientVisits>(WorkspaceFactory.Base + "/encounters?opNumber=SYN-OP-20");
+-        Assert.NotNull(visits);
+-        Assert.Equal("OP-REF:SYN-OP-20", visits!.Uhid);
+-        Assert.Equal(new[] { "1", "2" }, visits.Visits.Select(v => v.OpNoteId).Order());
+-
+-        var note1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
+-        var note2 = await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid);
+-        Assert.Equal(Stage19ExportTests.Note, note1.Recommendations);
+-
+-        using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note1));
+-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+-        var result = (await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+-        Assert.Equal("Saved", result.HospitalSave!.Status);
+-        Assert.True(result.HospitalSave.Committed);
+-        Assert.NotNull(await db.Json("1"));
+-        Assert.Null(await db.Json("2"));
+-        Assert.Equal(note2.SourceUpdatedAt, (await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid)).SourceUpdatedAt);
+-
+-        var reloaded1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
+-        using var retry = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/writeback/retry", WorkspaceFactory.Request(reloaded1));
+-        retry.EnsureSuccessStatusCode();
+-        Assert.Equal("AlreadySaved", (await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!.HospitalSave!.Status);
+-        Assert.Equal(1, factory.Azure.Calls);
++        foreach (string path in new[] { "/encounters?opNumber=SYN-OP-20", "/recommendations?uhid=SYN-UHID-20&opNumber=SYN-OP-20&opNoteId=1" })
++        {
++            using var response = await client.GetAsync(WorkspaceFactory.Base + path);
++            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
++        }
++        using var extraction = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract",
++            new ExtractRecommendationRequest("SYN-UHID-20", "SYN-OP-20", "1", "untrusted", "untrusted"));
++        Assert.Equal(HttpStatusCode.ServiceUnavailable, extraction.StatusCode);
++        Assert.Equal(0, factory.Azure.Calls);
++        Assert.Null(await db.Json("1")); Assert.Null(await db.Json("2"));
+     }
+ }
+diff --git a/backend/tests/FollowUpAuditTests.cs b/backend/tests/FollowUpAuditTests.cs
+index 7219bb0..d9a9a16 100644
+--- a/backend/tests/FollowUpAuditTests.cs
++++ b/backend/tests/FollowUpAuditTests.cs
+@@ -288,6 +288,7 @@ public class FollowUpAuditTests
+                 ["ConnectionStrings:Postgres"] = "Host=127.0.0.1;Port=55463;Database=cx_audit_test;Username=audit_admin",
+                 ["ConnectionStrings:HospitalReadOnly"] = "Host=127.0.0.1;Port=55463;Database=cx_audit_test;Username=audit_admin;Options=-c role=ehis_reader"
+             }).Build();
+-        Assert.False(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig));
++        Assert.True(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig));
++        Assert.False(EhisRecommendationSource.MatchesApplicationDatabase(distinctRoleConfig, allowDevelopmentSharedDatabase: true));
+     }
+ }
+diff --git a/backend/tests/FoundryPostgresTests.cs b/backend/tests/FoundryPostgresTests.cs
+index 436ae1d..b7e2392 100644
+--- a/backend/tests/FoundryPostgresTests.cs
++++ b/backend/tests/FoundryPostgresTests.cs
+@@ -5,6 +5,7 @@ using Apollo.Backend.Models;
+ using Apollo.Backend.Storage;
+ using Microsoft.Extensions.Logging.Abstractions;
+ using Npgsql;
++using System.Net.Sockets;
+ 
+ namespace Apollo.Backend.Tests;
+ 
+@@ -18,16 +19,39 @@ public sealed class PostgresFactAttribute : FactAttribute
+ }
+ public sealed class IsolatedDatabase : IAsyncDisposable
+ {
++    internal const string DisposableMarker = "apollo-disposable-synthetic-test-only";
++    internal static void ValidateTarget(string connection, bool approved)
++    {
++        var settings = new NpgsqlConnectionStringBuilder(connection);
++        if (!approved || settings.Database?.StartsWith("cx_audit_test", StringComparison.Ordinal) != true
++            || !(settings.Host == "localhost" || System.Net.IPAddress.TryParse(settings.Host, out var address) && System.Net.IPAddress.IsLoopback(address))
++            || string.IsNullOrWhiteSpace(settings.Username) || !string.IsNullOrWhiteSpace(settings.Options))
++            throw new InvalidOperationException("Database fixtures require an explicitly approved disposable loopback target named cx_audit_test*, an explicit role, and no connection Options override.");
++    }
++    internal static void ValidateIdentity(NpgsqlConnectionStringBuilder expected, string database, string role, string? marker)
++    {
++        if (database != expected.Database || role != expected.Username || marker != DisposableMarker)
++            throw new InvalidOperationException("Connected database identity or disposable-environment marker did not match. No fixture mutation is authorized.");
++    }
++    private async Task VerifyIdentity(NpgsqlConnection connection)
++    {
++        await using var command = new NpgsqlCommand("SELECT current_database(),current_user,shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database()", connection);
++        await using var reader = await command.ExecuteReaderAsync();
++        if (!await reader.ReadAsync()) throw new InvalidOperationException("Could not verify the disposable database identity.");
++        ValidateIdentity(new NpgsqlConnectionStringBuilder(Admin), reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2));
++    }
+     public string Schema { get; } = "foundry_test_" + Guid.NewGuid().ToString("N");
+     public string ConnectionString { get; private set; } = "";
+     private string Admin => new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION")!) { Pooling=false }.ConnectionString;
+     public async Task Initialize()
+     {
++        ValidateTarget(Admin, Environment.GetEnvironmentVariable("APOLLO_TEST_DATABASE_DISPOSABLE") == "1");
+         string database = new NpgsqlConnectionStringBuilder(Admin).Database ?? "";
+         if (!database.StartsWith("cx_audit_test", StringComparison.Ordinal))
+             throw new InvalidOperationException("Destructive fixtures require a dedicated database named cx_audit_test*. Do not target the application database.");
+         if (!Regex.IsMatch(Schema, "^foundry_test_[0-9a-f]{32}$")) throw new InvalidOperationException("Unsafe test schema");
+         await using var admin = new NpgsqlConnection(Admin); await admin.OpenAsync();
++        await VerifyIdentity(admin);
+         await using var create = new NpgsqlCommand($"CREATE SCHEMA \"{Schema}\";", admin); await create.ExecuteNonQueryAsync();
+         ConnectionString = new NpgsqlConnectionStringBuilder(Admin) { SearchPath = Schema + ",public", IncludeErrorDetail = false, Pooling=false }.ConnectionString;
+     }
+@@ -40,8 +64,11 @@ public sealed class IsolatedDatabase : IAsyncDisposable
+     }
+     public async ValueTask DisposeAsync()
+     {
++        if (string.IsNullOrWhiteSpace(ConnectionString)) return;
++        ValidateTarget(Admin, Environment.GetEnvironmentVariable("APOLLO_TEST_DATABASE_DISPOSABLE") == "1");
+         if (!Regex.IsMatch(Schema, "^foundry_test_[0-9a-f]{32}$")) throw new InvalidOperationException("Unsafe test schema");
+         await using var admin = new NpgsqlConnection(Admin); await admin.OpenAsync();
++        await VerifyIdentity(admin);
+         await using var drop = new NpgsqlCommand($"DROP SCHEMA IF EXISTS \"{Schema}\" CASCADE;", admin); await drop.ExecuteNonQueryAsync();
+     }
+ }
+diff --git a/backend/tests/Stage6SecurityTests.cs b/backend/tests/Stage6SecurityTests.cs
+index 315173f..d7d6598 100644
+--- a/backend/tests/Stage6SecurityTests.cs
++++ b/backend/tests/Stage6SecurityTests.cs
+@@ -23,12 +23,15 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
+ {
+     internal static readonly SymmetricSecurityKey Key = new(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("Stage6 isolated synthetic JWT fixture signing material")));
+     public bool Demo { get; init; }
++    public bool NoSigningKeys { get; init; }
+     public bool DenyDataAccess { get; init; }
+     public HashSet<string>? AllowedRecordIds { get; init; }
+     public int Limit { get; init; } = 240;
++    public string EnvironmentName { get; init; } = "Development";
++    public Dictionary<string, string?> IdentityConfiguration { get; init; } = [];
+     protected override void ConfigureWebHost(IWebHostBuilder builder)
+     {
+-        builder.UseEnvironment("Development");
++        builder.UseEnvironment(EnvironmentName);
+         builder.UseSetting("Security:LocalDemoMode", Demo.ToString());
+         builder.UseSetting("Security:Authority", "https://synthetic.invalid");
+         builder.UseSetting("Security:Audience", "apollo-test");
+@@ -37,7 +40,7 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
+         {
+             ["Security:LocalDemoMode"] = Demo.ToString(), ["Security:Authority"] = "https://synthetic.invalid",
+             ["Security:Audience"] = "apollo-test", ["Security:RequestsPerMinute"] = Limit.ToString()
+-        }));
++        }).AddInMemoryCollection(IdentityConfiguration));
+         builder.ConfigureServices(services =>
+         {
+             TestHostIsolation.DisableBackgroundMessaging(services);
+@@ -58,14 +61,20 @@ public sealed class SecureApiFactory : WebApplicationFactory<Program>
+                 options.TokenValidationParameters.ValidIssuer = "https://synthetic.invalid";
+                 options.TokenValidationParameters.ValidAudience = "apollo-test";
+                 options.TokenValidationParameters.IssuerSigningKey = Key;
++                if (NoSigningKeys)
++                {
++                    options.Configuration.SigningKeys.Clear();
++                    options.TokenValidationParameters.IssuerSigningKey = null;
++                    options.TokenValidationParameters.IssuerSigningKeys = [];
++                }
+             });
+         });
+     }
+-    public static string Token(string role, string audience = "apollo-test", bool expired = false, bool wrongKey = false) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
++    public static string Token(string role, string audience = "apollo-test", bool expired = false, bool wrongKey = false, string issuer = "https://synthetic.invalid", bool notYetValid = false) => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+     {
+-        Issuer = "https://synthetic.invalid", Audience = audience,
++        Issuer = issuer, Audience = audience,
+         Subject = new ClaimsIdentity([new Claim("sub", "synthetic-test-subject"), new Claim("roles", role)]),
+-        NotBefore = DateTime.UtcNow.AddHours(-2), Expires = expired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow.AddMinutes(5),
++        NotBefore = notYetValid ? DateTime.UtcNow.AddHours(1) : DateTime.UtcNow.AddHours(-2), Expires = notYetValid ? DateTime.UtcNow.AddHours(2) : expired ? DateTime.UtcNow.AddHours(-1) : DateTime.UtcNow.AddMinutes(5),
+         SigningCredentials = new SigningCredentials(wrongKey ? new SymmetricSecurityKey(new byte[32]) : Key, SecurityAlgorithms.HmacSha256)
+     });
+ }
+diff --git a/frontend/e2e/stage19-exports-e2e.mjs b/frontend/e2e/stage19-exports-e2e.mjs
+index 2791117..3646ff9 100644
+--- a/frontend/e2e/stage19-exports-e2e.mjs
++++ b/frontend/e2e/stage19-exports-e2e.mjs
+@@ -1,57 +1,7 @@
+-import { chromium } from 'playwright';
+-import assert from 'node:assert/strict';
+-import fs from 'node:fs';
+-import path from 'node:path';
+-import { fileURLToPath } from 'node:url';
++// Historical menu assertions replaced with the current API-only workspace export contract.
++import { runSavedExportScenario } from './saved-export-harness.mjs';
+ 
+-const base = process.env.APOLLO_WORKSPACE_E2E_URL;
+-assert(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Only the isolated offline harness is supported.');
+-const evidence = process.env.APOLLO_BROWSER_EVIDENCE;
+-assert(evidence, 'The isolated harness must provide a fresh evidence directory.');
+-fs.mkdirSync(evidence, { recursive: true });
+-const checks = [], files = {};
+-const check = (name, value) => { assert(value, name); checks.push(name); };
+-const browser = await chromium.launch({ headless: true });
+-try {
+-  const page = await browser.newPage({ viewport: { width: 1580, height: 1040 }, acceptDownloads: true, hasTouch: true });
+-  const errors = []; page.on('pageerror', e => errors.push(e.message));
+-  await page.goto(base);
+-  const trigger = page.getByRole('button', { name: 'Extract saved results', exact: true });
+-  check('export disabled before saved extraction', await trigger.isDisabled());
+-  await page.locator('#op-search').fill('SYN-STAGE19-OP1');
+-  await page.waitForFunction(() => !document.querySelector('.search-button').disabled);
+-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+-  await page.waitForFunction(() => !document.querySelector('.extract-button').disabled);
+-  await page.getByRole('button', { name: 'Extract Note', exact: true }).click();
+-  await page.locator('#other-toggle').waitFor();
+-  await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
+-  check('mandatory six-item note has five category counts', (await page.locator('.accordion-toggle .count').allTextContents()).join(',') === '1,1,0,3,1');
+-  check('five accordions remain collapsed', await page.locator('.accordion-toggle').evaluateAll(bs => bs.length === 5 && bs.every(b => b.getAttribute('aria-expanded') === 'false')));
+-  check('menu closed by default', await page.getByRole('menu').count() === 0);
+-  await trigger.click(); await page.getByRole('menu').waitFor();
+-  check('four download options (compact JSON, full audit JSON, FHIR, CSV)', await page.getByRole('menuitem').count() === 4);
+-  await page.screenshot({ path: path.join(evidence, '01-export-menu-desktop.png'), fullPage: true });
+-  await page.keyboard.press('Escape'); check('Escape closes menu', await page.getByRole('menu').count() === 0);
+-  check('Escape restores trigger focus', await trigger.evaluate(el => el === document.activeElement));
+-  await trigger.click(); await trigger.click(); check('trigger toggles closed', await page.getByRole('menu').count() === 0);
+-  await trigger.click(); await page.locator('#results-heading').click(); check('outside click closes menu', await page.getByRole('menu').count() === 0);
+-  await trigger.focus(); await page.keyboard.press('ArrowDown');
+-  await page.getByRole('menu').waitFor(); await page.keyboard.press('End');
+-  check('keyboard navigates to last option', await page.getByRole('menuitem', { name: 'Extract CSV' }).evaluate(el => el === document.activeElement));
+-  await page.keyboard.press('Home'); check('keyboard navigates to first option', await page.getByRole('menuitem', { name: 'Extract JSON' }).evaluate(el => el === document.activeElement));
+-  const before = await (await page.request.get(base + '/__test/counters')).json();
+-  for (const [format, menuLabel, ext] of [['json', 'Extract JSON', 'json'], ['audit-json', 'Extract Full Audit JSON', 'audit.json'], ['fhir', 'Extract FHIR', 'fhir.json'], ['csv', 'Extract CSV', 'csv']]) {
+-    if (!(await page.getByRole('menu').count())) await trigger.click();
+-    const event = page.waitForEvent('download');
+-    await page.getByRole('menuitem', { name: menuLabel, exact: true }).click();
+-    const download = await event;
+-    check(`${format} filename is non-PHI`, /^apollo-extraction-[0-9a-f-]+\.(?:json|audit\.json|fhir\.json|csv)$/.test(download.suggestedFilename()));
+-    const destination = path.join(evidence, `synthetic-mandatory.${ext}`);
+-    await download.saveAs(destination); files[format] = fs.readFileSync(destination, 'utf8').replace(/^\uFEFF/, '');
+-    await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
+-    check(`${format} menu closed after selection`, await page.getByRole('menu').count() === 0);
+-    check(`${format} success feedback`, (await page.locator('.export-feedback').innerText()).includes('download ready'));
+-  }
++await runSavedExportScenario(false, async ({ page, files, check }) => {
+   const json = JSON.parse(files.json), auditJson = JSON.parse(files['audit-json']), fhir = JSON.parse(files.fhir);
+   check('compact JSON is default versioned export with single source text', json.schemaVersion === 'apollo.clinical.compact.v1' && json.source.uhid === 'SYN-STAGE19-001' && typeof json.source.text === 'string' && json.source.offsetEncoding === 'UTF-16; zero-based; end-exclusive');
+   check('full audit JSON is available separately with linked extractionId', auditJson.schemaVersion === 'apollo.clinical-extraction.export.v1' && auditJson.extraction.extractionId === json.auditRef.extractionId && json.auditRef.auditExportFormat === 'audit-json');
+@@ -74,16 +24,4 @@ try {
+   check('FHIR references resolve', references(fhir).every(r => urls.has(r)));
+   check('CSV contains all six stable identities', facts.every(e => files.csv.includes(e.id)));
+   check('downloads include closed accordion content', await page.locator('table').count() === 0 && files.csv.includes('Do not lift weights'));
+-  await page.setViewportSize({ width: 390, height: 844 }); await trigger.tap();
+-  await page.screenshot({ path: path.join(evidence, '02-export-menu-mobile.png'), fullPage: true });
+-  const box = await page.getByRole('menu').boundingBox(); check('menu fits mobile viewport', box && box.x >= 0 && box.x + box.width <= 390);
+-  check('touch opens export menu', await page.getByRole('menuitem').count() === 4);
+-  await page.keyboard.press('Escape');
+-  const repeated = page.waitForEvent('download'); await trigger.click(); await page.getByRole('menuitem', { name: 'Extract JSON', exact: true }).click(); await repeated;
+-  const after = await (await page.request.get(base + '/__test/counters')).json();
+-  check('all repeated downloads cause zero new Foundry or ONNX calls', before.foundryCalls === 1 && after.foundryCalls === 1 && before.localCalls === 0 && after.localCalls === 0);
+-  await page.locator('#op-search').fill('DIFFERENT'); check('changing OP disables export', await trigger.isDisabled());
+-  check('no runtime errors', errors.length === 0);
+-  fs.writeFileSync(path.join(evidence, 'browser-checks.json'), JSON.stringify({ offline: true, paidFoundryCalls: 0, stubbedExtractionCalls: 1, exportInferenceCalls: 0, checks }, null, 2));
+-  console.log(JSON.stringify({ passed: checks.length, checks }));
+-} finally { await browser.close(); }
++});
+diff --git a/frontend/e2e/stage20-writeback-e2e.mjs b/frontend/e2e/stage20-writeback-e2e.mjs
+index dcf60ff..f77a56f 100644
+--- a/frontend/e2e/stage20-writeback-e2e.mjs
++++ b/frontend/e2e/stage20-writeback-e2e.mjs
+@@ -1,65 +1,13 @@
+-import { chromium } from 'playwright';
+-import assert from 'node:assert/strict';
+-import fs from 'node:fs';
+-import path from 'node:path';
+-import { fileURLToPath } from 'node:url';
++// Historical menu assertions replaced with the current API-only workspace export contract.
++import { runSavedExportScenario } from './saved-export-harness.mjs';
+ 
+-const base = process.env.APOLLO_WORKSPACE_E2E_URL;
+-assert(base && /^http:\/\/127\.0\.0\.1:\d+$/.test(base), 'Only the isolated offline harness is supported.');
+-const evidence = process.env.APOLLO_BROWSER_EVIDENCE;
+-assert(evidence, 'The isolated harness must provide a fresh evidence directory.');
+-fs.mkdirSync(evidence, { recursive: true });
+-const checks = [], files = {};
+-const check = (name, value) => { assert(value, name); checks.push(name); };
+-const browser = await chromium.launch({ headless: true });
+-try {
+-  const page = await browser.newPage({ viewport: { width: 1580, height: 1040 }, acceptDownloads: true, hasTouch: true });
+-  const errors = []; page.on('pageerror', e => errors.push(e.message));
+-  await page.goto(base);
+-  const trigger = page.getByRole('button', { name: 'Extract saved results', exact: true });
+-  check('export disabled before saved extraction', await trigger.isDisabled());
+-  await page.locator('#op-search').fill('SYN-OP-20');
+-  await page.waitForFunction(() => !document.querySelector('.search-button').disabled);
+-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+-  await page.waitForFunction(() => document.querySelectorAll('#op option').length === 3);
+-  await page.locator('#op').selectOption(JSON.stringify(['SYN-OP-20', '1']));
+-  await page.waitForFunction(() => !document.querySelector('.extract-button').disabled);
+-  await page.getByRole('button', { name: 'Extract Note', exact: true }).click();
+-  await page.locator('#other-toggle').waitFor();
+-  await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
+-  check('mandatory six-item note has five category counts', (await page.locator('.accordion-toggle .count').allTextContents()).join(',') === '1,1,0,3,1');
+-  check('five accordions remain collapsed', await page.locator('.accordion-toggle').evaluateAll(bs => bs.length === 5 && bs.every(b => b.getAttribute('aria-expanded') === 'false')));
+-  check('menu closed by default', await page.getByRole('menu').count() === 0);
+-  check('hospital commit is verified before the export menu opens', (await page.locator('.hospital-status').innerText()).includes('committed and read-back verified'));
+-  const downloads = [];
+-  page.on('request', r => { if (r.url().includes('/clinical-workspace/')) downloads.push([r.method(), new URL(r.url()).pathname]); });
+-  await trigger.click(); await page.getByRole('menu').waitFor();
+-  check('four download options (compact JSON, full audit JSON, FHIR, CSV)', await page.getByRole('menuitem').count() === 4);
+-  await page.screenshot({ path: path.join(evidence, '01-export-menu-desktop.png'), fullPage: true });
+-  await page.keyboard.press('Escape'); check('Escape closes menu', await page.getByRole('menu').count() === 0);
+-  check('Escape restores trigger focus', await trigger.evaluate(el => el === document.activeElement));
+-  await trigger.click(); await trigger.click(); check('trigger toggles closed', await page.getByRole('menu').count() === 0);
+-  await trigger.click(); await page.locator('#results-heading').click(); check('outside click closes menu', await page.getByRole('menu').count() === 0);
+-  await trigger.focus(); await page.keyboard.press('ArrowDown');
+-  await page.getByRole('menu').waitFor(); await page.keyboard.press('End');
+-  check('keyboard navigates to last option', await page.getByRole('menuitem', { name: 'Extract CSV' }).evaluate(el => el === document.activeElement));
+-  await page.keyboard.press('Home'); check('keyboard navigates to first option', await page.getByRole('menuitem', { name: 'Extract JSON' }).evaluate(el => el === document.activeElement));
+-  const before = await (await page.request.get(base + '/__test/counters')).json();
+-  for (const [format, menuLabel, ext] of [['json', 'Extract JSON', 'json'], ['audit-json', 'Extract Full Audit JSON', 'audit.json'], ['fhir', 'Extract FHIR', 'fhir.json'], ['csv', 'Extract CSV', 'csv']]) {
+-    if (!(await page.getByRole('menu').count())) await trigger.click();
+-    const event = page.waitForEvent('download');
+-    await page.getByRole('menuitem', { name: menuLabel, exact: true }).click();
+-    const download = await event;
+-    check(`${format} filename is non-PHI`, /^apollo-extraction-[0-9a-f-]+\.(?:json|audit\.json|fhir\.json|csv)$/.test(download.suggestedFilename()));
+-    const destination = path.join(evidence, `synthetic-mandatory.${ext}`);
+-    await download.saveAs(destination); files[format] = fs.readFileSync(destination, 'utf8').replace(/^\uFEFF/, '');
+-    await page.waitForFunction(() => !document.querySelector('.export-button').disabled);
+-    check(`${format} menu closed after selection`, await page.getByRole('menu').count() === 0);
+-    check(`${format} success feedback`, (await page.locator('.export-feedback').innerText()).includes('download ready'));
+-    if (format === 'json') check('download feedback is independent of the hospital receipt', (await page.locator('.export-feedback').innerText()) === 'JSON download ready.');
+-  }
++await runSavedExportScenario(true, async ({ page, files, check }) => {
+   const json = JSON.parse(files.json), auditJson = JSON.parse(files['audit-json']), fhir = JSON.parse(files.fhir);
+-  check('EHIS source and updated timestamp preserved', json.source.sourceSystem === 'ehis.opemrnotes_nlp' && !!json.source.sourceUpdatedAt);
++  // sourceUpdatedAt is optional in v1 exports and deliberately excluded from ehis.content.v2 identity:
++  // successful V2 writeback changes it. Verify the immutable content binding here; SQL checks verify the timestamp.
++  check('EHIS immutable source identity preserved across writeback', json.source.sourceSystem === 'ehis.opemrnotes_nlp'
++    && json.source.sourceVersion.startsWith('ehis.content.v2:') && /^[a-f0-9]{64}$/i.test(json.source.sourceHash)
++    && json.source.opNoteId === '1' && auditJson.source.sourceVersion === json.source.sourceVersion);
+   check('compact JSON is versioned with actual saved association', json.schemaVersion === 'apollo.clinical.compact.v1' && json.source.uhid === 'SYN-UHID-20');
+   check('full audit JSON matches hospital contract schemaVersion', auditJson.schemaVersion === 'apollo.clinical-extraction.export.v1' && auditJson.extraction.extractionId === json.auditRef.extractionId);
+   const facts = ['medications', 'investigations', 'followUps', 'careAdvice', 'otherRecommendations'].flatMap(c => json[c]);
+@@ -80,17 +28,4 @@ try {
+   check('FHIR references resolve', references(fhir).every(r => urls.has(r)));
+   check('CSV contains all six stable identities', facts.every(e => files.csv.includes(e.id)));
+   check('downloads include closed accordion content', await page.locator('table').count() === 0 && files.csv.includes('Do not lift weights'));
+-  await page.setViewportSize({ width: 390, height: 844 }); await trigger.tap();
+-  await page.screenshot({ path: path.join(evidence, '02-export-menu-mobile.png'), fullPage: true });
+-  const box = await page.getByRole('menu').boundingBox(); check('menu fits mobile viewport', box && box.x >= 0 && box.x + box.width <= 390);
+-  check('touch opens export menu', await page.getByRole('menuitem').count() === 4);
+-  await page.keyboard.press('Escape');
+-  const repeated = page.waitForEvent('download'); await trigger.click(); await page.getByRole('menuitem', { name: 'Extract JSON', exact: true }).click(); await repeated;
+-  check('five downloads only call the read-only export route', downloads.length === 5 && downloads.every(([method, path]) => method === 'GET' && path.endsWith('/export')));
+-  const after = await (await page.request.get(base + '/__test/counters')).json();
+-  check('all repeated downloads cause zero new Foundry or ONNX calls', before.foundryCalls === 1 && after.foundryCalls === 1 && before.localCalls === 0 && after.localCalls === 0);
+-  await page.locator('#op-search').fill('DIFFERENT'); check('changing OP disables export', await trigger.isDisabled());
+-  check('no runtime errors', errors.length === 0);
+-  fs.writeFileSync(path.join(evidence, 'browser-checks.json'), JSON.stringify({ offline: true, paidFoundryCalls: 0, stubbedExtractionCalls: 1, exportInferenceCalls: 0, checks }, null, 2));
+-  console.log(JSON.stringify({ passed: checks.length, checks }));
+-} finally { await browser.close(); }
++});
+diff --git a/frontend/e2e/supplied-procedure-policy-e2e.mjs b/frontend/e2e/supplied-procedure-policy-e2e.mjs
+index 5d7bbba..ae119d2 100644
+--- a/frontend/e2e/supplied-procedure-policy-e2e.mjs
++++ b/frontend/e2e/supplied-procedure-policy-e2e.mjs
+@@ -20,8 +20,8 @@ try {
+   await page.waitForFunction(() => !document.querySelector('.extract-button').disabled);
+   await page.getByRole('button', { name: 'Extract Note', exact: true }).click();
+   await page.locator('.accordion-toggle').first().waitFor();
+-  // Disabled legacy writeback follows the workspace's existing hidden-status convention.
+-  assert.equal(await page.locator('.hospital-status').count(), 0);
++  // The current workspace visibly reports the safe disabled legacy-writeback outcome.
++  await page.locator('.hospital-status[data-hospital-status="disabled"]').waitFor();
+   assert.equal(await page.locator('.accordion-toggle').count(), 5);
+   assert.equal(await page.locator('#op').inputValue(), JSON.stringify(['SYN-OP-20', '1']));
+   const counters = await (await page.request.get(base + '/__test/counters')).json();
+diff --git a/frontend/e2e/synthetic-foundry-authorization-e2e.mjs b/frontend/e2e/synthetic-foundry-authorization-e2e.mjs
+index 7bfef67..ff8c947 100644
+--- a/frontend/e2e/synthetic-foundry-authorization-e2e.mjs
++++ b/frontend/e2e/synthetic-foundry-authorization-e2e.mjs
+@@ -23,11 +23,9 @@ try {
+   await page.locator('#investigations-toggle').waitFor();
+   assert.equal(await page.locator('#medications-toggle').getAttribute('aria-expanded'), 'false');
+   assert.equal(await page.locator('#investigations-toggle').getAttribute('aria-expanded'), 'false');
+-  assert.equal(await page.getByRole('alert').count(), 0);
+-  // Operational status stays clean without visible Verified/Partially Verified/Source-grounded badges;
+-  // internal coverage validation still exposes the uncovered procedure instruction in Other.
+   const complete = process.env.APOLLO_COMPLETE_S1 === '1';
+-  assert.equal((await page.locator('.extraction-status').innerText()).trim(), 'Completed');
++  assert.equal((await page.locator('.extraction-status').innerText()).trim(), complete ? 'Completed' : 'Partially verified — clinical review required');
++  assert.equal(await page.getByRole('alert').count(), complete ? 0 : 1);
+   if (complete) {
+     assert.equal(await page.locator('#followups-toggle .count').innerText(), '1');
+     assert.equal(await page.locator('#care-advice-toggle .count').innerText(), '1');
+@@ -41,7 +39,7 @@ try {
+     assert((await page.locator('#other-content').innerText()).includes('PLAN LEFT S1 ROOT BLOCK AFTER PAIN CLINIC REVIEW.'));
+   }
+   assert.equal(await page.locator('.results-panel details, .results-panel blockquote').count(), 0);
+-  assert(!/Source evidence|Source characters|Partially Verified|Source-grounded|Source-validated|\bVerified\b/.test(await page.locator('.results-panel').innerText()));
++  assert(!/Source evidence|Source characters|Source-grounded|Source-validated/.test(await page.locator('.results-panel').innerText()));
+   assert((await page.locator('.model-badge').innerText()).includes('Microsoft Foundry'));
+   await page.locator('#investigations-toggle').click();
+   await page.waitForFunction(() => document.querySelectorAll('#investigations-content tbody tr').length === 3);
+diff --git a/frontend/src/app/app.ts b/frontend/src/app/app.ts
+index db5cd13..b18357e 100644
+--- a/frontend/src/app/app.ts
++++ b/frontend/src/app/app.ts
+@@ -1,4 +1,6 @@
+ /**
++ * Reference-only workbench: the production bootstrap uses PortalShell and ClinicalWorkspace.
++ * Retained with its regression tests for compatibility; this component is not an active route.
+  * Clinical Extraction Workbench and deep-linked EMR Result Inspector component (`app-root`).
+  * Supports direct text/PDF extraction (for non-doctor reviewer workflows), synthetic presets,
+  * evidence-highlighted source inspection, entity-level clinical review/correction versioning,
+diff --git a/frontend/src/app/emr/dashboard.ts b/frontend/src/app/emr/dashboard.ts
+index c9139bc..774144e 100644
+--- a/frontend/src/app/emr/dashboard.ts
++++ b/frontend/src/app/emr/dashboard.ts
+@@ -1,4 +1,5 @@
+ /**
++ * Reference-only dashboard, retained with compatibility tests; not an active application route.
+  * Outpatient clinician dashboard and encounter workspace view.
+  * Renders KPI summaries, searchable/filterable/sortable encounter or patient tables,
+  * and a modal encounter picker for creating new structured clinical notes.
+diff --git a/frontend/src/app/emr/emr-api.ts b/frontend/src/app/emr/emr-api.ts
+index 89f9da2..3f63f4f 100644
+--- a/frontend/src/app/emr/emr-api.ts
++++ b/frontend/src/app/emr/emr-api.ts
+@@ -5,7 +5,7 @@
+ import { Injectable, inject, signal } from '@angular/core';
+ import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+ import { Router, CanActivateFn, CanDeactivateFn } from '@angular/router';
+-import { firstValueFrom, catchError, throwError } from 'rxjs';
++import { firstValueFrom, catchError, throwError, Subject } from 'rxjs';
+ 
+ /** Authenticated clinician identity returned by `/api/v1/emr/auth/*`. */
+ export interface Doctor { id: string; login: string; displayName: string; role: string; }
+@@ -31,29 +31,53 @@ export class EmrApi {
+   readonly doctor = signal<Doctor | null>(null);
+   /** Cached list of encounters from the most recent `encounters()` fetch. */
+   readonly encountersCache = signal<Encounter[]>([]);
++  private readonly invalidation = new Subject<void>();
++  readonly sessionInvalidated = this.invalidation.asObservable();
++  private sessionRevision = 0;
++  get revision() { return this.sessionRevision; }
++  invalidateSession() {
++    this.sessionRevision++;
++    this.doctor.set(null); this.encountersCache.set([]); this.sessionRequest = undefined;
++    this.invalidation.next();
++  }
++  acceptDoctor(doctor: Doctor) {
++    if (this.doctor() && this.doctor()!.id !== doctor.id) this.invalidateSession();
++    this.doctor.set(doctor);
++  }
+   // Deduplicates concurrent `/auth/me` probes triggered by route guards and components.
+   private sessionRequest?: Promise<Doctor | null>;
+   /** Returns the cached doctor or queries `/auth/me` once to restore an existing cookie session. */
+   async session(): Promise<Doctor | null> {
+     if (this.doctor()) return this.doctor();
+-    return this.sessionRequest ??= firstValueFrom(this.http.get<Doctor>(this.base + '/auth/me'))
+-      .then(d => { this.doctor.set(d); return d; }).catch(() => null).finally(() => this.sessionRequest = undefined);
++    if (this.sessionRequest) return this.sessionRequest;
++    const revision = this.sessionRevision;
++    const pending = firstValueFrom(this.http.get<Doctor>(this.base + '/auth/me'))
++      .then(d => { if (revision !== this.sessionRevision) return null; this.acceptDoctor(d); return d; })
++      .catch(() => null).finally(() => { if (this.sessionRequest === pending) this.sessionRequest = undefined; });
++    return this.sessionRequest = pending;
+   }
+   /** Fetches a fresh antiforgery cookie (`XSRF-TOKEN`) from the backend for subsequent mutating requests. */
+   async csrf() { await firstValueFrom(this.http.get(this.base + '/auth/csrf')); }
+   /** Authenticates the clinician, primes CSRF cookies before and after login (token rotation), and updates session state. */
+   async login(login: string, password: string) {
++    this.invalidateSession(); const revision = this.sessionRevision;
+     await this.csrf();
+     const d = await firstValueFrom(this.http.post<Doctor>(this.base + '/auth/login', { login, password }));
+-    this.doctor.set(d); await this.csrf(); return d;
++    if (revision !== this.sessionRevision) throw new Error('The session changed during sign-in. Sign in again.');
++    this.acceptDoctor(d); await this.csrf(); return d;
+   }
+   /** Terminates the server session and clears local doctor and encounter cache signals. */
+-  async logout() { await firstValueFrom(this.http.post(this.base + '/auth/logout', {})); this.doctor.set(null); this.encountersCache.set([]); }
++  async logout() {
++    const request = firstValueFrom(this.http.post(this.base + '/auth/logout', {}));
++    this.invalidateSession();
++    await request;
++  }
+   /** Loads encounters assigned to the current doctor and refreshes `encountersCache`. */
+   async encounters() {
++    const revision = this.sessionRevision;
+     const list = await firstValueFrom(this.http.get<Encounter[]>(this.base + '/encounters'));
+-    this.encountersCache.set(list);
+-    return list;
++    if (revision !== this.sessionRevision) return [];
++    this.encountersCache.set(list); return list;
+   }
+   /** Fetches a single encounter by ID. */
+   encounter(id: string) { return firstValueFrom(this.http.get<Encounter>(this.base + '/encounters/' + id)); }
+@@ -96,6 +120,7 @@ function getXsrfCookie(): string | null {
+  */
+ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
+   const api = inject(EmrApi);
++  const revision = api.revision;
+   const method = request.method.toUpperCase();
+   if (!['GET', 'HEAD', 'OPTIONS'].includes(method) && !request.headers.has('X-XSRF-TOKEN')) {
+     const token = getXsrfCookie();
+@@ -106,8 +131,8 @@ export const sessionInterceptor: HttpInterceptorFn = (request, next) => {
+     }
+   }
+   return next(request).pipe(catchError((error: HttpErrorResponse) => {
+-    if (error.status === 401 && api.doctor() && !request.url.endsWith('/auth/login') && !request.url.endsWith('/auth/dev-session')) {
+-      api.doctor.set(null);
++    if (error.status === 401 && revision === api.revision && api.doctor() && !request.url.endsWith('/auth/login') && !request.url.endsWith('/auth/dev-session')) {
++      api.invalidateSession();
+     }
+     return throwError(() => error);
+   }));
+diff --git a/frontend/src/app/emr/login.ts b/frontend/src/app/emr/login.ts
+index 519f5dd..4bb2ea3 100644
+--- a/frontend/src/app/emr/login.ts
++++ b/frontend/src/app/emr/login.ts
+@@ -1,4 +1,6 @@
+ /**
++ * Reference-only Development login view; not registered in the active workspace route table.
++ * Production institutional sign-in/session integration must be supplied and approved separately.
+  * Clinician authentication view for the OP EMR workspace.
+  * Collects doctor credentials via a reactive form, submits them through `EmrApi.login`
+  * (which handles CSRF cookie acquisition and rotation), and navigates to `/emr` on success.
+diff --git a/frontend/src/app/emr/note-editor.ts b/frontend/src/app/emr/note-editor.ts
+index fae965b..94a46e4 100644
+--- a/frontend/src/app/emr/note-editor.ts
++++ b/frontend/src/app/emr/note-editor.ts
+@@ -1,4 +1,5 @@
+ /**
++ * Reference-only editor, retained with compatibility tests; not an active application route.
+  * Structured outpatient clinical note editor and signing workflow.
+  * Synchronizes 12 canonical clinical sections with serialized note text, supports PDF import,
+  * optimistic concurrency saves, immutable signing, post-signing corrections, and unsaved-leave guards.
+diff --git a/frontend/src/app/workspace/clinical-workspace.html b/frontend/src/app/workspace/clinical-workspace.html
+index 989db84..3805087 100644
+--- a/frontend/src/app/workspace/clinical-workspace.html
++++ b/frontend/src/app/workspace/clinical-workspace.html
+@@ -29,6 +29,9 @@
+     @if (extraction() && hospitalMessage()) {<div class="hospital-status" role="status" [attr.data-hospital-status]="hospitalStatus()"><span>{{ hospitalMessage() }}</span>@if (hospitalRetryable() && !busy()) {<button type="button" class="status-button" (click)="retryHospitalSave()">Retry hospital save</button>}</div>}
+     @if (!extraction()) {<div class="results-empty"><div class="empty-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>{{ submitted() ? 'Your extraction' : 'Ready when you are' }}</h3><p>{{ submitted() ? 'Completed, saved results will appear here. You can check the status without submitting another extraction.' : 'Select an OP visit and click Extract Note to view medications and investigations.' }}</p></div>}
+     @if (extraction(); as result) {
++      @if (verificationState() === 'Partially Verified') {<p class="request-message" role="alert">Some recommendations or attributes were withheld or require review. Empty fields do not establish that the information is absent from the source.</p>}
++      @if (clinicalReviewReasons().length) {<section aria-label="Clinical validation review" class="coverage-review"><h3>Clinical review needed</h3><ul>@for (reason of clinicalReviewReasons(); track $index) {<li>{{ reason }}</li>}</ul></section>}
++      @if (noValidatedRecommendations()) {<p role="status">No validated recommendations were extracted. Review the source before clinical use.</p>}
+       <div class="clinical-accordions">
+         <section class="accordion"><h3><button id="medications-toggle" class="accordion-toggle" [attr.aria-expanded]="medicationsOpen()" aria-controls="medications-content" (click)="medicationsOpen.set(!medicationsOpen())"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5-5 5a6 6 0 0 0 8 8l5-5a6 6 0 0 0-8-8ZM7 8l9 9"/></svg><span>Medications</span><span class="count">{{ result.medications.length }}</span><svg class="chevron" [class.open]="medicationsOpen()" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button></h3>
+           <div id="medications-content" role="region" aria-labelledby="medications-toggle" [hidden]="!medicationsOpen()">@if (medicationsOpen()) {<div class="table-scroll" tabindex="0" role="region" aria-label="Medication attributes"><table class="medication-table"><thead><tr><th scope="col">Medication</th><th scope="col">Strength</th><th scope="col">Dose</th><th scope="col">Route</th><th scope="col">Frequency</th><th scope="col">Duration</th><th scope="col">Clinical Assertion</th></tr></thead><tbody>@for (med of result.medications; track $index) {<tr><th scope="row">{{ display(med.name) }}@if (administration(med); as timing) {<span class="administration">Administration: {{ timing }}</span>}</th><td>{{ display(med.strength) }}</td><td>{{ display(med.dose) }}</td><td>{{ display(med.route) }}</td><td>{{ display(med.frequency) }}</td><td>{{ display(med.duration) }}</td><td><span class="assertion" [class.allergy]="med.assertionStatus === 'allergy'">{{ assertion(med.assertionStatus) }}</span></td></tr>} @empty {<tr><td colspan="7" class="table-empty">No validated medications extracted.</td></tr>}</tbody></table></div>}</div>
+diff --git a/frontend/src/app/workspace/clinical-workspace.spec.ts b/frontend/src/app/workspace/clinical-workspace.spec.ts
+index ebaf990..5678a44 100644
+--- a/frontend/src/app/workspace/clinical-workspace.spec.ts
++++ b/frontend/src/app/workspace/clinical-workspace.spec.ts
+@@ -6,6 +6,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
+ import { ClinicalWorkspace } from './clinical-workspace';
+ import { RecommendationSnapshot } from './workspace-api';
+ import { ClinicalExtractionResponse } from '../models/extraction.model';
++import { EmrApi } from '../emr/emr-api';
+ 
+ const base = '/api/v1/emr/clinical-workspace';
+ const op = { opNumber: 'OP-SYN-10', opNoteId: 'note-A', visitDate: '2026-11-30T10:00:00Z' };
+@@ -140,14 +141,38 @@ describe('Clinical extraction workspace', () => {
+   it('cleans up subscriptions on navigation', () => {
+     component.changeUhid('PENDING'); component.search(); const request = http.expectOne(r => r.url === base + '/patients'); fixture.destroy(); expect(request.cancelled).toBe(true);
+   });
+-  it('displays persisted partially verified results with accordions closed and hides verification badges while retaining internal state', () => {
++  it('preserves partial results but visibly requires clinical review with accordions closed', () => {
+     select(); component.extract(); http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: result }); fixture.detectChanges();
+     expect(component.verificationState()).toBe('Partially Verified');
+-    expect(component.status()).toBe('Completed');
+-    expect(fixture.nativeElement.querySelector('.results-panel').textContent).not.toMatch(/Partially Verified|Source-grounded|\bVerified\b/);
++    expect(component.status()).toContain('Partially verified');
++    expect(fixture.nativeElement.querySelector('.results-panel').textContent).toContain('Some recommendations or attributes were withheld');
+     expect(component.extraction()).toEqual(result);
+     expect(component.medicationsOpen()).toBe(false); expect(component.investigationsOpen()).toBe(false);
+   });
++  it('clears all patient state and cancels outstanding requests on session invalidation', () => {
++    complete(); component.checkStatus(); const pending = http.expectOne(r => r.url === base + '/result');
++    TestBed.inject(EmrApi).invalidateSession(); fixture.detectChanges();
++    expect(pending.cancelled).toBe(true); expect(component.patient()).toBeNull(); expect(component.source()).toBeNull();
++    expect(component.extraction()).toBeNull(); expect(component.query()).toBe(''); expect(component.opQuery()).toBe('');
++    expect(component.selectedKey()).toBe(''); expect(component.ready()).toBe(false); expect(component.canExport()).toBe(false);
++    expect(fixture.nativeElement.textContent).not.toContain(source.recommendations);
++  });
++  it('clears clinical data when the active request returns an expired-session response', () => {
++    complete(); component.checkStatus(); http.expectOne(r => r.url === base + '/result').flush({}, { status: 401, statusText: 'expired' });
++    expect(component.source()).toBeNull(); expect(component.extraction()).toBeNull(); expect(component.ready()).toBe(false);
++  });
++  it('shows withheld field reasons and distinguishes empty from failed validation', () => {
++    select(); component.extract();
++    const partial = { ...result, medications: [{ ...result.medications[0], findings: [{ code: 'SOURCE_GROUNDING', severity: 'warning', field: 'dose', message: 'Dose was withheld because it was not supported by this medication clause.' }] }] };
++    http.expectOne(base + '/extract').flush({ state: 'Partially Verified', extraction: partial }); fixture.detectChanges();
++    expect(fixture.nativeElement.textContent).toContain('Dose was withheld');
++    component.changeOpNumber('OP-SYN-10'); select(); component.extract();
++    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, medications: [], investigations: [] } }); fixture.detectChanges();
++    expect(fixture.nativeElement.textContent).toContain('No validated recommendations were extracted.');
++    component.changeOpNumber('OP-SYN-10'); select(); component.extract();
++    http.expectOne(base + '/extract').flush({ state: 'Completed', extraction: { ...result, validationSummary: { hasErrors: true } } });
++    expect(component.extraction()).toBeNull(); expect(component.status()).toBe('Failed'); expect(component.exportAllowed()).toBe(false);
++  });
+   it('invalidates a changed source and prevents extracting its old snapshot', () => {
+     select(); component.extract(); http.expectOne(base + '/extract').flush({ code: 'SOURCE_CHANGED', detail: 'Recommendations have changed.' }, { status: 409, statusText: 'Conflict' });
+     expect(component.source()).toBeNull(); expect(component.canExtract()).toBe(false); expect(component.extraction()).toBeNull();
+@@ -223,6 +248,25 @@ describe('Clinical extraction workspace', () => {
+     pending.flush(null, { status: 503, statusText: 'Unavailable' });
+     http.expectNone(r => r.url.includes('/save-json'));
+   });
++  it('carries the compact audit anchor to the full audit and clears it after a source change', () => {
++    complete(); component.exportAllowed.set(true);
++    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') });
++    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
++    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
++    component.download('json');
++    http.expectOne(r => r.url === base + '/export').flush(new Blob(['compact']), { headers: {
++      'X-Apollo-Audit-Exported-At': '2026-12-01T10:00:00Z', 'X-Apollo-Audit-Sha256': 'a'.repeat(64),
++    } });
++    component.download('audit-json');
++    const audit = http.expectOne(r => r.url === base + '/export');
++    expect(audit.request.params.get('auditSha256')).toBe('a'.repeat(64));
++    expect(audit.request.params.get('auditExportedAt')).toBe('2026-12-01T10:00:00Z');
++    audit.flush(new Blob(['audit']));
++    component.changeUhid('DIFFERENT'); complete(); component.exportAllowed.set(true); component.download('audit-json');
++    const fresh = http.expectOne(r => r.url === base + '/export');
++    expect(fresh.request.params.has('auditSha256')).toBe(false); fresh.flush(new Blob(['fresh audit']));
++    click.mockRestore();
++  });
+   it.each(['json', 'audit-json', 'fhir', 'csv'] as const)('downloads %s from the backend with identity, prevents duplicate clicks and revokes object URLs', format => {
+     complete(); component.exportAllowed.set(true);
+     const create = vi.fn(() => 'blob:test'), revoke = vi.fn();
+diff --git a/frontend/src/app/workspace/clinical-workspace.ts b/frontend/src/app/workspace/clinical-workspace.ts
+index b88027b..441ba43 100644
+--- a/frontend/src/app/workspace/clinical-workspace.ts
++++ b/frontend/src/app/workspace/clinical-workspace.ts
+@@ -32,6 +32,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   readonly exportLoading = signal(false);
+   readonly exportMessage = signal('');
+   private exportRequest?: Subscription;
++  private auditReference?: { exportedAt: string; sha256: string };
+   /** True when extraction is saved, source is intact, session is ready, and no request or export is in flight. */
+   readonly canExport = computed(() => this.exportAllowed() && !!this.extraction()?.saved && !!this.source()
+     && this.ready() && !this.busy() && !this.exportLoading());
+@@ -46,7 +47,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   readonly busy = signal<'search' | 'source' | 'extract' | 'status' | null>(null);
+   readonly message = signal('');
+   readonly status = signal('');
+-  /** Internal server verification state retained for policy/audit telemetry; not rendered as a verification badge. */
++  /** Server verification state remains visible to the clinician. */
+   readonly verificationState = signal<WorkspaceResult['state'] | ''>('');
+   readonly medicationsOpen = signal(false);
+   readonly investigationsOpen = signal(false);
+@@ -54,6 +55,21 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   readonly careAdviceOpen = signal(false);
+   readonly otherOpen = signal(false);
+   readonly unresolvedRecommendations = computed(() => this.extraction()?.recommendationCoverage?.items.filter(i => i.disposition === 'requires_review') || []);
++  readonly clinicalReviewReasons = computed(() => {
++    const value = this.extraction(); if (!value) return [];
++    const reasons = (value.validationSummary.audit?.quarantinedFacts || [])
++      .map(f => `${this.label(f.entityType)} ${f.candidateIndex + 1}, ${this.label(f.field)}: ${f.reason}`);
++    for (const entity of [...value.medications, ...value.investigations])
++      for (const finding of entity.findings || [])
++        if (finding.severity === 'warning' || finding.severity === 'error') reasons.push(`${entity.name}: ${finding.message}`);
++    for (const entity of [...value.followUps || [], ...value.careAdvice || [], ...value.otherRecommendations || []])
++      for (const reason of entity.reviewReasons || []) reasons.push(`${entity.instruction}: ${reason}`);
++    return [...new Set(reasons)];
++  });
++  readonly noValidatedRecommendations = computed(() => {
++    const value = this.extraction();
++    return !!value && ![value.medications, value.investigations, value.followUps, value.careAdvice, value.otherRecommendations].some(items => items?.length);
++  });
+   readonly submitted = signal(false);
+   readonly retryAvailable = signal(false);
+   // Monotonically incremented revision counter used to discard stale async responses after navigation or new searches.
+@@ -61,6 +77,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   private destroyed = false;
+   private request?: Subscription;
+   private sessionRequest?: Subscription;
++  private sessionInvalidation?: Subscription;
+   /** True when the workspace has a verified session, loaded recommendation text, and no prior submission/in-flight call. */
+   readonly canExtract = computed(() => this.ready() && !!this.patient() && !!this.source()?.recommendations.trim()
+     && !this.busy() && !this.submitted());
+@@ -76,14 +93,15 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   });
+   /** Probes `/auth/me` for an active session; falls back to `/auth/dev-session` (server-restricted to dev loopback), then loads CSRF. */
+   async ngOnInit() {
++    this.sessionInvalidation = this.session.sessionInvalidated.subscribe(() => this.clearSessionState());
+     // Existing authenticated session first; Development loopback bootstrap remains server restricted.
+     try {
+       this.sessionRequest = this.http.get<Doctor>('/api/v1/emr/auth/me').subscribe({
+-        next: doctor => { this.session.doctor.set(doctor); void this.finishSession(); },
++        next: doctor => { this.session.acceptDoctor(doctor); void this.finishSession(); },
+         error: () => {
+           if (this.destroyed) return;
+           this.sessionRequest = this.http.post<Doctor>('/api/v1/emr/auth/dev-session', {}).subscribe({
+-            next: doctor => { this.session.doctor.set(doctor); void this.finishSession(); },
++            next: doctor => { this.session.acceptDoctor(doctor); void this.finishSession(); },
+             error: () => this.message.set('An authorized clinician session is required. Sign in through your clinical portal.'),
+           });
+         },
+@@ -104,6 +122,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   multipleNotes(op: OpRecord) { return (this.patient()?.visits.filter(v => v.opNumber === op.opNumber).length || 0) > 1; }
+   /** Clears extraction output, hospital write-back receipt, export state, and collapsible result sections. */
+   private resetResult() {
++    this.auditReference = undefined;
+     this.retryAvailable.set(false);
+     this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
+     this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); this.hospitalRetryable.set(false); this.exportLoading.set(false); this.exportMessage.set('');
+@@ -113,6 +132,11 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+   }
+   /** Cancels any active API request and bumps `revision` so late callbacks from superseded actions are ignored. */
+   private detach() { this.request?.unsubscribe(); this.request = undefined; this.revision++; this.busy.set(null); this.message.set(''); }
++  private clearSessionState() {
++    this.detach(); this.sessionRequest?.unsubscribe(); this.ready.set(false);
++    this.query.set(''); this.opQuery.set(''); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
++    this.status.set('Session ended'); this.message.set('Your session has ended. Sign in again to continue.');
++  }
+   /** Updates the UHID search input and clears previously loaded patient, OP selection, source, and results. */
+   changeUhid(value: string) {
+     this.detach(); this.query.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
+@@ -215,6 +239,10 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+     if (revision !== this.revision) return;
+     this.busy.set(null);
+     this.retryAvailable.set(false);
++    if (result.extraction?.validationSummary.hasErrors) {
++      this.resetResult(); this.status.set('Failed');
++      this.message.set('The extraction failed clinical validation. Review the source before retrying.'); return;
++    }
+     if (result.extraction && result.extraction.saved && ['Completed', 'Partially Verified'].includes(result.state)) {
+       const identity = result.extraction.modelMetadata.sourceIdentity;
+       const source = this.source();
+@@ -245,7 +273,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+     this.verificationState.set(result.state);
+     this.status.set(
+       result.state === 'NotCompleted' ? 'Result not yet available'
+-      : result.state === 'Partially Verified' ? 'Completed'
++      : result.state === 'Partially Verified' ? 'Partially verified — clinical review required'
+       : result.state
+     );
+   }
+@@ -255,6 +283,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+    */
+   private fail(error: HttpErrorResponse, revision: number, extraction = false) {
+     if (revision !== this.revision) return;
++    if (error.status === 401) { this.session.invalidateSession(); return; }
+     this.busy.set(null);
+     if (extraction) this.status.set('Failed');
+     if (extraction) this.retryAvailable.set(error.status === 503 && !!error.error?.code &&
+@@ -280,12 +309,16 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+     if (!source || !extraction || !this.canExport()) return;
+     this.exportLoading.set(true); this.exportMessage.set('Preparing download…');
+     const revision = this.revision;
+-    this.exportRequest = this.api.export(source, extraction.extractionId, format).subscribe({
++    this.exportRequest = this.api.export(source, extraction.extractionId, format, format === 'audit-json' ? this.auditReference : undefined).subscribe({
+       next: response => {
+         if (revision !== this.revision || this.destroyed) return;
+         let url: string | undefined;
+         try {
+           if (!response.body?.size) throw new Error('Empty export');
++          if (format === 'json') {
++            const exportedAt = response.headers.get('X-Apollo-Audit-Exported-At'), sha256 = response.headers.get('X-Apollo-Audit-Sha256');
++            this.auditReference = exportedAt && sha256 && /^[a-f0-9]{64}$/i.test(sha256) && Number.isFinite(Date.parse(exportedAt)) ? { exportedAt, sha256 } : undefined;
++          }
+           url = URL.createObjectURL(response.body);
+           const anchor = this.document.createElement('a');
+           anchor.href = url;
+@@ -300,6 +333,8 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+         finally { if (url) URL.revokeObjectURL(url); this.exportLoading.set(false); }
+       },
+       error: async (error: HttpErrorResponse) => {
++        if (revision !== this.revision || this.destroyed) return;
++        if (error.status === 401) { this.session.invalidateSession(); return; }
+         let code: string | undefined;
+         try { code = JSON.parse(await (error.error instanceof Blob ? error.error.text() : Promise.resolve('{}'))).code; } catch { /* Safe generic feedback */ }
+         if (revision !== this.revision || this.destroyed) return;
+@@ -308,6 +343,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+           error.status === 404 || error.status === 403 ? 'Export is unavailable or access is not authorized.' :
+           code === 'SOURCE_CHANGED' ? 'Recommendations have changed. Select the OP record again.' :
+           code === 'PARTIAL_EXPORT_NOT_APPROVED' ? 'Clinical review is required before this extraction can be exported.' :
++          code === 'AUDIT_REFERENCE_UNAVAILABLE' ? 'Audit details have changed. Download a fresh JSON export before its full audit.' :
+           error.status === 429 ? 'The export service is busy. Please try again shortly.' : 'The export could not be prepared. Please try again.');
+         if (error.status === 401 || error.status === 403 || error.status === 404 || code === 'SOURCE_CHANGED') this.exportAllowed.set(false);
+       },
+@@ -330,5 +366,5 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
+     return value ? labels[value] || value.replaceAll('_', ' ') : '_';
+   }
+   /** Marks the component destroyed and cancels all active API, export, and session subscriptions. */
+-  ngOnDestroy() { this.destroyed = true; this.detach(); this.exportRequest?.unsubscribe(); this.sessionRequest?.unsubscribe(); }
++  ngOnDestroy() { this.destroyed = true; this.detach(); this.exportRequest?.unsubscribe(); this.sessionRequest?.unsubscribe(); this.sessionInvalidation?.unsubscribe(); }
+ }
+diff --git a/frontend/src/app/workspace/workspace-api.ts b/frontend/src/app/workspace/workspace-api.ts
+index 9677f65..77e6b60 100644
+--- a/frontend/src/app/workspace/workspace-api.ts
++++ b/frontend/src/app/workspace/workspace-api.ts
+@@ -52,8 +52,9 @@ export class WorkspaceApi {
+     return this.http.get<WorkspaceResult>(this.base + '/result', { params: new HttpParams({ fromObject: this.identity(source) }) });
+   }
+   /** Downloads a verified extraction export (`json`, `audit-json`, `fhir`, or `csv`) as a binary Blob response. */
+-  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'audit-json' | 'fhir' | 'csv') {
+-    return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format },
++  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'audit-json' | 'fhir' | 'csv', reference?: { exportedAt: string; sha256: string }) {
++    return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format,
++      ...(reference ? { auditExportedAt: reference.exportedAt, auditSha256: reference.sha256 } : {}) },
+       observe: 'response', responseType: 'blob' });
+   }
+ }

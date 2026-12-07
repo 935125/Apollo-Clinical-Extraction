@@ -1,6 +1,7 @@
 /**
  * Top-level Angular route definitions.
- * Lazy-loads the single-screen ClinicalWorkspace as the default view and redirects unknown paths back to it.
+ * Default route ('/') opens the Single Note ClinicalWorkspace with an inline right-aligned
+ * Single | Multiple header toggle. '/multiple-notes' serves the incoming recommendations queue.
  */
 import { Routes } from '@angular/router';
 
@@ -12,6 +13,16 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./workspace/clinical-workspace').then((m) => m.ClinicalWorkspace),
   },
-  // Catch-all fallback to prevent dead routes in the single-workspace shell.
+  {
+    path: 'single-note',
+    loadComponent: () =>
+      import('./workspace/clinical-workspace').then((m) => m.ClinicalWorkspace),
+  },
+  {
+    path: 'multiple-notes',
+    loadComponent: () =>
+      import('./workspace/incoming-recommendations').then((m) => m.IncomingRecommendations),
+  },
+  // Catch-all fallback to prevent dead routes in the workspace shell.
   { path: '**', redirectTo: '' },
 ];

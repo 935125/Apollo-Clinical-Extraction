@@ -27,6 +27,11 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UglyToad.PdfPig;
 
 // Handle one-shot CLI administration and provider routing diagnostics before starting the web host.
+if (args.FirstOrDefault() == "--pdf-worker")
+{
+    Environment.ExitCode = await PdfProcessingService.RunWorker(args);
+    return;
+}
 bool diagnosticsOnly = args.Contains("--routing-diagnostics", StringComparer.Ordinal);
 var builder = WebApplication.CreateBuilder(args.Where(a => a != "--routing-diagnostics").ToArray());
 builder.AddLocalDevelopmentDefaults();
@@ -59,7 +64,7 @@ builder.Services.AddCors(options =>
                 ?? ["http://localhost:4200", "http://127.0.0.1:4200"])
               .AllowAnyMethod()
               .AllowAnyHeader()
-              .WithExposedHeaders("X-Correlation-ID","X-Apollo-Writeback-Status","X-Apollo-Writeback-Receipt");
+              .WithExposedHeaders("X-Correlation-ID","X-Apollo-Writeback-Status","X-Apollo-Writeback-Receipt","X-Apollo-Audit-Exported-At","X-Apollo-Audit-Sha256");
     });
 });
 
@@ -67,6 +72,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy("Backend alive"), tags: ["live"])
     .AddCheck<PostgresReadinessHealthCheck>("database", tags: ["ready", "db"])
+    .AddCheck<ClinicalReadinessHealthCheck>("clinical_dependencies", tags: ["ready"])
     .AddCheck<ProviderConfigurationHealthCheck>("provider_configuration", tags: ["ready"]);
 
 // Register clinical API security, Doctor EMR auth/session services, and the configured
@@ -87,8 +93,11 @@ builder.Services.AddSingleton<IClinicalExtractionWriteBackService, ClinicalExtra
 // and a redirect-disabled HttpClient to prevent SSRF or credential leakage on redirects.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ExtractionCapacity>();
+builder.Services.Configure<PdfProcessingOptions>(builder.Configuration.GetSection("PdfProcessing"));
+builder.Services.AddSingleton<PdfProcessingService>();
 builder.Services.AddSingleton<FoundryCircuitBreaker>();
 builder.Services.AddHostedService<ProviderStartupDiagnostics>();
+builder.Services.AddHostedService<LedgerKeyStartupValidation>();
 builder.Services.Configure<ExtractionOptions>(builder.Configuration.GetSection(ExtractionOptions.SectionName));
 builder.Services.Configure<FoundryOptions>(builder.Configuration.GetSection(FoundryOptions.SectionName));
 builder.Services.Configure<SyntheticDataPrivacyOptions>(builder.Configuration.GetSection(SyntheticDataPrivacyOptions.SectionName));
@@ -131,9 +140,7 @@ builder.Services.AddSingleton<IInferenceExecutionLedger>(sp =>
     var repo = sp.GetRequiredService<IExtractionRepository>();
     var clock = sp.GetRequiredService<TimeProvider>();
     var config = sp.GetRequiredService<IConfiguration>();
-    string keyMaterial = config["Security:LedgerEncryptionKey"]
-        ?? (builder.Environment.IsDevelopment() ? config.GetConnectionString("Postgres") : null)
-        ?? throw new InvalidOperationException("Configure a persistent Security:LedgerEncryptionKey in the deployment secret store.");
+    string keyMaterial = LedgerKeyConfiguration.Resolve(config, builder.Environment);
     if (repo is SqlExtractionRepository sqlRepo && !string.IsNullOrWhiteSpace(sqlRepo.ConnectionString))
     {
         return new SqlInferenceExecutionLedger(sqlRepo.ConnectionString, keyMaterial, clock);
@@ -175,27 +182,28 @@ app.Use(async (http,next)=>
 });
 app.UseRouting();
 app.UseCors("AllowAll");
-app.UseClinicalApiSecurity();
-app.MapDoctorEmr();
-app.MapClinicalWorkspace();
-
-// Serve static frontend assets if directory exists
+// Resolve the built public frontend once; serve it inside the security pipeline after HTTPS/header checks.
 string staticDir = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
 if (!Directory.Exists(staticDir))
     staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist", "cx-review-ui", "browser");
 if (!Directory.Exists(staticDir))
     staticDir = Path.Combine(app.Environment.ContentRootPath, "..", "frontend", "dist");
-if (Directory.Exists(staticDir))
+app.UseClinicalApiSecurity(publicApp =>
 {
-    app.UseDefaultFiles(new DefaultFilesOptions
+  if (Directory.Exists(staticDir))
+  {
+    publicApp.UseDefaultFiles(new DefaultFilesOptions
     {
         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(staticDir)
     });
-    app.UseStaticFiles(new StaticFileOptions
+    publicApp.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(staticDir)
     });
-}
+  }
+});
+app.MapDoctorEmr();
+app.MapClinicalWorkspace();
 
 // ----------------------------------------------------------------------------
 // Health & Development OpenAPI Endpoints
@@ -709,7 +717,7 @@ app.MapPost("/v1/ner/predict", async (ClinicalNERRequest request, ExtractionWork
 // Shared multipart PDF upload handler: enforces the 20 MiB file limit, reconstructs
 // embedded text via PdfPig (rejecting scanned/OCR-only PDFs), and routes through the
 // same PHI-screened ExtractionWorkflow used for plain-text notes.
-var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow) =>
+var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow, PdfProcessingService pdfProcessing) =>
 {
     var httpRequest = httpContext.Request;
     string correlationId = httpRequest.Headers["X-Correlation-ID"].FirstOrDefault()
@@ -743,9 +751,15 @@ var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow) =>
     string extractedText;
     try
     {
-        using var stream = file.OpenReadStream();
-        extractedText = PdfTextReconstructor.ExtractText(stream);
+        extractedText = await pdfProcessing.Extract(file, httpContext.RequestAborted);
     }
+    catch (ClinicalExtractionException ex)
+    {
+        return Results.Problem(statusCode: ex.Status, title: "PDF processing rejected", detail: ex.Message,
+            extensions: new Dictionary<string, object?> { ["code"] = ex.Code, ["correlationId"] = correlationId });
+    }
+    catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+    { return Results.StatusCode(499); }
     catch (Exception ex)
     {
         app.Logger.LogInformation("Rejected invalid PDF; error type {ErrorType}", ex.GetType().Name);

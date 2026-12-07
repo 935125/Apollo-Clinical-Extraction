@@ -1,4 +1,5 @@
 /**
+ * Reference-only editor, retained with compatibility tests; not an active application route.
  * Structured outpatient clinical note editor and signing workflow.
  * Synchronizes 12 canonical clinical sections with serialized note text, supports PDF import,
  * optimistic concurrency saves, immutable signing, post-signing corrections, and unsaved-leave guards.

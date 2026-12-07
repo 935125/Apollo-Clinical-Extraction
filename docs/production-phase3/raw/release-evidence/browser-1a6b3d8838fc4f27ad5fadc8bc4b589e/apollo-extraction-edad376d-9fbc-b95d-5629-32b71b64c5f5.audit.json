@@ -1,0 +1,1574 @@
+{
+  "schemaVersion": "apollo.clinical-extraction.export.v1",
+  "exportMetadata": {
+    "exportedAt": "2026-12-07T08:57:03.556496+00:00",
+    "source": "Apollo Clinical Extraction Platform",
+    "offsetConvention": "UTF-16; zero-based; end-exclusive"
+  },
+  "source": {
+    "uhid": "SYN-STAGE19-001",
+    "opNumber": "SYN-STAGE19-OP1",
+    "opNoteId": "SYN-STAGE19-NOTE1",
+    "sourceHash": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+    "sourceVersion": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+    "sourceSystem": null,
+    "sourceUpdatedAt": null
+  },
+  "extraction": {
+    "extractionId": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+    "extractedAt": "2026-12-07T08:57:02.9712102\u002B00:00",
+    "status": "saved",
+    "completionStatus": "completed_partial_requires_clinical_verification",
+    "verificationStatus": "partially_verified",
+    "provider": "MicrosoftFoundry",
+    "model": "gpt-6.1-sol-2026-09-29",
+    "modelDeployment": "gpt-6.1-sol",
+    "clinicalApprovalStatus": "machine_validated_unapproved",
+    "persistedProvenance": {
+      "adapterType": "microsoft_foundry",
+      "modelDeployment": "gpt-6.1-sol",
+      "promptVersion": "clinical-v5-stage18",
+      "promptTokens": 71,
+      "completionTokens": 29,
+      "totalTokens": 100,
+      "estimatedCostUsd": null,
+      "provider": "foundry",
+      "model": "gpt-6.1-sol-2026-09-29",
+      "azureDeployment": "gpt-6.1-sol",
+      "fallbackReason": null,
+      "inferenceExecuted": true,
+      "attempts": [
+        {
+          "provider": "foundry",
+          "model": "gpt-6.1-sol-2026-09-29",
+          "deployment": "gpt-6.1-sol",
+          "outcome": "accepted",
+          "reason": null,
+          "durationMs": 3.91,
+          "inferenceExecuted": true,
+          "promptTokens": 71,
+          "completionTokens": 29,
+          "totalTokens": 100,
+          "onnxWindows": null,
+          "inferenceDurationMs": null,
+          "modelMedicationMentions": null,
+          "ruleMedicationMentions": null,
+          "ruleInvestigationMentions": null,
+          "httpAttempts": 1,
+          "correlationId": "edad376d-9fbc-b95d-5629-32b71b64c5f5"
+        }
+      ],
+      "schemaValidationStatus": "passed",
+      "modelSha256": null,
+      "tokenizerSha256": null,
+      "executionMode": null,
+      "reviewCandidates": null,
+      "requestedPrimaryProvider": "MicrosoftFoundry",
+      "finalExecutedProvider": "MicrosoftFoundry",
+      "routingMode": "primary",
+      "primaryInvocationStatus": "accepted",
+      "fallbackTriggered": false,
+      "extractionStatus": "completed_partial_requires_clinical_verification",
+      "validationResult": "source_validated_requires_review",
+      "localPipelineVersion": null,
+      "recognitionCatalogVersion": null,
+      "validatorVersion": "stage18-prod-v2-followup",
+      "validationMode": "FactLevelResilient",
+      "executionKey": "emr-edad376d9fbcb95d562932b71b64c5f5-3d7055773131828449288513",
+      "recoveredFromStagedResponse": false,
+      "clinicalApprovalStatus": "machine_validated_unapproved",
+      "documentComplexityClass": null,
+      "sourceIdentity": {
+        "uhid": "SYN-STAGE19-001",
+        "opNumber": "SYN-STAGE19-OP1",
+        "opNoteId": "SYN-STAGE19-NOTE1",
+        "sourceHash": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+        "sourceVersion": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+        "sourceSystem": null,
+        "sourceUpdatedAt": null
+      },
+      "reusedPersistedResult": null
+    }
+  },
+  "medications": [
+    {
+      "id": "e5d06955-5107-5cd9-ac82-20bf2ae8f696",
+      "category": "medications",
+      "name": "GABAPIN",
+      "instruction": null,
+      "subcategory": null,
+      "strength": {
+        "value": 300,
+        "unit": "mg",
+        "sourceText": "300 mg",
+        "representation": "quantity"
+      },
+      "dose": null,
+      "route": null,
+      "frequency": {
+        "text": "twice daily"
+      },
+      "duration": {
+        "text": "one month"
+      },
+      "administrationTiming": null,
+      "timing": null,
+      "condition": null,
+      "assertionStatus": "current_medication",
+      "verificationStatus": "requires_review",
+      "persistedVerificationStatus": "Verified",
+      "orderIntent": null,
+      "reportStatus": null,
+      "procedureIntent": null,
+      "result": null,
+      "evidence": {
+        "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+        "startChar": 133,
+        "endChar": 183,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "name": "GABAPIN",
+        "strength": "300 mg",
+        "dose": null,
+        "route": null,
+        "frequency": "twice daily",
+        "duration": "one month",
+        "formulation": null,
+        "instructions": null,
+        "assertionStatus": "current_medication",
+        "evidence": {
+          "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+          "verified": true,
+          "start": 133,
+          "end": 183
+        },
+        "qualityFlags": [
+          "TERMINOLOGY_UNMATCHED",
+          "INCOMPLETE_PRESCRIPTION"
+        ],
+        "findings": [
+          {
+            "code": "TERMINOLOGY_UNMATCHED",
+            "severity": "warning",
+            "field": "name",
+            "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
+          },
+          {
+            "code": "INCOMPLETE_PRESCRIPTION",
+            "severity": "warning",
+            "field": "dose",
+            "message": "Unresolved prescription attributes: dose (administered form quantity; product strength alone does not specify administered dose), route. Human review is required."
+          }
+        ],
+        "normalization": {
+          "status": "unmatched",
+          "matchedCode": null,
+          "displayName": null,
+          "confidence": 0,
+          "semanticStatus": "unresolved",
+          "candidateCode": null,
+          "terminologySource": "RxNorm",
+          "terminologyVersion": "02-Nov-2026",
+          "mappingNote": "Unlisted medication mention; routed to OOV quarantine.",
+          "matchType": null
+        },
+        "doseUnit": null,
+        "action": "continue",
+        "origin": "LLM_AND_RULE_CONFIRMED",
+        "provenance": {
+          "origin": "LLM_AND_RULE_CONFIRMED",
+          "provider": "foundry",
+          "ruleModified": false,
+          "modifications": null,
+          "uncertaintyReason": "Unlisted medication mention; routed to OOV quarantine.",
+          "quarantined": true,
+          "triggeredAlertIds": null,
+          "clinicalContext": {
+            "assertion": "continued",
+            "temporality": "current",
+            "section": "OTHER",
+            "sourceStart": 142,
+            "sourceEnd": 149,
+            "detectionMethod": "foundry_strict_validated",
+            "rawNerScore": null,
+            "mentionStatus": "accepted_fact_verified",
+            "attributes": [
+              {
+                "field": "dose",
+                "value": "300 mg",
+                "evidence": {
+                  "quote": "300 mg",
+                  "verified": true,
+                  "start": 150,
+                  "end": 156
+                }
+              },
+              {
+                "field": "frequency",
+                "value": "BID",
+                "evidence": {
+                  "quote": "twice daily",
+                  "verified": true,
+                  "start": 157,
+                  "end": 168
+                }
+              }
+            ],
+            "administration": null,
+            "startTiming": null,
+            "stopTiming": null,
+            "prnIndication": null,
+            "administrationSchedule": null,
+            "administrationComponents": null,
+            "relationshipLinks": null,
+            "granularAssertionClass": "Continued",
+            "doseCategory": "product_strength_only",
+            "verificationOutcome": "Verified",
+            "resultUnit": null,
+            "relevantDate": null
+          }
+        }
+      }
+    }
+  ],
+  "investigations": [
+    {
+      "id": "8f9af851-7bd0-569f-a90e-5f9bd2cb5674",
+      "category": "investigations",
+      "name": "MRI LS spine",
+      "instruction": null,
+      "subcategory": null,
+      "strength": null,
+      "dose": null,
+      "route": null,
+      "frequency": null,
+      "duration": null,
+      "administrationTiming": null,
+      "timing": null,
+      "condition": null,
+      "assertionStatus": "historical",
+      "verificationStatus": "requires_review",
+      "persistedVerificationStatus": null,
+      "orderIntent": "report_reviewed",
+      "reportStatus": "reviewed",
+      "procedureIntent": null,
+      "result": null,
+      "evidence": {
+        "quote": "MRI LS spine report reviewed.",
+        "startChar": 52,
+        "endChar": 81,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "name": "MRI LS spine",
+        "timing": null,
+        "specimen": null,
+        "assertionStatus": "historical",
+        "evidence": {
+          "quote": "MRI LS spine report reviewed.",
+          "verified": true,
+          "start": 52,
+          "end": 81
+        },
+        "qualityFlags": [
+          "TERMINOLOGY_UNMATCHED"
+        ],
+        "findings": [
+          {
+            "code": "TERMINOLOGY_UNMATCHED",
+            "severity": "info",
+            "field": "name",
+            "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence."
+          }
+        ],
+        "normalization": {
+          "status": "unmatched",
+          "matchedCode": null,
+          "displayName": null,
+          "confidence": 0,
+          "semanticStatus": "unresolved",
+          "candidateCode": null,
+          "terminologySource": "LOINC",
+          "terminologyVersion": "2.83",
+          "mappingNote": "Unlisted investigation mention; routed to OOV quarantine.",
+          "matchType": null
+        },
+        "matchedCode": null,
+        "displayName": null,
+        "status": "unknown",
+        "clinicalCategory": "imaging",
+        "method": null,
+        "resultValue": null,
+        "origin": "LLM_EXTRACTED",
+        "provenance": {
+          "origin": "LLM_EXTRACTED",
+          "provider": "foundry",
+          "ruleModified": false,
+          "modifications": null,
+          "uncertaintyReason": "Unlisted investigation mention; routed to OOV quarantine.",
+          "quarantined": true,
+          "triggeredAlertIds": null,
+          "clinicalContext": {
+            "assertion": "report_reviewed",
+            "temporality": "past",
+            "section": "OTHER",
+            "sourceStart": 52,
+            "sourceEnd": 64,
+            "detectionMethod": "foundry_strict_validated",
+            "rawNerScore": null,
+            "mentionStatus": "accepted_fact_verified",
+            "attributes": [],
+            "administration": null,
+            "startTiming": null,
+            "stopTiming": null,
+            "prnIndication": null,
+            "administrationSchedule": null,
+            "administrationComponents": null,
+            "relationshipLinks": null,
+            "granularAssertionClass": null,
+            "doseCategory": null,
+            "verificationOutcome": null,
+            "resultUnit": null,
+            "relevantDate": null
+          }
+        },
+        "orderIntent": "historical"
+      }
+    }
+  ],
+  "followUps": [],
+  "careAdvice": [
+    {
+      "id": "42069852-9d6e-5f14-b0c1-1dae40e157c8",
+      "category": "careAdvice",
+      "name": null,
+      "instruction": "Continue physiotherapy",
+      "subcategory": "exercise",
+      "strength": null,
+      "dose": null,
+      "route": null,
+      "frequency": null,
+      "duration": null,
+      "administrationTiming": null,
+      "timing": null,
+      "condition": null,
+      "assertionStatus": "recommended",
+      "verificationStatus": "source_grounded",
+      "persistedVerificationStatus": "Verified",
+      "orderIntent": null,
+      "reportStatus": null,
+      "procedureIntent": null,
+      "result": null,
+      "evidence": {
+        "quote": "Continue physiotherapy and regular back exercises.",
+        "startChar": 82,
+        "endChar": 132,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "category": "exercise",
+        "instruction": "Continue physiotherapy",
+        "frequency": null,
+        "duration": null,
+        "goal": null,
+        "condition": null,
+        "evidence": {
+          "quote": "Continue physiotherapy and regular back exercises.",
+          "verified": true,
+          "start": 82,
+          "end": 132
+        },
+        "verificationStatus": "Verified",
+        "assertionStatus": "recommended",
+        "reviewReasons": [],
+        "additionalEvidence": []
+      }
+    },
+    {
+      "id": "e197ff8c-6bf2-589e-b248-8d72ef6f7214",
+      "category": "careAdvice",
+      "name": null,
+      "instruction": "regular back exercises",
+      "subcategory": "exercise",
+      "strength": null,
+      "dose": null,
+      "route": null,
+      "frequency": null,
+      "duration": null,
+      "administrationTiming": null,
+      "timing": null,
+      "condition": null,
+      "assertionStatus": "recommended",
+      "verificationStatus": "source_grounded",
+      "persistedVerificationStatus": "Verified",
+      "orderIntent": null,
+      "reportStatus": null,
+      "procedureIntent": null,
+      "result": null,
+      "evidence": {
+        "quote": "Continue physiotherapy and regular back exercises.",
+        "startChar": 82,
+        "endChar": 132,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "category": "exercise",
+        "instruction": "regular back exercises",
+        "frequency": null,
+        "duration": null,
+        "goal": null,
+        "condition": null,
+        "evidence": {
+          "quote": "Continue physiotherapy and regular back exercises.",
+          "verified": true,
+          "start": 82,
+          "end": 132
+        },
+        "verificationStatus": "Verified",
+        "assertionStatus": "recommended",
+        "reviewReasons": [],
+        "additionalEvidence": []
+      }
+    },
+    {
+      "id": "83796a82-29e3-58a3-ae13-f6fdd4c99067",
+      "category": "careAdvice",
+      "name": null,
+      "instruction": "Do not lift weights for three months.",
+      "subcategory": "precautions",
+      "strength": null,
+      "dose": null,
+      "route": null,
+      "frequency": null,
+      "duration": {
+        "text": "three months"
+      },
+      "administrationTiming": null,
+      "timing": null,
+      "condition": null,
+      "assertionStatus": "recommended",
+      "verificationStatus": "source_grounded",
+      "persistedVerificationStatus": "Verified",
+      "orderIntent": null,
+      "reportStatus": null,
+      "procedureIntent": null,
+      "result": null,
+      "evidence": {
+        "quote": "Do not lift weights for three months.",
+        "startChar": 242,
+        "endChar": 279,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "category": "precautions",
+        "instruction": "Do not lift weights for three months.",
+        "frequency": null,
+        "duration": "three months",
+        "goal": null,
+        "condition": null,
+        "evidence": {
+          "quote": "Do not lift weights for three months.",
+          "verified": true,
+          "start": 242,
+          "end": 279
+        },
+        "verificationStatus": "Verified",
+        "assertionStatus": "recommended",
+        "reviewReasons": [],
+        "additionalEvidence": []
+      }
+    }
+  ],
+  "otherRecommendations": [
+    {
+      "id": "488dde15-c1b2-59b1-b5fc-9a1f512fd1e1",
+      "category": "otherRecommendations",
+      "name": null,
+      "instruction": "Left S1 root block to be considered if leg pain persists.",
+      "subcategory": "procedure_advice",
+      "strength": null,
+      "dose": null,
+      "route": null,
+      "frequency": null,
+      "duration": null,
+      "administrationTiming": null,
+      "timing": null,
+      "condition": "if leg pain persists",
+      "assertionStatus": "conditional",
+      "verificationStatus": "source_grounded",
+      "persistedVerificationStatus": "Verified",
+      "orderIntent": null,
+      "reportStatus": null,
+      "procedureIntent": "under_consideration",
+      "result": null,
+      "evidence": {
+        "quote": "Left S1 root block to be considered if leg pain persists.",
+        "startChar": 184,
+        "endChar": 241,
+        "offsetEncoding": "UTF-16; zero-based; end-exclusive",
+        "persistedVerified": true,
+        "sourceGrounded": true
+      },
+      "exportFindings": [],
+      "persistedAttributes": {
+        "instruction": "Left S1 root block to be considered if leg pain persists.",
+        "subcategory": "procedure_advice",
+        "timing": null,
+        "condition": "if leg pain persists",
+        "evidence": {
+          "quote": "Left S1 root block to be considered if leg pain persists.",
+          "verified": true,
+          "start": 184,
+          "end": 241
+        },
+        "verificationStatus": "Verified",
+        "assertionStatus": "conditional",
+        "reviewReasons": [],
+        "additionalEvidence": []
+      }
+    }
+  ],
+  "validation": {
+    "requiresClinicalReview": true,
+    "persistedValidation": {
+      "hasErrors": false,
+      "errorCount": 0,
+      "warningCount": 3,
+      "dimensions": [
+        {
+          "dimension": "StructuralJsonValidity",
+          "status": "PASS",
+          "evaluatedCount": 1,
+          "passedCount": 1,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "Strict JSON schema validation and candidate deserialization succeeded."
+        },
+        {
+          "dimension": "EvidenceQuoteValidity",
+          "status": "PASS",
+          "evaluatedCount": 2,
+          "passedCount": 2,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "2/2 entity evidence quotes verified verbatim against reconstructed source text."
+        },
+        {
+          "dimension": "EvidenceOffsetValidity",
+          "status": "PASS",
+          "evaluatedCount": 2,
+          "passedCount": 2,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "2/2 entity character offset spans verified within source bounds."
+        },
+        {
+          "dimension": "EntityCompleteness",
+          "status": "PASS",
+          "evaluatedCount": 2,
+          "passedCount": 2,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "Second-pass source completeness check detected no omitted medication or investigation mentions."
+        },
+        {
+          "dimension": "AttributeGrounding",
+          "status": "PARTIAL",
+          "evaluatedCount": 1,
+          "passedCount": 1,
+          "warningCount": 1,
+          "errorCount": 0,
+          "summary": "Retained attributes verified in entity-local scope; 1 incomplete/complex prescription review flag(s)."
+        },
+        {
+          "dimension": "ClinicalAssertionConsistency",
+          "status": "PASS",
+          "evaluatedCount": 2,
+          "passedCount": 2,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "All medication and investigation assertions are consistent with section context, negation, and temporality."
+        },
+        {
+          "dimension": "TerminologyNormalization",
+          "status": "PARTIAL",
+          "evaluatedCount": 2,
+          "passedCount": 0,
+          "warningCount": 2,
+          "errorCount": 0,
+          "summary": "0/2 exact RxNorm/LOINC concepts resolved; 2 narrower/broader/unresolved concept(s) withheld from exact code assignment."
+        },
+        {
+          "dimension": "SafetyAlertGrounding",
+          "status": "PASS",
+          "evaluatedCount": 0,
+          "passedCount": 0,
+          "warningCount": 0,
+          "errorCount": 0,
+          "summary": "0/0 safety/review alert(s) grounded with source evidence quotes and character offsets."
+        },
+        {
+          "dimension": "RecommendationCoverage",
+          "status": "review_required",
+          "evaluatedCount": 6,
+          "passedCount": 5,
+          "warningCount": 1,
+          "errorCount": 0,
+          "summary": "Source-grounded recommendation coverage requires review."
+        }
+      ],
+      "audit": {
+        "validatorVersion": "stage18-prod-v2-followup",
+        "validationMode": "Strict",
+        "strictValidationPassed": true,
+        "detectedCandidates": 2,
+        "acceptedEntities": 2,
+        "partiallyAcceptedEntities": 0,
+        "ruleCorrectedEntities": 0,
+        "removedAttributesCount": 0,
+        "quarantinedEntitiesCount": 0,
+        "rejectedEntitiesCount": 0,
+        "unresolvedTerminologyCount": 2,
+        "completenessWarningsCount": 0,
+        "quarantinedFacts": [],
+        "completeness": {
+          "completenessStatus": "complete_facts_with_terminology_abstentions",
+          "documentComplexityClass": "simple_outpatient",
+          "inputTruncated": false,
+          "sectionsDetectedCount": 1,
+          "sectionsWithEntitiesCount": 1,
+          "sectionsProcessed": [
+            "OTHER"
+          ],
+          "secondaryMedicationCandidatesCount": 0,
+          "secondaryInvestigationCandidatesCount": 1,
+          "confirmedOmissionsCount": 0,
+          "crossSectionConflictsCount": 0,
+          "secondaryDisagreements": [],
+          "slotClassifications": [
+            {
+              "entityType": "medication",
+              "entityName": "GABAPIN",
+              "field": "route",
+              "classification": "not_documented_in_source",
+              "detail": "Route not documented in source clause."
+            },
+            {
+              "entityType": "medication",
+              "entityName": "GABAPIN",
+              "field": "terminology",
+              "classification": "validly_extracted_terminology_unresolved",
+              "detail": "Unlisted medication mention; routed to OOV quarantine."
+            },
+            {
+              "entityType": "investigation",
+              "entityName": "MRI LS spine",
+              "field": "terminology",
+              "classification": "validly_extracted_terminology_unresolved",
+              "detail": "Unlisted investigation mention; routed to OOV quarantine."
+            }
+          ]
+        },
+        "factGraph": {
+          "graphVersion": "stage17-factgraph-v1",
+          "medicationFacts": [
+            {
+              "nodeId": "med-0",
+              "mention": "GABAPIN",
+              "normalizedIngredient": null,
+              "documentedBrand": null,
+              "section": "OTHER",
+              "assertionClass": "Continued",
+              "temporalStatus": "current",
+              "doseCategory": "product_strength_only",
+              "strength": "300 mg",
+              "dose": null,
+              "doseUnit": null,
+              "route": null,
+              "frequency": "twice daily",
+              "duration": "one month",
+              "conditionality": null,
+              "relatedClinicalEvent": null,
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "unmatched",
+              "completenessStatus": "verified_terminology_unresolved",
+              "evidence": {
+                "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+                "verified": true,
+                "start": 133,
+                "end": 183
+              },
+              "administrationComponents": [],
+              "relationships": []
+            }
+          ],
+          "investigationFacts": [
+            {
+              "nodeId": "inv-0",
+              "name": "MRI LS spine",
+              "category": "imaging",
+              "specimen": null,
+              "method": null,
+              "intentClass": "Performed",
+              "temporalStatus": "past",
+              "conditionality": null,
+              "resultStatus": "unknown",
+              "resultValue": null,
+              "resultUnit": null,
+              "relevantDate": null,
+              "verificationOutcome": "Verified",
+              "normalizationStatus": "unmatched",
+              "evidence": {
+                "quote": "MRI LS spine report reviewed.",
+                "verified": true,
+                "start": 52,
+                "end": 81
+              }
+            }
+          ],
+          "crossEntityLinks": []
+        }
+      }
+    },
+    "findings": [],
+    "recommendationCoverage": {
+      "version": "recommendation-coverage-v2",
+      "detectedActions": 6,
+      "representedActions": 5,
+      "requiresReviewCount": 1,
+      "complete": false,
+      "items": [
+        {
+          "evidence": {
+            "quote": "MRI",
+            "verified": true,
+            "start": 52,
+            "end": 55
+          },
+          "category": "investigations",
+          "disposition": "represented",
+          "reason": null
+        },
+        {
+          "evidence": {
+            "quote": "Continue physiotherapy",
+            "verified": true,
+            "start": 82,
+            "end": 104
+          },
+          "category": "careAdvice",
+          "disposition": "represented",
+          "reason": null
+        },
+        {
+          "evidence": {
+            "quote": "regular back exercises.",
+            "verified": true,
+            "start": 109,
+            "end": 132
+          },
+          "category": "careAdvice",
+          "disposition": "represented",
+          "reason": null
+        },
+        {
+          "evidence": {
+            "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+            "verified": true,
+            "start": 133,
+            "end": 183
+          },
+          "category": null,
+          "disposition": "requires_review",
+          "reason": "Source instruction is missing, ambiguous, or only partially verified; review the exact source."
+        },
+        {
+          "evidence": {
+            "quote": "Left S1 root block to be considered if leg pain persists.",
+            "verified": true,
+            "start": 184,
+            "end": 241
+          },
+          "category": "otherRecommendations",
+          "disposition": "represented",
+          "reason": null
+        },
+        {
+          "evidence": {
+            "quote": "Do not lift weights for three months.",
+            "verified": true,
+            "start": 242,
+            "end": 279
+          },
+          "category": "careAdvice",
+          "disposition": "represented",
+          "reason": null
+        }
+      ],
+      "rejectedCandidates": []
+    },
+    "unresolvedCandidates": null,
+    "entityReviews": [],
+    "safetyAlerts": []
+  },
+  "completeness": {
+    "categoryCounts": {
+      "medications": 1,
+      "investigations": 1,
+      "followUps": 0,
+      "careAdvice": 3,
+      "otherRecommendations": 1
+    },
+    "sourceCoverageComplete": false,
+    "status": "requires_review",
+    "limitations": [
+      "Encounter dates, patient demographics and clinician attestation are not stored in the extraction; none are inferred.",
+      "Structured quantities are parsed only when the entire saved value is unambiguous; other expressions and regimen components are retained verbatim in persistedAttributes.",
+      "Entity reviews are exported as audit records; corrections are not silently applied to immutable extracted facts."
+    ]
+  },
+  "persistedData": {
+    "snapshot": {
+      "saved": true,
+      "noteText": "SYNTHETIC DEVELOPMENT RECORD - NOT A REAL PATIENT.\n\nMRI LS spine report reviewed.\nContinue physiotherapy and regular back exercises.\nContinue GABAPIN 300 mg twice daily for one month.\nLeft S1 root block to be considered if leg pain persists.\nDo not lift weights for three months.",
+      "embedding": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.114917,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -0.19919,
+        0.084273,
+        -0.019153,
+        -0.252818,
+        0.229834,
+        -0.06895,
+        -0.245157,
+        0.153223,
+        0.13407,
+        0.103426,
+        0.095764,
+        -0.122578,
+        0.022983,
+        -0.13024,
+        0.095764,
+        0.072781,
+        0.026814,
+        0.080442,
+        0,
+        0.122578,
+        -0.030645,
+        -0.022983,
+        -0.045967,
+        -0.042136,
+        0.026814,
+        0.026814,
+        0.229834,
+        -0.122578,
+        -0.026814,
+        0,
+        -0.271971,
+        -0.06895,
+        0.153223,
+        0,
+        0.111087,
+        -0.022983,
+        0.183868,
+        0.072781,
+        -0.141731,
+        -0.26814,
+        -0.076612,
+        0.026814,
+        0.20302,
+        -0.218343,
+        -0.306446,
+        -0.114917,
+        0.06895,
+        -0.314107
+      ],
+      "followUps": [],
+      "inputType": "op_recommendations",
+      "careAdvice": [
+        {
+          "goal": null,
+          "category": "exercise",
+          "duration": null,
+          "evidence": {
+            "end": 132,
+            "quote": "Continue physiotherapy and regular back exercises.",
+            "start": 82,
+            "verified": true
+          },
+          "condition": null,
+          "frequency": null,
+          "instruction": "Continue physiotherapy",
+          "reviewReasons": [],
+          "assertionStatus": "recommended",
+          "additionalEvidence": [],
+          "verificationStatus": "Verified"
+        },
+        {
+          "goal": null,
+          "category": "exercise",
+          "duration": null,
+          "evidence": {
+            "end": 132,
+            "quote": "Continue physiotherapy and regular back exercises.",
+            "start": 82,
+            "verified": true
+          },
+          "condition": null,
+          "frequency": null,
+          "instruction": "regular back exercises",
+          "reviewReasons": [],
+          "assertionStatus": "recommended",
+          "additionalEvidence": [],
+          "verificationStatus": "Verified"
+        },
+        {
+          "goal": null,
+          "category": "precautions",
+          "duration": "three months",
+          "evidence": {
+            "end": 279,
+            "quote": "Do not lift weights for three months.",
+            "start": 242,
+            "verified": true
+          },
+          "condition": null,
+          "frequency": null,
+          "instruction": "Do not lift weights for three months.",
+          "reviewReasons": [],
+          "assertionStatus": "recommended",
+          "additionalEvidence": [],
+          "verificationStatus": "Verified"
+        }
+      ],
+      "extractedAt": "2026-12-07T08:57:02.9712102\u002B00:00",
+      "medications": [
+        {
+          "dose": null,
+          "name": "GABAPIN",
+          "route": null,
+          "action": "continue",
+          "origin": "LLM_AND_RULE_CONFIRMED",
+          "doseUnit": null,
+          "duration": "one month",
+          "evidence": {
+            "end": 183,
+            "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+            "start": 133,
+            "verified": true
+          },
+          "findings": [
+            {
+              "code": "TERMINOLOGY_UNMATCHED",
+              "field": "name",
+              "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence.",
+              "severity": "warning"
+            },
+            {
+              "code": "INCOMPLETE_PRESCRIPTION",
+              "field": "dose",
+              "message": "Unresolved prescription attributes: dose (administered form quantity; product strength alone does not specify administered dose), route. Human review is required.",
+              "severity": "warning"
+            }
+          ],
+          "strength": "300 mg",
+          "frequency": "twice daily",
+          "provenance": {
+            "origin": "LLM_AND_RULE_CONFIRMED",
+            "provider": "foundry",
+            "quarantined": true,
+            "ruleModified": false,
+            "modifications": null,
+            "clinicalContext": {
+              "section": "OTHER",
+              "assertion": "continued",
+              "sourceEnd": 149,
+              "attributes": [
+                {
+                  "field": "dose",
+                  "value": "300 mg",
+                  "evidence": {
+                    "end": 156,
+                    "quote": "300 mg",
+                    "start": 150,
+                    "verified": true
+                  }
+                },
+                {
+                  "field": "frequency",
+                  "value": "BID",
+                  "evidence": {
+                    "end": 168,
+                    "quote": "twice daily",
+                    "start": 157,
+                    "verified": true
+                  }
+                }
+              ],
+              "resultUnit": null,
+              "stopTiming": null,
+              "rawNerScore": null,
+              "sourceStart": 142,
+              "startTiming": null,
+              "temporality": "current",
+              "doseCategory": "product_strength_only",
+              "relevantDate": null,
+              "mentionStatus": "accepted_fact_verified",
+              "prnIndication": null,
+              "administration": null,
+              "detectionMethod": "foundry_strict_validated",
+              "relationshipLinks": null,
+              "verificationOutcome": "Verified",
+              "administrationSchedule": null,
+              "granularAssertionClass": "Continued",
+              "administrationComponents": null
+            },
+            "triggeredAlertIds": null,
+            "uncertaintyReason": "Unlisted medication mention; routed to OOV quarantine."
+          },
+          "formulation": null,
+          "instructions": null,
+          "qualityFlags": [
+            "TERMINOLOGY_UNMATCHED",
+            "INCOMPLETE_PRESCRIPTION"
+          ],
+          "normalization": {
+            "status": "unmatched",
+            "matchType": null,
+            "confidence": 0,
+            "displayName": null,
+            "mappingNote": "Unlisted medication mention; routed to OOV quarantine.",
+            "matchedCode": null,
+            "candidateCode": null,
+            "semanticStatus": "unresolved",
+            "terminologySource": "RxNorm",
+            "terminologyVersion": "02-Nov-2026"
+          },
+          "assertionStatus": "current_medication"
+        }
+      ],
+      "extractionId": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+      "preprocessed": {
+        "sections": [
+          {
+            "end": 279,
+            "code": "OTHER",
+            "start": 0,
+            "heading": "Body"
+          }
+        ],
+        "charLength": 279
+      },
+      "safetyAlerts": [],
+      "correlationId": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+      "entityReviews": null,
+      "modelMetadata": {
+        "model": "gpt-6.1-sol-2026-09-29",
+        "attempts": [
+          {
+            "model": "gpt-6.1-sol-2026-09-29",
+            "reason": null,
+            "outcome": "accepted",
+            "provider": "foundry",
+            "deployment": "gpt-6.1-sol",
+            "durationMs": 3.91,
+            "onnxWindows": null,
+            "totalTokens": 100,
+            "httpAttempts": 1,
+            "promptTokens": 71,
+            "correlationId": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+            "completionTokens": 29,
+            "inferenceExecuted": true,
+            "inferenceDurationMs": null,
+            "ruleMedicationMentions": null,
+            "modelMedicationMentions": null,
+            "ruleInvestigationMentions": null
+          }
+        ],
+        "provider": "foundry",
+        "adapterType": "microsoft_foundry",
+        "modelSha256": null,
+        "routingMode": "primary",
+        "totalTokens": 100,
+        "executionKey": "emr-edad376d9fbcb95d562932b71b64c5f5-3d7055773131828449288513",
+        "promptTokens": 71,
+        "executionMode": null,
+        "promptVersion": "clinical-v5-stage18",
+        "fallbackReason": null,
+        "sourceIdentity": {
+          "uhid": "SYN-STAGE19-001",
+          "opNoteId": "SYN-STAGE19-NOTE1",
+          "opNumber": "SYN-STAGE19-OP1",
+          "sourceHash": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+          "sourceSystem": null,
+          "sourceVersion": "4919D44444251EBD1C9EE529AF81EC07D0FF3EBCB0CEAAD2920B0B81F9BD3E3B",
+          "sourceUpdatedAt": null
+        },
+        "validationMode": "FactLevelResilient",
+        "azureDeployment": "gpt-6.1-sol",
+        "modelDeployment": "gpt-6.1-sol",
+        "tokenizerSha256": null,
+        "completionTokens": 29,
+        "estimatedCostUsd": null,
+        "extractionStatus": "completed_partial_requires_clinical_verification",
+        "reviewCandidates": null,
+        "validationResult": "source_validated_requires_review",
+        "validatorVersion": "stage18-prod-v2-followup",
+        "fallbackTriggered": false,
+        "inferenceExecuted": true,
+        "localPipelineVersion": null,
+        "finalExecutedProvider": "MicrosoftFoundry",
+        "reusedPersistedResult": null,
+        "clinicalApprovalStatus": "machine_validated_unapproved",
+        "schemaValidationStatus": "passed",
+        "documentComplexityClass": null,
+        "primaryInvocationStatus": "accepted",
+        "requestedPrimaryProvider": "MicrosoftFoundry",
+        "recognitionCatalogVersion": null,
+        "recoveredFromStagedResponse": false
+      },
+      "schemaVersion": "2.0.0",
+      "investigations": [
+        {
+          "name": "MRI LS spine",
+          "method": null,
+          "origin": "LLM_EXTRACTED",
+          "status": "unknown",
+          "timing": null,
+          "evidence": {
+            "end": 81,
+            "quote": "MRI LS spine report reviewed.",
+            "start": 52,
+            "verified": true
+          },
+          "findings": [
+            {
+              "code": "TERMINOLOGY_UNMATCHED",
+              "field": "name",
+              "message": "The supported terminology catalog could not confidently map this extracted term; review its source evidence.",
+              "severity": "info"
+            }
+          ],
+          "specimen": null,
+          "provenance": {
+            "origin": "LLM_EXTRACTED",
+            "provider": "foundry",
+            "quarantined": true,
+            "ruleModified": false,
+            "modifications": null,
+            "clinicalContext": {
+              "section": "OTHER",
+              "assertion": "report_reviewed",
+              "sourceEnd": 64,
+              "attributes": [],
+              "resultUnit": null,
+              "stopTiming": null,
+              "rawNerScore": null,
+              "sourceStart": 52,
+              "startTiming": null,
+              "temporality": "past",
+              "doseCategory": null,
+              "relevantDate": null,
+              "mentionStatus": "accepted_fact_verified",
+              "prnIndication": null,
+              "administration": null,
+              "detectionMethod": "foundry_strict_validated",
+              "relationshipLinks": null,
+              "verificationOutcome": null,
+              "administrationSchedule": null,
+              "granularAssertionClass": null,
+              "administrationComponents": null
+            },
+            "triggeredAlertIds": null,
+            "uncertaintyReason": "Unlisted investigation mention; routed to OOV quarantine."
+          },
+          "displayName": null,
+          "matchedCode": null,
+          "orderIntent": "historical",
+          "resultValue": null,
+          "qualityFlags": [
+            "TERMINOLOGY_UNMATCHED"
+          ],
+          "normalization": {
+            "status": "unmatched",
+            "matchType": null,
+            "confidence": 0,
+            "displayName": null,
+            "mappingNote": "Unlisted investigation mention; routed to OOV quarantine.",
+            "matchedCode": null,
+            "candidateCode": null,
+            "semanticStatus": "unresolved",
+            "terminologySource": "LOINC",
+            "terminologyVersion": "2.83"
+          },
+          "assertionStatus": "historical",
+          "clinicalCategory": "imaging"
+        }
+      ],
+      "sourceFileName": null,
+      "validationSummary": {
+        "audit": {
+          "factGraph": {
+            "graphVersion": "stage17-factgraph-v1",
+            "medicationFacts": [
+              {
+                "dose": null,
+                "route": null,
+                "nodeId": "med-0",
+                "mention": "GABAPIN",
+                "section": "OTHER",
+                "doseUnit": null,
+                "duration": "one month",
+                "evidence": {
+                  "end": 183,
+                  "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+                  "start": 133,
+                  "verified": true
+                },
+                "strength": "300 mg",
+                "frequency": "twice daily",
+                "doseCategory": "product_strength_only",
+                "relationships": [],
+                "assertionClass": "Continued",
+                "conditionality": null,
+                "temporalStatus": "current",
+                "documentedBrand": null,
+                "completenessStatus": "verified_terminology_unresolved",
+                "normalizationStatus": "unmatched",
+                "verificationOutcome": "Verified",
+                "normalizedIngredient": null,
+                "relatedClinicalEvent": null,
+                "administrationComponents": []
+              }
+            ],
+            "crossEntityLinks": [],
+            "investigationFacts": [
+              {
+                "name": "MRI LS spine",
+                "method": null,
+                "nodeId": "inv-0",
+                "category": "imaging",
+                "evidence": {
+                  "end": 81,
+                  "quote": "MRI LS spine report reviewed.",
+                  "start": 52,
+                  "verified": true
+                },
+                "specimen": null,
+                "resultUnit": null,
+                "intentClass": "Performed",
+                "resultValue": null,
+                "relevantDate": null,
+                "resultStatus": "unknown",
+                "conditionality": null,
+                "temporalStatus": "past",
+                "normalizationStatus": "unmatched",
+                "verificationOutcome": "Verified"
+              }
+            ]
+          },
+          "completeness": {
+            "inputTruncated": false,
+            "sectionsProcessed": [
+              "OTHER"
+            ],
+            "completenessStatus": "complete_facts_with_terminology_abstentions",
+            "slotClassifications": [
+              {
+                "field": "route",
+                "detail": "Route not documented in source clause.",
+                "entityName": "GABAPIN",
+                "entityType": "medication",
+                "classification": "not_documented_in_source"
+              },
+              {
+                "field": "terminology",
+                "detail": "Unlisted medication mention; routed to OOV quarantine.",
+                "entityName": "GABAPIN",
+                "entityType": "medication",
+                "classification": "validly_extracted_terminology_unresolved"
+              },
+              {
+                "field": "terminology",
+                "detail": "Unlisted investigation mention; routed to OOV quarantine.",
+                "entityName": "MRI LS spine",
+                "entityType": "investigation",
+                "classification": "validly_extracted_terminology_unresolved"
+              }
+            ],
+            "sectionsDetectedCount": 1,
+            "secondaryDisagreements": [],
+            "confirmedOmissionsCount": 0,
+            "documentComplexityClass": "simple_outpatient",
+            "sectionsWithEntitiesCount": 1,
+            "crossSectionConflictsCount": 0,
+            "secondaryMedicationCandidatesCount": 0,
+            "secondaryInvestigationCandidatesCount": 1
+          },
+          "validationMode": "Strict",
+          "acceptedEntities": 2,
+          "quarantinedFacts": [],
+          "validatorVersion": "stage18-prod-v2-followup",
+          "detectedCandidates": 2,
+          "rejectedEntitiesCount": 0,
+          "ruleCorrectedEntities": 0,
+          "removedAttributesCount": 0,
+          "strictValidationPassed": true,
+          "quarantinedEntitiesCount": 0,
+          "completenessWarningsCount": 0,
+          "partiallyAcceptedEntities": 0,
+          "unresolvedTerminologyCount": 2
+        },
+        "hasErrors": false,
+        "dimensions": [
+          {
+            "status": "PASS",
+            "summary": "Strict JSON schema validation and candidate deserialization succeeded.",
+            "dimension": "StructuralJsonValidity",
+            "errorCount": 0,
+            "passedCount": 1,
+            "warningCount": 0,
+            "evaluatedCount": 1
+          },
+          {
+            "status": "PASS",
+            "summary": "2/2 entity evidence quotes verified verbatim against reconstructed source text.",
+            "dimension": "EvidenceQuoteValidity",
+            "errorCount": 0,
+            "passedCount": 2,
+            "warningCount": 0,
+            "evaluatedCount": 2
+          },
+          {
+            "status": "PASS",
+            "summary": "2/2 entity character offset spans verified within source bounds.",
+            "dimension": "EvidenceOffsetValidity",
+            "errorCount": 0,
+            "passedCount": 2,
+            "warningCount": 0,
+            "evaluatedCount": 2
+          },
+          {
+            "status": "PASS",
+            "summary": "Second-pass source completeness check detected no omitted medication or investigation mentions.",
+            "dimension": "EntityCompleteness",
+            "errorCount": 0,
+            "passedCount": 2,
+            "warningCount": 0,
+            "evaluatedCount": 2
+          },
+          {
+            "status": "PARTIAL",
+            "summary": "Retained attributes verified in entity-local scope; 1 incomplete/complex prescription review flag(s).",
+            "dimension": "AttributeGrounding",
+            "errorCount": 0,
+            "passedCount": 1,
+            "warningCount": 1,
+            "evaluatedCount": 1
+          },
+          {
+            "status": "PASS",
+            "summary": "All medication and investigation assertions are consistent with section context, negation, and temporality.",
+            "dimension": "ClinicalAssertionConsistency",
+            "errorCount": 0,
+            "passedCount": 2,
+            "warningCount": 0,
+            "evaluatedCount": 2
+          },
+          {
+            "status": "PARTIAL",
+            "summary": "0/2 exact RxNorm/LOINC concepts resolved; 2 narrower/broader/unresolved concept(s) withheld from exact code assignment.",
+            "dimension": "TerminologyNormalization",
+            "errorCount": 0,
+            "passedCount": 0,
+            "warningCount": 2,
+            "evaluatedCount": 2
+          },
+          {
+            "status": "PASS",
+            "summary": "0/0 safety/review alert(s) grounded with source evidence quotes and character offsets.",
+            "dimension": "SafetyAlertGrounding",
+            "errorCount": 0,
+            "passedCount": 0,
+            "warningCount": 0,
+            "evaluatedCount": 0
+          },
+          {
+            "status": "review_required",
+            "summary": "Source-grounded recommendation coverage requires review.",
+            "dimension": "RecommendationCoverage",
+            "errorCount": 0,
+            "passedCount": 5,
+            "warningCount": 1,
+            "evaluatedCount": 6
+          }
+        ],
+        "errorCount": 0,
+        "warningCount": 3
+      },
+      "executionDurationMs": 422.08,
+      "otherRecommendations": [
+        {
+          "timing": null,
+          "evidence": {
+            "end": 241,
+            "quote": "Left S1 root block to be considered if leg pain persists.",
+            "start": 184,
+            "verified": true
+          },
+          "condition": "if leg pain persists",
+          "instruction": "Left S1 root block to be considered if leg pain persists.",
+          "subcategory": "procedure_advice",
+          "reviewReasons": [],
+          "assertionStatus": "conditional",
+          "additionalEvidence": [],
+          "verificationStatus": "Verified"
+        }
+      ],
+      "recommendationCoverage": {
+        "items": [
+          {
+            "reason": null,
+            "category": "investigations",
+            "evidence": {
+              "end": 55,
+              "quote": "MRI",
+              "start": 52,
+              "verified": true
+            },
+            "disposition": "represented"
+          },
+          {
+            "reason": null,
+            "category": "careAdvice",
+            "evidence": {
+              "end": 104,
+              "quote": "Continue physiotherapy",
+              "start": 82,
+              "verified": true
+            },
+            "disposition": "represented"
+          },
+          {
+            "reason": null,
+            "category": "careAdvice",
+            "evidence": {
+              "end": 132,
+              "quote": "regular back exercises.",
+              "start": 109,
+              "verified": true
+            },
+            "disposition": "represented"
+          },
+          {
+            "reason": "Source instruction is missing, ambiguous, or only partially verified; review the exact source.",
+            "category": null,
+            "evidence": {
+              "end": 183,
+              "quote": "Continue GABAPIN 300 mg twice daily for one month.",
+              "start": 133,
+              "verified": true
+            },
+            "disposition": "requires_review"
+          },
+          {
+            "reason": null,
+            "category": "otherRecommendations",
+            "evidence": {
+              "end": 241,
+              "quote": "Left S1 root block to be considered if leg pain persists.",
+              "start": 184,
+              "verified": true
+            },
+            "disposition": "represented"
+          },
+          {
+            "reason": null,
+            "category": "careAdvice",
+            "evidence": {
+              "end": 279,
+              "quote": "Do not lift weights for three months.",
+              "start": 242,
+              "verified": true
+            },
+            "disposition": "represented"
+          }
+        ],
+        "version": "recommendation-coverage-v2",
+        "complete": false,
+        "detectedActions": 6,
+        "rejectedCandidates": [],
+        "representedActions": 5,
+        "requiresReviewCount": 1
+      }
+    },
+    "quarantine": [
+      {
+        "reason": "unmapped_rxnorm",
+        "mention": "GABAPIN",
+        "category": "MEDICATION",
+        "end_char": 183,
+        "confidence": 0,
+        "created_at": "2026-12-07T14:27:03.383133\u002B05:30",
+        "start_char": 133,
+        "mapped_code": null,
+        "reviewed_at": null,
+        "extraction_id": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+        "quarantine_id": "0cfd702c-8f63-483e-b092-160b71de641b",
+        "review_status": "pending",
+        "mapped_display": null,
+        "reviewer_notes": null,
+        "scrubbed_context": "Continue GABAPIN 300 mg twice daily for one month.",
+        "normalized_mention": "gabapin"
+      },
+      {
+        "reason": "unmapped_loinc",
+        "mention": "MRI LS spine",
+        "category": "INVESTIGATION",
+        "end_char": 81,
+        "confidence": 0,
+        "created_at": "2026-12-07T14:27:03.383133\u002B05:30",
+        "start_char": 52,
+        "mapped_code": null,
+        "reviewed_at": null,
+        "extraction_id": "edad376d-9fbc-b95d-5629-32b71b64c5f5",
+        "quarantine_id": "7627695c-9568-4380-8324-7ca05907836e",
+        "review_status": "pending",
+        "mapped_display": null,
+        "reviewer_notes": null,
+        "scrubbed_context": "MRI LS spine report reviewed.",
+        "normalized_mention": "mri ls spine"
+      }
+    ]
+  }
+}

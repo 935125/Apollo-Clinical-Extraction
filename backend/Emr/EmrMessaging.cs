@@ -68,7 +68,7 @@ public enum ConsumerOutcome { Completed,Retry,DeadLetter }
 
 // Idempotent event consumer that verifies immutable note hashes, runs clinical extraction under a PostgreSQL
 // session advisory lock, and atomically records emr_extraction_links + emr_processed_messages.
-public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
+public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow) : IEmrEventConsumer
 {
     // Processes one ClinicalNoteSigned event with at-most-once execution per EventId and bounded retry handling (max 5 attempts).
     public async Task<ConsumerOutcome> Process(ClinicalNoteSigned message,CancellationToken ct)
@@ -159,35 +159,32 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
         EmrStore.Execute(c,"UPDATE emr_outbox_events SET processing_status='Failed',processing_error=@error WHERE event_id=@id",ct,null,("id",message.EventId),("error",code));
 }
 
-// Hosted background service responsible for outbox publication and consumer loops (currently deferred in ExecuteAsync).
+// Explicitly enabled durable outbox publication and consumption; no hospital writeback dependency.
 public sealed class EmrMessagingService(IServiceProvider services,IConfiguration config,IHostEnvironment environment,ILogger<EmrMessagingService> logger) : BackgroundService
 {
-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // Deferred: background outbox polling and Azure Service Bus integration are commented out for now.
-        _ = services;
-        _ = config;
-        _ = environment;
-        _ = stoppingToken;
-        logger.LogInformation("EMR background polling and Azure Service Bus integration are disabled.");
-        return Task.CompletedTask;
-
-        /*
+        if (!SignedNoteProcessing.Enabled(config, environment))
+        {
+            logger.LogInformation("Signed-note worker disabled; durable events remain queued.");
+            return;
+        }
         string mode=config["Emr:Messaging:Mode"] ?? "Disabled";
         if(mode is "Disabled" or "Custom") return;
         if(mode is not ("AzureServiceBus" or "Simulated") || mode=="Simulated"&&!environment.IsDevelopment())
             throw new InvalidOperationException("Invalid EMR messaging mode. Simulation is Development-only.");
-        var store=services.GetRequiredService<EmrStore>();
+        var outbox=services.GetRequiredService<INoteOutbox>();
         var broker=services.GetRequiredService<INoteBroker>();
         bool inference=config.GetValue("Emr:Messaging:InferenceEnabled",false);
         logger.LogInformation("EMR messaging mode {Mode}; inference enabled {Enabled}",mode,inference);
-        await Task.WhenAll(PublishLoop(store,broker,stoppingToken),inference?ConsumeLoop(store,broker,stoppingToken):Task.CompletedTask);
-        */
+        await Task.WhenAll(PublishLoop(outbox,broker,stoppingToken),inference?ConsumeLoop(outbox,broker,stoppingToken):Task.CompletedTask);
     }
     // Claims one batch of eligible outbox events, publishes each to the broker, and records acknowledgment/retry backoff in PostgreSQL.
-    public async Task PublishOnce(EmrStore store,INoteBroker broker,CancellationToken ct)
+    public Task PublishOnce(EmrStore store,INoteBroker broker,CancellationToken ct) => PublishOnce(new DurableNoteOutbox(store), broker, ct);
+
+    public async Task PublishOnce(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
     {
-        foreach(var claim in await store.Claim(ct))
+        foreach(var claim in await outbox.Claim(ct))
         {
             bool acknowledged=false;
             try
@@ -199,27 +196,33 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
             }
             catch(OperationCanceledException) when(ct.IsCancellationRequested) { throw; }
             catch(Exception e) { logger.LogWarning("EMR publication failed for event {EventId}; error type {Type}", claim.Event.EventId, e.GetType().Name); }
-            await store.Publication(claim,acknowledged,ct);
+            await outbox.Publication(claim,acknowledged,ct);
         }
     }
 
-    /*
-    // Deferred: background outbox polling loop and Azure Service Bus / Simulated consumer loops.
-    private async Task PublishLoop(EmrStore store,INoteBroker broker,CancellationToken ct)
+    private int PollMilliseconds => Math.Clamp(config.GetValue("Emr:Messaging:PollIntervalMilliseconds", 3000), 100, 60000);
+
+    private async Task PublishLoop(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
     {
         while(!ct.IsCancellationRequested)
         {
-            try { await PublishOnce(store,broker,ct); }
+            try { await PublishOnce(outbox,broker,ct); }
             catch(OperationCanceledException) when(ct.IsCancellationRequested) { break; }
             catch(Exception e) { logger.LogWarning("EMR publisher unavailable; type {Type}",e.GetType().Name); }
-            await Task.Delay(TimeSpan.FromSeconds(3),ct);
+            await Task.Delay(PollMilliseconds,ct);
         }
     }
-    private async Task ConsumeLoop(EmrStore store,INoteBroker broker,CancellationToken ct)
+    private async Task ConsumeLoop(INoteOutbox outbox,INoteBroker broker,CancellationToken ct)
     {
         if(broker is AzureNoteBroker azure)
         {
             await using var processor=azure.Processor();
+            async Task StopProcessor()
+            {
+                using var shutdown = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                try { if (processor.IsProcessing) await processor.StopProcessingAsync(shutdown.Token); }
+                catch (Exception error) { logger.LogWarning("EMR processor shutdown incomplete; error type {Type}", error.GetType().Name); }
+            }
             processor.ProcessMessageAsync+=async args=>
             {
                 ClinicalNoteSigned? message;
@@ -229,7 +232,7 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
                 { await args.DeadLetterMessageAsync(args.Message,"INVALID_EVENT_SCHEMA","Invalid clinical event contract.",args.CancellationToken); return; }
                 logger.LogInformation("Received clinical event {EventId} for note {NoteId} v{Version}; processing...", message.EventId, message.NoteId, message.NoteVersion);
                 using var scope = services.CreateScope();
-                var consumer = scope.ServiceProvider.GetRequiredService<EmrConsumer>();
+                var consumer = scope.ServiceProvider.GetRequiredService<IEmrEventConsumer>();
                 var result=await consumer.Process(message,args.CancellationToken);
                 logger.LogInformation("Clinical event {EventId} outcome: {Outcome}", message.EventId, result);
                 if(result==ConsumerOutcome.Completed) await args.CompleteMessageAsync(args.Message,args.CancellationToken);
@@ -251,11 +254,11 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
                 catch(Exception e)
                 {
                     logger.LogWarning("EMR receiver unavailable; type {Type}; retrying in 15s", e.GetType().Name);
-                    try { if (processor.IsProcessing) await processor.StopProcessingAsync(CancellationToken.None); } catch { }
+                    await StopProcessor();
                     await Task.Delay(TimeSpan.FromSeconds(15),ct);
                 }
             }
-            try { if (processor.IsProcessing) await processor.StopProcessingAsync(CancellationToken.None); } catch { }
+            await StopProcessor();
         }
         else if(broker is SimulatedNoteBroker simulated)
         {
@@ -265,25 +268,18 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
                 {
                     try
                     {
-                        await using var c=await store.Open(ct);
-                        foreach(var message in await EmrStore.Query<ClinicalNoteSigned>(c,"""
-                    SELECT jsonb_build_object('eventId',event_id,'eventType',event_type,'schemaVersion',schema_version,
-                      'noteId',note_id,'noteVersion',note_version,'correlationId',correlation_id,'occurredAtUtc',occurred_at)
-                    FROM emr_outbox_events o WHERE published_at IS NOT NULL AND processing_status NOT IN ('Failed','Needs Review','Completed')
-                    AND NOT EXISTS(SELECT 1 FROM emr_processed_messages m WHERE m.event_id=o.event_id)
-                    ORDER BY occurred_at,event_id LIMIT 256
-                    """,ct)) await simulated.Publish(message,ct);
+                        foreach(var message in await outbox.Recover(ct)) await simulated.Publish(message,ct);
                     }
                     catch(OperationCanceledException) when(ct.IsCancellationRequested){return;}
                     catch(Exception e){logger.LogWarning("Simulated outbox recovery deferred; error type {Type}",e.GetType().Name);}
-                    await Task.Delay(TimeSpan.FromSeconds(5),ct);
+                    await Task.Delay(PollMilliseconds,ct);
                 }
             }
             async Task Consume()
             {
             await foreach(var message in simulated.Messages.Reader.ReadAllAsync(ct))
             {
-                try { await services.GetRequiredService<EmrConsumer>().Process(message,ct); }
+                try { using var scope = services.CreateScope(); await scope.ServiceProvider.GetRequiredService<IEmrEventConsumer>().Process(message,ct); }
                 catch(OperationCanceledException) when(ct.IsCancellationRequested) { break; }
                 catch(Exception e) { logger.LogWarning("Simulated EMR delivery deferred; type {Type}",e.GetType().Name); }
                 finally {simulated.Settled(message.EventId);}
@@ -292,5 +288,4 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
             await Task.WhenAll(Recover(),Consume());
         }
     }
-    */
 }

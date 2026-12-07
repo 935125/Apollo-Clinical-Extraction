@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -378,40 +379,24 @@ public sealed class ExactEncounterWriteBackTests
     }
 
     [PostgresFact]
-    public async Task DirectSpGetContract_WithoutAccessView_LoadsByOpNumberAndWritesExactNoteV2()
+    public async Task MissingEntitlementView_RejectsSearchLoadAndExtractionWithoutHospitalMutation()
     {
         await using var db = new Stage20Clone();
         await db.Initialize("timestamp", deployableProcedure: true, intId: true, jsonbMessage: true);
-        // Mirror live ehishyd: no apollo_clinical_access view exists; OP search and load run via sp_get_opemrnotes_nlp.
         await db.Execute($"""DROP VIEW "{db.Schema}".apollo_clinical_access;""");
         using var factory = db.Factory();
         factory.ExtraConfiguration["ClinicalWorkspace:Ehis:AccessView"] = "";
-        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
         using var client = factory.AuthorizedClient();
         await WorkspaceFactory.Csrf(client);
-
-        var visits = await client.GetFromJsonAsync<PatientVisits>(WorkspaceFactory.Base + "/encounters?opNumber=SYN-OP-20");
-        Assert.NotNull(visits);
-        Assert.Equal("OP-REF:SYN-OP-20", visits!.Uhid);
-        Assert.Equal(new[] { "1", "2" }, visits.Visits.Select(v => v.OpNoteId).Order());
-
-        var note1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
-        var note2 = await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid);
-        Assert.Equal(Stage19ExportTests.Note, note1.Recommendations);
-
-        using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note1));
-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        var result = (await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
-        Assert.Equal("Saved", result.HospitalSave!.Status);
-        Assert.True(result.HospitalSave.Committed);
-        Assert.NotNull(await db.Json("1"));
-        Assert.Null(await db.Json("2"));
-        Assert.Equal(note2.SourceUpdatedAt, (await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid)).SourceUpdatedAt);
-
-        var reloaded1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
-        using var retry = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/writeback/retry", WorkspaceFactory.Request(reloaded1));
-        retry.EnsureSuccessStatusCode();
-        Assert.Equal("AlreadySaved", (await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!.HospitalSave!.Status);
-        Assert.Equal(1, factory.Azure.Calls);
+        foreach (string path in new[] { "/encounters?opNumber=SYN-OP-20", "/recommendations?uhid=SYN-UHID-20&opNumber=SYN-OP-20&opNoteId=1" })
+        {
+            using var response = await client.GetAsync(WorkspaceFactory.Base + path);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        }
+        using var extraction = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract",
+            new ExtractRecommendationRequest("SYN-UHID-20", "SYN-OP-20", "1", "untrusted", "untrusted"));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, extraction.StatusCode);
+        Assert.Equal(0, factory.Azure.Calls);
+        Assert.Null(await db.Json("1")); Assert.Null(await db.Json("2"));
     }
 }

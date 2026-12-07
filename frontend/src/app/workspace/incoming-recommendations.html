@@ -1,0 +1,293 @@
+<header class="workspace-header">
+  <div class="brand">
+    <img src="apollo-logo.png" alt="Apollo Hospitals" />
+    <span class="brand-divider"></span>
+    <div>
+      <span class="eyebrow">APOLLO HOSPITALS</span>
+      <h1>Clinical Extraction</h1>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <div
+      class="db-status"
+      role="status"
+      [attr.data-status]="healthStatus()"
+      [title]="healthDetail()"
+    >
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>{{ healthLabel() }}</span>
+    </div>
+
+    @if (lastRefreshedUtc(); as refreshed) {
+      <span class="last-refreshed" data-testid="last-refreshed">
+        Last refreshed: <strong>{{ formatLocalTimestamp(refreshed) }}</strong>
+      </span>
+    }
+
+    <button
+      type="button"
+      class="refresh-button"
+      [disabled]="!ready() || loading()"
+      (click)="refresh()"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+        <path d="M21 3v5h-5" />
+      </svg>
+      {{ loading() ? 'Refreshing…' : 'Refresh' }}
+    </button>
+
+    <nav class="mode-nav" aria-label="Workspace mode navigation">
+      <a class="mode-tab" routerLink="/">Single</a>
+      <span class="mode-tab active" aria-current="page">Multiple</span>
+    </nav>
+  </div>
+</header>
+
+<main class="queue-main">
+  <section class="queue-panel" aria-labelledby="queue-heading">
+    <div class="panel-header">
+      <div>
+        <span class="eyebrow">MULTIPLE NOTES QUEUE</span>
+        <h2 id="queue-heading">Incoming Clinical Recommendations</h2>
+        <p class="subtitle">Review recommendations received during the selected time window.</p>
+      </div>
+      <div class="record-summary" role="status">
+        <strong>{{ pageSummary() }}</strong>
+        @if (rangeSummary()) {
+          <span class="range-caption">Window: {{ rangeSummary() }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <form class="search-form" (ngSubmit)="submitSearch()">
+        <label class="sr-only" for="queue-search">Search incoming recommendations</label>
+        <div class="search-field">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            id="queue-search"
+            name="search"
+            type="search"
+            autocomplete="off"
+            maxlength="128"
+            placeholder="Search by OP number, note ID, UHID, or preview…"
+            [value]="searchQuery()"
+            (input)="onSearchInput($any($event.target).value)"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              class="clear-input"
+              aria-label="Clear search"
+              (click)="clearSearch()"
+            >
+              ×
+            </button>
+          }
+        </div>
+        <button type="submit" class="search-submit" [disabled]="!ready() || loading()">Search</button>
+      </form>
+
+      <div class="window-controls" role="group" aria-label="Time window filter">
+        <button
+          type="button"
+          class="window-pill"
+          [class.active]="preset() === '1h'"
+          [attr.aria-pressed]="preset() === '1h'"
+          (click)="selectPreset('1h')"
+        >
+          Last 1 hour
+        </button>
+        <button
+          type="button"
+          class="window-pill"
+          [class.active]="preset() === '5h'"
+          [attr.aria-pressed]="preset() === '5h'"
+          (click)="selectPreset('5h')"
+        >
+          Last 5 hours
+        </button>
+        <button
+          type="button"
+          class="window-pill"
+          [class.active]="preset() === '24h'"
+          [attr.aria-pressed]="preset() === '24h'"
+          (click)="selectPreset('24h')"
+        >
+          Last 24 hours
+        </button>
+        <button
+          type="button"
+          class="window-pill"
+          [class.active]="preset() === 'custom'"
+          [attr.aria-pressed]="preset() === 'custom'"
+          (click)="selectPreset('custom')"
+        >
+          Custom range
+        </button>
+      </div>
+    </div>
+
+    @if (preset() === 'custom') {
+      <div class="custom-range-bar" role="group" aria-label="Custom time range">
+        <div class="custom-field">
+          <label for="custom-from">From</label>
+          <input
+            id="custom-from"
+            name="customFrom"
+            type="datetime-local"
+            [ngModel]="customFrom()"
+            (ngModelChange)="customFrom.set($event)"
+          />
+        </div>
+        <div class="custom-field">
+          <label for="custom-to">To</label>
+          <input
+            id="custom-to"
+            name="customTo"
+            type="datetime-local"
+            [ngModel]="customTo()"
+            (ngModelChange)="customTo.set($event)"
+          />
+        </div>
+        <button
+          type="button"
+          class="apply-range-button"
+          [disabled]="!ready() || loading()"
+          (click)="applyCustomRange()"
+        >
+          Apply range
+        </button>
+      </div>
+    }
+
+    @if (validationMessage()) {
+      <p class="alert-banner warning" role="alert">{{ validationMessage() }}</p>
+    }
+
+    @if (stale()) {
+      <div class="alert-banner stale" role="alert" data-testid="stale-banner">
+        <strong>Showing previous results</strong> — last refreshed
+        {{ formatLocalTimestamp(lastRefreshedUtc()) }}. {{ staleReason() }}
+      </div>
+    }
+
+    @if (viewState() === 'loading' || viewState() === 'initializing') {
+      <div class="state-box" role="status" aria-live="polite" data-state="loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading incoming recommendations...</p>
+      </div>
+    } @else if (viewState() === 'configuration-missing') {
+      <div class="state-box config" role="alert" data-state="configuration-missing">
+        <h3>Queue Query Configuration Required</h3>
+        <p>The approved incoming-recommendations query is not configured.</p>
+        <p class="state-hint">
+          Single Note mode remains available while DBA approval and deployment of the read-only list procedure are pending.
+        </p>
+        <a class="fallback-link" routerLink="/">Open Single Note</a>
+      </div>
+    } @else if (viewState() === 'database-unavailable' || viewState() === 'error' || viewState() === 'session-ended') {
+      <div class="state-box error" role="alert" [attr.data-state]="viewState()">
+        <h3>{{ viewState() === 'session-ended' ? 'Session Ended' : 'Unable to Load Queue' }}</h3>
+        <p>{{ errorMessage() }}</p>
+        @if (viewState() !== 'session-ended') {
+          <button type="button" class="retry-button" [disabled]="!ready() || loading()" (click)="refresh()">
+            Try Again
+          </button>
+        }
+      </div>
+    } @else if (viewState() === 'empty') {
+      <div class="state-box empty" role="status" data-state="empty">
+        <h3>No Recommendations Found</h3>
+        <p>No recommendations received during this time window.</p>
+      </div>
+    } @else {
+      <div class="table-wrap" [attr.aria-busy]="loading()">
+        <table class="queue-table">
+          <thead>
+            <tr>
+              <th scope="col">UHID / Patient ID</th>
+              <th scope="col">OP Number</th>
+              <th scope="col">Note ID</th>
+              <th scope="col">Clinical Note Preview</th>
+              <th scope="col">Received</th>
+              <th scope="col" class="action-col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.identity.sourceSystem + ':' + item.identity.opNumber + ':' + item.identity.opNoteId) {
+              <tr>
+                <td class="uhid-cell">
+                  <span class="masked-uhid" [class.unavailable]="item.maskedUhid === 'Unavailable'">
+                    {{ item.maskedUhid }}
+                  </span>
+                </td>
+                <td class="op-cell">
+                  <strong class="op-number">{{ item.opNumber }}</strong>
+                </td>
+                <td class="note-id-cell">
+                  <span class="note-id-badge">Note {{ item.identity.opNoteId }}</span>
+                </td>
+                <td class="preview-cell">
+                  @if (item.notePreview) {
+                    <span class="preview-text">{{ item.notePreview }}</span>
+                  } @else {
+                    <span class="preview-empty">No recommendation text available</span>
+                  }
+                </td>
+                <td class="received-cell">
+                  <time [attr.datetime]="item.receivedAtUtc">{{ formatLocalTimestamp(item.receivedAtUtc) }}</time>
+                </td>
+                <td class="action-cell">
+                  <button
+                    type="button"
+                    class="open-button"
+                    [attr.aria-label]="'Open OP ' + item.opNumber + ' note ' + item.identity.opNoteId"
+                    (click)="openNote(item)"
+                  >
+                    Open
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination-bar" aria-label="Queue pagination">
+        <div class="page-size-control">
+          <label for="queue-page-size">Rows per page</label>
+          <select
+            id="queue-page-size"
+            [ngModel]="pageSize()"
+            (ngModelChange)="changePageSize($event)"
+          >
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="pagination-meta">
+          <span>Page <strong>{{ page() }}</strong> of <strong>{{ totalPages() || 1 }}</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>{{ totalCount() }} total</span>
+        </div>
+
+        <div class="pagination-actions">
+          <button type="button" class="page-button" [disabled]="!canPrevious()" (click)="previousPage()">
+            Previous
+          </button>
+          <button type="button" class="page-button" [disabled]="!canNext()" (click)="nextPage()">
+            Next
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

@@ -1,0 +1,134 @@
+{
+  "checks": [
+    {
+      "name": "UHID input is masked and disabled",
+      "passed": true
+    },
+    {
+      "name": "initial extraction disabled",
+      "passed": true
+    },
+    {
+      "name": "no patient directory or queue requested on load",
+      "passed": true
+    },
+    {
+      "name": "multiple visits and distinct notes preserved",
+      "passed": true
+    },
+    {
+      "name": "selection does not submit extraction",
+      "passed": true
+    },
+    {
+      "name": "completion is saved Foundry result",
+      "passed": true
+    },
+    {
+      "name": "both accordions closed after extraction",
+      "passed": true
+    },
+    {
+      "name": "collapsed clinical tables absent",
+      "passed": true
+    },
+    {
+      "name": "independent click toggles",
+      "passed": true
+    },
+    {
+      "name": "medication seven clinical columns",
+      "passed": true
+    },
+    {
+      "name": "investigation four clinical columns",
+      "passed": true
+    },
+    {
+      "name": "missing values use underscore",
+      "passed": true
+    },
+    {
+      "name": "clinical assertion preserved",
+      "passed": true
+    },
+    {
+      "name": "terminology and old missing-value labels absent",
+      "passed": true
+    },
+    {
+      "name": "evidence normalization fields never rendered in tooltips",
+      "passed": true
+    },
+    {
+      "name": "Enter opens medication accordion",
+      "passed": true
+    },
+    {
+      "name": "Space closes medication accordion",
+      "passed": true
+    },
+    {
+      "name": "Space opens investigation accordion",
+      "passed": true
+    },
+    {
+      "name": "Enter closes investigation accordion",
+      "passed": true
+    },
+    {
+      "name": "no background polling during two idle minutes",
+      "passed": true
+    },
+    {
+      "name": "one Foundry stub invocation and no ONNX",
+      "passed": true
+    },
+    {
+      "name": "empty OP disables extraction and clears results",
+      "passed": true
+    },
+    {
+      "name": "switching notes loads exact recommendation",
+      "passed": true
+    },
+    {
+      "name": "editing OP number immediately clears source",
+      "passed": true
+    },
+    {
+      "name": "invalid OP has no stale OP options",
+      "passed": true
+    },
+    {
+      "name": "touch opens both independent accordions",
+      "passed": true
+    },
+    {
+      "name": "mobile page fits viewport",
+      "passed": true
+    },
+    {
+      "name": "mobile medication attributes scroll without clipping",
+      "passed": true
+    },
+    {
+      "name": "touch closes medication accordion",
+      "passed": true
+    },
+    {
+      "name": "no browser runtime errors",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "failures": [
+    {
+      "url": "/api/v1/emr/clinical-workspace/encounters",
+      "status": 404,
+      "body": "{\"detail\":\"OP number not found or access is not authorized.\"}"
+    }
+  ],
+  "apiRequestCount": 10,
+  "liveFoundryCalls": 0
+}

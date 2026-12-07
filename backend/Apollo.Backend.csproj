@@ -23,10 +23,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="tests\**\*.cs;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <Content Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <EmbeddedResource Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
-    <None Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**" />
+    <Compile Remove="tests\**\*.cs;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
+    <Content Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
+    <EmbeddedResource Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
+    <None Remove="tests\**\*;contracts\**;db\**;docs\**;infra\**;logs\**;tools\**;.integration-postgres\**;bin\**;obj\**;dist\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -44,6 +44,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
     <None Include="..\frontend\dist\cx-review-ui\browser\**\*"
              Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToPublishDirectory="PreserveNewest" />

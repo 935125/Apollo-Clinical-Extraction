@@ -1,0 +1,11 @@
+{
+  "institutionalAuthentication": { "status": "BLOCKED", "dependency": "Official issuer/JWKS/audience/session, rotation, revocation and institutional staging acceptance." },
+  "clinicalSubjectDatabaseBinding": { "status": "BLOCKED", "dependency": "Approved issuer/immutable subject to clinical subject to authenticated database-principal provisioning and separate connection pools. The local shared single-subject fixture is not an institutional contract." },
+  "institutionalDatabaseDeploymentPrivileges": { "status": "NOT VERIFIED", "dependency": "DBA approval, actual distinct databases/TLS/roles/memberships/view locking and deployment of an institution-approved security migration. Disposable V0014 refuses institutional targets." },
+  "productionKeyCustody": { "status": "BLOCKED", "dependency": "Approved key service, least-privilege access, retained secondary keys, multi-host recovery, backup custody and audited rotation." },
+  "productionFoundryIdentity": { "status": "NOT VERIFIED", "dependency": "Actual deployment service identity and key/token lifecycle. Phase 2 API-key/CLI Entra probes remain historical evidence; Phase 3 makes no additional paid request." },
+  "brokerDurability": { "status": "BLOCKED", "dependency": "Dedicated approved disposable Service Bus queue, send/receive/dead-letter permissions and real lock/settlement/restart failure acceptance. No resources provisioned." },
+  "clinicalWorkflowApproval": { "status": "BLOCKED", "dependency": "Independent annotated corpus, terminology/privacy/evidence review, clinician workflow acceptance and governance approval." },
+  "hostedDeploymentQualification": { "status": "NOT VERIFIED", "dependency": "Hosted CI, real deployment transport/readiness/volume/restore and operational acceptance. No deployment authorized." },
+  "writebackApproval": { "status": "BLOCKED", "dependency": "Explicit institutional writeback authorization, deployed routine/security fingerprints and unknown-commit reconciliation acceptance. Writeback stays disabled." }
+}

@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "applications": 3,
+  "receiptCount": 1,
+  "beforeSha256": "d43823ff5c8e2e10266456b4ec23c1bde5b326ae17c9fbbc7684090bfec2019c",
+  "afterSha256": "d43823ff5c8e2e10266456b4ec23c1bde5b326ae17c9fbbc7684090bfec2019c",
+  "migrationSha256": "8e828094021229adb8c46de7eebbf9e320c544aca566ebd2e06d1105ee7a9897"
+}

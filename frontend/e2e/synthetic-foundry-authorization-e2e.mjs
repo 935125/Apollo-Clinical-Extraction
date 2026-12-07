@@ -23,11 +23,9 @@ try {
   await page.locator('#investigations-toggle').waitFor();
   assert.equal(await page.locator('#medications-toggle').getAttribute('aria-expanded'), 'false');
   assert.equal(await page.locator('#investigations-toggle').getAttribute('aria-expanded'), 'false');
-  assert.equal(await page.getByRole('alert').count(), 0);
-  // Operational status stays clean without visible Verified/Partially Verified/Source-grounded badges;
-  // internal coverage validation still exposes the uncovered procedure instruction in Other.
   const complete = process.env.APOLLO_COMPLETE_S1 === '1';
-  assert.equal((await page.locator('.extraction-status').innerText()).trim(), 'Completed');
+  assert.equal((await page.locator('.extraction-status').innerText()).trim(), complete ? 'Completed' : 'Partially verified — clinical review required');
+  assert.equal(await page.getByRole('alert').count(), complete ? 0 : 1);
   if (complete) {
     assert.equal(await page.locator('#followups-toggle .count').innerText(), '1');
     assert.equal(await page.locator('#care-advice-toggle .count').innerText(), '1');
@@ -41,7 +39,7 @@ try {
     assert((await page.locator('#other-content').innerText()).includes('PLAN LEFT S1 ROOT BLOCK AFTER PAIN CLINIC REVIEW.'));
   }
   assert.equal(await page.locator('.results-panel details, .results-panel blockquote').count(), 0);
-  assert(!/Source evidence|Source characters|Partially Verified|Source-grounded|Source-validated|\bVerified\b/.test(await page.locator('.results-panel').innerText()));
+  assert(!/Source evidence|Source characters|Source-grounded|Source-validated/.test(await page.locator('.results-panel').innerText()));
   assert((await page.locator('.model-badge').innerText()).includes('Microsoft Foundry'));
   await page.locator('#investigations-toggle').click();
   await page.waitForFunction(() => document.querySelectorAll('#investigations-content tbody tr').length === 3);

@@ -1,0 +1,68 @@
+{
+  "isolatedDatabase": "cx_audit_test",
+  "rows": [
+    {
+      "mode": "primary",
+      "extractionId": "b0625ba9-efe4-417b-9f04-49c3a9cb0a48",
+      "modelMetadata": {
+        "adapterType": "microsoft_foundry",
+        "modelDeployment": "gpt-6.1-sol",
+        "promptVersion": "clinical-v5-stage18",
+        "promptTokens": 71,
+        "completionTokens": 29,
+        "totalTokens": 100,
+        "estimatedCostUsd": null,
+        "provider": "foundry",
+        "model": "gpt-6.1-sol-2026-09-29",
+        "azureDeployment": "gpt-6.1-sol",
+        "fallbackReason": null,
+        "inferenceExecuted": true,
+        "attempts": [
+          {
+            "provider": "foundry",
+            "model": "gpt-6.1-sol-2026-09-29",
+            "deployment": "gpt-6.1-sol",
+            "outcome": "accepted",
+            "reason": null,
+            "durationMs": 99.65,
+            "inferenceExecuted": true,
+            "promptTokens": 71,
+            "completionTokens": 29,
+            "totalTokens": 100,
+            "onnxWindows": null,
+            "inferenceDurationMs": null,
+            "modelMedicationMentions": null,
+            "ruleMedicationMentions": null,
+            "ruleInvestigationMentions": null,
+            "httpAttempts": 1,
+            "correlationId": "dc2eb643-f0f1-465b-8945-f21bdd39c1d3"
+          }
+        ],
+        "schemaValidationStatus": "passed",
+        "modelSha256": null,
+        "tokenizerSha256": null,
+        "executionMode": null,
+        "reviewCandidates": null,
+        "requestedPrimaryProvider": "MicrosoftFoundry",
+        "finalExecutedProvider": "MicrosoftFoundry",
+        "routingMode": "primary",
+        "primaryInvocationStatus": "accepted",
+        "fallbackTriggered": false,
+        "extractionStatus": "completed_requires_review",
+        "validationResult": "source_validated_requires_review",
+        "localPipelineVersion": null,
+        "recognitionCatalogVersion": null,
+        "validatorVersion": "stage18-prod-v2-followup",
+        "validationMode": "Strict",
+        "executionKey": "direct-b0625ba9efe4417b9f0449c3a9cb0a48-49d613c42ef595eb9fad0771",
+        "recoveredFromStagedResponse": false,
+        "clinicalApprovalStatus": "machine_validated_unapproved",
+        "documentComplexityClass": null,
+        "sourceIdentity": null,
+        "reusedPersistedResult": true
+      },
+      "simulatedPrimaryHttpRequests": 1
+    }
+  ],
+  "applicationDatabaseTargeted": false
+}

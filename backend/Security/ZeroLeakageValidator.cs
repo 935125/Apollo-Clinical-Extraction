@@ -67,10 +67,11 @@ public partial class ZeroLeakageValidator
     [GeneratedRegex(@"\b(?:pin(?:\s?code)?|zip(?:\s?code)?|postal\s+code)\s*[:\-]?\s*\d{5,6}(?:-\d{4})?\b|\b\d{1,5}[A-Z]?[,/\- ]+(?:[A-Za-z0-9.']+\s+){0,5}(?:road|street|lane|marg|nagar|colony|avenue|sector|layout|apartments?|society|chowk|bazaar|enclave)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex AddressRegex();
 
-    [GeneratedRegex(@"\b(?:patient(?:'s)?\s+name|pt\.?\s+name|name\s+of\s+(?:the\s+)?patient|full\s+name|first\s+name|last\s+name)\s*[:=]\s*[A-Za-z'’\-]+(?:\s+[A-Za-z'’\-]+){0,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // Extend the existing NAME detector; this is screening, not certified de-identification.
+    [GeneratedRegex(@"(?<![\p{L}\p{M}])(?:patient(?:'s)?\s+name|pt\.?\s+name|name\s+of\s+(?:the\s+)?patient|full\s+name|first\s+name|last\s+name|\u0930\u094b\u0917\u0940\s*\u0915\u093e\s*\u0928\u093e\u092e|\u0928\u093e\u092e|\u0ba8\u0bcb\u0baf\u0bbe\u0bb3\u0bbf(?:\u0baf\u0bbf\u0ba9\u0bcd)?\s*\u0baa\u0bc6\u0baf\u0bb0\u0bcd|\u0baa\u0bc6\u0baf\u0bb0\u0bcd)\s*[:=]\s*[\p{L}\p{M}'\u2019\-]+(?:\s+[\p{L}\p{M}'\u2019\-]+){0,3}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 250)]
     private static partial Regex PatientNameLabelRegex();
 
-    [GeneratedRegex(@"\b(?:mr|mrs|ms|miss|master|shri|smt|dr|prof)\b\.?\s+[A-Z][a-zA-Z'’\-]+(?:\s+[A-Z][a-zA-Z'’\-]+){0,2}", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<![\p{L}\p{M}])(?i:mr|mrs|ms|miss|master|shri|smt|dr|prof|\u0936\u094d\u0930\u0940|\u0936\u094d\u0930\u0940\u092e\u0924\u0940|\u0ba4\u0bbf\u0bb0\u0bc1|\u0ba4\u0bbf\u0bb0\u0bc1\u0bae\u0ba4\u0bbf)\.?\s+[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019\-]+(?:\s+[\p{Lu}\p{Lo}][\p{L}\p{M}'\u2019\-]+){0,2}", RegexOptions.CultureInvariant, 250)]
     private static partial Regex SalutationNameRegex();
 
     [GeneratedRegex(@"\b(?<n>\d{2,3})\s*(?:years?[- ]old|years?|yrs?|y/?o|yo|y\.o\.?)\b|\baged?\s*[:\-]?\s*(?<n>\d{2,3})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -1,0 +1,9 @@
+{
+  "database": "cx_audit_test_fresh_f471e823c1c349e9ac3aa2fc98c7f3d4",
+  "schema": "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_ehis",
+  "runtime": "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_user",
+  "owner": "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_owner",
+  "guard": "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_guard",
+  "writer": "foundry_test_f471e823c1c349e9ac3aa2fc98c7f3d4_writer",
+  "subject": "74000000-0000-4000-8000-000000000001"
+}

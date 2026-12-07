@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "samePhysicalBackendReused": true,
+  "gucReset": true,
+  "principalBoundToSessionLogin": true,
+  "revocationObserved": true
+}

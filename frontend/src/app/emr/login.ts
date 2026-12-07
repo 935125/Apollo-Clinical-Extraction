@@ -1,4 +1,6 @@
 /**
+ * Reference-only Development login view; not registered in the active workspace route table.
+ * Production institutional sign-in/session integration must be supplied and approved separately.
  * Clinician authentication view for the OP EMR workspace.
  * Collects doctor credentials via a reactive form, submits them through `EmrApi.login`
  * (which handles CSRF cookie acquisition and rotation), and navigates to `/emr` on success.

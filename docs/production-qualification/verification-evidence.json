@@ -1,0 +1,572 @@
+{
+  "date": "2026-12-07",
+  "commit": "51517814d8ea836762819821cb2b2a604d70c064",
+  "scope": "Text release; 12 PDF cases explicitly excluded; PDF implementation unchanged",
+  "testFilter": "FullyQualifiedName!~Pdf&DisplayName!~pdf: True&DisplayName!~isPdf: True",
+  "rawEvidenceRoot": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750",
+  "backendSuites": {
+    "baseline.trx": {
+      "total": 439,
+      "passed": 332,
+      "failed": 0,
+      "skipped": 107
+    },
+    "initial-sql.trx": {
+      "total": 430,
+      "passed": 414,
+      "failed": 0,
+      "skipped": 16
+    },
+    "initial-browser.trx": {
+      "total": 9,
+      "passed": 8,
+      "failed": 1,
+      "skipped": 0
+    },
+    "qualification-targeted.trx": {
+      "total": 16,
+      "passed": 14,
+      "failed": 2,
+      "skipped": 0
+    },
+    "final-release.trx": {
+      "total": 450,
+      "passed": 432,
+      "failed": 1,
+      "skipped": 17
+    },
+    "final-debug.trx": {
+      "total": 450,
+      "passed": 432,
+      "failed": 1,
+      "skipped": 17
+    },
+    "live-foundry-apikey.trx": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "live-foundry-entra.trx": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "candidate-artifact.trx": {
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "frontend": {
+    "total": 104,
+    "passed": 104,
+    "failed": 0,
+    "skipped": 0
+  },
+  "perTestEvidenceRows": 2129,
+  "finalLayerResults": [
+    {
+      "layer": "API",
+      "result": "PASS",
+      "count": 63
+    },
+    {
+      "layer": "API",
+      "result": "SKIPPED",
+      "count": 5
+    },
+    {
+      "layer": "Browser",
+      "result": "PASS",
+      "count": 9
+    },
+    {
+      "layer": "Infrastructure",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "layer": "Infrastructure",
+      "result": "SKIPPED",
+      "count": 7
+    },
+    {
+      "layer": "SQL",
+      "result": "FAIL",
+      "count": 1
+    },
+    {
+      "layer": "SQL",
+      "result": "PASS",
+      "count": 87
+    },
+    {
+      "layer": "SQL",
+      "result": "SKIPPED",
+      "count": 2
+    },
+    {
+      "layer": "Unit",
+      "result": "PASS",
+      "count": 271
+    },
+    {
+      "layer": "Unit",
+      "result": "SKIPPED",
+      "count": 3
+    }
+  ],
+  "foundryLive": [
+    {
+      "provider": "MicrosoftFoundry",
+      "authenticationMode": "ApiKey",
+      "endpointHost": "935125-0774-resource.services.ai.azure.com",
+      "deployment": "gpt-6.1-sol",
+      "targetModel": "gpt-6.1-sol",
+      "actualModel": "gpt-6.1-sol-2026-09-29",
+      "requestId": "b35e98d1-16c3-4bc8-b784-3d1fb6aae8f7",
+      "responseStatus": 200,
+      "latencyMs": 4235.3726,
+      "httpRequests": 1,
+      "requestLimit": 1,
+      "retries": 0,
+      "savedToDisposablePostgres": true,
+      "inferenceExecuted": true,
+      "replayWithoutNewInference": true,
+      "synthetic": true,
+      "failure": null,
+      "limitation": "Does not approve institutional identity, production key custody, clinical corpus or token refresh across expiry."
+    },
+    {
+      "provider": "MicrosoftFoundry",
+      "authenticationMode": "EntraId",
+      "endpointHost": "935125-0774-resource.services.ai.azure.com",
+      "deployment": "gpt-6.1-sol",
+      "targetModel": "gpt-6.1-sol",
+      "actualModel": "gpt-6.1-sol-2026-09-29",
+      "requestId": "bd6124b1-52f8-493c-8117-05228db22d4c",
+      "responseStatus": 200,
+      "latencyMs": 4748.8158,
+      "httpRequests": 1,
+      "requestLimit": 1,
+      "retries": 0,
+      "savedToDisposablePostgres": true,
+      "inferenceExecuted": true,
+      "replayWithoutNewInference": true,
+      "synthetic": true,
+      "failure": null,
+      "limitation": "Does not approve institutional identity, production key custody, clinical corpus or token refresh across expiry."
+    }
+  ],
+  "postgresEnvironment": {
+    "port": 59195,
+    "database": "cx_audit_test_phase2",
+    "bind": "127.0.0.1",
+    "dataDirectory": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\postgres\\data",
+    "authentication": "trust only in this synthetic loopback cluster",
+    "disposable": true,
+    "adminRole": "apollo_phase2_admin"
+  },
+  "postgresRestart": {
+    "limitation": "One synthetic local cluster; this is not institutional failover, broker recovery or production key custody.",
+    "committedApplicationMigrationStatePreserved": true,
+    "immediateStopAndRecovery": true,
+    "classification": "VERIFIED",
+    "after": {
+      "migrationHash": "fbaf54a9e9aa1e9cc8162f8d35d5232f",
+      "migrationCount": 4,
+      "serverStarted": "2026-12-07T12:25:50.424483+05:30"
+    },
+    "before": {
+      "migrationHash": "fbaf54a9e9aa1e9cc8162f8d35d5232f",
+      "migrationCount": 4,
+      "serverStarted": "2026-12-07T11:49:47.418299+05:30"
+    },
+    "disposable": true,
+    "ownedClusterStopped": true
+  },
+  "bootstrap": {
+    "database": "cx_audit_test_bootstrap_dc90481c57f24de5b4ef968ae2c89a6b",
+    "synthetic": true,
+    "results": [
+      {
+        "exit": 0,
+        "migration": "V0001__baseline_platform.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0002__extraction_runs_persistence.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0003__oov_quarantine_active_learning.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0004__semantic_vector_search_and_safety.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0005__unified_text_pdf_extractions.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0006__provider_provenance.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0007__runtime_role_grants.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0008__clinical_review_audit.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0009__doctor_emr.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0010__stage16_schema_recovery_and_inference_ledger.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0011__complete_recommendation_categories.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0012__structured_exports.sql"
+      },
+      {
+        "exit": 0,
+        "migration": "V0013__compact_export_audit_formats.sql"
+      }
+    ]
+  },
+  "directDmlBoundary": {
+    "database": "disposable synthetic clone",
+    "deployedProcedure": "sp_update_opemrnotes_nlp_ai_extraction_v2",
+    "entitlementRemoved": true,
+    "directDmlDenied": false,
+    "affectedRows": 1,
+    "sqlState": null,
+    "sourcePreserved": true,
+    "unrelatedUnchanged": true,
+    "applicationGuardsInvoked": false,
+    "releaseClassification": "FAILED",
+    "originalAuditIssue": "APOLLO-P0-002"
+  },
+  "ledgerRecovery": [
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-release-evidence\\ledger-backup-5c3486b8b3a3481aa7aedec3792a508a\\receipt.json",
+      "receipt": {
+        "classification": "VERIFIED",
+        "realPostgreSqlBackupRestore": true,
+        "historicalV1CipherBytesPreserved": true,
+        "secondaryKeyRotation": true,
+        "freshApplicationProcessRecovery": true,
+        "wrongKeyDenied": true,
+        "additionalInferenceCalls": 0,
+        "cipherSha256": "7A2A502877ED88723F97FA8FF822A0AC2553CDF5CD50AF5EA533DB063EA644A0",
+        "limitation": "Synthetic keys on one host; institutional key custody and multi-host replicas remain unverified."
+      },
+      "sha256": "0feabdc3835b69a7ef7bc77314ecbc0cc12aceca3701b19976077b6ebb9ba91c"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-release-evidence\\ledger-backup-e5a0d7162ed94d6ca4a6c9c61b0b55ad\\receipt.json",
+      "receipt": {
+        "classification": "VERIFIED",
+        "realPostgreSqlBackupRestore": true,
+        "historicalV1CipherBytesPreserved": true,
+        "secondaryKeyRotation": true,
+        "freshApplicationProcessRecovery": true,
+        "wrongKeyDenied": true,
+        "additionalInferenceCalls": 0,
+        "cipherSha256": "5A6C16B31A793223196AA3C60E867E6759BF1F666FD9E415A5ECF8D1D0B70865",
+        "limitation": "Synthetic keys on one host; institutional key custody and multi-host replicas remain unverified."
+      },
+      "sha256": "c110629115823bd45898aacb81accc7bef0d288b9ac86bb22724eab5f525a536"
+    }
+  ],
+  "productionDecision": "NO-GO",
+  "candidate": {
+    "candidate": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\candidate-203edf2628a14d70b77de7b547d26a24",
+    "files": 55,
+    "contentUnchangedAcrossActualStartupTests": true,
+    "frontendAssetsMatch": true,
+    "assemblyMatchesFullSqlRegression": true,
+    "archive": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\Apollo-text-release-candidate.zip",
+    "archiveSha256": "4b2ab714ac8e80a889936d0e105029c1c646d5d322d69d1901a60940fd33c0c4",
+    "productionApproved": false,
+    "limitation": "Packaging verified; critical database boundary and institutional release dependencies remain blocked."
+  },
+  "candidateInventory": {
+    "Apollo.Backend.deps.json": "4060760a0287b5475c66769037a5ae2b17f6e4e3637487df3fd1c886fe00a0c4",
+    "Apollo.Backend.dll": "77f6737eecf75690ccd70962189d61c85a5dbb985665b6b3e07ec32e0646fc1d",
+    "Apollo.Backend.exe": "122ce7be9d8254118c07ca3d9cd020a7314ed4fdbab26ad74b372a300ce395b6",
+    "Apollo.Backend.pdb": "b88b5986996648b6fcbe610695dea58e87e96d01d9b46338e0a91a25d1a5dc76",
+    "Apollo.Backend.runtimeconfig.json": "41442586a8262bc96a1c80f82f4d9384c03bfd465d221cbf01fb3563170f9e65",
+    "Apollo.Backend.staticwebassets.endpoints.json": "c1686417e8d5c31bba969f12b6f3d2b35e6609adb5ca42f212261a3a02771aac",
+    "appsettings.json": "370862d6dad34e2c22364ee38160025f15a9a6808481f1da6848f8ad58c9132e",
+    "Azure.Core.Amqp.dll": "d53d832629b76fcae7f0e0352788c43c79e13480247dba11e37961b60e52c142",
+    "Azure.Core.dll": "1d6df436afdc73c30d476be938f6513c90ef8fc884a7bae280091a9bed0a5490",
+    "Azure.Identity.dll": "31574a3d35ffeb0e25a00ebb317937222fe5283b91af608613f2e3bf0f26c50a",
+    "Azure.Messaging.ServiceBus.dll": "6895bb412db0242bed71d10d3325b86d51611e578529c91108afdeb96bff08fc",
+    "Fhir.Metrics.dll": "c53359219af53a24ce510e2d33457e50401425104ad27939773e9863f66e3f4d",
+    "Hl7.Fhir.Base.dll": "30ac6a79fc26654d0ca9cd9ad6844f3e71ed2afda99bd592d99c2fe34887ffbd",
+    "Hl7.Fhir.Conformance.dll": "0829954169b192bc515c9f5f018f18813b83e5e7dd7b192ead128c98e6b498f8",
+    "Hl7.Fhir.R4.dll": "9ecff5646351b5f2fb13ff8fd67163fd904cc284b5a8e17cb04baaed3b2c405b",
+    "Humanizer.dll": "d6853075547d7e303efd60354d911a2ff18edba582cda2fa59d91a2e5dcf9e98",
+    "Json.More.dll": "d4ba3acb556d39d6583a68807e60cb73c0c79f351092d749ffa9a5447c03b7d2",
+    "JsonPointer.Net.dll": "94f6e275163ccba97444bd1b080589456d0c45b73a318e9b93ab45ad98549b10",
+    "JsonSchema.Net.dll": "b9def3b63178a679809f6a487f5ad35e746b421beb4511dbaa5fc8aca6d0702c",
+    "Microsoft.AspNetCore.Authentication.JwtBearer.dll": "e14533ff151d1857910892613933b2429656d21ec29af338e09301a5a261efa6",
+    "Microsoft.Azure.Amqp.dll": "eb58a9058b6cde95081608e1921967cc704d6e411745436b20c68caa37389980",
+    "Microsoft.Bcl.AsyncInterfaces.dll": "f1e1d6e1a2990071b450bdf6c9618408ac0e3f24a3c7a3bef1f50508ba732ca5",
+    "Microsoft.Bcl.Cryptography.dll": "91c6bab93638c268569a38bc87770a5e3ef9932676f5b7a6d47aef4208062925",
+    "Microsoft.Identity.Client.dll": "5795027e9ae95eececb310a4fed3c502bb368039d186ab0884f64b7792b84717",
+    "Microsoft.Identity.Client.Extensions.Msal.dll": "07109a2f30df782300077a567ade47cbd0a0502c75cd7c8a62192f7d64bb004e",
+    "Microsoft.IdentityModel.Abstractions.dll": "84a6c307fe84453c9fc3a1af45bf2302b5d2aba4d5b9bfb7d581d6a28787461f",
+    "Microsoft.IdentityModel.JsonWebTokens.dll": "4f61fd3d3f5003951a09cdd27ffdc3c4841a158d27a6d7247be3e5939e7dab32",
+    "Microsoft.IdentityModel.Logging.dll": "2bc4582ae62236f066901a7dcb2a88d04a181ad1978f2db2f4314df6ae1a50c6",
+    "Microsoft.IdentityModel.Protocols.dll": "40ada0b98384788970117cadf63863edd99bd5bd6fb8076f6da68d65f6dbda4f",
+    "Microsoft.IdentityModel.Protocols.OpenIdConnect.dll": "7921aef6fa1da2e563a237dda129b12407ac6c56448bb0eb7eebc59bb6c6babb",
+    "Microsoft.IdentityModel.Tokens.dll": "106db045348a9b767f3002d4ec3bb582c9141f6d8e9966e1e0ad58a71ba42b8b",
+    "Newtonsoft.Json.dll": "a28c251dfe36d881e9e2462e171441b8b0ec156fe3f452602c9149b1b9efe05b",
+    "Npgsql.dll": "5406d26e745aff267098f30fb0da5b1507a13080b2066ee9003b071163d887c2",
+    "System.ClientModel.dll": "dec5e22b71a1685c5e6e97cd28b629f0aa6703fb87b6950df28e79fc1804290c",
+    "System.IdentityModel.Tokens.Jwt.dll": "3d55b14eabadaf18aefea2c4eb085428e0485063ae3ea91cac072e3b5f951a83",
+    "System.Memory.Data.dll": "2c1035b0106dbb2de7913d151e06071ed617bb58bbb3d6cd46a2dd0f6a03617b",
+    "System.Security.Cryptography.ProtectedData.dll": "80566f0839ece5946e66bf9f00d723e59e371ba1341a18e00c7c7a7c49298e1d",
+    "UglyToad.PdfPig.Core.dll": "cbdd1809ee0f4ba617900845d182e5e67183377fe5848a8d9d1222b3c395116b",
+    "UglyToad.PdfPig.dll": "c47abebdffebb6e48a1d40f4c22ce5f673c57558ecdb3187841b728112dea279",
+    "UglyToad.PdfPig.DocumentLayoutAnalysis.dll": "c0d1e237eabcb2c741fc7ab7b26c255af6f5751d1cd7e86d7ae613611f79bc88",
+    "UglyToad.PdfPig.Fonts.dll": "30521d2aa02252c0097cd3a9b12832368d5c925e1ccb4bc3a5735671bd3d2e1e",
+    "UglyToad.PdfPig.Package.dll": "3227f79347329b57e50745d2ade1deb7ccdfe57da1d382796283832aae6ea41a",
+    "UglyToad.PdfPig.Tokenization.dll": "539d0ca2c7981b9eaf8541e17434911042f7cc73d3abc24962994bb99472ed3c",
+    "UglyToad.PdfPig.Tokens.dll": "d6fbd73a520bb961ffcc98030ab686f43c88b03f5b059ba11e3781e0f091433d",
+    "web.config": "24d948872177ac605777f4f95476273672474ccecac88657e940bbbefb23eb27",
+    "Clinical/terminology-verification.json": "2ee9c4c2175561de059dbcef9acb844e748f76eeecfa54059d7d33c38cafac60",
+    "wwwroot/apollo-logo.png": "550dd0c1d9e48cf1209477b5eb7c4aaaedb6f9e71aa309004a5928025deceb1e",
+    "wwwroot/chunk-3JPIZ7I6.js": "6a90428be90b45eb30b5237dcdd2732ddd5abaf407218aec187b06fe459fa7bb",
+    "wwwroot/chunk-DRHAYBGF.js": "256c3a6a8fa36b874ffcb912d49c868dc81f830d4186305c9198f7f3f0b7a50b",
+    "wwwroot/favicon.ico": "f9102be80297c0529207607be5277b4f90bca89d65988fa1771b91c7894e815f",
+    "wwwroot/index.html": "f9e8d1240dbe28db38daf3c8924fe4b63d05ad78625de37778c677fed60855ad",
+    "wwwroot/main-66CF2YFX.js": "e06ad7c19560eef46a6c4d30ca426f6f114f3548ebf6e57bf4340e937f8027fc",
+    "wwwroot/styles-2UDXSY75.css": "8acfe8a6ca4332d4191aa8bfc8badfa3703b5cf452a2671fe4446ee5c8e2f89a",
+    "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll": "7f2b633eed63bf20d558a25ed9686d2f1ef6c6e3fef5c0b19c2c1258d90acabd",
+    "Clinical/Terminology/clinical-recognition-v1.json": "dd5d4257d2b5d5308fc83ab8de7b778cd96c0f81c8251f74593b6b1d1df36f29"
+  },
+  "logs": [
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\baseline-backend-results.json",
+      "sha256": "cf559f4c8af5dbe59f6d02e0d4e17819d1666c05d5156b5192e02aa2cec2cc18"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\baseline-frontend-results.json",
+      "sha256": "705806b22d761a70cd57c369b5099324dc62915c2fcc0a73d4cea708782953db"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\baseline-frontend-restored-results.json",
+      "sha256": "91d78a4c177fc902db5be6dcf6e25f1b0f05eec77ca70eec9387d05288dd6d2d"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-build-results.json",
+      "sha256": "7359818bbf73650c7645fffd6fd4046c3b77075bc7b9256ba40a7e4a5c16f704"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-test-results.json",
+      "sha256": "ee314b1f87b702e7300d9e6522fb716069b21b55479c3c6077d6743b408274f5"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-frontend-results.json",
+      "sha256": "cb4446809de2aab7314e2ee042eba08b2ace4c2c1b960cea15d833a52c644cde"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\bootstrap-results.json",
+      "sha256": "a6680e94c8ae89bfb7a99bf9d0c9ae5a2299a96e58c1f1723068c1537c76c86c"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\postgres-connectivity.log",
+      "sha256": "a4a5e3db21561701942ebb3da868c5fc1af1cc0f4e8615009e3af83cbfaa2465"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-release-gate.log",
+      "sha256": "d3e16d9e81f6e290cc4bbf8dc7dc8c8c592bfc5a946650406329d2c7c12a8604"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\guard-omitted-control-result.log",
+      "sha256": "e08e902e4b3384e4a34a785fbbf7765320c759fc6a70d56d9e753854d86cad6e"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-npm-ci-isolated.log",
+      "sha256": "f243ca3cd65564fabac13a8a9916a3962e1dfdfb6dd5d8b8c62a1228dbdd027a"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\nuget-advisories.json",
+      "sha256": "f214a6abf1b58890c87c72c06f1fa1d23c6d56eb05077f31d31239f595346a67"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\npm-advisories.json",
+      "sha256": "58413b156fc3bc0398d1b1e0a7a1c6d389c7f271e0dfe00a712c854600502495"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\candidate-publish.log",
+      "sha256": "354db1c4ece0d8484e1bd7807de0f0f7dc6d320db1748fe0e78a62ccdab82eab"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-debug.log",
+      "sha256": "3ec96a8d407e53bcf5e3ca566df8d74d90de3e748048e5aeed8e1e562ac414af"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-release.log",
+      "sha256": "3abe4329e4fd22be7826f0d3447f05e7ccea81866c6bba41ea4ef524e0574dd2"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-vitest.json",
+      "sha256": "752b278bb52bae257da60ea0fb9438d853611e3173ac39086a128c975c7fac2c"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\candidate-integrity.json",
+      "sha256": "940fdb2e8dd50221b53d29f60464572aa2b71bbdf17d70dc58b752af79c57294"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\postgres-immediate-stop.log",
+      "sha256": "6f74a3e247b91774abe24cd936203fc1647df55633b786b7b72ce4501f6b025d"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\postgres-final-stop.log",
+      "sha256": "6f74a3e247b91774abe24cd936203fc1647df55633b786b7b72ce4501f6b025d"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\baseline.trx",
+      "sha256": "47395dbff9c95e61fb94a5de969d3d5482e23daed5df4736c766b509284988d5"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\initial-sql.trx",
+      "sha256": "d2ce0ba4b833bc612a4bc34dff76586643e4ccbd2f25eed736c5dbac99f6287d"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\initial-browser.trx",
+      "sha256": "9ad98b95a228651ac87d846e218346f931381136e6faf886ecea3e81ec62c0cf"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\qualification-targeted.trx",
+      "sha256": "a60afd55d9c74bb9268c0d64dbcdd48b480a0ff458bdb4075de4390577a93000"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-release.trx",
+      "sha256": "f5971b3f33b167a62480619bec300f005d3b28a2cfb7fd15e4b4d772785ab3b9"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\final-debug.trx",
+      "sha256": "8cabbdc1f09f166bf6eca47fdae1138a0da68f1aa092d7ef442bbdfbd9c012c6"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\live-foundry-apikey.trx",
+      "sha256": "9d7a6fbfbc71871c382f764191cbf4e050de79e511a241febd0d69bf50be7dd4"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\live-foundry-entra.trx",
+      "sha256": "d8a316c7aaf4cf9abf20686a0ebb0442e48c07e815e1d2349c7eaa3bde90e86a"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-phase2-20261207-114750\\candidate-artifact.trx",
+      "sha256": "8969cb871d3993210b3bf124b34f86c3b08307b961af8fe36f678cfcf2e5398c"
+    }
+  ],
+  "limitations": [
+    "Institutional identity/session/mapping contract unavailable",
+    "Production key custody and multi-host replicas not verified",
+    "No approved dedicated disposable Service Bus queue",
+    "Institutional EHIS not contacted; genuine shipped-contract clone only",
+    "Clinical approval/corpus qualification unavailable",
+    "Hosted Linux CI and container persistence not executed",
+    "Some intermediate reports were unstructured or overwritten; complete final TRX/JSON and baseline evidence retained",
+    "Earlier publish staging became incomplete; final independently copied candidate and ZIP hashes verified"
+  ],
+  "phase2FileChanges": {
+    "existingChanged": 12,
+    "added": 21,
+    "removed": 0,
+    "existingFiles": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "backend/Emr/EmrAdmin.cs",
+      "backend/Program.cs",
+      "backend/Workspace/EhisRecommendationSource.cs",
+      "backend/tests/ClinicalWorkspaceBrowserTests.cs",
+      "backend/tests/FollowUpAuditTests.cs",
+      "backend/tests/PublishedArtifactSmokeTests.cs",
+      "backend/tests/Stage6SecurityTests.cs",
+      "frontend/e2e/saved-export-harness.mjs",
+      "frontend/e2e/stage20-writeback-e2e.mjs",
+      "scripts/Assert-ReleaseQualification.ps1"
+    ],
+    "addedFiles": [
+      "backend/Configuration/ClinicalReadinessHealthCheck.cs",
+      "backend/tests/Phase2DatabaseBoundaryTests.cs",
+      "backend/tests/Phase2IdentityBoundaryTests.cs",
+      "backend/tests/Phase2LedgerRecoveryTests.cs",
+      "backend/tests/Phase2LiveFoundryTests.cs",
+      "backend/tests/Phase2MigrationTests.cs",
+      "backend/tests/Phase2ProductionStartupTests.cs",
+      "backend/tests/Phase2ReadinessTests.cs",
+      "docs/production-qualification/00_PHASE2_BASELINE.md",
+      "docs/production-qualification/01_PRODUCTION_READINESS_AUDIT.md",
+      "docs/production-qualification/02_DEFECTS_AND_REMEDIATION.md",
+      "docs/production-qualification/03_INFRASTRUCTURE_VERIFICATION.md",
+      "docs/production-qualification/04_REGRESSION_AND_TEST_RESULTS.md",
+      "docs/production-qualification/05_PRODUCTION_PUBLISH_AND_CI.md",
+      "docs/production-qualification/06_REMAINING_BLOCKERS_AND_RELEASE_GATE.md",
+      "docs/production-qualification/07_FILE_CHANGE_MANIFEST.md",
+      "docs/production-qualification/DIRECT_DML_BOUNDARY_RESULT.json",
+      "docs/production-qualification/LIVE_FOUNDRY_RECEIPTS.json",
+      "docs/production-qualification/PER_TEST_EVIDENCE.csv",
+      "docs/production-qualification/POSTGRES_RESTART_RESULT.json",
+      "docs/production-qualification/verification-evidence.json"
+    ]
+  },
+  "baselinePreservation": {
+    "match": [
+      "TRX testId",
+      "displayName"
+    ],
+    "baselinePassedCasesPreserved": 332,
+    "initialSqlPassedCasesPreserved": 414,
+    "sharedTruncatedDisplayNamesRetainedAsDistinctTestIds": true
+  },
+  "finalConsistencyChecks": {
+    "modified": 12,
+    "added": 21,
+    "removed": 0,
+    "evidenceRows": 2129,
+    "reports": 8,
+    "structuredFiles": 5,
+    "relativeLinksResolved": 19,
+    "preservedFileFingerprints": 58,
+    "rawLogFingerprintsVerified": 29,
+    "candidateFiles": 55,
+    "candidateZipMatchesInventory": true,
+    "archiveSha256": "4b2ab714ac8e80a889936d0e105029c1c646d5d322d69d1901a60940fd33c0c4",
+    "ownedDatabaseStopped": true,
+    "temporaryRecoveryKeyFilesAbsent": true,
+    "allTrxRowsMatchExactIds": true,
+    "priorPassingTestIdsPreserved": true,
+    "perTestCsvSha256": "6497f780da1438471e9798bf056945fbd00ba34b6a88906edd4fbefafb608855",
+    "localReviewArchivesVerified": true,
+    "gitDiffCheckExit": 0
+  },
+  "localReviewArtifacts": {
+    "candidateArchive": "D:\\AI Extraction\\dist\\production-qualification\\20261207-114750\\Apollo-text-release-candidate.zip",
+    "candidateSha256": "4b2ab714ac8e80a889936d0e105029c1c646d5d322d69d1901a60940fd33c0c4",
+    "rawEvidenceArchive": "D:\\AI Extraction\\dist\\production-qualification\\20261207-114750\\Qualification-raw-evidence.zip",
+    "rawEvidenceSha256": "4a38ce7a2a2a77b7df8a618312c996f1a59a28e2a8ba42c78df4b20184a37f87",
+    "rawEvidenceFileCount": 52,
+    "gitIgnored": true,
+    "productionApproved": false
+  }
+}

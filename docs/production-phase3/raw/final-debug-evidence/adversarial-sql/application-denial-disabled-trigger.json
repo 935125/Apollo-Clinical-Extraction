@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "code": "EHIS_SOURCE_NOT_VERIFIED",
+  "affectedRows": 0,
+  "beforeSha256": "9a0c96bea5f241bdb3181a020c08f2505a29ee773c7dfb7967de6b70ef4f8dcc",
+  "afterSha256": "9a0c96bea5f241bdb3181a020c08f2505a29ee773c7dfb7967de6b70ef4f8dcc"
+}

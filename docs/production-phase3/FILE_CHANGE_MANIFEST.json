@@ -1,0 +1,2910 @@
+{
+  "baselineCommit": "51517814d8ea836762819821cb2b2a604d70c064",
+  "basis": "SHA-256 inventory captured before Phase 3, including retained Phase 1 and Phase 2 work",
+  "summary": {
+    "existingChanged": 8,
+    "added": 710,
+    "removed": 0,
+    "newImplementationAndGuardSupport": 5,
+    "newAuditReports": 11,
+    "newRawEvidenceFiles": 689
+  },
+  "changed": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "purpose": "Bind candidate/security evidence and block unresolved Production promotion",
+      "beforeSha256": "ee38aacd5f425c3354958a6f98c294ed00889a8ba571b02e0312df0403afbea6",
+      "afterSha256": "b47c3b2325a15cb05a55fd9fdce92011cfb3e3e694083086dc069377b40ba6c9"
+    },
+    {
+      "path": "README.md",
+      "purpose": "Document Phase 3 actual local PASS and Production NO-GO",
+      "beforeSha256": "7647ba5261b6f5067d3f1d24baa5cbea43c382e68dc5671540c1fe947b87f35a",
+      "afterSha256": "c271f4ccd0367ad88a7c9c5e7571b745cad51e42bf05c40afed3dcb91d4ae958"
+    },
+    {
+      "path": "backend/Workspace/EhisClinicalExtractionStoredProcedureWriter.cs",
+      "purpose": "Verify approved database-principal contract and constrained pinned definer",
+      "beforeSha256": "f78691ea1c9960fc0aeb82d0509015387aba7a4c47e53b090dd1d9dc701ee9b0",
+      "afterSha256": "d630ecd6b6e40332a413286721e89fb87223cecb3f8f62ae1c9487adff490aef"
+    },
+    {
+      "path": "backend/Workspace/EhisRecommendationSource.cs",
+      "purpose": "Require protected database-principal contract outside Development",
+      "beforeSha256": "02d91033a49d99a40f353da78bcff3b998063bc9fd9d29a5b07a469fcc3e5acc",
+      "afterSha256": "2f52b816b07383df050ba5a1bda96a9932a822883e90957d907852041911f4d5"
+    },
+    {
+      "path": "backend/tests/Stage20WriteBackTests.cs",
+      "purpose": "Install V0014 and authenticate as genuine constrained LOGINs",
+      "beforeSha256": "c59e731c111044f85a478c998ef47127b6cc5260d6e7f775b79a84c0c060c71c",
+      "afterSha256": "7e06ababf32ab381f1eacf42a46ec56323c70043e802d926cdac29c11248d44c"
+    },
+    {
+      "path": "backend/tests/Stage21ProcedureTests.cs",
+      "purpose": "Reject unapproved definer owner while preserving SHA/PUBLIC/overload denials",
+      "beforeSha256": "90fd6837b3cedbb40766bd7585cde72507ed4910734aa70c35efd95bd52c2998",
+      "afterSha256": "121645438208e6807c12c19f9971df47058068f216170118bee7f758637bdfee"
+    },
+    {
+      "path": "backend/tests/SuppliedProcedureAuditTests.cs",
+      "purpose": "Require direct corruption denial and authorized-write/wrong-receipt rollback",
+      "beforeSha256": "fe6780c5fe9137864d63c08cd8eef99822099da9841de0a5ceaa7bd51738f58f",
+      "afterSha256": "a3955d2760fb6f3646d16166a0e5e86e7b0524a5a7f88324def21cb7b3a71a5b"
+    },
+    {
+      "path": "scripts/Assert-ReleaseQualification.ps1",
+      "purpose": "Require exact tests, complete artifacts, migration checksum and external evidence",
+      "beforeSha256": "cf9a7e55bcbdabe2dbbc70c7816872063f2eb29168612b5de2b73db722895ade",
+      "afterSha256": "6d0f8d8ca6c605c637b17dc85d03d99474bb350f927ec0ff561f990a1c61d1ed"
+    }
+  ],
+  "added": [
+    {
+      "path": "backend/Workspace/EhisDatabaseAuthorization.cs",
+      "kind": "Implementation/qualification support"
+    },
+    {
+      "path": "backend/db/hospital-proposals/V0014__disposable_clinical_authorization.sql",
+      "kind": "Implementation/qualification support"
+    },
+    {
+      "path": "backend/tests/Phase3AdversarialSqlTests.cs",
+      "kind": "Implementation/qualification support"
+    },
+    {
+      "path": "docs/production-phase3/00_PHASE3_EXECUTIVE_SUMMARY.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/01_BASELINE_AND_EVIDENCE.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/02_APOLLO_P0_002_ROOT_CAUSE.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/03_DATABASE_AUTHORIZATION_DESIGN.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/04_SECURITY_REMEDIATION.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/05_ADVERSARIAL_SQL_VERIFICATION.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/06_AUTHENTICATION_AND_KEY_CUSTODY.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/07_BROKER_DURABILITY_VERIFICATION.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/08_COMPLETE_REGRESSION_RESULTS.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/09_PRODUCTION_PACKAGE_AND_INTEGRITY.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/10_REMAINING_BLOCKERS_AND_RELEASE_GATE.md",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/FILE_CHANGE_MANIFEST.json",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/PER_TEST_EVIDENCE.csv",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/PHASE3_EVIDENCE.json",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/PRODUCTION_GATES.json",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/SHA256SUMS.txt",
+      "kind": "Audit report/structured evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/V0014__disposable_clinical_authorization.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/actual-data-directory.txt",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-build.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/concurrent-entitlement-revocation.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/adversarial-targeted/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/angular-build.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/angular-tests.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/angular-tests.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/baseline-commit.txt",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/baseline-file-hashes.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/baseline-status.txt",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/baseline-working-tree.diff",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0001__baseline_platform.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0002__extraction_runs_persistence.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0003__oov_quarantine_active_learning.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0004__semantic_vector_search_and_safety.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0005__unified_text_pdf_extractions.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0006__provider_provenance.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0007__runtime_role_grants.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0008__clinical_review_audit.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0009__doctor_emr.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0010__stage16_schema_recovery_and_inference_ledger.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0011__complete_recommendation_categories.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0012__structured_exports.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0013__compact_export_audit_formats.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0014.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0014.sql-14.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-V0014.sql-16.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-bind-principal.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-bind-principal.sql-15.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-create-database.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-database.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-hospital-contract.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-hospital-contract.sql-13.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-prepare.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/bootstrap-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/build-debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/build-release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/build-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/candidate-artifact.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/candidate-artifact.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/candidate-integrity.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/candidate-publish.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/candidate-result.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/clean-debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/clean-release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/complete-debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/complete-debug.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/complete-release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/complete-release.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/complete-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/configuration-parse-verification.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-4d99834289d54ba7b74f8a90dbf3a52a/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-771da5198d41482b90f94a14b351d30e/apollo-extraction-804b284b-9fef-767e-b195-fd1d8cc70dc7.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-771da5198d41482b90f94a14b351d30e/apollo-extraction-804b284b-9fef-767e-b195-fd1d8cc70dc7.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-771da5198d41482b90f94a14b351d30e/apollo-extraction-804b284b-9fef-767e-b195-fd1d8cc70dc7.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-771da5198d41482b90f94a14b351d30e/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-a93039458b5a4d83a8d90b00ba90871a/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-a93039458b5a4d83a8d90b00ba90871a/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-a93039458b5a4d83a8d90b00ba90871a/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-a93039458b5a4d83a8d90b00ba90871a/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-d72886483ea746fab3aca68e62dd18dc/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-e15d4dac1ab9420e927fc6a46a247cd9/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-e2f3c436df784d7289f327e88bec421f/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/browser-f410008c873342a2b8f6e23f2837c2ba/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/28f11b9efddd4017a864904177d0adec.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/79eaf85711ee4d0db0d25383fc4bc3b2.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/7efb506591e4406bafb6040dd083ed21.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/c3132cbc2a534dc29eb7842b8c0aa580.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/c87a4e32104247c09b434c25fcbc3f99.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/d9a9765fa26f429f9bc79182a2a38d96.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/e39373650c3241ff84fe91738906cb49.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/configuration-runs/ea8e9805269e4d6f8ba6ae9418496882.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/ledger-backup-44bcf775d31f4aac8c2488a3fa068094/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/ledger-backup-44bcf775d31f4aac8c2488a3fa068094/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/debug-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/effective-security-catalog-after-restart.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/effective-security-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/effective-security-catalog.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0001__baseline_platform.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0002__extraction_runs_persistence.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0003__oov_quarantine_active_learning.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0004__semantic_vector_search_and_safety.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0005__unified_text_pdf_extractions.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0006__provider_provenance.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0007__runtime_role_grants.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0008__clinical_review_audit.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0009__doctor_emr.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0010__stage16_schema_recovery_and_inference_ledger.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0011__complete_recommendation_categories.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0012__structured_exports.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0013__compact_export_audit_formats.sql.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0014.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0014.sql-14.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-V0014.sql-16.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-bind-principal.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-bind-principal.sql-15.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-create.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-database.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-hospital-contract.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-hospital-contract.sql-13.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-prepare.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-bootstrap-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-build-Debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-build-Release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-build-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-clean-Debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-clean-Release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/concurrent-entitlement-revocation.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/replication-trigger-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/row-security-off-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/set-role-other-clinician.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-4b3d4370104849778e5df18dcff4ad9b/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-6968695bc945478dae1e588b4740baa0/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7862476c0541429d80417979b7127e8a/apollo-extraction-72687a07-d20e-b34a-31dd-11e40d184b3d.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7862476c0541429d80417979b7127e8a/apollo-extraction-72687a07-d20e-b34a-31dd-11e40d184b3d.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7862476c0541429d80417979b7127e8a/apollo-extraction-72687a07-d20e-b34a-31dd-11e40d184b3d.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7862476c0541429d80417979b7127e8a/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7f9acb464df740978319b719fb80acd0/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7f9acb464df740978319b719fb80acd0/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7f9acb464df740978319b719fb80acd0/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-7f9acb464df740978319b719fb80acd0/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-905ea040a60c44fc88a5cec68dbdb307/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-c58ffd1fa1994d369e8d5e4128d0c4fb/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/browser-f7bf862f9e0e42a2a791569843c37160/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/3ea85aa3c05f488ca41c2b88bbd00770.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/6b217c6104764c79a09363435fb9886a.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/8b0fff8444b04c9eb623cab585053a6a.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/8ef463cc63674ea8961650e30813e6a8.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/9dd198caefe4475882cab9cdcdc54fd5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/bc51258bbfe4401687e0468cc552c20e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/c933d8d0359c4d78b726f02fb0c233e8.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/configuration-runs/fd41766b9a8d43c0a461c13ede9da022.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/ledger-backup-879cca2bcaf94d109ec060c7aaf5c520/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/ledger-backup-879cca2bcaf94d109ec060c7aaf5c520/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-debug.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-locked-restore.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-native-denied-update.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-native-denied-update.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-native-sql-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-persistent-security-before-restart.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-qualification-publish.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/concurrent-entitlement-revocation.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/replication-trigger-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/row-security-off-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/set-role-other-clinician.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-7f3a70fadf624fe58a0ea0561ef2a7c6/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-824d006199ca4d7baf33ac03cfc34c0c/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-84157e32b4d04741abb3b65d470c5b1b/apollo-extraction-bdea36e4-e3b9-7990-f05d-581b2b804a3e.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-84157e32b4d04741abb3b65d470c5b1b/apollo-extraction-bdea36e4-e3b9-7990-f05d-581b2b804a3e.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-84157e32b4d04741abb3b65d470c5b1b/apollo-extraction-bdea36e4-e3b9-7990-f05d-581b2b804a3e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-84157e32b4d04741abb3b65d470c5b1b/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-8598763f7e134b0c8dcaa1c410bcf7ad/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-8598763f7e134b0c8dcaa1c410bcf7ad/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-8598763f7e134b0c8dcaa1c410bcf7ad/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-8598763f7e134b0c8dcaa1c410bcf7ad/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-95f2a0b76eeb4ef2b60a82a03370508f/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-d688858f81e64db082a5bc23fcd36001/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/browser-dc77321b14cd4d0fbbfb082f0d54acc3/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/1dcf842cfefe4b87adc920bf856cda0f.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/35274e8b06424628b26ca10cc313126a.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/4362c73ad9414d0f983575144d9dba06.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/50717b5b37684af2bd1c92cd96dc687c.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/a5c4103f7553444e97d050b24d1faa40.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/bf5365f222824e9aa5982def16a9efb1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/c05a35fe58864547998563cf3e1fda90.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/configuration-runs/e5fa5364668245d586117e2ee5da9b9e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/ledger-backup-4236ecac50944bd292b9c6278c2385b8/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/ledger-backup-4236ecac50944bd292b9c6278c2385b8/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-release.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-test-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/final-verify-persistent-security.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/frontend-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/candidate-copy-rejects-failed-tests.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/candidate-hash-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/declared-runtime-dependency-missing.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/incomplete-dependency-inventory.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/local-qualified.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/migration-script-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/missing-migration-receipt.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/missing-v0014-version.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-ApprovedRoutineRollback_RestoresExactRecordFingerprints.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/omitted-UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/original-critical-failure.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/production-evidence-absent.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/production-gates-unresolved.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/skipped-security-control.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-assembly.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-candidate-hash.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-declared-runtime-missing.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-dependency-inventory.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-migration-script.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-migration-version.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-missing-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-105ed2e2-14f3-54f1-83fe-babfa8699970.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-16151249-6895-f680-aeab-420a7624e29e.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-18a3c4a0-34ea-6d58-aaaa-50e9a086733b.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-2eb4f843-97b2-e323-0d63-c0477ee8c28e.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-3760f56e-14c5-1253-dd91-a8cd6ff0eb76.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-37a7d04d-f517-c94e-4793-250b5ff7b4cc.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-4a9ca8fb-2ca3-eb60-8f59-5ec96219e740.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-5d1c9d3c-e72c-139b-446b-11b6cda6ac83.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-65c44fcf-94e8-f7c2-9e0c-4f714fbd924c.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-6e9f3452-2f20-df19-021e-b739d82995c6.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-74647dbd-8312-f4c0-bdd6-2593e2d31e01.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-7f20862f-14c6-c048-f8b8-b7963581f674.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-89e970f6-01fd-eabf-cfb4-cfaa6df5934c.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-d3d4bb1b-3b7c-96d7-ece7-67f9ba4d8a45.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-e0d2fc9a-d23a-8682-1c02-f3b2c79f3e74.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-omit-ed9d5018-fd58-dbd6-29f0-d7cc87c0cace.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-skipped-control.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/synthetic-wrong-assembly.bin",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/tested-assembly-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases-final/writeback-gate-unresolved.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/candidate-copy-rejects-failed-tests.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/candidate-hash-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/incomplete-dependency-inventory.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/local-qualified.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/migration-script-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/missing-migration-receipt.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/missing-v0014-version.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-ApprovedRoutineRollback_RestoresExactRecordFingerprints.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/omitted-UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/original-critical-failure.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/production-evidence-absent.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/production-gates-unresolved.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/skipped-security-control.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-assembly.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-candidate-hash.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-dependency-inventory.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-migration-script.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-migration-version.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-missing-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-105ed2e2-14f3-54f1-83fe-babfa8699970.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-16151249-6895-f680-aeab-420a7624e29e.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-18a3c4a0-34ea-6d58-aaaa-50e9a086733b.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-2eb4f843-97b2-e323-0d63-c0477ee8c28e.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-3760f56e-14c5-1253-dd91-a8cd6ff0eb76.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-37a7d04d-f517-c94e-4793-250b5ff7b4cc.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-4a9ca8fb-2ca3-eb60-8f59-5ec96219e740.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-5d1c9d3c-e72c-139b-446b-11b6cda6ac83.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-65c44fcf-94e8-f7c2-9e0c-4f714fbd924c.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-6e9f3452-2f20-df19-021e-b739d82995c6.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-74647dbd-8312-f4c0-bdd6-2593e2d31e01.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-7f20862f-14c6-c048-f8b8-b7963581f674.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-89e970f6-01fd-eabf-cfb4-cfaa6df5934c.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-d3d4bb1b-3b7c-96d7-ece7-67f9ba4d8a45.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-e0d2fc9a-d23a-8682-1c02-f3b2c79f3e74.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-omit-ed9d5018-fd58-dbd6-29f0-d7cc87c0cace.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-skipped-control.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/synthetic-wrong-assembly.bin",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/tested-assembly-mismatch.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-cases/writeback-gate-unresolved.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-local-pass.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/guard-verification-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/initial-remediation-build.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/initial-remediation.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/initial-remediation.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/initialize-postgres.ps1",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/launcher-and-helper-limitations.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/literal-prefix-create.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/literal-prefix-denial.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/literal-prefix-marker.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/locked-restore.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/missing-marker-create.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/missing-marker-denial.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/native-denied-update.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/native-denied-update.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/persistent-security-before-restart.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/phase2-baseline-final-release.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/phase2-reproduction.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/phase2-reproduction.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/post-restart-denied-update.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-create-database.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-environment.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-final-stop.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-immediate-stop.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-init.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-restart-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-setup.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/postgres-start.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/prior-evidence-location.txt",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-build-Debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-build-Release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-build-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-clean-Debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-clean-Release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/concurrent-entitlement-revocation.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/replication-trigger-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/row-security-off-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/set-role-other-clinician.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-136494e68cea4828a66c5ffcad7d02f0/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-4310baadebe1448ca2591dbf4d5cc908/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-6bd69ab349224a41b58bb42c6a4569dd/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-6bd69ab349224a41b58bb42c6a4569dd/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-6bd69ab349224a41b58bb42c6a4569dd/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-6bd69ab349224a41b58bb42c6a4569dd/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-77a0dd0d896d4963bf9ee70b8b4673f2/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-c80e30f18d144a1f9918c22adac8751d/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-f14ccf7de70947fda82acf3b145b12aa/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-fa8cffbffbc9422da3af719bf64f5d80/apollo-extraction-34a9192e-d21c-764e-11cb-b50c5bbbaf6e.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-fa8cffbffbc9422da3af719bf64f5d80/apollo-extraction-34a9192e-d21c-764e-11cb-b50c5bbbaf6e.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-fa8cffbffbc9422da3af719bf64f5d80/apollo-extraction-34a9192e-d21c-764e-11cb-b50c5bbbaf6e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/browser-fa8cffbffbc9422da3af719bf64f5d80/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/177c652f900d4340a5c9ffe4bb79a034.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/19278c2616b84204bcbc386ac5f9c9dd.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/38b6d1d484e04107ad3f509904ae929d.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/62d6dee422a740959ec79471262c06c4.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/a01c41a655fb484dba583cbed3c5f6b8.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/aa23dcfe3d3a41dcab49c062f6facfff.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/ae65d71cee2741ecae394a9310a2152e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/configuration-runs/d8e1427b138749529d3d468ebefd7b47.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/ledger-backup-7b424d37ac154fbe802765c851622f1c/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/ledger-backup-7b424d37ac154fbe802765c851622f1c/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-debug.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-final-script-publish.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-locked-restore.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-manifest.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-publish.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/concurrent-entitlement-revocation.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/replication-trigger-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/row-security-off-bypass.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/set-role-other-clinician.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-22515974f02b4a03b5234def2fe138ad/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-3e009a0ae748438e950fff15173b774f/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-47ed654a4eb84540bda1d6111a6bd0e3/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-4e1a413b27284abf8d5f90b4a600436f/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-4e1a413b27284abf8d5f90b4a600436f/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-4e1a413b27284abf8d5f90b4a600436f/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-4e1a413b27284abf8d5f90b4a600436f/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-8c808ea5a73c43a494321aa32216a785/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-963725a585454907bc81fe2564691d3e/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-c1758eda0ee7415aaa14f0bdb4af22a1/apollo-extraction-50c5414e-c132-eb0f-b940-48b5b247b6c9.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-c1758eda0ee7415aaa14f0bdb4af22a1/apollo-extraction-50c5414e-c132-eb0f-b940-48b5b247b6c9.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-c1758eda0ee7415aaa14f0bdb4af22a1/apollo-extraction-50c5414e-c132-eb0f-b940-48b5b247b6c9.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/browser-c1758eda0ee7415aaa14f0bdb4af22a1/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/0f9436a9e90a49b3b05ed0519bbd8301.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/47a0f931c5bb44c7984cc3fb049ef2e3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/50a273c9dc1a43d89567e22fce3e5e7d.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/689a1aa4acb14a058461996907535b7d.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/6b389bebb1304f70be90071cbca47607.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/8951fc638b284756be06665148f72270.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/c0301c52b8b741be91b4f0485f4be8d3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/configuration-runs/c3206d2d6bab47a9b7ea27e9fe0d581e.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/ledger-backup-ce35c37390fd4566a0d203a30c627af8/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/ledger-backup-ce35c37390fd4566a0d203a30c627af8/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-release.trx",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/qualification-test-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/ambiguous-entitlement-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/application-denial-disabled-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/application-denial-disabled-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/application-denial-missing-v0014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/approved-rollback.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/authorized-v2-commit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/change-binding.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/change-migration-receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/connection-pool-reuse.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/create-shadow-function.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/cross-clinician-1.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/cross-clinician-3.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/direct-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/direct-insert.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/direct-truncate.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/disable-rls.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/disable-trigger.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/effective-role-and-rls-catalog.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/entitled-direct-overwrite.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/grant-privileged-membership.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/identity-context-spoof.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/inactive-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/migration-checksum-mismatch.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/missing-principal-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/missing-view-direct-sql.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/platform-audit-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/platform-extraction-delete.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/revoked-encounter-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/set-role-guard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/set-role-owner.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/set-role-writer.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/set-session-authorization.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/source-column-update.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/source-trigger-defense-after-erroneous-grant.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/adversarial-sql/v0014-reapplication.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-1a6b3d8838fc4f27ad5fadc8bc4b589e/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-1a6b3d8838fc4f27ad5fadc8bc4b589e/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-1a6b3d8838fc4f27ad5fadc8bc4b589e/apollo-extraction-edad376d-9fbc-b95d-5629-32b71b64c5f5.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-1a6b3d8838fc4f27ad5fadc8bc4b589e/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-231cc6abb7934c06bdd5b742b29e3465/policy-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-305235b26eec42849785b42f736dbb48/browser-all-five.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-589fdf9768984d7caf0fd38e776d6f55/browser-thyronorm.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-5cda6bba6d5040b4b5f758f030be3b53/exact-encounter-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-ad213245c0d449769826fd785b04a817/apollo-extraction-1ad2f23b-d9af-8ed7-06ea-f42fe2f72014.audit.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-ad213245c0d449769826fd785b04a817/apollo-extraction-1ad2f23b-d9af-8ed7-06ea-f42fe2f72014.fhir.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-ad213245c0d449769826fd785b04a817/apollo-extraction-1ad2f23b-d9af-8ed7-06ea-f42fe2f72014.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-ad213245c0d449769826fd785b04a817/browser-checks.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/browser-f4675cdbd4814f39a5a333edd19512c5/playwright-results.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/22d50f2dcab74a808533bfbe1120686c.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/4819946118a64f25b7fbd9c85945761a.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/5ad96bcdc2b647f1957a40ab63c7ea6d.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/7d7d0439cc5b416d8ae9bcc0296f4b27.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/88316b5a3c3948efa8db7af6acfb8d6f.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/ce19ece2911742f4bb2685d848fb6b4a.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/dfb6f72ad11648a89713a028128339df.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/configuration-runs/f7d7c18b1d5a41a4b6ebe559147de314.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/foundry-output-v2.schema.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/ledger-backup-0dc7ba2694fb489eb12b47d3eb03d082/receipt.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/ledger-backup-0dc7ba2694fb489eb12b47d3eb03d082/synthetic.dump",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/postgres-provenance.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/representative-replay-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/release-evidence/stage16-heldout-evaluation-scorecard.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/reproduction-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/restart-after.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/restart-before.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/restart-connectivity.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/standalone-chromium.log",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/targeted-evidence/direct-dml-boundary.json",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/verify-persistent-security.sql",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/verify-release-guard-initial.ps1",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "docs/production-phase3/raw/verify-release-guard.ps1",
+      "kind": "Raw audit evidence"
+    },
+    {
+      "path": "scripts/New-QualificationManifest.ps1",
+      "kind": "Implementation/qualification support"
+    },
+    {
+      "path": "scripts/release-required-tests.json",
+      "kind": "Implementation/qualification support"
+    }
+  ],
+  "removed": [],
+  "ignoredArtifacts": [
+    "dist/phase3-evidence/20261207-072449/Apollo-Phase3-local-review-candidate.zip",
+    "Owned stopped PostgreSQL data and synthetic guard dependency-tamper copy remain ignored; not deployment artifacts"
+  ],
+  "selfHashes": "SHA256SUMS.txt covers this manifest and all other audit/source/artifact files; the checksum file excludes itself."
+}

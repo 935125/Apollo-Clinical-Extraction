@@ -1,0 +1,63 @@
+ M .github/workflows/ci.yml
+ M README.md
+ M backend/Apollo.Backend.csproj
+ M backend/Clinical/PdfTextReconstructor.cs
+ M backend/Configuration/OpenApiEndpoints.cs
+ M backend/Emr/EmrAdmin.cs
+ M backend/Emr/EmrAuth.cs
+ M backend/Emr/EmrEndpoints.cs
+ M backend/Emr/EmrMessaging.cs
+ M backend/Exports/ClinicalExportEndpoint.cs
+ M backend/Program.cs
+ M backend/Security/ClinicalApiSecurity.cs
+ M backend/Security/ZeroLeakageValidator.cs
+ M backend/Storage/InferenceExecutionLedger.cs
+ M backend/Workspace/EhisRecommendationSource.cs
+ M backend/appsettings.json
+ M backend/contracts/openapi/platform-api.v1.yaml
+ M backend/tests/ClinicalWorkspaceBrowserTests.cs
+ M backend/tests/ClinicalWorkspaceTests.cs
+ M backend/tests/EhisRecommendationTextTests.cs
+ M backend/tests/ExactEncounterWriteBackTests.cs
+ M backend/tests/FollowUpAuditTests.cs
+ M backend/tests/FoundryPostgresTests.cs
+ M backend/tests/Stage6SecurityTests.cs
+ M frontend/e2e/stage19-exports-e2e.mjs
+ M frontend/e2e/stage20-writeback-e2e.mjs
+ M frontend/e2e/supplied-procedure-policy-e2e.mjs
+ M frontend/e2e/synthetic-foundry-authorization-e2e.mjs
+ M frontend/src/app/app.ts
+ M frontend/src/app/emr/dashboard.ts
+ M frontend/src/app/emr/emr-api.ts
+ M frontend/src/app/emr/login.ts
+ M frontend/src/app/emr/note-editor.ts
+ M frontend/src/app/workspace/clinical-workspace.html
+ M frontend/src/app/workspace/clinical-workspace.spec.ts
+ M frontend/src/app/workspace/clinical-workspace.ts
+ M frontend/src/app/workspace/workspace-api.ts
+?? backend/Clinical/PdfProcessingService.cs
+?? backend/Configuration/ClinicalReadinessHealthCheck.cs
+?? backend/Emr/SignedNoteProcessing.cs
+?? backend/Security/ClinicalSubjectMapping.cs
+?? backend/Security/LedgerKeyConfiguration.cs
+?? backend/tests/Phase2DatabaseBoundaryTests.cs
+?? backend/tests/Phase2IdentityBoundaryTests.cs
+?? backend/tests/Phase2LedgerRecoveryTests.cs
+?? backend/tests/Phase2LiveFoundryTests.cs
+?? backend/tests/Phase2MigrationTests.cs
+?? backend/tests/Phase2ProductionStartupTests.cs
+?? backend/tests/Phase2ReadinessTests.cs
+?? backend/tests/PublishedArtifactSmokeTests.cs
+?? backend/tests/RemediationAccessTests.cs
+?? backend/tests/RemediationDatabaseSafetyTests.cs
+?? backend/tests/RemediationExportReferenceTests.cs
+?? backend/tests/RemediationIdentityTests.cs
+?? backend/tests/RemediationLedgerKeyTests.cs
+?? backend/tests/RemediationPdfTests.cs
+?? backend/tests/RemediationPrivacyTests.cs
+?? backend/tests/RemediationWorkerTests.cs
+?? docs/
+?? frontend/e2e/remediation-workspace-e2e.mjs
+?? frontend/e2e/saved-export-harness.mjs
+?? frontend/src/app/emr/session-safety.spec.ts
+?? scripts/

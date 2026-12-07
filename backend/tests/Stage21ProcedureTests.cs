@@ -421,15 +421,16 @@ public sealed class Stage21ProcedureTests
         Assert.Equal("DatabaseUnavailable", publicOutcome.Receipt.Status);
         Assert.Null(await db.Json("1"));
 
-        // Revoke PUBLIC, switch procedure to SECURITY DEFINER -> MUST fail closed!
+        // Revoke PUBLIC; an unapproved SECURITY DEFINER owned by the runtime LOGIN must fail closed.
+        // V0014 deliberately permits only the separately pinned NOLOGIN/non-owner definer.
         await db.Execute($"""REVOKE ALL ON PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 FROM PUBLIC;""");
-        await db.Execute($"""ALTER PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 SECURITY DEFINER;""");
+        await db.Execute($"""ALTER PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 OWNER TO "{db.Role}";""");
         var secDefOutcome = await writer.Save(SyntheticRecommendations.Subject, note, canonical, CancellationToken.None);
         Assert.Equal("DatabaseUnavailable", secDefOutcome.Receipt.Status);
         Assert.Null(await db.Json("1"));
 
-        // Restore SECURITY INVOKER, then add an overloaded procedure with same name -> MUST fail closed!
-        await db.Execute($"""ALTER PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 SECURITY INVOKER;""");
+        // Restore the approved definer owner; an overloaded procedure must still fail closed.
+        await db.Execute($"""ALTER PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 OWNER TO "{db.WriterRole}";""");
         await db.Execute($$"""CREATE PROCEDURE "{{db.Schema}}".sp_update_opemrnotes_nlp_ai_extraction_v2(IN x text) LANGUAGE plpgsql AS $$ BEGIN END $$;""");
         var overloadOutcome = await writer.Save(SyntheticRecommendations.Subject, note, canonical, CancellationToken.None);
         Assert.Equal("DatabaseUnavailable", overloadOutcome.Receipt.Status);

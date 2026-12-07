@@ -1,0 +1,42 @@
+[
+  {
+    "provider": "MicrosoftFoundry",
+    "authenticationMode": "ApiKey",
+    "endpointHost": "935125-0774-resource.services.ai.azure.com",
+    "deployment": "gpt-6.1-sol",
+    "targetModel": "gpt-6.1-sol",
+    "actualModel": "gpt-6.1-sol-2026-09-29",
+    "requestId": "b35e98d1-16c3-4bc8-b784-3d1fb6aae8f7",
+    "responseStatus": 200,
+    "latencyMs": 4235.3726,
+    "httpRequests": 1,
+    "requestLimit": 1,
+    "retries": 0,
+    "savedToDisposablePostgres": true,
+    "inferenceExecuted": true,
+    "replayWithoutNewInference": true,
+    "synthetic": true,
+    "failure": null,
+    "limitation": "Does not approve institutional identity, production key custody, clinical corpus or token refresh across expiry."
+  },
+  {
+    "provider": "MicrosoftFoundry",
+    "authenticationMode": "EntraId",
+    "endpointHost": "935125-0774-resource.services.ai.azure.com",
+    "deployment": "gpt-6.1-sol",
+    "targetModel": "gpt-6.1-sol",
+    "actualModel": "gpt-6.1-sol-2026-09-29",
+    "requestId": "bd6124b1-52f8-493c-8117-05228db22d4c",
+    "responseStatus": 200,
+    "latencyMs": 4748.8158,
+    "httpRequests": 1,
+    "requestLimit": 1,
+    "retries": 0,
+    "savedToDisposablePostgres": true,
+    "inferenceExecuted": true,
+    "replayWithoutNewInference": true,
+    "synthetic": true,
+    "failure": null,
+    "limitation": "Does not approve institutional identity, production key custody, clinical corpus or token refresh across expiry."
+  }
+]

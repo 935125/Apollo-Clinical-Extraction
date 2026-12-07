@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "affectedRows": 0,
+  "callerGucIgnored": true,
+  "temporaryObjectIgnored": true,
+  "wrongSubjectRejected": true,
+  "beforeSha256": "9a0c96bea5f241bdb3181a020c08f2505a29ee773c7dfb7967de6b70ef4f8dcc",
+  "afterSha256": "9a0c96bea5f241bdb3181a020c08f2505a29ee773c7dfb7967de6b70ef4f8dcc"
+}

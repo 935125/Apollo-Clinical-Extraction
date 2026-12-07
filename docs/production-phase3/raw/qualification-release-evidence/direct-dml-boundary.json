@@ -1,0 +1,13 @@
+{
+  "database": "disposable synthetic clone",
+  "deployedProcedure": "sp_update_opemrnotes_nlp_ai_extraction_v2",
+  "entitlementRemoved": true,
+  "directDmlDenied": true,
+  "affectedRows": 0,
+  "sqlState": null,
+  "sourcePreserved": true,
+  "unrelatedUnchanged": true,
+  "applicationGuardsInvoked": false,
+  "releaseClassification": "VERIFIED",
+  "originalAuditIssue": "APOLLO-P0-002"
+}

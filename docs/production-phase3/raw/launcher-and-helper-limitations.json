@@ -1,0 +1,4 @@
+{
+  "postgresLauncher": "The first foreground pg_ctl launcher waited for the descendant server lifetime. Initialization was completed and verified in a separate invocation. The delayed launcher unwound at the owned restart and failed before completing its duplicate database creation. Only the new owned cluster was addressed; final native bootstrap/restart receipts are authoritative.",
+  "initialGuardVerifier": "The initial verifier reached JSON serialization after writing 29 individual case logs and was interrupted when PowerShell provider metadata made serialization unbounded. Its aggregate is NOT VERIFIED. The final verifier reads plain strings, bounds serialization and completed all 30 guard cases. No application or database-security assertion was removed."
+}

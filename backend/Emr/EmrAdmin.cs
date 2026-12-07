@@ -1,4 +1,4 @@
-// CLI administrative runner for explicit EMR/platform SQL migrations (V0009-V0012) and
+// CLI administrative runner for explicit EMR/platform SQL migrations (V0009-V0013) and
 // Development-only synthetic doctor/patient/encounter seeding with hashed credentials.
 using Microsoft.AspNetCore.Identity;
 using Apollo.Backend.Storage;
@@ -15,62 +15,35 @@ public static class EmrAdmin
         var store = new EmrStore(builder.Configuration);
         if(migrate)
         {
-            // Existing platform schema must already be installed. No auto-DDL on app startup.
-            // Apply V0009 (EMR core tables) and V0010 (inference execution ledger) atomically in one transaction.
-            await using var c=await store.Open(); await using var tx=await c.BeginTransactionAsync();
-            string sql;
-            await using (var stream = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0009__doctor_emr.sql"))
+            // V0009 has no transaction wrapper. V0010-V0013 own BEGIN/COMMIT in their reviewed SQL.
+            // Never nest an Npgsql transaction around script-owned transactions.
+            await using var migrationConnection = await store.Open();
+            foreach (string migration in new[] {
+                "V0009__doctor_emr.sql", "V0010__stage16_schema_recovery_and_inference_ledger.sql",
+                "V0011__complete_recommendation_categories.sql", "V0012__structured_exports.sql",
+                "V0013__compact_export_audit_formats.sql" })
             {
-                if (stream != null)
+                string sql;
+                await using var resource = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations." + migration);
+                if (resource is not null)
                 {
-                    using var reader = new StreamReader(stream);
-                    sql = await reader.ReadToEndAsync();
+                    using var reader = new StreamReader(resource); sql = await reader.ReadToEndAsync();
                 }
                 else
                 {
-                    string diskPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0009__doctor_emr.sql"));
-                    if (!File.Exists(diskPath))
-                    {
-                        throw new InvalidOperationException($"Migration V0009__doctor_emr.sql not found. Tried embedded resource and relative path: {diskPath}. Ensure migrations are included in deployment or build artifacts.");
-                    }
-                    sql = await File.ReadAllTextAsync(diskPath);
+                    string path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", migration));
+                    if (!File.Exists(path)) throw new InvalidOperationException("Required platform migration resource is missing: " + migration);
+                    sql = await File.ReadAllTextAsync(path);
                 }
-            }
-            await EmrStore.Execute(c, sql, default, tx);
-            string v10Sql;
-            await using (var v10Stream = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0010__stage16_schema_recovery_and_inference_ledger.sql"))
-            {
-                if (v10Stream != null)
+                if (migration.StartsWith("V0009", StringComparison.Ordinal))
                 {
-                    using var reader = new StreamReader(v10Stream);
-                    v10Sql = await reader.ReadToEndAsync();
+                    await using var migrationTransaction = await migrationConnection.BeginTransactionAsync();
+                    await EmrStore.Execute(migrationConnection, sql, default, migrationTransaction);
+                    await migrationTransaction.CommitAsync();
                 }
-                else
-                {
-                    string v10Path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "backend", "db", "platform", "migrations", "V0010__stage16_schema_recovery_and_inference_ledger.sql"));
-                    if (!File.Exists(v10Path))
-                    {
-                        throw new InvalidOperationException($"Migration V0010__stage16_schema_recovery_and_inference_ledger.sql not found. Tried embedded resource and relative path: {v10Path}. Ensure migrations are included in deployment or build artifacts.");
-                    }
-                    v10Sql = await File.ReadAllTextAsync(v10Path);
-                }
+                else await EmrStore.Execute(migrationConnection, sql);
             }
-            await EmrStore.Execute(c, v10Sql, default, tx);
-            await tx.CommitAsync();
-            // Apply Stage 18 (complete recommendation categories) and Stage 19 (structured export audit/snapshots).
-            await using (var stage18 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0011__complete_recommendation_categories.sql")
-                ?? throw new InvalidOperationException("Stage 18 migration resource is missing."))
-            {
-                using var reader = new StreamReader(stage18);
-                await EmrStore.Execute(c, await reader.ReadToEndAsync());
-            }
-            await using (var stage19 = typeof(EmrAdmin).Assembly.GetManifestResourceStream("Apollo.Backend.db.platform.migrations.V0012__structured_exports.sql")
-                ?? throw new InvalidOperationException("Stage 19 migration resource is missing."))
-            {
-                using var reader = new StreamReader(stage19);
-                await EmrStore.Execute(c, await reader.ReadToEndAsync());
-            }
-            Console.WriteLine("EMR, inference ledger, recommendation and structured export migrations applied.");
+            Console.WriteLine("EMR/platform migrations through V0013 applied. Each migration committed under its declared transaction owner.");
         }
         if(!seed) return;
         // Guardrail: synthetic clinician seeding is strictly blocked outside Development and requires a strong local password.

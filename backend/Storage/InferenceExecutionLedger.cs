@@ -180,20 +180,16 @@ public interface IInferenceExecutionLedger
 /// </summary>
 internal static class StagedPayloadProtector
 {
-    // Ephemeral per-process fallback key used only when no persistent key material is configured.
-    private static readonly byte[] FallbackProcessKey = RandomNumberGenerator.GetBytes(32);
-
     // Derives one or more 256-bit keys (delimited by ';' or ',') to support seamless key rotation during decryption.
     private static IReadOnlyList<byte[]> ResolveKeyRing(string? configuredMaterial)
     {
-        if (string.IsNullOrWhiteSpace(configuredMaterial))
-            return [FallbackProcessKey];
+        Apollo.Backend.Security.LedgerKeyConfiguration.Validate(configuredMaterial, requireStrongPrimary: false);
         var segments = configuredMaterial
             .Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(s => s.Length > 0)
             .Select(s => SHA256.HashData(Encoding.UTF8.GetBytes("Apollo.Stage16.LedgerKey:" + s)))
             .ToList();
-        return segments.Count > 0 ? segments : [FallbackProcessKey];
+        return segments;
     }
 
     // Encrypts a FoundryExtraction using AES-256-GCM with the primary key and executionKey as AAD (envelope: [ver=1][12B nonce][16B tag][ciphertext]).

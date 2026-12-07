@@ -1,6 +1,17 @@
 <header class="workspace-header">
   <div class="brand"><img src="apollo-logo.png" alt="Apollo Hospitals" /><span class="brand-divider"></span><div><span class="eyebrow">APOLLO HOSPITALS</span><h1>Clinical Extraction</h1></div></div>
-  <span class="header-caption">Clinical recommendations, clearly structured.</span>
+  <div class="header-right">
+    @if (hasRouter && openedFromMultiple()) {
+      <button type="button" class="mode-back-button" (click)="openMultipleNotes()">← Back to Multiple Notes</button>
+    }
+    <span class="header-caption">Clinical recommendations, clearly structured.</span>
+    @if (hasRouter) {
+      <nav class="mode-nav" aria-label="Workspace mode navigation">
+        <span class="mode-tab active" aria-current="page">Single</span>
+        <button type="button" class="mode-tab" (click)="openMultipleNotes()">Multiple</button>
+      </nav>
+    }
+  </div>
 </header>
 <main class="workspace">
   <section class="panel source-panel" aria-label="Patient and clinical recommendations">
@@ -29,6 +40,9 @@
     @if (extraction() && hospitalMessage()) {<div class="hospital-status" role="status" [attr.data-hospital-status]="hospitalStatus()"><span>{{ hospitalMessage() }}</span>@if (hospitalRetryable() && !busy()) {<button type="button" class="status-button" (click)="retryHospitalSave()">Retry hospital save</button>}</div>}
     @if (!extraction()) {<div class="results-empty"><div class="empty-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><h3>{{ submitted() ? 'Your extraction' : 'Ready when you are' }}</h3><p>{{ submitted() ? 'Completed, saved results will appear here. You can check the status without submitting another extraction.' : 'Select an OP visit and click Extract Note to view medications and investigations.' }}</p></div>}
     @if (extraction(); as result) {
+      @if (verificationState() === 'Partially Verified') {<p class="request-message" role="alert">Some recommendations or attributes were withheld or require review. Empty fields do not establish that the information is absent from the source.</p>}
+      @if (clinicalReviewReasons().length) {<section aria-label="Clinical validation review" class="coverage-review"><h3>Clinical review needed</h3><ul>@for (reason of clinicalReviewReasons(); track $index) {<li>{{ reason }}</li>}</ul></section>}
+      @if (noValidatedRecommendations()) {<p role="status">No validated recommendations were extracted. Review the source before clinical use.</p>}
       <div class="clinical-accordions">
         <section class="accordion"><h3><button id="medications-toggle" class="accordion-toggle" [attr.aria-expanded]="medicationsOpen()" aria-controls="medications-content" (click)="medicationsOpen.set(!medicationsOpen())"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5-5 5a6 6 0 0 0 8 8l5-5a6 6 0 0 0-8-8ZM7 8l9 9"/></svg><span>Medications</span><span class="count">{{ result.medications.length }}</span><svg class="chevron" [class.open]="medicationsOpen()" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button></h3>
           <div id="medications-content" role="region" aria-labelledby="medications-toggle" [hidden]="!medicationsOpen()">@if (medicationsOpen()) {<div class="table-scroll" tabindex="0" role="region" aria-label="Medication attributes"><table class="medication-table"><thead><tr><th scope="col">Medication</th><th scope="col">Strength</th><th scope="col">Dose</th><th scope="col">Route</th><th scope="col">Frequency</th><th scope="col">Duration</th><th scope="col">Clinical Assertion</th></tr></thead><tbody>@for (med of result.medications; track $index) {<tr><th scope="row">{{ display(med.name) }}@if (administration(med); as timing) {<span class="administration">Administration: {{ timing }}</span>}</th><td>{{ display(med.strength) }}</td><td>{{ display(med.dose) }}</td><td>{{ display(med.route) }}</td><td>{{ display(med.frequency) }}</td><td>{{ display(med.duration) }}</td><td><span class="assertion" [class.allergy]="med.assertionStatus === 'allergy'">{{ assertion(med.assertionStatus) }}</span></td></tr>} @empty {<tr><td colspan="7" class="table-empty">No validated medications extracted.</td></tr>}</tbody></table></div>}</div>

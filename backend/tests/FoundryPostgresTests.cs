@@ -5,6 +5,7 @@ using Apollo.Backend.Models;
 using Apollo.Backend.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
+using System.Net.Sockets;
 
 namespace Apollo.Backend.Tests;
 
@@ -18,16 +19,39 @@ public sealed class PostgresFactAttribute : FactAttribute
 }
 public sealed class IsolatedDatabase : IAsyncDisposable
 {
+    internal const string DisposableMarker = "apollo-disposable-synthetic-test-only";
+    internal static void ValidateTarget(string connection, bool approved)
+    {
+        var settings = new NpgsqlConnectionStringBuilder(connection);
+        if (!approved || settings.Database?.StartsWith("cx_audit_test", StringComparison.Ordinal) != true
+            || !(settings.Host == "localhost" || System.Net.IPAddress.TryParse(settings.Host, out var address) && System.Net.IPAddress.IsLoopback(address))
+            || string.IsNullOrWhiteSpace(settings.Username) || !string.IsNullOrWhiteSpace(settings.Options))
+            throw new InvalidOperationException("Database fixtures require an explicitly approved disposable loopback target named cx_audit_test*, an explicit role, and no connection Options override.");
+    }
+    internal static void ValidateIdentity(NpgsqlConnectionStringBuilder expected, string database, string role, string? marker)
+    {
+        if (database != expected.Database || role != expected.Username || marker != DisposableMarker)
+            throw new InvalidOperationException("Connected database identity or disposable-environment marker did not match. No fixture mutation is authorized.");
+    }
+    private async Task VerifyIdentity(NpgsqlConnection connection)
+    {
+        await using var command = new NpgsqlCommand("SELECT current_database(),current_user,shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database()", connection);
+        await using var reader = await command.ExecuteReaderAsync();
+        if (!await reader.ReadAsync()) throw new InvalidOperationException("Could not verify the disposable database identity.");
+        ValidateIdentity(new NpgsqlConnectionStringBuilder(Admin), reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetString(2));
+    }
     public string Schema { get; } = "foundry_test_" + Guid.NewGuid().ToString("N");
     public string ConnectionString { get; private set; } = "";
     private string Admin => new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("TEST_POSTGRES_CONNECTION")!) { Pooling=false }.ConnectionString;
     public async Task Initialize()
     {
+        ValidateTarget(Admin, Environment.GetEnvironmentVariable("APOLLO_TEST_DATABASE_DISPOSABLE") == "1");
         string database = new NpgsqlConnectionStringBuilder(Admin).Database ?? "";
         if (!database.StartsWith("cx_audit_test", StringComparison.Ordinal))
             throw new InvalidOperationException("Destructive fixtures require a dedicated database named cx_audit_test*. Do not target the application database.");
         if (!Regex.IsMatch(Schema, "^foundry_test_[0-9a-f]{32}$")) throw new InvalidOperationException("Unsafe test schema");
         await using var admin = new NpgsqlConnection(Admin); await admin.OpenAsync();
+        await VerifyIdentity(admin);
         await using var create = new NpgsqlCommand($"CREATE SCHEMA \"{Schema}\";", admin); await create.ExecuteNonQueryAsync();
         ConnectionString = new NpgsqlConnectionStringBuilder(Admin) { SearchPath = Schema + ",public", IncludeErrorDetail = false, Pooling=false }.ConnectionString;
     }
@@ -40,8 +64,11 @@ public sealed class IsolatedDatabase : IAsyncDisposable
     }
     public async ValueTask DisposeAsync()
     {
+        if (string.IsNullOrWhiteSpace(ConnectionString)) return;
+        ValidateTarget(Admin, Environment.GetEnvironmentVariable("APOLLO_TEST_DATABASE_DISPOSABLE") == "1");
         if (!Regex.IsMatch(Schema, "^foundry_test_[0-9a-f]{32}$")) throw new InvalidOperationException("Unsafe test schema");
         await using var admin = new NpgsqlConnection(Admin); await admin.OpenAsync();
+        await VerifyIdentity(admin);
         await using var drop = new NpgsqlCommand($"DROP SCHEMA IF EXISTS \"{Schema}\" CASCADE;", admin); await drop.ExecuteNonQueryAsync();
     }
 }

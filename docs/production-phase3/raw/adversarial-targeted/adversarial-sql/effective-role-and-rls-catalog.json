@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "forcedRls": true,
+  "ownerSubjectToPolicies": true,
+  "runtimeMemberships": 0,
+  "publicExecute": false,
+  "ownerCannotLogin": true,
+  "superuserOrBypassRuntime": false
+}

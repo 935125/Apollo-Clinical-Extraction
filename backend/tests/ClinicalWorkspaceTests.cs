@@ -28,15 +28,73 @@ public sealed class WorkspaceTestAuth(IOptionsMonitor<AuthenticationSchemeOption
     {
         if (!Guid.TryParse(Request.Headers["X-Test-Subject"], out var subject)) return Task.FromResult(AuthenticateResult.NoResult());
         var user = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", subject.ToString()),
-            new Claim("iss", "apollo-local-emr"), new Claim("roles", "Doctor")], Scheme.Name, "sub", "roles"));
+            new Claim("iss", "apollo-local-emr"), new Claim("roles", "Doctor")], EmrAuth.Scheme, "sub", "roles"));
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(user, Scheme.Name)));
     }
 }
-public sealed class SyntheticRecommendations : IRecommendationSource
+public sealed class SyntheticRecommendations : IRecommendationSource, IIncomingRecommendationsSource
 {
     public static readonly Guid Subject = Guid.Parse("ee81f43a-3c14-4f97-8600-e6e105ba1046");
     public string Text = FoundryWorkflowTests.Note;
     public RecommendationSnapshot? Override;
+    public Func<Guid, IncomingRecommendationQuery, IncomingRecommendationsPage>? QueueHandler;
+    public Exception? QueueFailure;
+    public WorkspaceSourceHealth? HealthOverride;
+    public int WriteCalls;
+    public sealed record SyntheticQueueRow(Guid SubjectId, string Uhid, string OpNumber, string OpNoteId, string Message, DateTimeOffset CreatedAtUtc, DateTimeOffset? UpdatedAtUtc = null);
+    public List<SyntheticQueueRow>? QueueRows;
+
+    public Task<IncomingRecommendationsPage> ListIncoming(Guid subject, IncomingRecommendationQuery query, CancellationToken ct)
+    {
+        if (QueueFailure is not null) throw QueueFailure;
+        if (QueueHandler is not null) return Task.FromResult(QueueHandler(subject, query));
+
+        var rows = QueueRows ?? [
+            new(Subject, "SYN-100", "OP-10", "note-A", Text, DateTimeOffset.UtcNow.AddMinutes(-15)),
+            new(Subject, "SYN-100", "OP-10", "note-B", "Order a CBC today.", DateTimeOffset.UtcNow.AddMinutes(-30)),
+            new(Subject, "SYN-100", "OP-20", "note-C", "", DateTimeOffset.UtcNow.AddMinutes(-45)),
+        ];
+
+        string? search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
+        var filtered = rows
+            .Where(r => r.SubjectId == subject)
+            .Where(r => r.CreatedAtUtc >= query.FromUtc && r.CreatedAtUtc < query.ToUtc)
+            .Where(r => search is null
+                || r.Uhid.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || r.OpNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || r.OpNoteId.Contains(search, StringComparison.OrdinalIgnoreCase)
+                || r.Message.Contains(search, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .ThenByDescending(r => r.OpNoteId, StringComparer.Ordinal)
+            .ToList();
+
+        int total = filtered.Count;
+        int offset = query.Offset > 0 ? query.Offset : (query.Page - 1) * query.PageSize;
+        var pageItems = filtered
+            .Skip(offset)
+            .Take(query.PageSize)
+            .Select(r => new IncomingRecommendationItem(
+                new IncomingRecommendationIdentity("synthetic.workspace", r.OpNumber, r.OpNoteId),
+                IncomingRecommendationFormatting.MaskUhid(r.Uhid),
+                r.OpNumber,
+                r.OpNoteId,
+                IncomingRecommendationFormatting.BuildPreview(r.Message, isJsonb: false),
+                r.CreatedAtUtc.ToUniversalTime()))
+            .ToList();
+        int totalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)query.PageSize);
+        return Task.FromResult(new IncomingRecommendationsPage(
+            pageItems, query.Page, query.PageSize, total, totalPages,
+            query.FromUtc, query.ToUtc, DateTimeOffset.UtcNow, "synthetic.workspace", "Connected",
+            query.PageSize, offset, query.WindowHours));
+    }
+
+    public Task<WorkspaceSourceHealth> CheckSourceHealth(CancellationToken ct)
+    {
+        if (HealthOverride is not null) return Task.FromResult(HealthOverride);
+        if (QueueFailure is not null)
+            return Task.FromResult(new WorkspaceSourceHealth("Unavailable", "Synthetic", true, DateTimeOffset.UtcNow, "Unable to connect to the clinical database."));
+        return Task.FromResult(new WorkspaceSourceHealth("Connected", "Synthetic", true, DateTimeOffset.UtcNow, "Connected to synthetic test fixture."));
+    }
     public Task<PatientVisits?> Search(Guid subject, string uhid, CancellationToken ct) => Task.FromResult<PatientVisits?>(
         Override is { } record && subject == Subject && record.Uhid == uhid
         ? new(uhid, [new(record.OpNumber, record.OpNoteId, record.VisitDate)]) :

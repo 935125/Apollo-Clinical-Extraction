@@ -19,7 +19,12 @@ public sealed class Stage20Clone : IAsyncDisposable
     public string Schema=>Db.Schema+"_ehis";
     public string Role=>Db.Schema+"_ehis_user";
     public string ApolloConnection=>new NpgsqlConnectionStringBuilder(Db.ConnectionString){Pooling=false}.ConnectionString;
-    public string RoleConnection=>new NpgsqlConnectionStringBuilder(Db.ConnectionString){Options="-c role="+Role,Pooling=false}.ConnectionString;
+    public string RoleConnection=>new NpgsqlConnectionStringBuilder(Db.ConnectionString){Username=Role,Options="",Pooling=false}.ConnectionString;
+    public string OwnerRole=>Db.Schema+"_owner";
+    public string GuardRole=>Db.Schema+"_guard";
+    public string WriterRole=>Db.Schema+"_writer";
+    public string SecurityMigrationDigest { get; private set; } = "";
+    public string MutationGuardDigest { get; private set; } = "";
     public string ProcedureDigest { get; private set; } = "";
     public async Task Initialize(string updatedDateType="timestamptz",bool deployableProcedure=false,bool intId=false,bool jsonbMessage=false)
     {
@@ -32,7 +37,10 @@ public sealed class Stage20Clone : IAsyncDisposable
         // Role names and schema are generated GUID identifiers owned by this synthetic fixture, never existing hospital roles.
         string ddl=$$"""
             CREATE SCHEMA "{{Schema}}";
-            CREATE ROLE "{{Role}}" NOLOGIN;
+            CREATE ROLE "{{Role}}" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+            CREATE ROLE "{{OwnerRole}}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+            CREATE ROLE "{{GuardRole}}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+            CREATE ROLE "{{WriterRole}}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
             CREATE TABLE "{{Schema}}".opemrnotes_nlp(id {{idColumnType}} PRIMARY KEY,opnumber varchar NOT NULL,message {{messageColumnType}},createddate {{updatedDateType}} NOT NULL,updateddate {{updatedDateType}},ai_extraction_fields jsonb);
             CREATE TABLE "{{Schema}}".assignments(subject_id uuid,uhid text,opnumber text,opnote_id text,visit_date timestamptz);
             CREATE VIEW "{{Schema}}".apollo_clinical_access AS SELECT * FROM "{{Schema}}".assignments;
@@ -66,10 +74,6 @@ public sealed class Stage20Clone : IAsyncDisposable
         await Execute(fixtureProcedure);
         // Isolated fixture ACLs only. Remove PostgreSQL's implicit procedure privilege before approving the fingerprint.
         await Execute($"""REVOKE ALL ON PROCEDURE "{Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 FROM PUBLIC; GRANT EXECUTE ON PROCEDURE "{Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 TO "{Role}";""");
-        await using var signature = new NpgsqlCommand("SELECT encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=@schema AND p.proname=@name",c);
-        signature.Parameters.AddWithValue("schema",Schema);
-        signature.Parameters.AddWithValue("name",EhisClinicalExtractionStoredProcedureWriter.Name);
-        ProcedureDigest=(string)(await signature.ExecuteScalarAsync())!;
         foreach(var (id,op,uhid) in new[]{("1","SYN-OP-20","SYN-UHID-20"),("2","SYN-OP-20","SYN-UHID-20"),("3","SYN-OP-OTHER","SYN-UHID-OTHER")})
         {
             string noteText = id=="2"?Stage19ExportTests.Note+"\nReview after one week.":Stage19ExportTests.Note;
@@ -82,6 +86,25 @@ public sealed class Stage20Clone : IAsyncDisposable
             cmd.Parameters.AddWithValue("text",jsonbMessage ? JsonSerializer.Serialize(new { notes = noteText }) : noteText);
             cmd.Parameters.AddWithValue("subject",SyntheticRecommendations.Subject);cmd.Parameters.AddWithValue("uhid",uhid);await cmd.ExecuteNonQueryAsync();
         }
+        await ApplySecurityMigration();
+        await Execute($"INSERT INTO \"{Schema}\".apollo_database_principals VALUES ('{Role}'::regrole::oid,'{SyntheticRecommendations.Subject}',true)");
+    }
+    public async Task ApplySecurityMigration()
+    {
+        string path=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"..","..","..","..","db","hospital-proposals","V0014__disposable_clinical_authorization.sql"));
+        string sql=await File.ReadAllTextAsync(path);
+        SecurityMigrationDigest=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sql))).ToLowerInvariant();
+        sql=sql.Replace("__schema__",Schema).Replace("__runtime__",Role).Replace("__owner__",OwnerRole).Replace("__guard__",GuardRole).Replace("__writer__",WriterRole).Replace("__checksum__",SecurityMigrationDigest);
+        await Execute(sql);
+        async Task<string> Digest(string name)
+        {
+            await using var c=new NpgsqlConnection(ApolloConnection);await c.OpenAsync();
+            await using var command=new NpgsqlCommand("SELECT encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=@schema AND p.proname=@name",c);
+            command.Parameters.AddWithValue("schema",Schema);command.Parameters.AddWithValue("name",name);
+            return (string)(await command.ExecuteScalarAsync())!;
+        }
+        ProcedureDigest=await Digest(EhisClinicalExtractionStoredProcedureWriter.Name);
+        MutationGuardDigest=await Digest("apollo_output_guard");
     }
     public WorkspaceFactory Factory(bool enabled=true) => new() {UseEhis=true,DatabaseConnection=ApolloConnection,AllowPartialExport=true,ValidationMode="FactLevelResilient",ExtraConfiguration=new() {
         ["ClinicalWorkspace:SourceKind"]="EhisProcedure",["ClinicalWorkspace:Ehis:Schema"]=Schema,["ClinicalWorkspace:Ehis:AccessView"]="apollo_clinical_access",["ClinicalWorkspace:Ehis:MappingApproved"]="true",["ClinicalWorkspace:Ehis:ProcedureReadOnlyApproved"]="true",
@@ -89,6 +112,10 @@ public sealed class Stage20Clone : IAsyncDisposable
         ["ConnectionStrings:HospitalReadOnly"]=RoleConnection,["ConnectionStrings:HospitalWriteBack"]="",
         ["ClinicalWorkspace:WriteBack:ExactNoteContractApprovalReference"]="OFFLINE-SYNTHETIC-PROPOSAL-ONLY",
         ["ClinicalWorkspace:WriteBack:Procedure"]=EhisClinicalExtractionStoredProcedureWriter.Name,["ClinicalWorkspace:WriteBack:ApprovedDefinitionSha256"]=ProcedureDigest,
+        ["ClinicalWorkspace:Ehis:RequireDatabaseAuthorization"]="true",
+        ["ClinicalWorkspace:WriteBack:ExpectedProcedureOwner"]=WriterRole,
+        ["ClinicalWorkspace:WriteBack:ApprovedSecurityMigrationSha256"]=SecurityMigrationDigest,
+        ["ClinicalWorkspace:WriteBack:ApprovedMutationGuardSha256"]=MutationGuardDigest,
         ["ClinicalWorkspace:WriteBack:Enabled"]=enabled.ToString(),["ClinicalWorkspace:WriteBack:DbaApprovalReference"]="OFFLINE-SYNTHETIC-CLONE-ONLY",["ClinicalWorkspace:WriteBack:ExpectedWriteRole"]=Role,["ClinicalWorkspace:WriteBack:AllowPartiallyVerified"]="true"
     }};
     public static async Task<RecommendationSnapshot> Load(HttpClient c,string id="1",string op="SYN-OP-20",string uhid="SYN-UHID-20") =>
@@ -100,7 +127,7 @@ public sealed class Stage20Clone : IAsyncDisposable
     {
         if(string.IsNullOrWhiteSpace(Db.ConnectionString))return; // Preserve initialization errors; no fixture objects could have been created yet.
         // Only this fixture's generated schema/roles; no shared role/grant/ownership changes.
-        await Execute($"DROP SCHEMA IF EXISTS \"{Schema}\" CASCADE; DROP ROLE IF EXISTS \"{Role}\";");await Db.DisposeAsync();
+        await Execute($"DROP SCHEMA IF EXISTS \"{Schema}\" CASCADE; DROP ROLE IF EXISTS \"{Role}\"; DROP ROLE IF EXISTS \"{OwnerRole}\"; DROP ROLE IF EXISTS \"{GuardRole}\"; DROP ROLE IF EXISTS \"{WriterRole}\";");await Db.DisposeAsync();
         using var ownPool=new NpgsqlConnection(Db.ConnectionString);NpgsqlConnection.ClearPool(ownPool);
     }
 }

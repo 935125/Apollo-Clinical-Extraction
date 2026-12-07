@@ -1,0 +1,590 @@
+{
+  "date": "2026-12-07",
+  "branch": "main",
+  "commit": "51517814d8ea836762819821cb2b2a604d70c064",
+  "runtime": {
+    "dotnetSdk": "10.0.403",
+    "dotnetRuntime": "10.0.14",
+    "node": "24.12.0",
+    "npm": "11.6.2",
+    "os": "Windows x64"
+  },
+  "baselineBackend": {
+    "total": 406,
+    "passed": 296,
+    "failed": 1,
+    "skipped": 109
+  },
+  "debugBackend": {
+    "total": 451,
+    "passed": 342,
+    "failed": 0,
+    "skipped": 109
+  },
+  "releaseBackend": {
+    "total": 451,
+    "passed": 342,
+    "failed": 0,
+    "skipped": 109
+  },
+  "angular": {
+    "total": 104,
+    "passed": 104,
+    "failed": 0,
+    "skipped": 0,
+    "files": 4
+  },
+  "newPassingBackendNames": 46,
+  "baselinePassedNotPassedBySameName": [
+    "Apollo.Backend.Tests.EhisRecommendationTextTests.UnwrappedFreeText_IsPreserved(text: \"{\\\"unrelated\\\":\\\"value\\\"}\")"
+  ],
+  "skipClasses": {
+    "Apollo.Backend.Tests.Stage20WriteBackTests": 8,
+    "Apollo.Backend.Tests.Stage22AuditRemediationTests": 3,
+    "Apollo.Backend.Tests.FoundryPostgresTests": 7,
+    "Apollo.Backend.Tests.SuppliedProcedureAuditTests": 6,
+    "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests": 2,
+    "Apollo.Backend.Tests.Stage12QueueTests": 2,
+    "Apollo.Backend.Tests.LiveAuditProbeTests": 2,
+    "Apollo.Backend.Tests.Stage21ProcedureTests": 5,
+    "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests": 4,
+    "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests": 9,
+    "Apollo.Backend.Tests.Stage9EmrTests": 11,
+    "Apollo.Backend.Tests.Stage201ClosureTests": 1,
+    "Apollo.Backend.Tests.FollowUpAuditTests": 5,
+    "Apollo.Backend.Tests.Evaluation.ClinicalSafetyTests": 5,
+    "Apollo.Backend.Tests.Stage19ExportTests": 2,
+    "Apollo.Backend.Tests.ExactEncounterWriteBackTests": 10,
+    "Apollo.Backend.Tests.Stage15E2EEnvironmentTests": 1,
+    "Apollo.Backend.Tests.FoundryLiveSmokeTests": 3,
+    "Apollo.Backend.Tests.Stage8OptionalLiveTests": 1,
+    "Apollo.Backend.Tests.Stage9RealServiceBusSmokeTests": 1,
+    "Apollo.Backend.Tests.Evaluation.HeldOutBenchmarkRunner": 3,
+    "Apollo.Backend.Tests.Stage7PostgresTests": 3,
+    "Apollo.Backend.Tests.Stage18RecommendationTests": 3,
+    "Apollo.Backend.Tests.Stage13Top10QueueAndForensicsTests": 1,
+    "Apollo.Backend.Tests.Stage8PostgresProvenanceTests": 1,
+    "Apollo.Backend.Tests.ClinicalWorkspacePostgresTests": 2,
+    "Apollo.Backend.Tests.FoundryOnlyAuditTests": 1,
+    "Apollo.Backend.Tests.Stage9SeedTests": 1,
+    "Apollo.Backend.Tests.CompactClinicalExportTests": 1,
+    "Apollo.Backend.Tests.Stage12_1UhidIsolationTests": 1,
+    "Apollo.Backend.Tests.ProductionReleaseQualificationTests": 1,
+    "Apollo.Backend.Tests.EhisRecommendationTextTests": 1,
+    "Apollo.Backend.Tests.Evaluation.AuditRemediationTests": 1,
+    "Apollo.Backend.Tests.Stage7BrowserFixtureTests": 1
+  },
+  "statusCounts": {
+    "FIXED — VERIFICATION PENDING": 5,
+    "PARTIALLY RESOLVED": 2,
+    "FIXED AND VERIFIED": 6
+  },
+  "executionResults": {
+    "final-backend-results.json": [
+      {
+        "Exit": 0,
+        "Name": "clean-debug"
+      },
+      {
+        "Exit": 0,
+        "Name": "clean-release"
+      },
+      {
+        "Exit": 0,
+        "Name": "restore"
+      },
+      {
+        "Exit": 0,
+        "Name": "debug"
+      },
+      {
+        "Exit": 0,
+        "Name": "release"
+      }
+    ],
+    "final-test-results.json": [
+      {
+        "Exit": 0,
+        "Name": "tests-Debug"
+      },
+      {
+        "Exit": 0,
+        "Name": "tests-Release"
+      }
+    ],
+    "final-frontend-results.json": {
+      "browser": 0,
+      "ci": 0,
+      "build": 0,
+      "tests": 0
+    }
+  },
+  "dependencies": {
+    "nugetScanExit": 0,
+    "vulnerableNugetPackagesReported": 0,
+    "npmAuditExit": 0,
+    "npmVulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "publish": {
+    "root": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\publish-a816132674ae4c57957d0381e5973c91",
+    "exit": 0,
+    "files": 55,
+    "bytes": 24502241,
+    "inventory": [
+      {
+        "path": "Apollo.Backend.deps.json",
+        "bytes": 22031,
+        "sha256": "4060760a0287b5475c66769037a5ae2b17f6e4e3637487df3fd1c886fe00a0c4"
+      },
+      {
+        "path": "Apollo.Backend.dll",
+        "bytes": 2018816,
+        "sha256": "4a4bbd5e676b23a12522f55fc58b111b75681e4869901761dc40d434541bdad6"
+      },
+      {
+        "path": "Apollo.Backend.exe",
+        "bytes": 162304,
+        "sha256": "122ce7be9d8254118c07ca3d9cd020a7314ed4fdbab26ad74b372a300ce395b6"
+      },
+      {
+        "path": "Apollo.Backend.pdb",
+        "bytes": 468152,
+        "sha256": "fa48c0870d2a2a4dd39245879e30dc52ff4925a9dcaf22f8ed9390bd018ac5db"
+      },
+      {
+        "path": "Apollo.Backend.runtimeconfig.json",
+        "bytes": 491,
+        "sha256": "41442586a8262bc96a1c80f82f4d9384c03bfd465d221cbf01fb3563170f9e65"
+      },
+      {
+        "path": "Apollo.Backend.staticwebassets.endpoints.json",
+        "bytes": 53,
+        "sha256": "c1686417e8d5c31bba969f12b6f3d2b35e6609adb5ca42f212261a3a02771aac"
+      },
+      {
+        "path": "appsettings.json",
+        "bytes": 2637,
+        "sha256": "370862d6dad34e2c22364ee38160025f15a9a6808481f1da6848f8ad58c9132e"
+      },
+      {
+        "path": "Azure.Core.Amqp.dll",
+        "bytes": 48672,
+        "sha256": "d53d832629b76fcae7f0e0352788c43c79e13480247dba11e37961b60e52c142"
+      },
+      {
+        "path": "Azure.Core.dll",
+        "bytes": 879688,
+        "sha256": "1d6df436afdc73c30d476be938f6513c90ef8fc884a7bae280091a9bed0a5490"
+      },
+      {
+        "path": "Azure.Identity.dll",
+        "bytes": 17952,
+        "sha256": "31574a3d35ffeb0e25a00ebb317937222fe5283b91af608613f2e3bf0f26c50a"
+      },
+      {
+        "path": "Azure.Messaging.ServiceBus.dll",
+        "bytes": 717344,
+        "sha256": "6895bb412db0242bed71d10d3325b86d51611e578529c91108afdeb96bff08fc"
+      },
+      {
+        "path": "Clinical/Terminology/clinical-recognition-v1.json",
+        "bytes": 77248,
+        "sha256": "dd5d4257d2b5d5308fc83ab8de7b778cd96c0f81c8251f74593b6b1d1df36f29"
+      },
+      {
+        "path": "Clinical/terminology-verification.json",
+        "bytes": 33771,
+        "sha256": "2ee9c4c2175561de059dbcef9acb844e748f76eeecfa54059d7d33c38cafac60"
+      },
+      {
+        "path": "Fhir.Metrics.dll",
+        "bytes": 122880,
+        "sha256": "c53359219af53a24ce510e2d33457e50401425104ad27939773e9863f66e3f4d"
+      },
+      {
+        "path": "Hl7.Fhir.Base.dll",
+        "bytes": 1448448,
+        "sha256": "30ac6a79fc26654d0ca9cd9ad6844f3e71ed2afda99bd592d99c2fe34887ffbd"
+      },
+      {
+        "path": "Hl7.Fhir.Conformance.dll",
+        "bytes": 747008,
+        "sha256": "0829954169b192bc515c9f5f018f18813b83e5e7dd7b192ead128c98e6b498f8"
+      },
+      {
+        "path": "Hl7.Fhir.R4.dll",
+        "bytes": 5431808,
+        "sha256": "9ecff5646351b5f2fb13ff8fd67163fd904cc284b5a8e17cb04baaed3b2c405b"
+      },
+      {
+        "path": "Humanizer.dll",
+        "bytes": 355944,
+        "sha256": "d6853075547d7e303efd60354d911a2ff18edba582cda2fa59d91a2e5dcf9e98"
+      },
+      {
+        "path": "Json.More.dll",
+        "bytes": 54272,
+        "sha256": "d4ba3acb556d39d6583a68807e60cb73c0c79f351092d749ffa9a5447c03b7d2"
+      },
+      {
+        "path": "JsonPointer.Net.dll",
+        "bytes": 25088,
+        "sha256": "94f6e275163ccba97444bd1b080589456d0c45b73a318e9b93ab45ad98549b10"
+      },
+      {
+        "path": "JsonSchema.Net.dll",
+        "bytes": 311808,
+        "sha256": "b9def3b63178a679809f6a487f5ad35e746b421beb4511dbaa5fc8aca6d0702c"
+      },
+      {
+        "path": "Microsoft.AspNetCore.Authentication.JwtBearer.dll",
+        "bytes": 52008,
+        "sha256": "e14533ff151d1857910892613933b2429656d21ec29af338e09301a5a261efa6"
+      },
+      {
+        "path": "Microsoft.Azure.Amqp.dll",
+        "bytes": 429088,
+        "sha256": "eb58a9058b6cde95081608e1921967cc704d6e411745436b20c68caa37389980"
+      },
+      {
+        "path": "Microsoft.Bcl.AsyncInterfaces.dll",
+        "bytes": 20280,
+        "sha256": "f1e1d6e1a2990071b450bdf6c9618408ac0e3f24a3c7a3bef1f50508ba732ca5"
+      },
+      {
+        "path": "Microsoft.Bcl.Cryptography.dll",
+        "bytes": 19248,
+        "sha256": "91c6bab93638c268569a38bc87770a5e3ef9932676f5b7a6d47aef4208062925"
+      },
+      {
+        "path": "Microsoft.Identity.Client.dll",
+        "bytes": 1168416,
+        "sha256": "5795027e9ae95eececb310a4fed3c502bb368039d186ab0884f64b7792b84717"
+      },
+      {
+        "path": "Microsoft.Identity.Client.Extensions.Msal.dll",
+        "bytes": 66592,
+        "sha256": "07109a2f30df782300077a567ade47cbd0a0502c75cd7c8a62192f7d64bb004e"
+      },
+      {
+        "path": "Microsoft.IdentityModel.Abstractions.dll",
+        "bytes": 19256,
+        "sha256": "84a6c307fe84453c9fc3a1af45bf2302b5d2aba4d5b9bfb7d581d6a28787461f"
+      },
+      {
+        "path": "Microsoft.IdentityModel.JsonWebTokens.dll",
+        "bytes": 172344,
+        "sha256": "4f61fd3d3f5003951a09cdd27ffdc3c4841a158d27a6d7247be3e5939e7dab32"
+      },
+      {
+        "path": "Microsoft.IdentityModel.Logging.dll",
+        "bytes": 38200,
+        "sha256": "2bc4582ae62236f066901a7dcb2a88d04a181ad1978f2db2f4314df6ae1a50c6"
+      },
+      {
+        "path": "Microsoft.IdentityModel.Protocols.dll",
+        "bytes": 54112,
+        "sha256": "40ada0b98384788970117cadf63863edd99bd5bd6fb8076f6da68d65f6dbda4f"
+      },
+      {
+        "path": "Microsoft.IdentityModel.Protocols.OpenIdConnect.dll",
+        "bytes": 137016,
+        "sha256": "7921aef6fa1da2e563a237dda129b12407ac6c56448bb0eb7eebc59bb6c6babb"
+      },
+      {
+        "path": "Microsoft.IdentityModel.Tokens.dll",
+        "bytes": 407392,
+        "sha256": "106db045348a9b767f3002d4ec3bb582c9141f6d8e9966e1e0ad58a71ba42b8b"
+      },
+      {
+        "path": "Newtonsoft.Json.dll",
+        "bytes": 723368,
+        "sha256": "a28c251dfe36d881e9e2462e171441b8b0ec156fe3f452602c9149b1b9efe05b"
+      },
+      {
+        "path": "Npgsql.dll",
+        "bytes": 1429504,
+        "sha256": "5406d26e745aff267098f30fb0da5b1507a13080b2066ee9003b071163d887c2"
+      },
+      {
+        "path": "runtimes/win/lib/netstandard2.0/System.Security.Cryptography.ProtectedData.dll",
+        "bytes": 32912,
+        "sha256": "7f2b633eed63bf20d558a25ed9686d2f1ef6c6e3fef5c0b19c2c1258d90acabd"
+      },
+      {
+        "path": "System.ClientModel.dll",
+        "bytes": 256584,
+        "sha256": "dec5e22b71a1685c5e6e97cd28b629f0aa6703fb87b6950df28e79fc1804290c"
+      },
+      {
+        "path": "System.IdentityModel.Tokens.Jwt.dll",
+        "bytes": 91960,
+        "sha256": "3d55b14eabadaf18aefea2c4eb085428e0485063ae3ea91cac072e3b5f951a83"
+      },
+      {
+        "path": "System.Memory.Data.dll",
+        "bytes": 33544,
+        "sha256": "2c1035b0106dbb2de7913d151e06071ed617bb58bbb3d6cd46a2dd0f6a03617b"
+      },
+      {
+        "path": "System.Security.Cryptography.ProtectedData.dll",
+        "bytes": 25232,
+        "sha256": "80566f0839ece5946e66bf9f00d723e59e371ba1341a18e00c7c7a7c49298e1d"
+      },
+      {
+        "path": "UglyToad.PdfPig.Core.dll",
+        "bytes": 50176,
+        "sha256": "cbdd1809ee0f4ba617900845d182e5e67183377fe5848a8d9d1222b3c395116b"
+      },
+      {
+        "path": "UglyToad.PdfPig.dll",
+        "bytes": 4251648,
+        "sha256": "c47abebdffebb6e48a1d40f4c22ce5f673c57558ecdb3187841b728112dea279"
+      },
+      {
+        "path": "UglyToad.PdfPig.DocumentLayoutAnalysis.dll",
+        "bytes": 248320,
+        "sha256": "c0d1e237eabcb2c741fc7ab7b26c255af6f5751d1cd7e86d7ae613611f79bc88"
+      },
+      {
+        "path": "UglyToad.PdfPig.Fonts.dll",
+        "bytes": 1095680,
+        "sha256": "30521d2aa02252c0097cd3a9b12832368d5c925e1ccb4bc3a5735671bd3d2e1e"
+      },
+      {
+        "path": "UglyToad.PdfPig.Package.dll",
+        "bytes": 4608,
+        "sha256": "3227f79347329b57e50745d2ade1deb7ccdfe57da1d382796283832aae6ea41a"
+      },
+      {
+        "path": "UglyToad.PdfPig.Tokenization.dll",
+        "bytes": 23040,
+        "sha256": "539d0ca2c7981b9eaf8541e17434911042f7cc73d3abc24962994bb99472ed3c"
+      },
+      {
+        "path": "UglyToad.PdfPig.Tokens.dll",
+        "bytes": 48128,
+        "sha256": "d6fbd73a520bb961ffcc98030ab686f43c88b03f5b059ba11e3781e0f091433d"
+      },
+      {
+        "path": "web.config",
+        "bytes": 500,
+        "sha256": "24d948872177ac605777f4f95476273672474ccecac88657e940bbbefb23eb27"
+      },
+      {
+        "path": "wwwroot/apollo-logo.png",
+        "bytes": 284963,
+        "sha256": "550dd0c1d9e48cf1209477b5eb7c4aaaedb6f9e71aa309004a5928025deceb1e"
+      },
+      {
+        "path": "wwwroot/chunk-3JPIZ7I6.js",
+        "bytes": 78909,
+        "sha256": "6a90428be90b45eb30b5237dcdd2732ddd5abaf407218aec187b06fe459fa7bb"
+      },
+      {
+        "path": "wwwroot/chunk-DRHAYBGF.js",
+        "bytes": 245541,
+        "sha256": "256c3a6a8fa36b874ffcb912d49c868dc81f830d4186305c9198f7f3f0b7a50b"
+      },
+      {
+        "path": "wwwroot/favicon.ico",
+        "bytes": 15086,
+        "sha256": "f9102be80297c0529207607be5277b4f90bca89d65988fa1771b91c7894e815f"
+      },
+      {
+        "path": "wwwroot/index.html",
+        "bytes": 1827,
+        "sha256": "f9e8d1240dbe28db38daf3c8924fe4b63d05ad78625de37778c677fed60855ad"
+      },
+      {
+        "path": "wwwroot/main-66CF2YFX.js",
+        "bytes": 815,
+        "sha256": "e06ad7c19560eef46a6c4d30ca426f6f114f3548ebf6e57bf4340e937f8027fc"
+      },
+      {
+        "path": "wwwroot/styles-2UDXSY75.css",
+        "bytes": 29529,
+        "sha256": "8acfe8a6ca4332d4191aa8bfc8badfa3703b5cf452a2671fe4446ee5c8e2f89a"
+      }
+    ]
+  },
+  "evidenceLogs": [
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\baseline.trx",
+      "sha256": "77b0327bb4710c904c2b36d2d558a37bee1257f81d87717b39f46d6d1373d003"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\baseline-tests.log",
+      "sha256": "11de99514bcb54148ed139bb2c8100c75fb7d1f4df9f7fff3c74ec2106249f4a"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\baseline-debug.log",
+      "sha256": "a1a717fb035d2c82aef154d748c56651f8e9356abf00af1ace1a64d95a6a6bba"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\baseline-release.log",
+      "sha256": "a6d9557892217a3d689e06dcefeed0457e37cdceb6d2a3728fef8be9037d9f98"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\baseline-angular-tests.log",
+      "sha256": "63d8d37fb08bc9dd7833fc22718308bdd00d928fee79135a6ac22632909adce9"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-debug.trx",
+      "sha256": "97d29766164ef0c2a5db1e4a45b08b403f9c5166e53d26a3da4a868700ae1c68"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-release.trx",
+      "sha256": "469e1055886f8d3f78dbc56845096e7a3444ec9bba7796dd6d0a079899cff974"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-clean-debug.log",
+      "sha256": "66a496fef637e02907ad097c62a31930074c9e1e48565d5d87e6421e7af72522"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-clean-release.log",
+      "sha256": "ea6af3ff1b35c5f18cc03e5cd47e1bbabfc46a2912a59a4ef9725179f352f015"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-restore.log",
+      "sha256": "ddf68db3d8d2f9572a71c51f3f3fdb8d71553978fea549cde378875132e4b7b4"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-debug.log",
+      "sha256": "95efccc8dc012811e61c2f250763d74cdfa80202482577524a69e8fadfb91d29"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-release.log",
+      "sha256": "56aa011c44da7a155daf6250787f6cbdd41ab3a4602afff8b2a96a059038345c"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-tests-debug.log",
+      "sha256": "7857f6c90c74545f8779b76c5bc5ae4b6eecd80100b4d531c5f83fc6f83a5d30"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-tests-release.log",
+      "sha256": "1b4e6a529d1bfcb2964159db589b617e8fb2c454e603448f7aa8f45f7bb29a82"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-npm-ci.log",
+      "sha256": "8eff7e0f09bebbe02a654e4d864e49bad3861ba0d7fa831cceb9cfcb0f761123"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-angular-build.log",
+      "sha256": "5537f573ac5eee1e6a2c70384aef00e6cebcb9f179b8e74b9daeeb79a6443160"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-angular-tests.log",
+      "sha256": "6c5b4758ec98feb7088202efbac6b7f077264ca1b207f65aabbe983be37ce5be"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-browser-ui.log",
+      "sha256": "4e9408b375aee670038190b1c3d26798dc0192dcf2ea3ff737b2d97a1ba6bfbb"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-publish.log",
+      "sha256": "d20e8e59bf6fab37827cbdc48c5b11f5160948c8897bca48a9bc37735d584b62"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-pdf-heap.log",
+      "sha256": "af1d8808d0af4a68aca94df193c6f06edd029554cd26afcf0042ab0571a7c7c2"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-qualification-gate.log",
+      "sha256": "7a2cf3183c26fccccc2949b03179fb3d439e9cfb7037600b4fd6d0a44dffd2bf"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-nuget-audit.json",
+      "sha256": "f214a6abf1b58890c87c72c06f1fa1d23c6d56eb05077f31d31239f595346a67"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-npm-audit.json",
+      "sha256": "58413b156fc3bc0398d1b1e0a7a1c6d389c7f271e0dfe00a712c854600502495"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\final-privacy-safety.log",
+      "sha256": "4ab49f54c976ac5af7082514a72ffbdc6ce515aac1b4eecf6c5ab1954312ddff"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\privacy-false-positive-before.log",
+      "sha256": "cf98edf8b4e69793bee5d638bd93883529fa607bb48207f101655292394ac5ed"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\intermediate-debug-output-lock.log",
+      "sha256": "197d3663f33472667e7a79d7d1f51faeb584965f282f1282e75924e3f992ca7b"
+    },
+    {
+      "path": "C:\\Users\\INTERN~2\\AppData\\Local\\Temp\\apollo-remediation-20261207\\intermediate-clean-output-lock.log",
+      "sha256": "3457a85ed2b50044a03dfd93341c73ffac9ada1eddb19f962671e563b2b3dd61"
+    }
+  ],
+  "originalAuditReports": [
+    {
+      "path": "docs/production-audit/01_EXECUTIVE_SUMMARY.md",
+      "sha256": "4f0944701c60c1e725fb71638a37396397ecad8adbb459625e9f18aa0b86d161"
+    },
+    {
+      "path": "docs/production-audit/02_COMPLETE_ISSUE_REGISTER.md",
+      "sha256": "93299472fcf32317f8e5dfe5e4905841f0320646dd927293558b46ef9eebad06"
+    },
+    {
+      "path": "docs/production-audit/03_SECURITY_AUDIT.md",
+      "sha256": "77ae5b5ef1b68c7e7301162a7c1787bc5c35597f2faedb30a8adffca57ccbdcd"
+    },
+    {
+      "path": "docs/production-audit/04_DATABASE_AND_EHIS_AUDIT.md",
+      "sha256": "b081c00e7972b7f57da06a16705f28a12a45695dffe7dcfd7471053e60b6eb9f"
+    },
+    {
+      "path": "docs/production-audit/05_FOUNDRY_AND_CLINICAL_SAFETY_AUDIT.md",
+      "sha256": "9b7672bf19a7924bc2a64f9c4b7e16001cced287cae7752ffef3ac3ff9bff58b"
+    },
+    {
+      "path": "docs/production-audit/06_FRONTEND_AND_BACKEND_AUDIT.md",
+      "sha256": "e05b5eec3f3cab9fdd30cc864a887ba3a5767e956711dc453eb83ad633cf4209"
+    },
+    {
+      "path": "docs/production-audit/07_BUILD_AND_TEST_REPORT.md",
+      "sha256": "52eb7802058f4a2b97ecfed155ac2601aae0367dd45c6936b465804961c21d8c"
+    },
+    {
+      "path": "docs/production-audit/08_PRODUCTION_DEPLOYMENT_CHECKLIST.md",
+      "sha256": "2d59782dd3a503a9596cfe8b065292da29f05957f28eef330a5c8ad9c8b9c13b"
+    },
+    {
+      "path": "docs/production-audit/09_PRIORITIZED_REMEDIATION_PLAN.md",
+      "sha256": "d60af89e3081301235c95d998e0792c80e57d145eaeac91e53c4aae44c18c674"
+    },
+    {
+      "path": "docs/production-audit/10_FINAL_GO_NO_GO_DECISION.md",
+      "sha256": "760088ef937b4b861a0e46c93d4b507dccdd04a8c3e9155d26f69a41318c6dfc"
+    },
+    {
+      "path": "docs/production-audit/11_AUDIT_COVERAGE_AND_TRACEABILITY.md",
+      "sha256": "36114728b0a0a19ad4eab3d522f27eb35b461097bf43c62eb0a2c2e651c07ac3"
+    }
+  ],
+  "notExecuted": [
+    "83 disposable PostgreSQL tests",
+    "9 PostgreSQL-backed browser tests",
+    "17 separately authorized live/archived/evaluation/setup cases",
+    "remote CI qualification",
+    "institutional identity/session and EHIS staging",
+    "production deployment/migration/writeback",
+    "clinical multilingual corpus and adversarial PDF load"
+  ],
+  "verificationBuildProperty": "-p:BaseOutputPath=dist/",
+  "fileChanges": {
+    "modified": 34,
+    "added": 29,
+    "removed": 0,
+    "preexistingUntrackedAuditReports": 11
+  }
+}

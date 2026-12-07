@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "CI YAML parses with installed Prettier",
+      "file": ".github/workflows/ci.yml",
+      "sha256": "b47c3b2325a15cb05a55fd9fdce92011cfb3e3e694083086dc069377b40ba6c9",
+      "result": "PASS"
+    },
+    {
+      "name": "PowerShell Parser.ParseFile",
+      "file": "scripts/Assert-ReleaseQualification.ps1",
+      "sha256": "6d0f8d8ca6c605c637b17dc85d03d99474bb350f927ec0ff561f990a1c61d1ed",
+      "result": "PASS"
+    },
+    {
+      "name": "PowerShell Parser.ParseFile",
+      "file": "scripts/New-QualificationManifest.ps1",
+      "sha256": "5d49de53b4a9b1c669ef1970abd8d4ad525f5b48d25320a749d6c7b4b1a5ee3d",
+      "result": "PASS"
+    }
+  ],
+  "limitation": "Actual local parser checks only; hosted CI not executed."
+}

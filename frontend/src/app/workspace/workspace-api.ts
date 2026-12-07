@@ -23,7 +23,55 @@ export interface WorkspaceResult {
   exportAllowed?: boolean;
   hospitalSave?: { status: string; committed: boolean | null; detail: string; extractionId: string } | null;
 }
-/** Singleton API client for searching OP visits, loading recommendation snapshots, running extractions, retrying hospital write-back, and downloading exports. */
+/** Stable composite identity for an incoming queue record (never relies on OP number alone). */
+export interface IncomingRecommendationIdentity {
+  sourceSystem: string;
+  opNumber: string;
+  opNoteId: string;
+}
+/** Single row returned by the read-only incoming recommendations queue endpoint. */
+export interface IncomingRecommendationItem {
+  identity: IncomingRecommendationIdentity;
+  maskedUhid: string;
+  opNumber: string;
+  encounterId: string | null;
+  notePreview: string;
+  receivedAtUtc: string;
+}
+/** Paginated response from the incoming recommendations queue endpoint. */
+export interface IncomingRecommendationsPage {
+  items: IncomingRecommendationItem[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  fromUtc: string;
+  toUtc: string;
+  retrievedAtUtc: string;
+  sourceSystem: string;
+  databaseStatus: string;
+  limit: number;
+  offset: number;
+  windowHours: number | null;
+}
+/** Real backend/database health probe status for the Multiple Notes live connection indicator. */
+export interface WorkspaceSourceHealth {
+  status: 'Connected' | 'ConfigurationRequired' | 'Unavailable';
+  sourceKind: string;
+  queueConfigured: boolean;
+  checkedAtUtc: string;
+  detail: string;
+}
+/** Filter and pagination query parameters for the incoming recommendations queue. */
+export interface IncomingQueueQuery {
+  windowHours?: number;
+  from?: string;
+  to?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+/** Singleton API client for searching OP visits, loading recommendation snapshots, listing the incoming queue, running extractions, retrying hospital write-back, and downloading exports. */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceApi {
   private readonly http = inject(HttpClient);
@@ -32,6 +80,21 @@ export class WorkspaceApi {
   search(uhid: string) { return this.http.get<PatientVisits>(this.base + '/patients', { params: { uhid } }); }
   /** Looks up outpatient visits matching an OP encounter number. */
   searchByOpNumber(opNumber: string) { return this.http.get<PatientVisits>(this.base + '/encounters', { params: { opNumber } }); }
+  /** Lists incoming clinical recommendations within the requested time window using server-side search and pagination. */
+  incomingRecommendations(query: IncomingQueueQuery) {
+    let params = new HttpParams();
+    if (query.windowHours != null) params = params.set('windowHours', String(query.windowHours));
+    if (query.from) params = params.set('from', query.from);
+    if (query.to) params = params.set('to', query.to);
+    if (query.search?.trim()) params = params.set('search', query.search.trim());
+    if (query.page != null) params = params.set('page', String(query.page));
+    if (query.pageSize != null) params = params.set('pageSize', String(query.pageSize));
+    return this.http.get<IncomingRecommendationsPage>(this.base + '/incoming-recommendations', { params });
+  }
+  /** Probes real backend/database readiness for the Multiple Notes connection indicator without querying patient rows. */
+  sourceHealth() {
+    return this.http.get<WorkspaceSourceHealth>(this.base + '/source-health');
+  }
   /** Loads the immutable recommendations text snapshot and version/hash identity for a selected OP visit. */
   load(uhid: string, op: OpRecord) {
     return this.http.get<RecommendationSnapshot>(this.base + '/recommendations', {
@@ -52,8 +115,9 @@ export class WorkspaceApi {
     return this.http.get<WorkspaceResult>(this.base + '/result', { params: new HttpParams({ fromObject: this.identity(source) }) });
   }
   /** Downloads a verified extraction export (`json`, `audit-json`, `fhir`, or `csv`) as a binary Blob response. */
-  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'audit-json' | 'fhir' | 'csv') {
-    return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format },
+  export(source: RecommendationSnapshot, extractionId: string, format: 'json' | 'audit-json' | 'fhir' | 'csv', reference?: { exportedAt: string; sha256: string }) {
+    return this.http.get(this.base + '/export', { params: { ...this.identity(source), extractionId, format,
+      ...(reference ? { auditExportedAt: reference.exportedAt, auditSha256: reference.sha256 } : {}) },
       observe: 'response', responseType: 'blob' });
   }
 }

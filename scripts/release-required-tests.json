@@ -1,0 +1,1798 @@
+{
+  "scope": "Text release; PDF exclusion unchanged",
+  "baseline": "Phase 2 final-release.trx plus all 15 Phase 3 adversarial SQL cases",
+  "requiredResults": [
+    {
+      "testId": "4c4fd73b-4841-9520-f5ef-6e61a1623f54",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.ActiveLearningFeedbackLoop_UpdatesRuntimeOntology_Dataset_AndPromptTemplates"
+    },
+    {
+      "testId": "b80dc0ab-b621-f0b3-1284-b519b9a95db7",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.ApiV1Ping_ReturnsActive"
+    },
+    {
+      "testId": "11f70cb8-4bb1-12bb-7582-afea30c9a9ae",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.ClinicalSafetyEngine_FlagsDrugInteractions_Contraindications_AndCriticalLabAnomalies"
+    },
+    {
+      "testId": "35409d22-41e0-b50a-0d08-80f0dd7b16e7",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_Blocks_PII_With_422"
+    },
+    {
+      "testId": "0115d216-ae51-526d-c3f7-3e67fd53ceb9",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_GetById_Returns404_WhenNotFound"
+    },
+    {
+      "testId": "630371e9-b81f-6110-0100-037581e70994",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_GetList_And_GetById_RetrievePersistedRun"
+    },
+    {
+      "testId": "333d369d-89a9-ea02-57c2-cef910d606c1",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_Rejects_EmptyNote"
+    },
+    {
+      "testId": "a56e2499-e73c-40c7-b395-74b25ad145d7",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_Rejects_OversizedNote"
+    },
+    {
+      "testId": "55fef3e9-31ed-eeed-d19c-546a11fabd2a",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Extractions_Succeeds_On_Valid_Note"
+    },
+    {
+      "testId": "3d96b024-7b4d-eee6-fbf6-56ba20f0426d",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.FhirExport_TransformsClinicalNerResponse_IntoMedicationRequestAndDiagnosticReportBundle"
+    },
+    {
+      "testId": "07d2b093-625a-3081-0b71-a1552429b15a",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.FhirExport_TransformsStoredExtraction_IntoMedicationRequestAndDiagnosticReportBundle"
+    },
+    {
+      "testId": "2961e30b-4169-6e19-9f0a-4a152249f7aa",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.HealthLive_ReturnsOk"
+    },
+    {
+      "testId": "31111cd3-67e2-b567-545f-c67fceabccdd",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.HealthReady_DoesNotClaimDurableStorageForInMemoryFixture"
+    },
+    {
+      "testId": "8fcdf56b-5325-2718-95b8-a949ae6a7c7c",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.NerPredict_Blocks_PII_With_422"
+    },
+    {
+      "testId": "ff45ceb9-3410-6b2e-42e0-cc39b1942af3",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.NerPredict_Succeeds_With_Full_Extraction"
+    },
+    {
+      "testId": "ea3e00db-facb-0d49-cf76-38b1a489b313",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.Quarantine_EnqueuesScrubbedItem_AndAllowsClinicianResolution"
+    },
+    {
+      "testId": "766dceab-35fd-ce85-fbae-0ccb4015da53",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.SemanticVectorSearch_GeneratesEmbeddings_AndRanksSimilarClinicalPresentationsFirst"
+    },
+    {
+      "testId": "ff678135-c07d-8762-33de-035a9fb44131",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.SqlExtractionRepository_SchemaDdl_DefinesRequiredTablesAndCascades"
+    },
+    {
+      "testId": "fef33e5a-b14c-899e-4f19-821eb8e9ed35",
+      "testName": "Apollo.Backend.Tests.ApiEndpointTests.V1Health_ReturnsOk"
+    },
+    {
+      "testId": "23b8eede-5930-a79e-7fbe-b8646c40416c",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.EhisSource_OneOp_TwoEncounterNotes_SaveOnlySelectedRow_Playwright"
+    },
+    {
+      "testId": "a0712f53-ae64-373b-7d9d-d370653cf878",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.ProductionAngular_RealApi_ReadOnlyPostgres_OfflineFoundry_Playwright"
+    },
+    {
+      "testId": "ce0f06ad-1e12-0362-615b-6dc97c21ac98",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.SeededS1Note_CompleteIndependentCandidate_PreservesAllCategories_Playwright"
+    },
+    {
+      "testId": "59d7c813-dd5a-09ec-2307-7443c09442af",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.SeededS1Note_SyntheticAuthorization_OfflineFoundry_Playwright"
+    },
+    {
+      "testId": "d2072f65-2a34-a88c-0e5b-e20b9a4468a7",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.Stage18_AllFiveCategories_MultipleOther_Playwright"
+    },
+    {
+      "testId": "289caff0-3796-998a-f7f0-62f5845f1f08",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.Stage18_Thyronorm_FiveAccordions_EmptyOther_Playwright"
+    },
+    {
+      "testId": "b2a3d188-3e1f-2e3d-28b9-aa5038a3513b",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.Stage19_SavedExports_DesktopMobile_RealDownloads_NoInference_Playwright"
+    },
+    {
+      "testId": "44b56b55-a733-82d5-bee8-a258cfaff942",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.Stage20_Procedure_Jsonb_WriteBack_Download_Playwright"
+    },
+    {
+      "testId": "305ae111-2fa0-444f-7693-150a89ca3942",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceBrowserTests.SuppliedProcedure_DifferingMessages_BlockWritebackAndKeepSelectedResult_Playwright"
+    },
+    {
+      "testId": "2675aa20-ea36-a202-c78c-0649d02fff47",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspacePostgresTests.IntegratedApi_HospitalReadOnlySource_OfflineFoundry_SqlLedger_ValidatedPostgresRoundTrip"
+    },
+    {
+      "testId": "762e9a8d-0d83-2700-b3b9-4e7637396c57",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspacePostgresTests.ReadOnlyHospitalAdapter_VerifiesBothSourceIdSpellings_ExactPatientJoinAndSourceIsolation"
+    },
+    {
+      "testId": "c126bb37-d2a2-7c56-c570-e87a0bb3e7cf",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.ConcurrentSubmission_OnlyOneProviderRequest_UnknownOutcomeRequiresRecovery"
+    },
+    {
+      "testId": "20b2f164-1057-eeed-dff4-28623570da3b",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.DirectOpLookup_ReturnsAllMatchingNotes_AndEnforcesValidationAndAccess"
+    },
+    {
+      "testId": "5d2563f2-d380-cf54-65db-c54b6db7060e",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Extract_ClickContract_RetrievesTrustedSnapshot_PersistsProvenance_Deduplicates"
+    },
+    {
+      "testId": "87fd2fc3-74b9-2d5b-4a82-ee0ccf5b3c62",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Extract_RejectsCsrfStaleSourceEmptyAndUnapprovedCloud_BeforeInference"
+    },
+    {
+      "testId": "c27e326e-8ca1-f4fa-6bf5-1ea84a572cb0",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.FactLevelResilient_QuarantinesUnsupportedDose_PersistsPartialVerification"
+    },
+    {
+      "testId": "906d12be-6b62-eebc-b7d6-b6bb9e715cdc",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.FoundryFailureAndKillSwitch_NeverFallback(disabled: False)"
+    },
+    {
+      "testId": "6e765100-46c3-b601-2bb9-02f97ea51c9d",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.FoundryFailureAndKillSwitch_NeverFallback(disabled: True)"
+    },
+    {
+      "testId": "1c123d42-3de1-6201-72e4-250785c09492",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.HospitalSource_UnverifiedMappingFailsClosedWithoutConnection"
+    },
+    {
+      "testId": "c5531fc2-068e-4094-9459-98c92d44434a",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.InvalidEvidence_IsTerminal_NoFallbackOrPaidReinference"
+    },
+    {
+      "testId": "336b6383-64c5-8011-e877-c92df504ee76",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Search_ExactAuthorizedPatient_MultipleOpAndNoteIdentities_NoInference(uhid: \"SYN-100\", count: 3)"
+    },
+    {
+      "testId": "716b9b41-52e8-fa26-63e7-678df044e1f9",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Search_ExactAuthorizedPatient_MultipleOpAndNoteIdentities_NoInference(uhid: \"SYN-EMPTY\", count: 0)"
+    },
+    {
+      "testId": "948e76fd-1d21-167e-c7eb-88abb1feb78b",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Search_InvalidUnauthorizedAndUnauthenticated_FailClosed"
+    },
+    {
+      "testId": "6fe5f3c1-9873-4c01-c544-c218e1a8e83a",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.SourceChange_PreventsReadingOldResultAndNeverMixesNotes"
+    },
+    {
+      "testId": "400c79e2-844e-143c-7f27-9a4c35c3e304",
+      "testName": "Apollo.Backend.Tests.ClinicalWorkspaceTests.Source_ExactRecordAndEmptyRecommendations_RejectsCrossOp"
+    },
+    {
+      "testId": "f58c75c9-03a0-d774-9d67-8245e345b62a",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.CompactSchema_AndConsistencyValidator_RejectTamperedSpansAndInvalidFields"
+    },
+    {
+      "testId": "f9a95b22-0696-a127-2ad5-ec6411a3eafc",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.ComplexRecord_PreservesMultiComponentRegimen_Relationships_Alerts_Reviews_AndSurfacesConflicts"
+    },
+    {
+      "testId": "398ba70c-3a9a-dbb2-b96a-b24becf4e874",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.Endpoints_CompactJsonIsDefault_AuditJsonIsSeparate_HistoricalProvenanceSurvivesModelChange"
+    },
+    {
+      "testId": "9ac98c62-1e3b-0462-a34c-c792d2eba077",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.LegacyUncapturedCategories_Vs_CapturedEmpty_AreExplicitlyDistinguishedInCompactJson"
+    },
+    {
+      "testId": "8bda2e53-8d41-743c-c6e9-f6ae636351b0",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.Sample80_MatchesProposedCompactStructure_PreservesAllClinicalFacts_AndReducesSize"
+    },
+    {
+      "testId": "ed1c1804-011d-eb24-2236-3b7f7589e00b",
+      "testName": "Apollo.Backend.Tests.CompactClinicalExportTests.V0013Migration_UpgradesExistingV0012PlatformDb_AndFreshDb_AllowsCompactAndAuditJsonInserts"
+    },
+    {
+      "testId": "76660f5f-6b91-9e74-5692-1198073a57ac",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.NoteEnvelope_LoadsAsFreeText_AndWriteBackPreservesOriginalMessage"
+    },
+    {
+      "testId": "e52da578-ad98-11de-84c9-0ba7798a0a42",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.NoteEnvelope_ReturnsOnlyEnteredText(isJsonb: False)"
+    },
+    {
+      "testId": "61380467-b652-23cc-d0e4-34eb5f202be4",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.NoteEnvelope_ReturnsOnlyEnteredText(isJsonb: True)"
+    },
+    {
+      "testId": "ac88863f-5d56-21e2-90bd-800ebe7fbd6e",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.SupportedNestedAndStringEnvelopesPreserveUnicodeAndEscapes(jsonb: False)"
+    },
+    {
+      "testId": "ada4070c-85c1-34b1-e28c-1ea35056fb81",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.SupportedNestedAndStringEnvelopesPreserveUnicodeAndEscapes(jsonb: True)"
+    },
+    {
+      "testId": "5614f0c6-24fd-80fd-0b82-a2aafe4b468f",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(raw: \"[\\\"unsupported\\\"]\")"
+    },
+    {
+      "testId": "83ee8284-a960-98eb-dafa-3c2e7534de9f",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(raw: \"{\\\"note\\\":[\\\"unsupported\\\"]}\")"
+    },
+    {
+      "testId": "72723826-615c-3d35-abf2-2ee4c7f5998d",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(raw: \"{\\\"note\\\":\\\"incomplete\\\"\")"
+    },
+    {
+      "testId": "0f4fec55-a37c-b270-2412-92b3dec3677e",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(raw: \"{\\\"note\\\":\\\"one\\\",\\\"text\\\":\\\"different\\\"}\")"
+    },
+    {
+      "testId": "139e03fa-372c-8b09-bec0-ea32694c6045",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnsupportedOrAmbiguousStructuredContentNeverBecomesClinicalText(raw: \"{\\\"unrelated\\\":\\\"metadata\\\"}\")"
+    },
+    {
+      "testId": "03b862bd-b0bf-250f-151f-45a15e76cbea",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnwrappedFreeText_IsPreserved(text: \"  Review after one week.\\nBring reports.\\n\")"
+    },
+    {
+      "testId": "0f248e9d-96db-9f29-2f13-11219e8c34a6",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnwrappedFreeText_IsPreserved(text: \"Blood tests for CBP, ESR, Creatinine and review.\")"
+    },
+    {
+      "testId": "8af79c3b-38ec-d970-0e89-3219a8aa2303",
+      "testName": "Apollo.Backend.Tests.EhisRecommendationTextTests.UnwrappedFreeText_IsPreserved(text: \"{Patient reports cold sensitivity; review advised.\"···)"
+    },
+    {
+      "testId": "9640ca6b-d57b-14ca-e168-05cd5b765b7a",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ActionsAndUncertaintyCannotBeErased(note: \"Consider methotrexate if symptoms persist.\", action: \"none\", status: \"current_medication\")"
+    },
+    {
+      "testId": "49989410-69f2-1c6f-827d-cd59bb129f07",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ActionsAndUncertaintyCannotBeErased(note: \"Hold methotrexate.\", action: \"none\", status: \"new_order\")"
+    },
+    {
+      "testId": "01230a8d-2ce9-8854-6e6e-ff433e644747",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ActionsAndUncertaintyCannotBeErased(note: \"No methotrexate allergy.\", action: \"allergy\", status: \"allergy\")"
+    },
+    {
+      "testId": "df1aa3d5-e895-25c7-c0dd-597e7dd01b98",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ActionsAndUncertaintyCannotBeErased(note: \"Stop methotrexate.\", action: \"none\", status: \"current_medication\")"
+    },
+    {
+      "testId": "09b07369-a24d-2be3-3677-019c724486c5",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.CompoundAnalyteIsNotSilentlyReplacedByOneComponent"
+    },
+    {
+      "testId": "fb5e3b46-8f7b-ed19-7c4e-8bb2807806a5",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.CoordinatedDrugAttributesDoNotBleedWithoutASecondActionVerb"
+    },
+    {
+      "testId": "c1ef5c18-87f0-0b33-8eb0-40df3fc69ce2",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.DisabledFallbackStaysDisabled(viaFoundryOption: False)"
+    },
+    {
+      "testId": "87d332e8-420d-8ab6-7b0d-fb186c9c7642",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.DisabledFallbackStaysDisabled(viaFoundryOption: True)"
+    },
+    {
+      "testId": "36c14a15-17e0-5eff-fa0d-b0cc4af26ab3",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationCountsDuplicatesAndMissingAttributesWithoutGivingEntityCreditForPrescription"
+    },
+    {
+      "testId": "de0d0273-351a-3efb-41e0-bdd4bc861df5",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationDoesNotTreatDifferentOrgansOrIngredientsAsSynonyms"
+    },
+    {
+      "testId": "e1539c20-9b7f-99d1-6a3b-b7cae2f12a4f",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationNeverAcceptsDifferentPrescriptionValues(field: \"dose\", a: \"10 mg/kg/day\", b: \"10 mg/kg/dose\")"
+    },
+    {
+      "testId": "f5f2a5a3-ed1c-0a47-dde4-be6b08105c8a",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationNeverAcceptsDifferentPrescriptionValues(field: \"frequency\", a: \"daily\", b: \"twice daily\")"
+    },
+    {
+      "testId": "cc8da468-96c9-5f36-64cd-c9840f54159e",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationNeverAcceptsDifferentPrescriptionValues(field: \"frequency\", a: \"daily\", b: \"weekly\")"
+    },
+    {
+      "testId": "05cd60b1-7ccc-8458-1c30-025419e49874",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.EvaluationNeverAcceptsDifferentPrescriptionValues(field: \"strength\", a: \"5 mg\", b: \"15 mg\")"
+    },
+    {
+      "testId": "a8f367b0-6fb2-b3a4-1d51-33265b36e595",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"chest x-ray\")"
+    },
+    {
+      "testId": "9e31a3fd-c291-415d-5dc7-81fc61da8c1c",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"eeg\")"
+    },
+    {
+      "testId": "a33008cb-1603-e7c8-2ef2-d85b0fd69e10",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"quantiferon-tb gold\")"
+    },
+    {
+      "testId": "f2ff5cc2-bf13-93b0-0853-fcc5709b8b08",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"troponin-i\")"
+    },
+    {
+      "testId": "03d49d8c-8259-b23b-59af-1993279cf672",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"ultrasound renal\")"
+    },
+    {
+      "testId": "e5ba1322-5e3f-95d1-3a89-3884c08d4ec3",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ExistingCodeDoesNotProveSemanticMatch(mention: \"urine culture and sensitivity\")"
+    },
+    {
+      "testId": "913d57aa-53d4-fa43-bf1c-e34cc6de547d",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.FirstWordCannotGroundAnInventedCombination"
+    },
+    {
+      "testId": "e1f9c8b6-1b28-f1be-607d-97b69cd51fcb",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.HighRiskOfflineSafety_MethotrexateInsulinAnticoagulantPediatricOphthalmic"
+    },
+    {
+      "testId": "b0580485-18fb-272d-975f-932c2a37b764",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.IngredientConceptDoesNotClaimStrengthFormOrBrand"
+    },
+    {
+      "testId": "dec96f34-f04d-897b-36cd-91bfce2513cf",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.InsulinConcentrationIsNotTheAdministeredUnits"
+    },
+    {
+      "testId": "dd9fdee2-df06-c56f-54f0-90f574411e8e",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.LiveBudgetChecksCostBeforeDispatchAndIncludesReasoningTokens"
+    },
+    {
+      "testId": "f93a9b99-7b41-9c6b-cf4c-52a38bce885a",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.LiveBudgetStopsAtTwentyAndCountsUnreportedUsageConservatively"
+    },
+    {
+      "testId": "a66c38bc-2991-08a6-e3fe-4d0f6c024403",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.NegativeAllergyAbbreviationsAndParentheticalTestAliasesAreNotExtraEntities"
+    },
+    {
+      "testId": "5a36af9b-d076-82b8-11a4-c9d02e80cd2b",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.StopRestartInstructionsAreNotOneCompletePrescription"
+    },
+    {
+      "testId": "87618ba3-aff7-8c38-2821-adba6bb353fc",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TerminologyVerification_DistinguishesFiveClassificationStates"
+    },
+    {
+      "testId": "408275ad-27a5-75e0-5af6-2897694487cf",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TimingAndSpecimenCannotBeBorrowedFromAnotherTest"
+    },
+    {
+      "testId": "4a8a4c35-764f-c17a-4213-5e5db95fe249",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransientHttpFailuresUseBoundedAttempts(status: 408)"
+    },
+    {
+      "testId": "257036b5-6888-fb80-5c25-8a2a9db9d85f",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransientHttpFailuresUseBoundedAttempts(status: 500)"
+    },
+    {
+      "testId": "7614bf85-5bcc-6476-1ccb-218bc704bb59",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransientHttpFailuresUseBoundedAttempts(status: 502)"
+    },
+    {
+      "testId": "b657db57-d90e-de94-757b-6917a757dac0",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransientHttpFailuresUseBoundedAttempts(status: 503)"
+    },
+    {
+      "testId": "e05039ae-092e-337f-77c9-0e71417be967",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransientHttpFailuresUseBoundedAttempts(status: 504)"
+    },
+    {
+      "testId": "9e6e1396-e5eb-328b-76e3-1c8934ac7e44",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.TransportRetryDeadlineTriggersFallbackRatherThanUnhandledCancellation"
+    },
+    {
+      "testId": "dfe67fb7-eae2-722c-d665-56d17e78d89e",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.ValidationRejectionWhenFallbackDisabled_Returns422InsteadOf503"
+    },
+    {
+      "testId": "22e02974-0e68-7373-5ab7-db5708fb39de",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WeeklyFrequencyIsGroundedExactly"
+    },
+    {
+      "testId": "0e97a997-7d3b-c211-6d9f-b26fbda81507",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WeightBasedRegimenRemainsUnresolvedAndPreservesDirections"
+    },
+    {
+      "testId": "fb1bea1c-64a7-a750-040d-ab365b121df5",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WrongFrequencyCannotPassWordOrNumericOverlap(note: \"Prescribe methotrexate every 8 hours.\", frequency: \"every 4 hours\")"
+    },
+    {
+      "testId": "662cabb8-23d7-e4f7-b4c0-feb5ecfd08f1",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WrongFrequencyCannotPassWordOrNumericOverlap(note: \"Prescribe methotrexate once weekly.\", frequency: \"daily\")"
+    },
+    {
+      "testId": "03a13f78-e6d3-6b64-70b4-103bfa5382a0",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WrongFrequencyCannotPassWordOrNumericOverlap(note: \"Prescribe methotrexate once weekly; never take dai\"···, frequency: \"daily\")"
+    },
+    {
+      "testId": "a11ef3b9-39b7-0896-37b1-c2cb8986e9fc",
+      "testName": "Apollo.Backend.Tests.Evaluation.AuditRemediationTests.WrongFrequencyCannotPassWordOrNumericOverlap(note: \"Prescribe methotrexate twice daily.\", frequency: \"daily\")"
+    },
+    {
+      "testId": "2955aa4d-7ab2-8da7-3135-6e6e6dcc48d4",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.DatabaseProcedureRejectsMismatchedOpNotePairsAndSourceStores"
+    },
+    {
+      "testId": "ae89e72e-d1bd-60d3-b13a-35deb8f14db9",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.DeploymentProcedure_SavesJsonAndTimestamp_ForBothTimestampTypesAndPrecisions"
+    },
+    {
+      "testId": "ff2cc29d-023a-9b2b-807f-bb4564eb866d",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.EhisSearchOffersOnlyExistingAuthorizedOpAndNotePairs"
+    },
+    {
+      "testId": "52dba18d-fd12-949a-9aa2-fb42f8635d22",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.IncorrectOrMissingUpdateTimestamp_RollsBackJsonAndTimestamp"
+    },
+    {
+      "testId": "078131f6-9210-4f03-5409-eaec7e0f18a8",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.LiveEhishydSchema_Int4IdAndJsonbMessage_UpdatesOnlyExactNoteAndUpdatedDate"
+    },
+    {
+      "testId": "f99d0791-484a-dc3b-8cb6-53b7860611b9",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.MissingEntitlementView_RejectsSearchLoadAndExtractionWithoutHospitalMutation"
+    },
+    {
+      "testId": "f0f6727d-9349-6b19-16d2-71e654273b65",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.OpWideProcedureIsRejectedDespiteAllLegacyApprovals(procedure: \"SP_UPDATE_OPEMRNOTES_NLP_AI_EXTRACTION\")"
+    },
+    {
+      "testId": "a6c5c3d2-5c27-f38a-959a-4650b3f86d69",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.OpWideProcedureIsRejectedDespiteAllLegacyApprovals(procedure: \"sp_update_opemrnotes_nlp_ai_extraction\")"
+    },
+    {
+      "testId": "76216d13-bd44-7adc-c41e-d3e02ba9b5f5",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.SameOpDifferentEncounterMessages_SaveIndependently"
+    },
+    {
+      "testId": "f76e78d7-4893-2d5d-cd46-f081841cbce0",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.SameOpIdenticalEncounterMessages_SaveIndependently"
+    },
+    {
+      "testId": "f573741f-57ad-239a-b9b6-420a6afef96a",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.SharedSingleRole_DefaultsExpectedWriteRoleAndConnection_AndEnforcesColumnBoundary"
+    },
+    {
+      "testId": "4e965fd2-baaa-fceb-94af-8a3cb821ea97",
+      "testName": "Apollo.Backend.Tests.ExactEncounterWriteBackTests.WriteBackRetryEndpoint_CommitsPersistedExtractionWithoutExtraFoundryCalls"
+    },
+    {
+      "testId": "ebf0f4b6-2fdf-183b-87c8-0e3b4928192e",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.AccessDeniedDoesNotLeaveAnInFlightLeaseAndCanRecoverWithinBudget"
+    },
+    {
+      "testId": "de969bda-c5bb-fb92-e583-b16004091073",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.ActiveStagedResponseCannotBeRecoveredByASecondWorker"
+    },
+    {
+      "testId": "3b8a474a-2e28-71a3-9f0e-b58fa5b7d4f8",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.ExpiredReservationFencesOldWorkerAndRestartRecoversWithoutNewInference"
+    },
+    {
+      "testId": "da68b6f5-d317-d2e5-df1b-df7328e27014",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.FU07_HospitalReadOnlyMatchingApplicationDatabase_IsRejectedBeforeConnection"
+    },
+    {
+      "testId": "d7a3a3d1-b316-6213-aad3-6ac5648646eb",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.FU11_PediatricWeightBasedDosing_NoSpaceUnit_SucceedsThroughApi_AndInvalidOutputStillFails422"
+    },
+    {
+      "testId": "f9a3bb93-b903-8cdd-e3c0-bb38ec84464e",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.GenericExtractionGetExplicitlyIdentifiesReusedResult"
+    },
+    {
+      "testId": "870af986-e240-2bd5-0dbe-ce8295e9b982",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.IndependentS1ExpectationsSurviveProviderDatabaseExportAndWriteback"
+    },
+    {
+      "testId": "8316bc25-a05f-e7b1-8f81-93ea2194e75b",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.KnownFailureRecoversWithinBudgetAndNewSourceGetsNewExecution"
+    },
+    {
+      "testId": "fa3d963b-5360-d9a0-2054-a6379394eb53",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.PainOnWalkingIsASymptomRatherThanAnOmittedWalkingRecommendation"
+    },
+    {
+      "testId": "acead1ec-2ba5-7798-c840-dadda138ac63",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.ProcedureQualifiedByAClinicReviewIsNotAFollowUpEvent"
+    },
+    {
+      "testId": "b251229e-b94d-fbbd-9547-1fea85c1e125",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.RepeatedCareInstructionRetainsDifferentDurationAndEvidence"
+    },
+    {
+      "testId": "4bee7983-d652-9bb6-b8f5-e427ea761a7f",
+      "testName": "Apollo.Backend.Tests.FollowUpAuditTests.SavedWorkspaceGetExplicitlyIdentifiesReusedResult"
+    },
+    {
+      "testId": "775c5b18-c221-ac41-f53c-01f39e0db957",
+      "testName": "Apollo.Backend.Tests.FoundryEvidenceResilienceTests.ExtractionWorkflow_SelfRepairsFoundryEvidenceMismatch_WithoutFallingBackToOnnx"
+    },
+    {
+      "testId": "b6ef21dc-d5e8-6cb3-b0de-6c71784c042e",
+      "testName": "Apollo.Backend.Tests.FoundryEvidenceResilienceTests.MapResilient_AcceptsComplexGiOncologyNoteV39_WithQ14d_Split5FuDose_AndHistoricalDiagnostics_WhileStillBlockingPureHallucinations"
+    },
+    {
+      "testId": "14e3e6fa-e267-fe5d-2012-ccf15ec2465f",
+      "testName": "Apollo.Backend.Tests.FoundryEvidenceResilienceTests.Validator_AcceptsAncRecoveredResult_ThousandsSeparatorVariants_AndMouthwashOrIvInfusionRoutes"
+    },
+    {
+      "testId": "fcbbf586-8730-35f7-36d0-ea36bfe07c2a",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.ArbitraryCorrelationHeadersCannotCarryIdentifiersToTheProvider"
+    },
+    {
+      "testId": "25565e79-ca73-7a69-8de0-776404f9cbf1",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.ChangingDeploymentOrPromptCannotResetTheSameJobsCallBudget"
+    },
+    {
+      "testId": "40d2150e-92a9-669d-16a5-e53fc49e6393",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.EvidenceOffsetsRemainUtf16AgainstTheUnchangedUnicodeSource"
+    },
+    {
+      "testId": "7c4ed60a-f94b-12f2-4bac-b4bb7736927e",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.ExistingHistoricalResultIsPreservedAndCannotCountAsFreshSuccess"
+    },
+    {
+      "testId": "d3b09443-09b4-2811-6bb0-3faccbd15307",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.LegacyNerAndSafetyEndpointsUseOnlyConfiguredFoundry"
+    },
+    {
+      "testId": "f8361972-9b6f-7e3f-735a-846d7364a86c",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.LiveSchemaRejectsMissingNullOrUnexpectedFields(json: \"null\")"
+    },
+    {
+      "testId": "81e4971b-c4c4-878c-f12f-8937d431d436",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.LiveSchemaRejectsMissingNullOrUnexpectedFields(json: \"{\\\"medications\\\":[],\\\"investigations\\\":[],\\\"follow\"···)"
+    },
+    {
+      "testId": "a90997e5-d126-e719-38b8-163ab574e336",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.LiveSchemaRejectsMissingNullOrUnexpectedFields(json: \"{\\\"medications\\\":[],\\\"investigations\\\":[],\\\"follow\"···)"
+    },
+    {
+      "testId": "3ed4f743-e3ca-f90d-1123-edc2d664d6c6",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.LiveSchemaRejectsMissingNullOrUnexpectedFields(json: \"{\\\"medications\\\":[],\\\"investigations\\\":[]}\")"
+    },
+    {
+      "testId": "23205036-c102-7300-7af4-bd417498106c",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.OpNumbersPreserveLeadingZerosAndCountUnicodeCharacters"
+    },
+    {
+      "testId": "5c733845-674e-723a-4ab3-5b1b10f4c53b",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.ProviderTestHostCannotStartBackgroundBrokerFromDeveloperConfiguration"
+    },
+    {
+      "testId": "6bff547e-c329-4306-a9a9-1dbaacae9416",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.RemotePostgresRequiresVerifiedTlsAndNeverIncludesSecretsInErrors"
+    },
+    {
+      "testId": "d094644e-7110-92d2-6b4e-784ceeceeb94",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.RequiredFoundryConfigurationIsValidatedAtStartupInEveryEnvironment(environment: \"Development\")"
+    },
+    {
+      "testId": "0a830ce0-e355-81e1-5b0e-4ae29bdaad64",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.RequiredFoundryConfigurationIsValidatedAtStartupInEveryEnvironment(environment: \"Production\")"
+    },
+    {
+      "testId": "ecd49f1c-b3f5-1ae2-5ece-587c333cec44",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.RequiredFoundryConfigurationIsValidatedAtStartupInEveryEnvironment(environment: \"Staging\")"
+    },
+    {
+      "testId": "366a189f-af3f-b96d-48d8-f009587101bc",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.ShippingAssemblyContainsNoLocalEngineOrInMemoryRepository"
+    },
+    {
+      "testId": "edc24281-e2b1-f4fb-a03e-03060cd255da",
+      "testName": "Apollo.Backend.Tests.FoundryOnlyAuditTests.UnsupportedProviderEnumsAreRejectedBeforeResilientMapping"
+    },
+    {
+      "testId": "05f8b059-51cd-67d4-b15f-b4d452edda43",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.EntityReviewWorkflow_ConcurrentSubmissions_ProduceStrictlyMonotonicUniqueVersionNumbers"
+    },
+    {
+      "testId": "4d1e1cd4-b7e3-20a9-af23-4ebec8db5ec4",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.EntityReviewWorkflow_PersistsVersionHistory_ValidatesCodesAndComments_AndNeverOverwritesOriginalAiCandidate"
+    },
+    {
+      "testId": "e589ff85-03f8-b46d-a7ca-881a3d97c242",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.FailureDuringQuarantineInsert_RollsBackParentAndAllChildren_WithoutModelRetry"
+    },
+    {
+      "testId": "7f7f99a8-bc41-23d6-cfa5-702918704bac",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.HistoricalRun_WithNullProviderMetadata_RemainsReadable"
+    },
+    {
+      "testId": "b28aa34f-c7f9-5174-5b84-840b6628e2bc",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.RuntimeRole_CanSaveAndReadWithoutSchemaOrDatabaseCreation"
+    },
+    {
+      "testId": "d182eddf-566b-b862-0694-28df53c46978",
+      "testName": "Apollo.Backend.Tests.FoundryPostgresTests.Stage6_StaleConcurrentReview_Is409_AndAuditRemainsImmutable"
+    },
+    {
+      "testId": "d4fe6e71-e35e-d606-f111-147e97c46e3e",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorOncologyTests.OfflineReplay_ExactImmutableSource_AndRepresentativeOncologyCandidates"
+    },
+    {
+      "testId": "f6c21986-79d5-bcbb-05b1-c03ced350cb1",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"dose\", value: \"100 mg\", rule: \"MEDICATION_RELATIVE_DOSE_TRUNCATED\")"
+    },
+    {
+      "testId": "49f69e45-f156-2cf7-95ef-a7bfa18c5b87",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"dose\", value: \"200 mg\", rule: \"MEDICATION_ATTRIBUTE_UNSUPPORTED\")"
+    },
+    {
+      "testId": "20d0606c-aad3-3180-1341-480d8a392460",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"dose\", value: \"60 mg/m2\", rule: \"MEDICATION_ATTRIBUTE_UNSUPPORTED\")"
+    },
+    {
+      "testId": "8297f0b7-bb6a-f4d2-2206-85b53f01b141",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"duration\", value: \"Days 1-3\", rule: \"MEDICATION_DURATION_UNSUPPORTED\")"
+    },
+    {
+      "testId": "c34b0245-f7ff-3455-f443-3a067468932a",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"frequency\", value: \"Q8H\", rule: \"MEDICATION_FREQUENCY_UNSUPPORTED\")"
+    },
+    {
+      "testId": "8d9155ba-54d6-2294-8865-76a8a5774352",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"instructions\", value: \"IV push\", rule: \"MEDICATION_INSTRUCTIONS_UNSUPPORTED\")"
+    },
+    {
+      "testId": "530d2499-0496-7a7f-6844-096f392a94d1",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.AdjacentOncologyAttributes_CannotBeBorrowedOrCalculated(field: \"route\", value: \"IM\", rule: \"MEDICATION_ROUTE_UNSUPPORTED\")"
+    },
+    {
+      "testId": "a8cf2ef2-17a3-1edb-fcca-b3a8e8a37515",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.Chemotherapy_DoseAdministrationAndDaysRemainAssociatedWithEachDrug"
+    },
+    {
+      "testId": "157702d7-a5c1-2a18-442d-3707b5ec8d93",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.DiagnosticsUseOriginalEntityIndex_AndContainNoSourceOrModelData"
+    },
+    {
+      "testId": "707fcd37-4ea0-60dc-5275-f217e060be11",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.ExactQuote_Occurrence_EntityName_AndNoteVersionAreMandatory"
+    },
+    {
+      "testId": "ef241c41-6111-62fe-ec3e-ef62d2c4f875",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InactiveMedicationEvidence_CannotBecomeAnActivePrescription(source: \"Allergy History:\\nAspirin (anaphylaxis).\", name: \"Aspirin\")"
+    },
+    {
+      "testId": "bbe68b9e-0bfe-0100-de89-168cb87dd8cd",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InactiveMedicationEvidence_CannotBecomeAnActivePrescription(source: \"Discontinue Warfarin immediately.\", name: \"Warfarin\")"
+    },
+    {
+      "testId": "8af4683f-fbce-1829-2662-965f822600f7",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InactiveMedicationEvidence_CannotBecomeAnActivePrescription(source: \"No Ibuprofen prescribed.\", name: \"Ibuprofen\")"
+    },
+    {
+      "testId": "cef9e5db-52cd-ed10-1d03-33f43d3bb7f8",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InactiveMedicationEvidence_CannotBecomeAnActivePrescription(source: \"Previously received Meropenem for 10 days.\", name: \"Meropenem\")"
+    },
+    {
+      "testId": "2e2fba25-ed91-3461-e76a-e01c95a6c614",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Blood cultures grew Escherichia coli.\", name: \"Blood cultures\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "adcc7787-587e-f608-c2b8-20d8c69492de",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Blood cultures showed no growth after 48 hours.\", name: \"Blood cultures\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "ebe015ac-c795-0b8f-559f-b865884d4f98",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"CBC not performed.\", name: \"CBC\", assertion: \"negated\", status: \"unknown\", detail: \"negated\")"
+    },
+    {
+      "testId": "9ae5e702-ab24-1025-2a56-99d57729e9ce",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"CBC performed yesterday.\", name: \"CBC\", assertion: \"historical\", status: \"unknown\", detail: \"completed\")"
+    },
+    {
+      "testId": "ab7e4def-1af5-461c-a142-9c689d318060",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"CBC was 6.5 g/dL.\", name: \"CBC\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "55a7d997-58ce-e213-a0ee-f2b1eaef5e9d",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Cytogenetics: 46,XX[20] (normal karyotype).\", name: \"Cytogenetics\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "14662662-3a3d-50d4-4b8c-3902dc494ddb",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Follow-Up Plan:\\nCBC next week.\", name: \"CBC\", assertion: \"new_order\", status: \"preliminary\", detail: \"planned\")"
+    },
+    {
+      "testId": "30516d06-2cef-5326-aa9c-546ccebd6961",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Hemoglobin 9.6 g/dL.\", name: \"Hemoglobin\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "921a9874-5f37-27b8-0a72-3882735086fb",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"No repeat CBC required.\", name: \"CBC\", assertion: \"negated\", status: \"unknown\", detail: \"negated\")"
+    },
+    {
+      "testId": "4163990f-82bc-0bcb-9b97-f600697e8f19",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Platelets 92,000/uL.\", name: \"Platelets\", assertion: \"historical\", status: \"final\", detail: \"result_documented\")"
+    },
+    {
+      "testId": "b03483f1-be63-7d62-675c-9314760e7475",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Prior Investigations:\\nMRI last year.\", name: \"MRI\", assertion: \"historical\", status: \"unknown\", detail: \"historical\")"
+    },
+    {
+      "testId": "f35cdccc-2e50-38ed-e8f8-f136bc2a75b8",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Repeat CBC if fever persists.\", name: \"CBC\", assertion: \"conditional\", status: \"preliminary\", detail: \"conditional\")"
+    },
+    {
+      "testId": "baff6849-da05-986a-4432-fd5e36fc8e27",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.InvestigationClinicalEvents_RemainDistinct(source: \"Report on 01/12/2026 at 09:00 AM for CBC.\", name: \"CBC\", assertion: \"new_order\", status: \"preliminary\", detail: \"scheduled\")"
+    },
+    {
+      "testId": "a82e3e8f-f75b-36f3-f1ce-48458aaed266",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.PrefixRoutes_BelongToTheirOwnMedication_EvenWhenSecondDrugIsOmittedByTheProvider"
+    },
+    {
+      "testId": "07f95d82-b938-61d6-c2f3-4ca68568c26a",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.RelativeExpressionMisplacedInStrength_IsPreservedAsDoseWithoutCalculatingAbsoluteMilligrams"
+    },
+    {
+      "testId": "488e4e12-31b1-26a2-2937-05d3f9b6da4e",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.TimingAndSpecimenCannotMoveBetweenTests_InOneSentenceOrAcrossSections"
+    },
+    {
+      "testId": "b20198b5-e191-a67c-b0cc-04499e1091b1",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnresolvedTerminologyIsDistinctFromInvalidEvidence_AndSpecificIngredientsKeepTheirIdentity"
+    },
+    {
+      "testId": "b1b695ba-6314-9810-1d53-de591bd6777e",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"CBC performed yesterday.\", assertion: \"historical\", status: \"final\", rule: \"INVESTIGATION_FINAL_RESULT_UNSUPPORTED\")"
+    },
+    {
+      "testId": "cfdad34d-c191-7928-3c0d-a8781ab586e4",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"CBC performed yesterday.\", assertion: \"new_order\", status: \"preliminary\", rule: \"INVESTIGATION_TEMPORAL_ASSERTION_MISMATCH\")"
+    },
+    {
+      "testId": "1be723cb-ee29-e632-4a98-0df3180f3083",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"CBC tomorrow.\", assertion: \"conditional\", status: \"preliminary\", rule: \"INVESTIGATION_CONDITION_UNSUPPORTED\")"
+    },
+    {
+      "testId": "f436e018-dbd4-9156-0e44-6862212f7811",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"No repeat CBC required.\", assertion: \"new_order\", status: \"preliminary\", rule: \"INVESTIGATION_NEGATION_ASSERTION_MISMATCH\")"
+    },
+    {
+      "testId": "b27cc5e1-071d-b114-fdaa-6de897cb5862",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"Repeat CBC if fever persists.\", assertion: \"new_order\", status: \"preliminary\", rule: \"INVESTIGATION_CONDITIONAL_ASSERTION_MISMATCH\")"
+    },
+    {
+      "testId": "6baa2be4-4314-8148-71a7-a9275df408c8",
+      "testName": "Apollo.Backend.Tests.FoundryValidatorSafetyTests.UnsupportedInvestigationEvents_StillFail(source: \"Report on 01/12/2026 at 09:00 AM for CBC.\", assertion: \"historical\", status: \"unknown\", rule: \"INVESTIGATION_HISTORICAL_CONTEXT_UNSUPPORTED\")"
+    },
+    {
+      "testId": "2a590b03-1b8a-284d-aaa6-f3f8fb907cc8",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.ADocumentedStrengthUnit_CannotBeMisassignedToATabletDose"
+    },
+    {
+      "testId": "23782cb1-778a-5fac-f727-bee9117b7dd3",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.AccessAndContentPolicyDenials_DoNotUseLocalFallback(status: 200, mode: \"refusal\", expected: 422)"
+    },
+    {
+      "testId": "f785bdc3-ceb5-43e1-1f7a-a85d4b0d2fd9",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.AccessAndContentPolicyDenials_DoNotUseLocalFallback(status: 400, mode: \"policy\", expected: 422)"
+    },
+    {
+      "testId": "87e8b9cc-1b9e-f34b-3a67-d1a8ab8c8700",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.AccessAndContentPolicyDenials_DoNotUseLocalFallback(status: 403, mode: \"success\", expected: 503)"
+    },
+    {
+      "testId": "f7ac127c-0ca0-2693-23cb-69060c8d71f6",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.AllergyFhirExport_DoesNotTurnPenicillinIntoAnActivePrescription"
+    },
+    {
+      "testId": "b8357d6b-eace-73c3-8575-a2c2ee3a420e",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.DatabaseFailure_DoesNotRetryEitherModel"
+    },
+    {
+      "testId": "b10cec21-a521-af71-17b1-c696b078bd92",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.ExplicitDoseChangeAndTiming_AreRetainedInInstructions"
+    },
+    {
+      "testId": "0472c232-b65b-b750-68be-3bc496bf11f6",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.LongNote_SendsTheLastSection_AndUsesItsExactOffset"
+    },
+    {
+      "testId": "a2ac4130-5754-c6fc-b321-6ba50e437004",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.MissingEndpointOrApiKey_PreventsStartup"
+    },
+    {
+      "testId": "58993c69-9fec-f7e7-8d05-62c61b2ba31f",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.PermanentAuthAndConfigFaults_AreNotSilentlyConcealedByFallback(azureStatus: 401, expectedHttp: 503, expectedCode: \"AZURE_CREDENTIALS_INVALID\")"
+    },
+    {
+      "testId": "71655f6f-3348-bd7a-e07f-9e9b74a23b68",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.PermanentAuthAndConfigFaults_AreNotSilentlyConcealedByFallback(azureStatus: 404, expectedHttp: 503, expectedCode: \"AZURE_DEPLOYMENT_MISCONFIGURED\")"
+    },
+    {
+      "testId": "eb613bc7-1256-332d-7902-5c08d7d6f261",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.PrivacyRejection_StopsBeforeCloudAndLocal(pdf: False)"
+    },
+    {
+      "testId": "7157252d-7ab7-1aee-ba35-c022daba80ef",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RejectedAzureOutput_FailsForReview_WithoutLocalFallback(mode: \"bad-schema\", reason: \"AZURE_UNUSABLE_JSON\")"
+    },
+    {
+      "testId": "635412d6-7def-b618-e001-89a43b675819",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RejectedAzureOutput_FailsForReview_WithoutLocalFallback(mode: \"cross-drug\", reason: \"AZURE_INVALID_EVIDENCE\")"
+    },
+    {
+      "testId": "32dc35a7-b992-67bd-b84c-0975f47643de",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RejectedAzureOutput_FailsForReview_WithoutLocalFallback(mode: \"invalid-evidence\", reason: \"AZURE_INVALID_EVIDENCE\")"
+    },
+    {
+      "testId": "531fa4f1-8278-dce5-e12b-4298fa691751",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RejectedAzureOutput_FailsForReview_WithoutLocalFallback(mode: \"malformed\", reason: \"AZURE_UNUSABLE_JSON\")"
+    },
+    {
+      "testId": "6fe89b65-96cd-ecce-a6a3-5d46a50769ba",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RejectedAzureOutput_FailsForReview_WithoutLocalFallback(mode: \"truncated\", reason: \"AZURE_TRUNCATED\")"
+    },
+    {
+      "testId": "921726f2-e4eb-6961-0f3e-d631b0284b08",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.RepeatedEvidence_UsesExplicitOccurrence"
+    },
+    {
+      "testId": "17a027b3-7257-6f51-3aa9-ea7a8d2ac8fa",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.SmallerNumericSubstring_CannotPassAsTheDocumentedDose"
+    },
+    {
+      "testId": "484e1ec9-47d9-11ae-fde4-2ed4ad95663a",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.StopActionAndDose_DoNotLeakAcrossDrugsInTheSameSentence"
+    },
+    {
+      "testId": "53d2e850-356b-99a4-10c3-bcfeb7df72c5",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.SupportedRouteAndFrequencyAliases_AreGroundedThroughTheExistingBinder"
+    },
+    {
+      "testId": "6842ff3b-1296-d244-cd5e-bfc9d3d4e4dc",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.UncertainMedication_EmitsHumanReviewRequiredWarning"
+    },
+    {
+      "testId": "ba9ddb57-d32d-709a-45bf-663edf9ab865",
+      "testName": "Apollo.Backend.Tests.FoundryWorkflowTests.ZeroFindings_IsSuccessfulWithoutFallback"
+    },
+    {
+      "testId": "d833d0d7-a976-47b8-36ce-b8d271b9ead2",
+      "testName": "Apollo.Backend.Tests.Phase2DatabaseBoundaryTests.ProductionRejectsTheSameActualDatabaseEvenWhenCredentialsAndRoleOptionsDiffer"
+    },
+    {
+      "testId": "105ed2e2-14f3-54f1-83fe-babfa8699970",
+      "testName": "Apollo.Backend.Tests.Phase2DatabaseBoundaryTests.RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote"
+    },
+    {
+      "testId": "ae0a38b9-b7c7-ac98-f066-c35599a52aaa",
+      "testName": "Apollo.Backend.Tests.Phase2IdentityBoundaryTests.StandardProductionJwtHandler_DeniesMissingSigningKeysAndFutureNotBefore(missingKeys: False)"
+    },
+    {
+      "testId": "18eb6226-1406-96f0-a067-ddcdebde6be7",
+      "testName": "Apollo.Backend.Tests.Phase2IdentityBoundaryTests.StandardProductionJwtHandler_DeniesMissingSigningKeysAndFutureNotBefore(missingKeys: True)"
+    },
+    {
+      "testId": "210a708c-09b8-5308-5ef8-8788c26a83d8",
+      "testName": "Apollo.Backend.Tests.Phase2LedgerRecoveryTests.BackupRestoreAndFreshApplicationProcess_RecoverEncryptedStagedResponseWithoutInference"
+    },
+    {
+      "testId": "c0e4d169-dc28-7bc5-6802-c28171ee65f1",
+      "testName": "Apollo.Backend.Tests.Phase2MigrationTests.AdministrativeRunner_AppliesThroughV0013_WithoutNestedTransactions_AndCanReapply"
+    },
+    {
+      "testId": "5e91716f-71a0-7399-bb93-8024873c8964",
+      "testName": "Apollo.Backend.Tests.Phase2ProductionStartupTests.ActualProductionArtifact_RejectsMissingTrustAudienceAndPersistentLedgerKey"
+    },
+    {
+      "testId": "2646cb20-3fd9-6f01-de56-ba3466c3d4e0",
+      "testName": "Apollo.Backend.Tests.Phase2ReadinessTests.EhisCatalogReadinessRejectsRemovedEntitlementViewWithoutModifyingSource"
+    },
+    {
+      "testId": "af379b03-2fc3-2742-8a27-a8e54056570d",
+      "testName": "Apollo.Backend.Tests.Phase2ReadinessTests.ProductionReadinessFailsWithoutApprovedIdentityBeforeOpeningDependencies"
+    },
+    {
+      "testId": "bc8a10d2-547c-ebbb-ee7c-06259cbd7187",
+      "testName": "Apollo.Backend.Tests.Phase2ReadinessTests.ProductionReadinessRejectsAReachableDatabaseWithoutRequiredDurableStores"
+    },
+    {
+      "testId": "6e9f3452-2f20-df19-021e-b739d82995c6",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger"
+    },
+    {
+      "testId": "18a3c4a0-34ea-6d58-aaaa-50e9a086733b",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.ApprovedRoutineRollback_RestoresExactRecordFingerprints"
+    },
+    {
+      "testId": "d3d4bb1b-3b7c-96d7-ece7-67f9ba4d8a45",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied"
+    },
+    {
+      "testId": "7f20862f-14c6-c048-f8b8-b7963581f674",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal"
+    },
+    {
+      "testId": "3760f56e-14c5-1253-dd91-a8cd6ff0eb76",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall"
+    },
+    {
+      "testId": "74647dbd-8312-f4c0-bdd6-2593e2d31e01",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement"
+    },
+    {
+      "testId": "4a9ca8fb-2ca3-eb60-8f59-5ec96219e740",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins"
+    },
+    {
+      "testId": "65c44fcf-94e8-f7c2-9e0c-4f714fbd924c",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs"
+    },
+    {
+      "testId": "16151249-6895-f680-aeab-420a7624e29e",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows"
+    },
+    {
+      "testId": "89e970f6-01fd-eabf-cfb4-cfaa6df5934c",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions"
+    },
+    {
+      "testId": "5d1c9d3c-e72c-139b-446b-11b6cda6ac83",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass"
+    },
+    {
+      "testId": "37a7d04d-f517-c94e-4793-250b5ff7b4cc",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations"
+    },
+    {
+      "testId": "e0d2fc9a-d23a-8682-1c02-f3b2c79f3e74",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations"
+    },
+    {
+      "testId": "2eb4f843-97b2-e323-0d63-c0477ee8c28e",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects"
+    },
+    {
+      "testId": "ed9d5018-fd58-dbd6-29f0-d7cc87c0cace",
+      "testName": "Apollo.Backend.Tests.Phase3AdversarialSqlTests.UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication"
+    },
+    {
+      "testId": "73dcbd20-58c4-b14f-eb53-137d439f86ad",
+      "testName": "Apollo.Backend.Tests.ProductionReleaseQualificationTests.CompletenessEvaluator_ProducesSixStateTaxonomy_DetectsPassBOmissionsWithoutAutoPromotion_AndLinksCrossSectionTransitions"
+    },
+    {
+      "testId": "9f8a43d2-3c0c-faa6-10a4-fb8994c2f6e5",
+      "testName": "Apollo.Backend.Tests.ProductionReleaseQualificationTests.InferenceExecutionLedger_EnforcesActiveReservedLease_SupportsKeyRingRotation_AndPurgesStagedPayloadOnCrashAfterSave"
+    },
+    {
+      "testId": "70c83a95-04fc-2cf7-2061-221cc6331fb2",
+      "testName": "Apollo.Backend.Tests.ProductionReleaseQualificationTests.TerminologyOntology_MapsVerifiedGenericsAndSpecimenQualifiedAnalytes_WhileAbstainingOnBrandsSaltsPanelsAndCorruptedLoinc"
+    },
+    {
+      "testId": "4c189b32-917c-d347-4d75-47b884a89232",
+      "testName": "Apollo.Backend.Tests.PublishedArtifactSmokeTests.ProductionArtifact_ServesSpaAndAssets_AndRejectsUnauthenticatedClinicalAccess"
+    },
+    {
+      "testId": "a44ef744-ef73-f373-4e88-20828895717e",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.EmptyClinicalSubjectIsDeniedBeforeOpeningAnyDatabase"
+    },
+    {
+      "testId": "7412eaf1-abbc-8581-cafb-a4e9a725cc2f",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.EntitlementViewCannotBeDisabledOrReplacedWithAnInvalidIdentifier(view: \" NONE \")"
+    },
+    {
+      "testId": "8bde45cd-db80-19da-206d-8065156f9096",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.EntitlementViewCannotBeDisabledOrReplacedWithAnInvalidIdentifier(view: \"\")"
+    },
+    {
+      "testId": "0b66ed7d-2529-2236-f68f-b0fb3e664f12",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.EntitlementViewCannotBeDisabledOrReplacedWithAnInvalidIdentifier(view: \"invalid.view\")"
+    },
+    {
+      "testId": "e405368e-581f-cdf5-b799-b40844a41a40",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.EntitlementViewCannotBeDisabledOrReplacedWithAnInvalidIdentifier(view: \"none\")"
+    },
+    {
+      "testId": "50537cf4-6a8e-4a68-8b9d-ea5d2915c624",
+      "testName": "Apollo.Backend.Tests.RemediationAccessTests.MissingViewSettingUsesTheEstablishedMandatoryView"
+    },
+    {
+      "testId": "9d8a6f6d-dd55-e173-6504-e95ffaa19185",
+      "testName": "Apollo.Backend.Tests.RemediationDatabaseSafetyTests.BothExplicitApprovalAndActualDatabaseRoleAndMarkerAreRequired"
+    },
+    {
+      "testId": "fa301e8d-f04b-e8d5-f23f-e440c4bc309a",
+      "testName": "Apollo.Backend.Tests.RemediationDatabaseSafetyTests.DatabaseNameAloneCannotAuthorizeDestructiveFixtures(connection: \"Host=127.0.0.1;Database=cx_audit_test;Username=fix\"···)"
+    },
+    {
+      "testId": "e3e01f2d-1db2-1f22-172b-7bb2e0122323",
+      "testName": "Apollo.Backend.Tests.RemediationDatabaseSafetyTests.DatabaseNameAloneCannotAuthorizeDestructiveFixtures(connection: \"Host=127.0.0.1;Database=cx_platform;Username=fixtu\"···)"
+    },
+    {
+      "testId": "4cbdca42-0ea0-c528-3960-f042583cd18a",
+      "testName": "Apollo.Backend.Tests.RemediationDatabaseSafetyTests.DatabaseNameAloneCannotAuthorizeDestructiveFixtures(connection: \"Host=hospital.example.invalid;Database=cx_audit_te\"···)"
+    },
+    {
+      "testId": "50e97482-462e-0daf-2f8e-a8eefddab5a4",
+      "testName": "Apollo.Backend.Tests.RemediationExportReferenceTests.SeparateAuditDownloadResolvesTheExactCompactChecksumWithoutChangingTheSchemaOrHashDefinition"
+    },
+    {
+      "testId": "d5cb5541-3ab3-d073-3cf9-f0be029e0d21",
+      "testName": "Apollo.Backend.Tests.RemediationIdentityTests.AmbiguousClaimsAndUnapprovedMappingsAreRejected"
+    },
+    {
+      "testId": "e0750c40-2aec-2a03-cb86-c7174b426bc0",
+      "testName": "Apollo.Backend.Tests.RemediationIdentityTests.MappingCannotBeSpoofedWithAnIssuerClaimOrElevatedInstitutionalRole"
+    },
+    {
+      "testId": "ea508c40-ea7c-6ef3-ba66-f9ccbb8bd850",
+      "testName": "Apollo.Backend.Tests.RemediationIdentityTests.ProductionCannotActivateDevelopmentLoginEvenWithDemoFlag"
+    },
+    {
+      "testId": "c7540956-4434-7985-a1d0-8e4c5f3e669c",
+      "testName": "Apollo.Backend.Tests.RemediationIdentityTests.StandardJwtValidationAndMappingGateProtectTheWorkspace"
+    },
+    {
+      "testId": "4df6a6c8-58de-aab3-c9d4-acc6d414f1c6",
+      "testName": "Apollo.Backend.Tests.RemediationIdentityTests.VerifiedIssuerAndImmutableSubjectRequireOneActiveExplicitMapping"
+    },
+    {
+      "testId": "c90f51bb-a132-c57a-b80e-a8ef53f97b14",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \"   \")"
+    },
+    {
+      "testId": "55703fe6-a3e4-e579-77b4-05409fb29d6c",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \" , ; \")"
+    },
+    {
+      "testId": "e3fa16f1-aabc-b733-c30f-b92bf2481ef4",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \"\")"
+    },
+    {
+      "testId": "6ecbc127-e49a-c122-93d3-9d9c20872ee8",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")"
+    },
+    {
+      "testId": "25461726-e1b3-3730-17cf-16a01bad9fd1",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \"short\")"
+    },
+    {
+      "testId": "95bece29-e56a-7c41-fcb3-6631d90fad23",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: \"synthetic-invalid-key\\n-with-control-123456789\")"
+    },
+    {
+      "testId": "36140a5b-2e1b-f817-81f1-b150679b6e51",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.InvalidProductionKeysFailStartupWithoutExposingTheirValue(key: null)"
+    },
+    {
+      "testId": "209067f6-3286-dd52-b4ae-5469438f4ada",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.PersistentPayloadReopensAcrossFreshTestHost"
+    },
+    {
+      "testId": "65bcb929-4e5c-4368-1435-e7c2df5f7a6d",
+      "testName": "Apollo.Backend.Tests.RemediationLedgerKeyTests.ValidPersistentKeyAndHistoricalRotationPreserveTheExistingPayloadFormat"
+    },
+    {
+      "testId": "8390908c-b588-0dd7-fa06-8896ef791cbd",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.MultilingualLabelledNamesAreBlockedWithoutChangingSourceOrCallingFoundry(note: \"Patient name: काल्पनिक व्यक्ति\\nReview after one w\"···)"
+    },
+    {
+      "testId": "4ae7a4aa-a9b6-b3f2-b213-e08f45740b60",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.MultilingualLabelledNamesAreBlockedWithoutChangingSourceOrCallingFoundry(note: \"Patient name: கற்பனை நபர்\\nReview.\")"
+    },
+    {
+      "testId": "3887a2a9-e155-8a52-b874-db91102d4600",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.MultilingualLabelledNamesAreBlockedWithoutChangingSourceOrCallingFoundry(note: \"नाम: काल्पनिक व्यक्ति\\nContinue treatment.\")"
+    },
+    {
+      "testId": "9d160ee8-b6f7-6d7c-cbae-664bd3208a9f",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.MultilingualLabelledNamesAreBlockedWithoutChangingSourceOrCallingFoundry(note: \"பெயர்: கற்பனை நபர்\\nReview after one week.\")"
+    },
+    {
+      "testId": "f2f46608-21d5-e038-7dec-b812d6b73e25",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.OrdinaryMixedLanguageClinicalTextAndEponymsRemainUnmodified(note: \"Dr. Parkinson's disease assessment. MR imaging rev\"···)"
+    },
+    {
+      "testId": "719b3f19-c666-e876-1861-675a99f81b68",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.OrdinaryMixedLanguageClinicalTextAndEponymsRemainUnmodified(note: \"हिंदी clinical follow-up: Review after one week.\")"
+    },
+    {
+      "testId": "9a62cf95-1075-8e91-8746-958a1dd2a5d8",
+      "testName": "Apollo.Backend.Tests.RemediationPrivacyTests.OrdinaryMixedLanguageClinicalTextAndEponymsRemainUnmodified(note: \"தமிழ் clinical advice: Continue walking daily.\")"
+    },
+    {
+      "testId": "8295b2d4-fe09-2eed-9839-64a4cc15e84b",
+      "testName": "Apollo.Backend.Tests.RemediationWorkerTests.DisabledWorkerDoesNotResolveDatabaseOrBrokerAndProductionRequiresApproval"
+    },
+    {
+      "testId": "0bb8df75-74f0-cbd6-7f06-7be667485d8b",
+      "testName": "Apollo.Backend.Tests.RemediationWorkerTests.DuplicateSimulatedDeliveriesHaveOnePendingItem"
+    },
+    {
+      "testId": "d479204a-4180-e829-8a8e-3d31444ab72f",
+      "testName": "Apollo.Backend.Tests.RemediationWorkerTests.HostedWorkerPublishesRetriesRecoversAndStopsWithoutExternalServices"
+    },
+    {
+      "testId": "8618e846-473d-4aba-b71e-037f2b7f8934",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Allows_Age_Under_90"
+    },
+    {
+      "testId": "be0bda09-43f6-7168-44dd-ae048f1d9f80",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Allows_Clinical_Eponyms"
+    },
+    {
+      "testId": "f468c746-6611-6dcf-00ea-dc0fed196f41",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Aadhaar_Number"
+    },
+    {
+      "testId": "03f64c9f-33dc-6b82-ab55-ef58314734b5",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Abha_Id"
+    },
+    {
+      "testId": "c2885203-fd27-bb43-3156-dbd49907f1db",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Age_Over_89"
+    },
+    {
+      "testId": "f935cdbb-5e8f-7169-3611-91e8bc3c8e3e",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Email_Address"
+    },
+    {
+      "testId": "fcea5c5f-e704-a0c8-c73b-3665e4ce4ee9",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Pan_Card"
+    },
+    {
+      "testId": "00dcb878-e572-f8de-93b0-f8bf05eba4cd",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Rejects_Phone_Number"
+    },
+    {
+      "testId": "8af06f63-6cf5-aae3-4f08-a5a4611ed963",
+      "testName": "Apollo.Backend.Tests.SecurityTests.Validator_Scrub_Masks_Identifiers"
+    },
+    {
+      "testId": "a3e55140-a34d-3ef0-1079-99460533caf7",
+      "testName": "Apollo.Backend.Tests.Stage12QueueTests.DevSessionEndpoint_CreatesRealServerSideSession_InDevelopmentLoopback"
+    },
+    {
+      "testId": "1964cc67-6861-1650-97be-8428f5a60ff0",
+      "testName": "Apollo.Backend.Tests.Stage12QueueTests.ExtractionDefects_DeduplicatedInvestigationFindings_ExpandedDose_AndCbcLoinc"
+    },
+    {
+      "testId": "8896de2c-cf38-49b9-1a15-b8003b3dafa4",
+      "testName": "Apollo.Backend.Tests.Stage12QueueTests.QueueApi_RequiresAuthentication_AndEnforcesStrictEncounterIsolation"
+    },
+    {
+      "testId": "ec56759c-829d-bcbe-8eb1-29a0a3dd7522",
+      "testName": "Apollo.Backend.Tests.Stage12_1UhidIsolationTests.SinglePatient_MultipleEncountersAndVersions_NeverMixesExtractions_AndPreservesBackendValidation"
+    },
+    {
+      "testId": "66769e6a-c9da-00ef-bbd2-97c0bcacd5a2",
+      "testName": "Apollo.Backend.Tests.Stage13Top10QueueAndForensicsTests.Case4_OfflineForensicRegression_ValidCandidatePasses_WhileUngroundedOrMisclassifiedEvidenceIsStrictlyRejected"
+    },
+    {
+      "testId": "29c92a9b-e653-be67-5766-15a56af83085",
+      "testName": "Apollo.Backend.Tests.Stage13Top10QueueAndForensicsTests.QueueApi_ReturnsTop10IndividualSubmissionEvents_RetainsRepeatedPatientsAndFailedEvents_AndPaginates"
+    },
+    {
+      "testId": "698a958c-0c52-d2b7-058f-19297fcfeff3",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate36_CrossDrugContamination_RejectsSwapped5FuAndBevacizumabDoses_WhilePreservingValidSiblingPosology"
+    },
+    {
+      "testId": "93712358-f3e1-e512-625f-a98bbd45ded7",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate37_FabricatedAttributesOnVerbatimCapecitabine_WithholdsAllSevenUnsupportedFields_AndAuditsEachReason"
+    },
+    {
+      "testId": "84278d9e-f48c-1205-6728-a9ba7e4d08e5",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate38_InactiveAndConditionalMedications_NeverBecomeUnconditionalActivePrescriptions"
+    },
+    {
+      "testId": "ab62d440-8f3c-163d-2354-b5ca6963fbe2",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate39_InvestigationIntegrity_RejectsFabricatedSpecimenCrossTestDateAndFalseFinal_WhilePreservingPriorToOrderAndNarrativeReports"
+    },
+    {
+      "testId": "9d05e5a7-9f0d-4d18-a221-a5fffa7d6b45",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate40_And_Gate41_QuarantinePreservation_ZeroPhiLogs_AndTokenScatterRejection"
+    },
+    {
+      "testId": "bf68eac7-e409-7ce4-113a-8de6b89daff5",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate42_DatabaseSchemaIncompatibility_BlocksBeforeFoundryCall_NeverReturnsSilentNull_AndRecoversAfterMigration"
+    },
+    {
+      "testId": "be0919e6-8556-6c4e-ae0e-78355ec3dc82",
+      "testName": "Apollo.Backend.Tests.Stage16AdversarialAndResilienceTests.Gate43_And_Gate44_PostInferencePersistenceFailure_And_UnknownOutcomeCrash_NeverReInvokeFoundry"
+    },
+    {
+      "testId": "ca9de3fd-a0a3-46a5-8d40-28a729e7261f",
+      "testName": "Apollo.Backend.Tests.Stage16HeldOutClinicalEvaluationTests.Stage16_HeldOutClinicalEvaluation_ComputesCompleteInstructionAndSafetyMetrics_WithoutTouchingStage15FrozenBenchmark"
+    },
+    {
+      "testId": "6a47719b-89de-02dd-47b1-5c0b34b18459",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.ARecommendationCannotBeDuplicatedAcrossOtherAndCareOrIntoCoreEntities"
+    },
+    {
+      "testId": "13a7d680-cfef-9f56-2267-872983001f04",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.CommaSeparatedAdvice_CannotHideOmittedSiblingActions"
+    },
+    {
+      "testId": "4486dc36-a456-9fbf-ca75-19a97287986c",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.FabricatedInstructionAndEvidence_CannotBecomeOtherOrCareAdvice"
+    },
+    {
+      "testId": "ef103fde-677a-5004-5ff3-c2e692e34c55",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.InvestigationIntentCannotBorrowAnOrderVerbFromAnotherSourceSentence"
+    },
+    {
+      "testId": "061f5c92-2ea2-3349-a5a1-214f46108d3e",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.LegacyPayloadsRemainUnsupportedRatherThanClaimingEmptyNewCategories"
+    },
+    {
+      "testId": "fd3c6e9c-a81e-a298-460f-050be1e59911",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.MandatoryThyronorm_Administration_FollowUpAndTwoDistinctCareInstructions"
+    },
+    {
+      "testId": "4067f63f-e7cc-2b70-1b52-8c770b75745e",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.OfflineFoundry_AllFiveCategories_PersistAtomicallyAndRestoreFromPostgreSql"
+    },
+    {
+      "testId": "142637e7-02a9-8228-d97d-8969bdde7305",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.OtherAndLegacyRecords_RoundTripWithoutInventingEmptyLegacyArrays"
+    },
+    {
+      "testId": "30cec03b-5d95-c0a3-b4c5-3f8c58900dfb",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.OtherPreparation_PreservesDocumentedTimingConditionAndEvidence"
+    },
+    {
+      "testId": "c300e5e4-0a85-bed2-9a1c-3b671643e560",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.RecommendationPersistenceFailure_RollsBackEveryCategory_WithoutRetryOrFallback"
+    },
+    {
+      "testId": "334fdd41-5b06-852b-e83e-1337088222ec",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.StandaloneFollowUpAppointment_IsVerifiedInFollowUps_WithCompleteCoverage"
+    },
+    {
+      "testId": "82bd2abe-93a3-1e10-20aa-b54f554e1773",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.StrictFoundrySchemaRequiresFiveArraysAndDisallowsExtraProperties"
+    },
+    {
+      "testId": "d1413e6f-c519-b12f-5bb5-c06353730d29",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.TwentyFiveSourceGroundedCases_CategoryAccuracy_Offsets_CoverageAndNoFabrication"
+    },
+    {
+      "testId": "902267e9-69e2-30cb-1572-bea59a4edb22",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.UnclassifiedGroundedCandidate_RemainsVisibleForReviewWithoutGuessing"
+    },
+    {
+      "testId": "fae5e7e0-0b40-1d8a-7bb3-574ddc3f40b6",
+      "testName": "Apollo.Backend.Tests.Stage18RecommendationTests.UnsupportedTimingAndSpecificReportIdentity_AreWithheldWithoutLosingTheReview"
+    },
+    {
+      "testId": "61d2deb8-1223-af71-f51a-ef4494ae41c1",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.AllTwentyFiveRecommendationFixtures_ExportAllFiveCategoriesNarrativeAmbiguityAndMultipleMiscellaneousInstructions"
+    },
+    {
+      "testId": "a2e88b36-62f2-5524-1732-84ca4a90139c",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.Authorization_AnonymousWrongSubjectCrossPatientOpNoteIdAndHashAreDenied"
+    },
+    {
+      "testId": "3ad5a89b-54ca-b7ad-919d-f8725d1423dd",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.AuthorizedSavedExports_RepeatConcurrent_NoInference_NoMutation_SafeHeadersAndAudit"
+    },
+    {
+      "testId": "505d0bb2-2b0b-fb7b-3675-7c9f3e59727b",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CompositeOrNonQuantitativeText_IsRetainedWithoutGuessing(text: \"0.1234567890123456789012345678901 mg\")"
+    },
+    {
+      "testId": "0ea52ce1-689f-9470-7b8c-084548d084c6",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CompositeOrNonQuantitativeText_IsRetainedWithoutGuessing(text: \"125 mg/5 mL\")"
+    },
+    {
+      "testId": "ea6f590b-5395-ec3b-4e51-b74c9c5b28db",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CompositeOrNonQuantitativeText_IsRetainedWithoutGuessing(text: \"5 mg then 2.5 mg\")"
+    },
+    {
+      "testId": "5f78ede4-4bb6-797e-4b94-fb8b30dcd3b5",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CompositeOrNonQuantitativeText_IsRetainedWithoutGuessing(text: \"AUC 5\")"
+    },
+    {
+      "testId": "6744685b-6dfb-9f61-fbd6-e167be42d274",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CompositeOrNonQuantitativeText_IsRetainedWithoutGuessing(text: \"one month\")"
+    },
+    {
+      "testId": "f103e5ef-107c-19b9-e41b-0b2185f181dc",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.ConsistencyChecks_RejectLossTamperedEvidenceAssertionsAndDuplicateIds"
+    },
+    {
+      "testId": "d1b5145f-280f-21c9-bde1-080cc4165af9",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"  +SUM(1,2)\")"
+    },
+    {
+      "testId": "0c1391f5-7091-3f1b-dec2-79a924f8b515",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"-1+1\")"
+    },
+    {
+      "testId": "2a6631ca-9bc9-f88e-a75a-347ec2301001",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"=HYPERLINK(\\\"bad\\\")\")"
+    },
+    {
+      "testId": "cd3ae588-a9e8-2aa7-aa53-5643e02cefe9",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"@SUM(1,2)\")"
+    },
+    {
+      "testId": "f3875e61-a283-39c9-fda7-a064030a430c",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"\\r=cmd\")"
+    },
+    {
+      "testId": "6f2d7564-95cb-f392-3bf5-0140436132f7",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.CsvFormulaInjection_IsEscapedWithoutLosingOriginalCanonicalData(text: \"\\t=cmd\")"
+    },
+    {
+      "testId": "4b5c0aa0-b506-8750-f21b-436f8e48cc8b",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.FailedAudit_ReturnsNoDownloadAndNeverTriggersInference"
+    },
+    {
+      "testId": "b7829f46-6fda-f9e7-b145-d8d36a867a3a",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.JsonSchema_RejectsWrongTypesMissingPropertiesWrongVersionAndInvalidEvidence"
+    },
+    {
+      "testId": "ef06cc9f-de31-3f9f-d3ae-7d3e67cd5400",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.LargeNotes_ExportWithinBounds_AndConfiguredLimitsRejectSafely"
+    },
+    {
+      "testId": "45a88b5c-d5b7-42cf-5623-c1c1693e7031",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.LegacyAndEmpty_AreDistinctAcrossJsonFhirCsv"
+    },
+    {
+      "testId": "d1091340-f4e2-b281-406d-8639b36807cd",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.LegacyWorkflowIdentity_ExportsOnlyWithExactPersistedBinding_AnotherAuthorizedNoteCannotBorrowIt"
+    },
+    {
+      "testId": "058ae677-9888-8659-4970-e5a6b0da1c7b",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.MandatoryNote_ValidatorAndAllFormats_PreserveSixFactsAndSafeClinicalMeaning"
+    },
+    {
+      "testId": "07c3abc7-4f02-0a37-ea70-832f3dc32b57",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.Migration_RuntimeAuditPermission_IsAppendOnly"
+    },
+    {
+      "testId": "21783ece-f9a5-df3a-ac8d-27d40d526960",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.MissingEvidenceAndPartialVerification_AreExplicitNeverRepaired"
+    },
+    {
+      "testId": "1df5bb16-02fd-3ed2-b0e3-04b3bda2d47b",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.MissingWholeEvidence_IsNullAndRequiresReviewWithoutManufacturedQuotes"
+    },
+    {
+      "testId": "189f1eac-d70a-3b98-8be8-dbfd02f7c18f",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.NumericPrecisionAndUnits_AreInvariantAndNeverConverted(text: \"0.1%\", number: \"0.1\", unit: \"%\")"
+    },
+    {
+      "testId": "cd196c9b-cbf6-fee2-b939-089038adcb19",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.NumericPrecisionAndUnits_AreInvariantAndNeverConverted(text: \"0.125 mg/kg\", number: \"0.125\", unit: \"mg/kg\")"
+    },
+    {
+      "testId": "f67d6711-88aa-1db1-19d3-6b47df7b80e6",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.NumericPrecisionAndUnits_AreInvariantAndNeverConverted(text: \"10 mg/mL\", number: \"10\", unit: \"mg/mL\")"
+    },
+    {
+      "testId": "f5b30692-330a-a9ec-25ef-e8c87d379047",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.NumericPrecisionAndUnits_AreInvariantAndNeverConverted(text: \"12.3456789 mg/m²\", number: \"12.3456789\", unit: \"mg/m²\")"
+    },
+    {
+      "testId": "6ffbd9ad-036a-2c7a-3c13-2eb136caede4",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.NumericPrecisionAndUnits_AreInvariantAndNeverConverted(text: \"50 µg\", number: \"50\", unit: \"µg\")"
+    },
+    {
+      "testId": "b4d2c4ae-4f51-56fb-7e51-5c27e527cc50",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.PartialPolicyAndExportPermission_FailClosed"
+    },
+    {
+      "testId": "6624b3fc-0c3e-7b50-e636-6cd0b43caa19",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.RealPostgres_SnapshotAndLegacyRoundTrips_UnknownFields_Audit_NoExtractionWrites"
+    },
+    {
+      "testId": "bc50d520-34a7-37fc-29f1-6dd93efc6043",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.SeparateDocumentedDoseUnits_AreRetainedWithoutBorrowingProductStrength"
+    },
+    {
+      "testId": "853a99a8-e338-5b66-89b4-2349c50fdfec",
+      "testName": "Apollo.Backend.Tests.Stage19ExportTests.StableIdentities_IgnoreRowOrdering_KeepDuplicateNamesAndMultipleRegimenAttributes"
+    },
+    {
+      "testId": "69dca276-2086-a4ba-9273-85380ba78197",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Dolo\", form: null, strength: null, candidate: \"161\", accepted: null, classification: \"broader\")"
+    },
+    {
+      "testId": "8370d889-3b5d-bb5c-6193-7e0aca686771",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Glycomet GP\", form: null, strength: null, candidate: \"6809\", accepted: null, classification: \"ambiguous\")"
+    },
+    {
+      "testId": "bcce55de-4593-a6a7-13b7-470b5309916e",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Methotrexate\", form: null, strength: null, candidate: \"6851\", accepted: \"6851\", classification: \"exact\")"
+    },
+    {
+      "testId": "04635616-08c1-b0b1-eb06-d4f8c75532b6",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Moxifloxacin\", form: \"ophthalmic solution\", strength: null, candidate: \"139462\", accepted: \"139462\", classification: \"exact\")"
+    },
+    {
+      "testId": "1ba322d0-0eeb-6165-88b4-9c1705cae8ed",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Prednisolone acetate\", form: \"ophthalmic suspension\", strength: \"1%\", candidate: \"8638\", accepted: null, classification: \"broader\")"
+    },
+    {
+      "testId": "4cd3ce4b-224c-1105-f068-9a5d860f518b",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Prednisolone acetate\", form: null, strength: null, candidate: \"8638\", accepted: null, classification: \"broader\")"
+    },
+    {
+      "testId": "5bc3e422-a8c5-f8b5-0131-d813f60686d4",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Prednisolone\", form: \"ophthalmic suspension\", strength: null, candidate: \"8638\", accepted: \"8638\", classification: \"exact\")"
+    },
+    {
+      "testId": "5c823250-a3ae-2d3c-18ef-eccef99fa963",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.DocumentedIngredientIdentity(name: \"Prednisolone\", form: null, strength: null, candidate: \"8638\", accepted: \"8638\", classification: \"exact\")"
+    },
+    {
+      "testId": "a8903403-b91a-77de-e931-8a5027b90123",
+      "testName": "Apollo.Backend.Tests.Stage201ClosureTests.ExactFiveLineNote_ProducesSixGroundedFacts_FromPersistedResult"
+    },
+    {
+      "testId": "847c098f-921d-d3ad-7dfb-a032f4c17d82",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.AllFivePopulatedCategories_SaveSecondNoteOnly_AndTimestampOnlyChangeRejectsStaleVersion"
+    },
+    {
+      "testId": "3bff88e4-c5e0-7368-2650-9996b3046499",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.DatabaseExceptionContainingClinicalPayload_IsRedactedFromReceiptAndLogs_AndRolledBack"
+    },
+    {
+      "testId": "d3281c1f-f131-10ba-8cc5-dc64420a03b3",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.DisabledWriteBack_JsonDownloadAndReceiptRemainOperational_NoInference"
+    },
+    {
+      "testId": "73e99db2-a60d-77a6-63fd-2d0d4aeefb66",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.EndToEnd_Refcursor_MultipleNotes_FoundryValidation_ApolloPersistence_ExactJsonbCommitAndReadback"
+    },
+    {
+      "testId": "ad80b9f0-dd7f-2fe1-542e-6393311d30b3",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.ExistingJsonConflict_Concurrency_AndDatabaseFailure_DoNotOverwriteOrLoseDownload"
+    },
+    {
+      "testId": "071b6981-801a-9baa-3765-61fd08e90b9e",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.MappingAndApprovalGates_AndWrongTargetStore_FailClosed"
+    },
+    {
+      "testId": "310f14d8-7611-73b8-378d-64f72bbeb1a0",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.ProposedAdditiveMigration_SyntheticSchemaOnly_IsIdempotent_PreservesSource_RejectsIncompatibleColumn"
+    },
+    {
+      "testId": "70ef7da0-e066-3c09-8b48-8057c4af9a2d",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.SourceChanges_WrongPatientOpNote_ArbitraryId_AndCsrf_AreDenied"
+    },
+    {
+      "testId": "79f506fc-b7c9-355b-423a-bc677c7c2363",
+      "testName": "Apollo.Backend.Tests.Stage20WriteBackTests.TriggerMutation_RollsBack_SourceAndJson_AndWriterCannotEditMessage"
+    },
+    {
+      "testId": "54ca6131-2fa8-626e-6211-ca46025a74c2",
+      "testName": "Apollo.Backend.Tests.Stage21ProcedureTests.SectionA_SuppliedV1_ContractBinding_MultiRowHazard_UpdatedDateDrift_AndProductionRefusal"
+    },
+    {
+      "testId": "03339333-3c41-3eb0-19d0-82dd6751ede0",
+      "testName": "Apollo.Backend.Tests.Stage21ProcedureTests.SectionB_ProposedV2_CommitException_LockTimeout_ReadBackMismatch_SchemaFailure_AndPartialPolicy"
+    },
+    {
+      "testId": "1b8c6ce0-43dd-eec0-71a1-2ceb45db0115",
+      "testName": "Apollo.Backend.Tests.Stage21ProcedureTests.SectionB_ProposedV2_ProcedureSecurityPreflight_RejectsPublicGrant_SecurityDefiner_WrongSha_AndOverloads"
+    },
+    {
+      "testId": "afefeb92-2bb9-fb8e-2607-904a302520b8",
+      "testName": "Apollo.Backend.Tests.Stage21ProcedureTests.SectionB_ProposedV2_SingleAndMultiNote_IdentityRejection_AndStaleGuards"
+    },
+    {
+      "testId": "94fa899d-5599-ccb2-4853-893d943eb718",
+      "testName": "Apollo.Backend.Tests.Stage21ProcedureTests.SectionC_EndToEnd_MandatoryFiveLineNote_SavesAtExtractCompletion_AndExportsMakeZeroModelOrSaveCalls"
+    },
+    {
+      "testId": "236bbbd0-fa0f-4b61-b84c-5826d3da598e",
+      "testName": "Apollo.Backend.Tests.Stage22AuditRemediationTests.S22_004_ArtifactChecksumVerifier_RejectsSiblingPrefixPathTraversal"
+    },
+    {
+      "testId": "c042a2d0-001d-f537-9b8f-f49004baeb7c",
+      "testName": "Apollo.Backend.Tests.Stage22AuditRemediationTests.Stage22_Scenario02_SuppliedV1_ThreeNotesUnderOneOp_OverwritesAllThreeRows_WhileV2UpdatesOnlySelected"
+    },
+    {
+      "testId": "0a9413b5-e1d8-a186-fdfe-62110e8f13f7",
+      "testName": "Apollo.Backend.Tests.Stage22AuditRemediationTests.Stage22_Scenarios10_11_14_15_16_ConcurrentSaves_MissingProcedure_MissingExecute_AndMissingColumnPrivilege"
+    },
+    {
+      "testId": "bc96229f-ca3c-7074-f8c5-ddb1201fb83b",
+      "testName": "Apollo.Backend.Tests.Stage22AuditRemediationTests.Stage22_Scenarios17_18_And_S22_001_002_003_ReaderCursorOutsideTx_NullVisitRow_MissingUhid_AndReadPrivilegeGuards"
+    },
+    {
+      "testId": "6d955ff5-207d-2365-fcf2-66aa95939817",
+      "testName": "Apollo.Backend.Tests.Stage6ClinicalAttributeTests.MissingNeighbourEntity_CannotSupplyMedicationAttributes"
+    },
+    {
+      "testId": "2673bddd-5eb2-2730-9bd8-9faf65502c7d",
+      "testName": "Apollo.Backend.Tests.Stage6ClinicalAttributeTests.PrnAndWeeklyInstructionsRemainDistinct(source: \"Start aspirin 81 mg 1 tablet PO every 8 hours as n\"···, expected: \"every 8 hours as needed\")"
+    },
+    {
+      "testId": "680d8cc0-a419-5932-d606-e98fadf60444",
+      "testName": "Apollo.Backend.Tests.Stage6ClinicalAttributeTests.PrnAndWeeklyInstructionsRemainDistinct(source: \"Start aspirin 81 mg 1 tablet PO once weekly on Mon\"···, expected: \"WEEKLY\")"
+    },
+    {
+      "testId": "1e414696-7e18-32d9-bcad-236f89e9ffaa",
+      "testName": "Apollo.Backend.Tests.Stage6SecurityTests.Demo_RateLimitAndCrossOriginWritesAreEnforced"
+    },
+    {
+      "testId": "1dade161-4fd1-f176-25b0-15e7f26f0ec0",
+      "testName": "Apollo.Backend.Tests.Stage6SecurityTests.SecureApi_AnonymousAndForgedBearerCannotReadClinicalData"
+    },
+    {
+      "testId": "a11c6c40-6e57-a609-c4c5-23d46f0c0755",
+      "testName": "Apollo.Backend.Tests.Stage6SecurityTests.SecureApi_ReaderCannotDecide_ReviewerIdentityComesFromVerifiedSubject"
+    },
+    {
+      "testId": "2adb915e-d495-ebe8-4077-d1a8c1182482",
+      "testName": "Apollo.Backend.Tests.Stage7BrowserFixtureTests.IsolatedBrowserFixture_CanSeedSavedProviderResultsWithoutCallingModels"
+    },
+    {
+      "testId": "e8be5998-702f-9dec-0974-2191f29e0942",
+      "testName": "Apollo.Backend.Tests.Stage7ClinicalRulesTests.ThresholdValidationDoesNotPromoteOrders"
+    },
+    {
+      "testId": "3bae0267-e590-4e60-af52-b0393132808c",
+      "testName": "Apollo.Backend.Tests.Stage7IntegrityTests.SecureRecordAccess_DeniesOtherRecordsAndUnconfiguredConnectors"
+    },
+    {
+      "testId": "94cd66fe-de7e-1286-50e5-6d1dec138669",
+      "testName": "Apollo.Backend.Tests.Stage7PostgresTests.ExistingExtractionId_CannotOverwriteCandidateOrChildren"
+    },
+    {
+      "testId": "7229e762-0b47-9f16-6d08-738e97b942dd",
+      "testName": "Apollo.Backend.Tests.Stage7PostgresTests.FoundryHistoricalMentionsPersistWithoutBecomingActivePrescriptions"
+    },
+    {
+      "testId": "c72e367c-0524-0906-937b-9fb3f3c0574a",
+      "testName": "Apollo.Backend.Tests.Stage7PostgresTests.V0008_TransactionRollbackAndReapply_PreserveExistingAuditRows"
+    },
+    {
+      "testId": "71119376-d486-dde2-e36d-030573844a3b",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.ActualWindowsLaunchers_AgreeAndPreserveExplicitProviderOverride(batch: False)"
+    },
+    {
+      "testId": "ff4b0436-afb6-0ad1-88db-bfbbc39ebd78",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.ActualWindowsLaunchers_AgreeAndPreserveExplicitProviderOverride(batch: True)"
+    },
+    {
+      "testId": "92d8abff-db57-725e-d784-30699c1910fb",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.BaseConfigAndOptions_AreGptFirst_WithoutFakeProductionCredentials"
+    },
+    {
+      "testId": "23b49c7f-7655-3687-4514-b8de0b1056d6",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.CompiledExecutable_AndConfiguration_DefaultToGptFirst(environmentName: \"Development\", ready: True)"
+    },
+    {
+      "testId": "05e91b7d-1577-3d7a-919e-27d298a83ea0",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.CompiledExecutable_AndConfiguration_DefaultToGptFirst(environmentName: \"Production\", ready: False)"
+    },
+    {
+      "testId": "c5e7f31d-abc8-7861-736d-950483c0b1e7",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.DotnetRun_AndNativeExecutable_UseGptFirstDevelopmentProfile"
+    },
+    {
+      "testId": "42c7fe69-e29b-ef00-f8f2-17cf074ee300",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.EnvironmentAndCommandLinePrecedence_AreResolvedByActualHost"
+    },
+    {
+      "testId": "2b64ef95-b623-011e-74ad-99b94fcd4347",
+      "testName": "Apollo.Backend.Tests.Stage8ConfigurationTests.LocalDotEnv_IsBelowUserSecretsAndEnvironment_WithoutMutatingProcessSecrets"
+    },
+    {
+      "testId": "50f9ccc3-252e-66bc-be0d-ff07666976df",
+      "testName": "Apollo.Backend.Tests.Stage8PostgresProvenanceTests.FoundryProvenanceSurvivesDatabaseReload"
+    },
+    {
+      "testId": "0f516c19-33db-58e4-f3e9-00e7591e5106",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.AmbiguousTransportFailureIsNotAutomaticallyReposted"
+    },
+    {
+      "testId": "bf74b341-9be7-3fc3-536b-3d2d63ff5660",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.CircuitBreakerOpensAndRecoversWithOneProbe"
+    },
+    {
+      "testId": "d4c35061-4966-c3dc-9a17-7e0de27ffe6f",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.InvalidOutputNeverBecomesSuccessfulExtraction(mode: \"bad-schema\")"
+    },
+    {
+      "testId": "9c622990-077e-d983-4d70-478cf03977cb",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.InvalidOutputNeverBecomesSuccessfulExtraction(mode: \"cross-drug\")"
+    },
+    {
+      "testId": "6af5d44e-dfd4-acd6-c8a0-e3c0b7376c52",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.InvalidOutputNeverBecomesSuccessfulExtraction(mode: \"malformed\")"
+    },
+    {
+      "testId": "a3068047-0651-789a-cdaa-071ca73ac288",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.InvalidOutputNeverBecomesSuccessfulExtraction(mode: \"truncated\")"
+    },
+    {
+      "testId": "0c40b2e9-5d8b-ecad-b36b-39b59029f9f1",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.RemovedProvidersPreventStartupBeforeAnyInference(provider: \"LocalOnnx\")"
+    },
+    {
+      "testId": "ab6798ec-438c-cbba-8226-06c0ec430183",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.RemovedProvidersPreventStartupBeforeAnyInference(provider: \"Unknown\")"
+    },
+    {
+      "testId": "f204f268-873d-af6e-e700-174f312a3c40",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.RetryAfterBeyondBudgetDoesNotRetryEarly"
+    },
+    {
+      "testId": "f96963b2-f0b1-8549-39c5-643cf5e51c7c",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TimeoutFailsAndCallerCancellationDoesNotPersist"
+    },
+    {
+      "testId": "4c0c9bdc-2ab5-a4dc-f30b-15b46ab2ae44",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TransientFailuresAreBoundedAndNeverPersistSuccess(status: 408)"
+    },
+    {
+      "testId": "ee6df417-999f-3517-a9d2-4dc073b860c6",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TransientFailuresAreBoundedAndNeverPersistSuccess(status: 429)"
+    },
+    {
+      "testId": "03004fdc-c80c-63e1-bc5d-042ca8ac0352",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TransientFailuresAreBoundedAndNeverPersistSuccess(status: 500)"
+    },
+    {
+      "testId": "f9554073-a589-41a9-ce1c-805239da129d",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TransientFailuresAreBoundedAndNeverPersistSuccess(status: 503)"
+    },
+    {
+      "testId": "b91a0b6b-ba43-5fe4-7f40-651927b71c17",
+      "testName": "Apollo.Backend.Tests.Stage8RoutingTests.TransientRetrySuccessPreservesCorrelation"
+    },
+    {
+      "testId": "d4abf94d-f3dd-c9ff-e9ad-8ce21fbd1777",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test10_AiRouting_MicrosoftFoundryIsPrimary_FallbackOnlyOnEligibleFaults"
+    },
+    {
+      "testId": "7290f682-6220-2ad1-dff0-ea294dc7169e",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test11_DoctorCannotExecuteDirectExtraction_BlockedWith403_ClinicalAccessDenied"
+    },
+    {
+      "testId": "a62711a7-f938-cd34-777f-abe4ef5faf56",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test1_DoctorLogin_SucceedsWithValidCredentials_RejectsInvalidPassword_AndHandlesLockout"
+    },
+    {
+      "testId": "cc9d4e86-84fb-fd40-6227-e1dce2588ccf",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test2_Authorization_DoctorACannotAccessDoctorBEncounterOrNote"
+    },
+    {
+      "testId": "6e0b6833-a74f-1598-df37-2caf779b8333",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test3_Dashboard_AssignedEncountersLoadFromPostgresWithStatuses"
+    },
+    {
+      "testId": "29ea6a1e-6204-a898-db59-f5522faeb74f",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test4_Draft_CreateAndPersistDraft_NoOutboxEventPublished"
+    },
+    {
+      "testId": "0b67c2db-08bb-8c0f-4bfe-139199df9254",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test5_Sign_CreatesImmutableSignedVersion_AndAtomicallyInsertsOutboxEvent"
+    },
+    {
+      "testId": "e63c0434-d884-b4af-f178-26d12ba0f2fe",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test6_BrokerOutage_DisabledBroker_LeavesNoteSignedAndOutboxPending"
+    },
+    {
+      "testId": "c23dc728-a432-4230-d3a0-621780c73ecd",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test7_Publish_SimulatedBroker_PublisherClaimsAndMarksPublished"
+    },
+    {
+      "testId": "8246515c-9d5b-c87d-cf64-f1303a767ddf",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test8_Consume_WorkerProcessesSignedNote_ValidatesHash_LinksExtraction"
+    },
+    {
+      "testId": "53475f05-8762-c437-3e08-ac1de925dd2d",
+      "testName": "Apollo.Backend.Tests.Stage9EmrTests.Test9_DuplicateDelivery_IsIdempotent_DoesNotDuplicateExtractionLink"
+    },
+    {
+      "testId": "b012ffc0-2a65-ed3d-8d60-03d47e34f2f4",
+      "testName": "Apollo.Backend.Tests.Stage9SeedTests.DevelopmentSeeder_StoresUtcFixturesAndAuthenticatablePasswordHash"
+    },
+    {
+      "testId": "7d84bb45-52b3-59bf-6800-8568e240e19c",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.ExactSuppliedRetrievalHandlesZeroMultipleAndConcurrentCursorCalls"
+    },
+    {
+      "testId": "40593815-7f6a-789b-e5f7-3d43063c7ab4",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.LegacyApprovalCannotEnableOpWideWrites_EvenWithOnlyOneRow"
+    },
+    {
+      "testId": "c8e0fbc1-fe59-29d1-2352-bf63e4b5a498",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.LegacyApprovalCannotEnableOpWideWrites_ForDifferingOrIdenticalMessages"
+    },
+    {
+      "testId": "33f11860-850e-bdce-7a6b-e7b628ae8798",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.MismatchedReadbackRollsBackAndConcurrentSavesCannotOverwrite"
+    },
+    {
+      "testId": "e7548737-cdeb-671c-3b2c-c37361de6925",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.ReadProcedureCannotSubstituteFabricatedClinicalText"
+    },
+    {
+      "testId": "1aedc1e8-9e2f-15b3-05d3-f42fce47219c",
+      "testName": "Apollo.Backend.Tests.SuppliedProcedureAuditTests.StaleSourceZeroRowsAndExistingJsonAreNeverOverwritten"
+    },
+    {
+      "testId": "e1da4097-2743-c131-0491-dac88479c41e",
+      "testName": "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests.DirectApi_NeverTrustsClientSuppliedIsSyntheticFlag_AndRejectsWith422PiiLeakage"
+    },
+    {
+      "testId": "2b94a8a8-eaff-226f-b497-b220417e5dff",
+      "testName": "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests.OfflineFoundryContract_PermitsVerifiedSynthetic_PreservesStrictEvidenceValidation_AndRespectsFoundryToggle"
+    },
+    {
+      "testId": "a1672167-6987-792f-cce5-8dd2ab0ff28b",
+      "testName": "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests.OfflineFoundry_PermitsAuthorizedSyntheticNoteWithFictionalHeaders_AndPreservesExactSourceText"
+    },
+    {
+      "testId": "95005711-d512-b705-c9bd-513b40f7ef28",
+      "testName": "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests.OfflineFoundry_RejectsUnallowlistedPatientWithIdentifiableText_AsSourceRequiresPrivacyReview"
+    },
+    {
+      "testId": "5f2a4652-62db-5520-3f40-25d4ec08b14b",
+      "testName": "Apollo.Backend.Tests.SyntheticDataPrivacyGateTests.Policy_PermitsVerifiedSyntheticInDevelopment_AndFailsClosedForProductionRealOrUnverified"
+    },
+    {
+      "testId": "d79232d1-ecb0-e70e-0202-af039a36812b",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.All53ExactSeededNotes_AreAllowedOnlyWithServerVerifiedProvenanceInDevelopment"
+    },
+    {
+      "testId": "0c96dcd3-7440-f295-6d58-a5bec918ac6e",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.EverySyntheticOptInIsRequired(disabled: \"demo\")"
+    },
+    {
+      "testId": "34e5651d-2897-e9f5-aab9-c6655d18deef",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.EverySyntheticOptInIsRequired(disabled: \"external\")"
+    },
+    {
+      "testId": "180fe2b7-afd8-49e0-517c-f03bfb01b2ac",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.EverySyntheticOptInIsRequired(disabled: \"workspace\")"
+    },
+    {
+      "testId": "e8118023-4f6c-e9da-c21f-089ca2ffa99e",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.ExactSeededText_WithoutDatabaseProvenance_RemainsBlockedBeforeInference"
+    },
+    {
+      "testId": "2fd3ef45-7d27-0e5a-36ea-c9353f8b9feb",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.InstitutionalApprovalStillRequiresBothConfigurationAndReference"
+    },
+    {
+      "testId": "7ea5cb18-41d8-d213-01b7-26f532580987",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.PartiallyVerifiedDemoNote_DownloadsInAllFormats_WithReviewStatusAndNoRepeatInference"
+    },
+    {
+      "testId": "8a6907f1-f411-0d8d-b2cc-e92f8ea6d035",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.SeededS1Note_WithoutInstitutionalGrant_UsesOfflineFoundry_AndPersistsValidatedResults"
+    },
+    {
+      "testId": "78ed9d45-6279-95e7-dc7c-97e1105f2f6d",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.SyntheticPrefixOrFlag_ChangedContent_CrossOpAndStaleHashes_NeverAuthorizeRealNotes"
+    },
+    {
+      "testId": "4f4c4fa3-e43e-006b-2dc4-34292f9f6af1",
+      "testName": "Apollo.Backend.Tests.WorkspaceCloudAuthorizationTests.SyntheticProvenanceIsNeverAcceptedThroughSerializedSourceData"
+    }
+  ]
+}

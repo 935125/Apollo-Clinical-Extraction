@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Apollo.Backend.Security;
 
 namespace Apollo.Backend.Emr;
 
@@ -18,13 +19,17 @@ public static class EmrAuth
     // Cookie authentication scheme name for server-validated doctor sessions.
     public const string Scheme = "ApolloDoctor";
     // Extracts the authenticated doctor's UUID from the "sub" claim.
-    public static Guid Doctor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sub")!);
+    public static Guid Doctor(ClaimsPrincipal user) => IsDoctorSession(user) && Guid.TryParse(user.FindFirstValue("sub"), out var local) && local != Guid.Empty
+        ? local : ClinicalSubjectIdentity.TryGet(user, out var mapped) ? mapped
+        : throw new Apollo.Backend.Clinical.ClinicalExtractionException("CLINICAL_SUBJECT_NOT_MAPPED", 403, "An approved clinical subject mapping is required.");
     // Returns true when the current principal was issued by the local EMR session authority.
-    public static bool IsDoctorSession(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true && user.FindFirstValue("iss") == "apollo-local-emr";
+    public static bool IsDoctorSession(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true
+        && user.Identity.AuthenticationType == Scheme && user.FindFirstValue("iss") == "apollo-local-emr";
     // Registers EMR storage/session services, Strict SameSite antiforgery cookies, dual Cookie/JWT policy scheme,
     // DoctorEmr authorization policy, login rate limiter, and messaging worker services.
     public static void AddDoctorEmr(this WebApplicationBuilder builder)
     {
+        string bearerScheme = builder.Configuration["Security:AuthenticationScheme"] ?? JwtBearerDefaults.AuthenticationScheme;
         builder.Services.AddSingleton<EmrStore>();
         builder.Services.AddSingleton<DoctorSessions>();
         // Antiforgery token delivered via X-XSRF-TOKEN header paired with a SameSite=Strict cookie.
@@ -35,8 +40,8 @@ public static class EmrAuth
             o.DefaultScheme = "ApolloSessionOrBearer"; o.DefaultChallengeScheme = "ApolloSessionOrBearer";
         }).AddPolicyScheme("ApolloSessionOrBearer", null, o => o.ForwardDefaultSelector = http =>
             http.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
-                ? JwtBearerDefaults.AuthenticationScheme
-                : http.Request.Cookies.ContainsKey("Apollo.Doctor") || http.Request.Path.StartsWithSegments("/api/v1/emr") || http.Request.Path.StartsWithSegments("/api/v1/queue") ? Scheme : JwtBearerDefaults.AuthenticationScheme)
+                ? bearerScheme
+                : http.Request.Cookies.ContainsKey("Apollo.Doctor") || http.Request.Path.StartsWithSegments("/api/v1/emr") || http.Request.Path.StartsWithSegments("/api/v1/queue") ? Scheme : bearerScheme)
         // HttpOnly, SameSite=Strict, non-sliding 30-minute cookie whose session ID ("sid") is revalidated in PostgreSQL on every request.
         .AddCookie(Scheme, o =>
         {
@@ -47,25 +52,30 @@ public static class EmrAuth
             o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
             o.Events.OnValidatePrincipal = async ctx =>
             {
-                if (!Guid.TryParse(ctx.Principal?.FindFirstValue("sid"), out var sid) ||
+                if (!builder.Environment.IsDevelopment() && ctx.Principal?.FindFirstValue("iss") == "apollo-local-emr" ||
+                    !Guid.TryParse(ctx.Principal?.FindFirstValue("sid"), out var sid) ||
                     !await ctx.HttpContext.RequestServices.GetRequiredService<DoctorSessions>().Valid(sid, ctx.HttpContext.RequestAborted))
                 { ctx.RejectPrincipal(); await ctx.HttpContext.SignOutAsync(Scheme); }
             };
         });
-        builder.Services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes(Scheme)
-            .RequireAuthenticatedUser().RequireClaim("iss", "apollo-local-emr").RequireRole("Doctor", "ClinicalReviewer", "Administrator")));
+        builder.Services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes(Scheme, bearerScheme)
+            .RequireAuthenticatedUser().RequireAssertion(c =>
+                (IsDoctorSession(c.User) || ClinicalSubjectIdentity.TryGet(c.User, out _))
+                && (c.User.IsInRole("Doctor") || c.User.IsInRole("ClinicalReviewer") || c.User.IsInRole("Administrator")))));
         // Throttle doctor sign-in attempts to 8 requests per minute per client IP to mitigate credential stuffing.
         builder.Services.AddRateLimiter(o => o.AddPolicy("doctor-login", http => RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
             { PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true })));
         builder.Services.AddSingleton<SimulatedNoteBroker>();
-        // Deferred: Azure Service Bus broker wiring is commented out until polling/Service Bus is enabled.
-        // builder.Services.AddSingleton<INoteBroker>(sp => builder.Configuration["Emr:Messaging:Mode"] == "AzureServiceBus"
-        //     ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
-        //     : builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
-        //         ? sp.GetRequiredService<SimulatedNoteBroker>() : new DisabledNoteBroker());
-        builder.Services.AddSingleton<INoteBroker, DisabledNoteBroker>();
+        builder.Services.AddSingleton<INoteBroker>(sp =>
+            builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
+                ? sp.GetRequiredService<SimulatedNoteBroker>()
+                : SignedNoteProcessing.Enabled(builder.Configuration, builder.Environment)
+                    ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
+                    : new DisabledNoteBroker());
+        builder.Services.AddSingleton<INoteOutbox, DurableNoteOutbox>();
         builder.Services.AddTransient<EmrConsumer>();
+        builder.Services.AddTransient<IEmrEventConsumer>(sp => sp.GetRequiredService<EmrConsumer>());
         builder.Services.AddHostedService<EmrMessagingService>();
     }
     // Validates the anti-forgery cookie and X-XSRF-TOKEN header on state-changing requests.

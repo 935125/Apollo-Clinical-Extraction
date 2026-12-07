@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "sqlState": null,
+  "affectedRows": 1,
+  "sourcePreserved": true,
+  "neighborsPreserved": true,
+  "auditDocumentPreserved": true,
+  "platformAuditBeforeSha256": "0EC9245B5C60C34D39BE298F751DEFC03E4073A0E81AC959FB88EA43E90A46EF",
+  "platformAuditAfterSha256": "0EC9245B5C60C34D39BE298F751DEFC03E4073A0E81AC959FB88EA43E90A46EF",
+  "provider": "synthetic Foundry adapter; no cloud request"
+}

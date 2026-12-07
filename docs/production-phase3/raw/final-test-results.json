@@ -1,0 +1,10 @@
+[
+    {
+        "exit":  0,
+        "configuration":  "Release"
+    },
+    {
+        "exit":  0,
+        "configuration":  "Debug"
+    }
+]

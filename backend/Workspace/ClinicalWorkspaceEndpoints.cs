@@ -55,6 +55,126 @@ public static class ClinicalWorkspaceEndpoints
             var patient = await source.SearchByOpNumber(EmrAuth.Doctor(http.User), trimmed, ct);
             return patient is null ? Results.NotFound(new { detail = "OP number not found or access is not authorized." }) : Results.Ok(patient);
         });
+        // Read-only incoming recommendations queue with time-window filtering (windowHours or custom from/to),
+        // search, and server-side pagination (page/pageSize or limit/offset). Never accepts subject from caller,
+        // never invokes Microsoft Foundry, and never writes to hospital tables.
+        async Task<IResult> ListIncomingHandler(
+            int? windowHours,
+            string? from,
+            string? to,
+            string? search,
+            int? page,
+            int? pageSize,
+            int? limit,
+            int? offset,
+            HttpContext http,
+            IRecommendationSource source,
+            IConfiguration configuration,
+            TimeProvider clock,
+            CancellationToken ct)
+        {
+            http.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+            http.Response.Headers.Pragma = "no-cache";
+            http.Response.Headers.Expires = "0";
+
+            if (source is not IIncomingRecommendationsSource queueSource)
+                throw IncomingRecommendationFormatting.QueueNotConfigured();
+
+            int maxRangeDays = Math.Clamp(configuration.GetValue("ClinicalWorkspace:IncomingQueue:MaxRangeDays", 31), 1, 366);
+            DateTimeOffset nowUtc = clock.GetUtcNow();
+            DateTimeOffset fromUtc;
+            DateTimeOffset toUtc;
+            int? resolvedWindowHours = null;
+
+            if (windowHours.HasValue && string.IsNullOrWhiteSpace(from) && string.IsNullOrWhiteSpace(to))
+            {
+                if (windowHours.Value is not (1 or 5 or 24))
+                    return Results.BadRequest(new { code = "INVALID_TIME_RANGE", detail = "Window hours must be 1, 5, or 24." });
+                resolvedWindowHours = windowHours.Value;
+                toUtc = nowUtc;
+                fromUtc = toUtc.AddHours(-windowHours.Value);
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(to))
+                {
+                    toUtc = nowUtc;
+                }
+                else if (!DateTimeOffset.TryParse(to, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out toUtc))
+                {
+                    return Results.BadRequest(new { code = "INVALID_TIME_RANGE", detail = "Provide a valid ISO-8601 end timestamp." });
+                }
+
+                if (string.IsNullOrWhiteSpace(from))
+                {
+                    resolvedWindowHours = 1;
+                    fromUtc = toUtc.AddHours(-1);
+                }
+                else if (!DateTimeOffset.TryParse(from, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out fromUtc))
+                {
+                    return Results.BadRequest(new { code = "INVALID_TIME_RANGE", detail = "Provide a valid ISO-8601 start timestamp." });
+                }
+
+                if (fromUtc > toUtc)
+                    return Results.BadRequest(new { code = "INVALID_TIME_RANGE", detail = "Start timestamp must be earlier than or equal to end timestamp." });
+
+                if ((toUtc - fromUtc) > TimeSpan.FromDays(maxRangeDays))
+                    return Results.BadRequest(new { code = "TIME_RANGE_TOO_LARGE", detail = $"Selected time range cannot exceed {maxRangeDays} days." });
+            }
+
+            string? trimmedSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+            if (trimmedSearch is { Length: > 128 })
+                return Results.BadRequest(new { code = "INVALID_SEARCH_TERM", detail = "Search term must be 128 characters or fewer." });
+
+            int maxPageSize = Math.Clamp(configuration.GetValue("ClinicalWorkspace:IncomingQueue:MaxPageSize", 100), 1, 100);
+            int defaultPageSize = Math.Clamp(configuration.GetValue("ClinicalWorkspace:IncomingQueue:DefaultPageSize", 25), 1, maxPageSize);
+            int resolvedPageSize = limit ?? pageSize ?? defaultPageSize;
+            if (resolvedPageSize < 1 || resolvedPageSize > maxPageSize)
+                return Results.BadRequest(new { code = "INVALID_PAGE_SIZE", detail = $"Page size must be between 1 and {maxPageSize}." });
+
+            int resolvedPage;
+            int resolvedOffset;
+            if (offset.HasValue)
+            {
+                if (offset.Value < 0 || offset.Value > 100_000)
+                    return Results.BadRequest(new { code = "INVALID_PAGINATION", detail = "Offset must be between 0 and 100000." });
+                resolvedOffset = offset.Value;
+                resolvedPage = (resolvedOffset / resolvedPageSize) + 1;
+            }
+            else
+            {
+                resolvedPage = page ?? 1;
+                if (resolvedPage < 1 || resolvedPage > 10_000)
+                    return Results.BadRequest(new { code = "INVALID_PAGINATION", detail = "Page must be between 1 and 10000." });
+                resolvedOffset = (resolvedPage - 1) * resolvedPageSize;
+                if (resolvedOffset > 100_000)
+                    return Results.BadRequest(new { code = "INVALID_PAGINATION", detail = "Pagination offset exceeds the maximum allowed bound." });
+            }
+
+            var query = new IncomingRecommendationQuery(fromUtc, toUtc, trimmedSearch, resolvedPage, resolvedPageSize, resolvedOffset, resolvedWindowHours);
+            var result = await queueSource.ListIncoming(EmrAuth.Doctor(http.User), query, ct);
+            return Results.Ok(result);
+        }
+
+        api.MapGet("/incoming-recommendations", ListIncomingHandler);
+        api.MapGet("/queue", ListIncomingHandler);
+        // Real read-only database/source health check for the Multiple Notes live connection indicator.
+        api.MapGet("/source-health", async (HttpContext http, IRecommendationSource source, IConfiguration configuration, CancellationToken ct) =>
+        {
+            http.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+            http.Response.Headers.Pragma = "no-cache";
+            http.Response.Headers.Expires = "0";
+            if (source is not IIncomingRecommendationsSource queueSource)
+                return Results.Ok(new WorkspaceSourceHealth(
+                    "ConfigurationRequired",
+                    configuration["ClinicalWorkspace:SourceKind"] ?? "EhisProcedure",
+                    false,
+                    DateTimeOffset.UtcNow,
+                    "The approved incoming-recommendations query is not configured."));
+            return Results.Ok(await queueSource.CheckSourceHealth(ct));
+        });
         // Load the exact source recommendation snapshot for a selected encounter note.
         api.MapGet("/recommendations", async (string uhid, string opNumber, string opNoteId, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
         {

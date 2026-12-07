@@ -1,0 +1,242 @@
+﻿[
+    {
+        "message":  "PASS: local qualification of 465 results and 55 candidate files. This does not approve Production.\r\n",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\local-qualified.log",
+        "case":  "local-qualified",
+        "result":  "PASS",
+        "expectedAccepted":  true,
+        "guardAccepted":  true
+    },
+    {
+        "message":  "Qualification failed: Failed: Apollo.Backend.Tests.Phase2DatabaseBoundaryTests.RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\original-critical-failure.log",
+        "case":  "original-critical-failure",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions [89e970f6-01fd-eabf-cfb4-cfaa6df5934c]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions.log",
+        "case":  "omitted-MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.ApprovedRoutineRollback_RestoresExactRecordFingerprints [18a3c4a0-34ea-6d58-aaaa-50e9a086733b]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-ApprovedRoutineRollback_RestoresExactRecordFingerprints.log",
+        "case":  "omitted-ApprovedRoutineRollback_RestoresExactRecordFingerprints",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs [65c44fcf-94e8-f7c2-9e0c-4f714fbd924c]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs.log",
+        "case":  "omitted-ForceRlsPublicAclsAndRuntimeMembership_AreVerifiedFromActualCatalogs",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations [37a7d04d-f517-c94e-4793-250b5ff7b4cc]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations.log",
+        "case":  "omitted-MissingInactiveAndRevokedBindings_DenySqlRowsAndMutations",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement [74647dbd-8312-f4c0-bdd6-2593e2d31e01]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement.log",
+        "case":  "omitted-ConnectionPoolReuse_DoesNotReuseCallerIdentityOrStaleEntitlement",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass [5d1c9d3c-e72c-139b-446b-11b6cda6ac83]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass.log",
+        "case":  "omitted-MissingEntitlementView_CannotRestoreTheOldOptionalViewBypass",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger [6e9f3452-2f20-df19-021e-b739d82995c6]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger.log",
+        "case":  "omitted-ApplicationRejectsMissingSecurityMigrationDisabledRlsOrDisabledMutationTrigger",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows [16151249-6895-f680-aeab-420a7624e29e]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows.log",
+        "case":  "omitted-MigrationChecksumMismatch_IsRejectedWithoutChangingClinicalRows",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied [d3d4bb1b-3b7c-96d7-ece7-67f9ba4d8a45]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied.log",
+        "case":  "omitted-AuthorizedV2Commit_PreservesSourcesNeighborsAndOriginalAudit_AndDirectOverwriteIsDenied",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase2DatabaseBoundaryTests.RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote [105ed2e2-14f3-54f1-83fe-babfa8699970]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote.log",
+        "case":  "omitted-RuntimeRole_CannotDirectlyMutateAnUnassignedHospitalNote",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins [4a9ca8fb-2ca3-eb60-8f59-5ec96219e740]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins.log",
+        "case":  "omitted-CrossClinicianSelectViewAndUpdate_AreFilteredUnderSeparateActualLogins",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations [e0d2fc9a-d23a-8682-1c02-f3b2c79f3e74]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations.log",
+        "case":  "omitted-RevokedAndAmbiguousExactNoteEntitlements_DenyNeighborMutations",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal [7f20862f-14c6-c048-f8b8-b7963581f674]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal.log",
+        "case":  "omitted-CallerGucTemporaryObjectsAndSubjectParameter_CannotSpoofAuthenticatedPrincipal",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall [3760f56e-14c5-1253-dd91-a8cd6ff0eb76]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall.log",
+        "case":  "omitted-ConcurrentEntitlementRevocation_WaitsForAuthorizedTransaction_AndThenDeniesNextCall",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication [ed9d5018-fd58-dbd6-29f0-d7cc87c0cace]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication.log",
+        "case":  "omitted-UnauthorizedInsertDeleteTruncateAndSourceUpdate_AreDeniedIndependentlyOfApplication",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Mandatory result absent, duplicate, skipped or failed: Apollo.Backend.Tests.Phase3AdversarialSqlTests.RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects [2eb4f843-97b2-e323-0d63-c0477ee8c28e]",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\omitted-RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects.log",
+        "case":  "omitted-RuntimeCannotSetPrivilegedRoleChangeSessionIdentityOrAlterSecurityObjects",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Qualification failed: NotExecuted: Apollo.Backend.Tests.Phase3AdversarialSqlTests.MigrationReapplication_PreservesDataBindingsReceiptAndPinnedDefinitions",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\skipped-security-control.log",
+        "case":  "skipped-security-control",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Candidate file mismatch: Apollo.Backend.dll",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\candidate-hash-mismatch.log",
+        "case":  "candidate-hash-mismatch",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Candidate does not match the application assembly used by regression tests.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\tested-assembly-mismatch.log",
+        "case":  "tested-assembly-mismatch",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Required V0014 security migration was not independently verified.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\missing-v0014-version.log",
+        "case":  "missing-v0014-version",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Required V0014 security migration was not independently verified.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\migration-script-mismatch.log",
+        "case":  "migration-script-mismatch",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Cannot find path \u0027D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\does-not-exist.json\u0027 because it does not exist.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\missing-migration-receipt.log",
+        "case":  "missing-migration-receipt",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Incomplete or changed candidate inventory.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\incomplete-dependency-inventory.log",
+        "case":  "incomplete-dependency-inventory",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Declared runtime dependency is absent: Npgsql.dll",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\declared-runtime-dependency-missing.log",
+        "case":  "declared-runtime-dependency-missing",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Production promotion BLOCKED: approved, fingerprinted institutional evidence missing for institutionalAuthentication, clinicalSubjectDatabaseBinding, institutionalDatabaseDeploymentPrivileges, productionKeyCustody, productionFoundryIdentity, brokerDurability, clinicalWorkflowApproval, hostedDeploymentQualification.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\production-gates-unresolved.log",
+        "case":  "production-gates-unresolved",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Production promotion BLOCKED: approved, fingerprinted institutional evidence missing for institutionalAuthentication, clinicalSubjectDatabaseBinding, institutionalDatabaseDeploymentPrivileges, productionKeyCustody, productionFoundryIdentity, brokerDurability, clinicalWorkflowApproval, hostedDeploymentQualification, writebackApproval.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\writeback-gate-unresolved.log",
+        "case":  "writeback-gate-unresolved",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "Production promotion BLOCKED: approved external gate evidence is absent.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\production-evidence-absent.log",
+        "case":  "production-evidence-absent",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    },
+    {
+        "message":  "A failed or empty qualification cannot produce a candidate.",
+        "evidence":  "D:\\AI Extraction\\dist\\phase3-evidence\\20261207-072449\\guard-cases-final\\candidate-copy-rejects-failed-tests.log",
+        "case":  "candidate-copy-rejects-failed-tests",
+        "result":  "PASS",
+        "expectedAccepted":  false,
+        "guardAccepted":  false
+    }
+]
