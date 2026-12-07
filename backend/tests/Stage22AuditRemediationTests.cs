@@ -161,19 +161,21 @@ public sealed class Stage22AuditRemediationTests
         var canonical1A = ClinicalExportProjection.Build(saved1, note1.Recommendations, DateTimeOffset.UtcNow);
         var canonical1B = ClinicalExportProjection.Build(saved1, note1.Recommendations, DateTimeOffset.UtcNow.AddSeconds(2));
 
-        // Scenario 11: True concurrent save attempts on the same note -> one Saved, one AlreadySaved, zero corruption!
+        // Scenario 11: Row locking lets one save commit; the other observes its stale timestamp.
         cfg["ClinicalWorkspace:WriteBack:Enabled"] = "true";
         var concurrent = await Task.WhenAll(
             writer.Save(SyntheticRecommendations.Subject, note1, canonical1A, CancellationToken.None),
             writer.Save(SyntheticRecommendations.Subject, note1, canonical1B, CancellationToken.None));
         var statuses = concurrent.Select(x => x.Receipt.Status).OrderBy(x => x).ToArray();
-        Assert.Equal(new[] { "AlreadySaved", "Saved" }, statuses);
-        Assert.All(concurrent, x => Assert.True(x.Receipt.Committed));
+        Assert.Equal(new[] { "Saved", "SourceChanged" }, statuses);
+        Assert.True(concurrent.Single(x=>x.Receipt.Status=="Saved").Receipt.Committed);
+        Assert.False(concurrent.Single(x=>x.Receipt.Status=="SourceChanged").Receipt.Committed);
         Assert.NotNull(await db.Json("1"));
         Assert.Null(await db.Json("2"));
 
-        // Scenario 10: Repeated save request after commit -> AlreadySaved (0 rows updated)
-        var repeated = await writer.Save(SyntheticRecommendations.Subject, note1, canonical1B, CancellationToken.None);
+        // Scenario 10: Reloading the committed timestamp allows an idempotent retry (0 rows updated).
+        var reloaded=(await sourceReader.Load(SyntheticRecommendations.Subject,"SYN-UHID-20","SYN-OP-20","1",CancellationToken.None))!;
+        var repeated = await writer.Save(SyntheticRecommendations.Subject, reloaded, canonical1B, CancellationToken.None);
         Assert.Equal("AlreadySaved", repeated.Receipt.Status);
         Assert.True(repeated.Receipt.Committed);
 

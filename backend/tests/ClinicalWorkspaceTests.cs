@@ -90,6 +90,8 @@ public sealed class WorkspaceFactory : WebApplicationFactory<Program>
             ["ConnectionStrings:Postgres"] = DatabaseConnection ?? "Host=127.0.0.1;Database=unused",
             ["ConnectionStrings:HospitalReadOnly"] = DatabaseConnection,
             ["ClinicalWorkspace:HospitalMappingVerified"] = (HospitalSchema != null).ToString(),
+            // EHIS authorization tests must not inherit the launcher's direct-read development bypass.
+            ["ClinicalWorkspace:AllowDirectEhisReadInDev"] = "false",
             ["ClinicalWorkspace:SourceSchema"] = HospitalSchema,
             ["ClinicalWorkspace:Export:AllowPartiallyVerified"] = AllowPartialExport.ToString(),
             ["ClinicalWorkspace:Export:Enabled"] = ExportEnabled.ToString(),

@@ -139,6 +139,22 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
             if(await EhisRecommendationSource.StoreIdentity(connection,tx,schema,ct)!=source.SourceStoreIdentity)
                 return Outcome("Unauthorized",false,"The writer targets a different source store.");
             await EhisRecommendationSource.VerifyTable(connection,tx,schema,true,ct);
+            // CURRENT_TIMESTAMP is fixed at transaction start. Match the destination type and precision,
+            // then retain this value for both transactional and post-COMMIT timestamp verification.
+            string expectedUpdatedAt;
+            await using(var timestampType=new NpgsqlCommand("SELECT udt_name,datetime_precision FROM information_schema.columns WHERE table_schema=@schema AND table_name='opemrnotes_nlp' AND column_name='updateddate'",connection,tx))
+            {
+                timestampType.Parameters.AddWithValue("schema",schema.Trim('"'));
+                string type;int precision;
+                await using(var r=await timestampType.ExecuteReaderAsync(ct))
+                {
+                    if(!await r.ReadAsync(ct))throw EhisRecommendationSource.Unverified();
+                    type=r.GetString(0);precision=r.GetInt32(1);
+                    if(type is not ("timestamp" or "timestamptz") || precision is <0 or >6 || await r.ReadAsync(ct))throw EhisRecommendationSource.Unverified();
+                }
+                await using var stamp=new NpgsqlCommand($"SELECT CAST(CURRENT_TIMESTAMP AS pg_catalog.{type}({precision}))",connection,tx);
+                expectedUpdatedAt=EhisRecommendationSource.Timestamp((await stamp.ExecuteScalarAsync(ct))!) ?? throw EhisRecommendationSource.Unverified();
+            }
             // The writer must be restricted to the approved output columns (ai_extraction_fields, updateddate), never source message updates or broad DML.
             await using(var rights=new NpgsqlCommand("""
                 SELECT has_column_privilege(current_user,@table,'ai_extraction_fields','UPDATE')
@@ -165,7 +181,7 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
                 && "ehis.content.v2:"+EhisRecommendationSource.Version(source.OpNoteId,source.OpNumber,EmrHash.Text(row.Text),null,source.SourceStoreIdentity)==source.SourceVersion;
             bool MatchesAfter((string Text,string? Updated,JsonElement? Json) row, string expectedStatus, string? priorUpdated) =>
                 row.Text==expectedRaw
-                && (expectedStatus=="Saved" ? !string.IsNullOrWhiteSpace(row.Updated) : row.Updated==priorUpdated);
+                && row.Updated==(expectedStatus=="Saved" ? expectedUpdatedAt : priorUpdated);
             var original=await Read(tx,true);
             if(original is null)return Outcome("Unauthorized",false,"Source note not found or access is not authorized.");
             if(!await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
@@ -184,7 +200,7 @@ public sealed class ClinicalExtractionWriteBackService(IConfiguration configurat
                 return Outcome("SaveConflict",false,"The exact-note procedure did not confirm the expected operation and row count.");
             var readBack=await Read(tx,false);
             if(readBack is null || !MatchesAfter(readBack.Value, status, original.Value.Updated) || readBack.Value.Json is not { } stored || !SameDocument(stored,expected))
-                return Outcome("SaveConflict",false,"Source or JSON read-back verification failed; the transaction was rolled back.");
+                return Outcome("SaveConflict",false,"Source, JSON or updateddate read-back verification failed; the transaction was rolled back.");
             committed=null;await tx.CommitAsync(ct);committed=true;
             // Confirm visibility after COMMIT; do not claim success on an uncertain commit/read-back outcome.
             var visible=await Read(null,false);

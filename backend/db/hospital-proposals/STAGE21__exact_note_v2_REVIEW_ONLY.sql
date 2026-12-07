@@ -1,7 +1,8 @@
 -- DBA proposal only. No migrations, ownership changes or grants. Install only on isolated test fixtures.
 -- PostgreSQL resolves %TYPE from local metadata. Entitlement view and clinical timestamp semantics require approval.
 -- p_note_id is the selected encounter's opNoteId, mapped to opemrnotes_nlp.id (a unique key).
--- The OP number alone is never a write predicate. No broadcast, INSERT, or source timestamp update.
+-- The OP number alone is never a write predicate. Each new save updates only
+-- ai_extraction_fields and updateddate; no broadcast, INSERT, or message update.
 CREATE PROCEDURE ehis.sp_update_opemrnotes_nlp_ai_extraction_v2(
     IN p_note_id ehis.opemrnotes_nlp.id %TYPE,
     IN p_opnumber varchar(50),
@@ -15,7 +16,7 @@ CREATE PROCEDURE ehis.sp_update_opemrnotes_nlp_ai_extraction_v2(
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET search_path = pg_catalog AS $body$
 DECLARE
-    selected ehis.opemrnotes_nlp %ROWTYPE;
+    selected record;
 BEGIN
     affected_rows := 0;
     operation_status := 'Rejected';
@@ -33,7 +34,7 @@ BEGIN
         RETURN;
     END IF;
 
-    SELECT * INTO selected
+    SELECT message::text, updateddate, ai_extraction_fields INTO selected
     FROM ehis.opemrnotes_nlp
     WHERE id = p_note_id AND opnumber = p_opnumber
     FOR UPDATE;

@@ -186,13 +186,13 @@ public sealed class Stage21ProcedureTests
         Assert.Equal("1", stored2!.Value.GetProperty("source").GetProperty("opNoteId").GetString()); // Note 2 corrupted with Note 1's payload!
         Assert.Null(await db.Json("3")); // Different OP unaffected
 
-        // CRITICAL TIMESTAMP / SOURCE-VERSION DRIFT PROOF: V1 mutated updateddate!
+        // V1 mutates updateddate on both notes. Content identity stays stable for unchanged messages.
         var note1After = await Stage20Clone.Load(readClient, "1", "SYN-OP-20", "SYN-UHID-20");
         var note2After = await Stage20Clone.Load(readClient, "2", "SYN-OP-20", "SYN-UHID-20");
         Assert.NotEqual(note1Before.SourceUpdatedAt, note1After.SourceUpdatedAt);
         Assert.NotEqual(note2Before.SourceUpdatedAt, note2After.SourceUpdatedAt);
-        Assert.NotEqual(note1Before.SourceVersion, note1After.SourceVersion); // Source version drifted despite identical message!
-        Assert.NotEqual(execIdBefore, ClinicalWorkspaceEndpoints.ExecutionId(note1After)); // Next Extract Note would miss idempotency & re-bill!
+        Assert.Equal(note1Before.SourceVersion, note1After.SourceVersion);
+        Assert.Equal(execIdBefore, ClinicalWorkspaceEndpoints.ExecutionId(note1After)); // Timestamp-only updates must not cause paid re-inference.
         Assert.Equal(msg1Before, await db.MessageBytes("1"));
         Assert.Equal(msg2Before, await db.MessageBytes("2"));
 

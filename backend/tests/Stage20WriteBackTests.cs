@@ -23,8 +23,10 @@ public sealed class Stage20Clone : IAsyncDisposable
     public string ReadConnection=>new NpgsqlConnectionStringBuilder(Db.ConnectionString){Options="-c role="+Reader,Pooling=false}.ConnectionString;
     public string WriteConnection=>new NpgsqlConnectionStringBuilder(Db.ConnectionString){Options="-c role="+Writer,Pooling=false}.ConnectionString;
     public string ProcedureDigest { get; private set; } = "";
-    public async Task Initialize()
+    public async Task Initialize(string updatedDateType="timestamptz",bool deployableProcedure=false)
     {
+        if(updatedDateType is not ("timestamp" or "timestamptz" or "timestamp(0)" or "timestamp(3)" or "timestamptz(0)" or "timestamptz(3)"))
+            throw new ArgumentException("Unsupported fixture timestamp type",nameof(updatedDateType));
         await Db.Initialize();
         await using var c=new NpgsqlConnection(ApolloConnection);await c.OpenAsync();
         // Role names and schema are generated GUID identifiers owned by this synthetic fixture, never existing hospital roles.
@@ -32,7 +34,7 @@ public sealed class Stage20Clone : IAsyncDisposable
             CREATE SCHEMA "{{Schema}}";
             CREATE ROLE "{{Reader}}" NOLOGIN;
             CREATE ROLE "{{Writer}}" NOLOGIN;
-            CREATE TABLE "{{Schema}}".opemrnotes_nlp(id text PRIMARY KEY,opnumber varchar NOT NULL,message text,createddate timestamptz NOT NULL,updateddate timestamptz,ai_extraction_fields jsonb);
+            CREATE TABLE "{{Schema}}".opemrnotes_nlp(id text PRIMARY KEY,opnumber varchar NOT NULL,message text,createddate timestamptz NOT NULL,updateddate {{updatedDateType}},ai_extraction_fields jsonb);
             CREATE TABLE "{{Schema}}".assignments(subject_id uuid,uhid text,opnumber text,opnote_id text,visit_date timestamptz);
             CREATE VIEW "{{Schema}}".apollo_clinical_access AS SELECT * FROM "{{Schema}}".assignments;
             CREATE PROCEDURE "{{Schema}}".sp_get_opemrnotes_nlp(IN chosen_op varchar(50),INOUT note_cursor refcursor)
@@ -46,9 +48,19 @@ public sealed class Stage20Clone : IAsyncDisposable
             GRANT EXECUTE ON PROCEDURE "{{Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) TO "{{Reader}}";
             """;
         await using(var cmd=new NpgsqlCommand(ddl,c))await cmd.ExecuteNonQueryAsync();
-        string proposal = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..","..","..","..","db","hospital-proposals","STAGE21__exact_note_v2_REVIEW_ONLY.sql"));
+        string proposal = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..","..","..","..","db","hospital-proposals",
+            deployableProcedure?"DEPLOY__ehis_exact_note_v2.sql":"STAGE21__exact_note_v2_REVIEW_ONLY.sql"));
+        string procedureSql=await File.ReadAllTextAsync(proposal);
+        if(deployableProcedure)
+        {
+            // Install the actual deployment procedure in the fixture schema, excluding psql's
+            // deployment transaction and grants, which name the real hospital schema and roles.
+            int start=procedureSql.IndexOf("CREATE OR REPLACE PROCEDURE",StringComparison.Ordinal);
+            int end=procedureSql.IndexOf("REVOKE ALL ON PROCEDURE",start,StringComparison.Ordinal);
+            procedureSql=procedureSql[start..end];
+        }
         // Replace SQL object references while preserving the logical sourceSystem value in the JSON guard.
-        string fixtureProcedure = (await File.ReadAllTextAsync(proposal))
+        string fixtureProcedure = procedureSql
             .Replace("'ehis.opemrnotes_nlp'", "'__logical_ehis_source__'", StringComparison.Ordinal)
             .Replace("ehis.", $"\"{Schema}\".", StringComparison.Ordinal)
             .Replace("'__logical_ehis_source__'", "'ehis.opemrnotes_nlp'", StringComparison.Ordinal);
@@ -182,8 +194,15 @@ public sealed class Stage20WriteBackTests
         using var extracted=await c.PostAsJsonAsync(WorkspaceFactory.Base+"/extract",WorkspaceFactory.Request(note));Assert.True(extracted.IsSuccessStatusCode,await extracted.Content.ReadAsStringAsync());var result=(await extracted.Content.ReadFromJsonAsync<WorkspaceResult>())!;
         using var saved=await c.PostAsJsonAsync(SaveUrl(result.ExtractionId.ToString(),true),WorkspaceFactory.Request(note));Assert.Equal("Saved",result.HospitalSave!.Status);
         var json=(await db.Json("2"))!.Value;foreach(string category in new[]{"medications","investigations","followUps","careAdvice","otherRecommendations"})Assert.True(json.GetProperty(category).GetArrayLength()>0);Assert.Null(await db.Json("1"));
+        // Content identity survives a writeback timestamp change, but an in-flight save must still
+        // reject a timestamp changed since that save's source snapshot was loaded.
+        var savedNote=(await f.Services.GetRequiredService<IRecommendationSource>().Load(SyntheticRecommendations.Subject,"SYN-UHID-20","SYN-OP-20","2",default))!;
+        var persisted=(await f.Services.GetRequiredService<IExtractionRepository>().GetPersistedExportAsync(result.ExtractionId.ToString()))!;
+        var canonical=ClinicalExportProjection.Build(persisted,savedNote.Recommendations,DateTimeOffset.UtcNow);
         await db.Execute($"UPDATE \"{db.Schema}\".opemrnotes_nlp SET updateddate=updateddate+interval '1 second' WHERE id='2'");
-        using var stale=await c.PostAsJsonAsync(WorkspaceFactory.Base+"/extract",WorkspaceFactory.Request(note));Assert.Equal(HttpStatusCode.Conflict,stale.StatusCode);Assert.Equal(1,f.Azure.Calls);
+        var stale=await f.Services.GetRequiredService<IClinicalExtractionWriteBackService>().Save(SyntheticRecommendations.Subject,savedNote,canonical,default);
+        Assert.Equal("SourceChanged",stale.Receipt.Status);Assert.False(stale.Receipt.Committed);
+        Assert.True(JsonElement.DeepEquals(json,(await db.Json("2"))!.Value));Assert.Equal(1,f.Azure.Calls);
     }
     [PostgresFact]
     public async Task MappingAndApprovalGates_AndWrongTargetStore_FailClosed()

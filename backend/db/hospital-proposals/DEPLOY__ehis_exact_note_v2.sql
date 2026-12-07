@@ -67,19 +67,24 @@ CREATE OR REPLACE PROCEDURE ehis.sp_update_opemrnotes_nlp_ai_extraction_v2(
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = pg_catalog
 AS $body$
 DECLARE
-    selected ehis.opemrnotes_nlp%ROWTYPE;
+    selected record;
 BEGIN
     affected_rows := 0;
     operation_status := 'Rejected';
-    IF jsonb_typeof(p_document) IS DISTINCT FROM 'object'
+    IF p_note_id IS NULL OR nullif(btrim(p_note_id::text), '') IS NULL
+       OR p_opnumber IS NULL OR nullif(btrim(p_opnumber), '') IS NULL
+       OR char_length(p_opnumber) > 50 OR p_subject IS NULL
+       OR p_uhid IS NULL OR nullif(btrim(p_uhid), '') IS NULL
+       OR jsonb_typeof(p_document) IS DISTINCT FROM 'object'
        OR p_document->>'schemaVersion' IS DISTINCT FROM 'apollo.clinical-extraction.export.v1'
+       OR p_document #>> '{source,sourceSystem}' IS DISTINCT FROM 'ehis.opemrnotes_nlp'
        OR p_document #>> '{source,opNoteId}' IS DISTINCT FROM p_note_id::text
        OR p_document #>> '{source,opNumber}' IS DISTINCT FROM p_opnumber
        OR p_document #>> '{source,uhid}' IS DISTINCT FROM p_uhid
-       OR p_document #>> '{extraction,extractionId}' IS NULL THEN
+       OR nullif(btrim(p_document #>> '{extraction,extractionId}'), '') IS NULL THEN
         RETURN;
     END IF;
-    SELECT * INTO selected FROM ehis.opemrnotes_nlp
+    SELECT message::text, updateddate, ai_extraction_fields INTO selected FROM ehis.opemrnotes_nlp
       WHERE id = p_note_id AND opnumber = p_opnumber FOR UPDATE;
     IF NOT FOUND OR (SELECT count(*) FROM ehis.apollo_clinical_access
         WHERE subject_id = p_subject AND uhid = p_uhid AND opnumber = p_opnumber AND opnote_id = p_note_id::text) <> 1 THEN

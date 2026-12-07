@@ -50,6 +50,72 @@ public sealed class ExactEncounterWriteBackTests
     public Task SameOpIdenticalEncounterMessages_SaveIndependently() => SaveTwoEncounters(true);
 
     [PostgresFact]
+    public async Task DeploymentProcedure_SavesJsonAndTimestamp_ForBothTimestampTypesAndPrecisions()
+    {
+        foreach(string type in new[]{"timestamp","timestamptz","timestamp(0)","timestamp(3)","timestamptz(0)","timestamptz(3)"})
+        {
+            await using var db=new Stage20Clone();
+            await db.Initialize(type,deployableProcedure:true);
+            // Production grants column SELECT only; unrelated hospital columns must not be required.
+            await db.Execute($"""
+                ALTER TABLE "{db.Schema}".opemrnotes_nlp ADD COLUMN unrelated_hospital_column text;
+                REVOKE SELECT ON "{db.Schema}".opemrnotes_nlp FROM "{db.Writer}";
+                GRANT SELECT(id,opnumber,message,createddate,updateddate,ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Writer}";
+                """);
+            using var factory=db.Factory();
+            factory.Azure.CandidateOverride=Stage19ExportTests.Candidate();
+            using var client=factory.AuthorizedClient();
+            await WorkspaceFactory.Csrf(client);
+            var note=await Stage20Clone.Load(client);
+            var sibling=await Stage20Clone.Load(client,"2");
+            using var response=await client.PostAsJsonAsync(WorkspaceFactory.Base+"/extract",WorkspaceFactory.Request(note));
+            response.EnsureSuccessStatusCode();
+            var result=(await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+            Assert.Equal("Saved",result.HospitalSave!.Status);
+            Assert.True(result.HospitalSave.Committed);
+            Assert.Equal("1",(await db.Json())!.Value.GetProperty("source").GetProperty("opNoteId").GetString());
+            var after=await Stage20Clone.Load(client);
+            Assert.NotEqual(note.SourceUpdatedAt,after.SourceUpdatedAt);
+            Assert.Equal(note.SourceVersion,after.SourceVersion);
+            Assert.Equal(sibling.SourceUpdatedAt,(await Stage20Clone.Load(client,"2")).SourceUpdatedAt);
+            Assert.Null(await db.Json("2"));
+
+            using var retry=await client.PostAsJsonAsync(WorkspaceFactory.Base+"/writeback/retry",WorkspaceFactory.Request(after));
+            retry.EnsureSuccessStatusCode();
+            Assert.Equal("AlreadySaved",(await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!.HospitalSave!.Status);
+            Assert.Equal(after.SourceUpdatedAt,(await Stage20Clone.Load(client)).SourceUpdatedAt);
+            Assert.Equal(1,factory.Azure.Calls);
+        }
+    }
+
+    [PostgresFact]
+    public async Task IncorrectOrMissingUpdateTimestamp_RollsBackJsonAndTimestamp()
+    {
+        foreach(string mutation in new[]{"NEW.updateddate=OLD.updateddate", "NEW.updateddate=NULL", "NEW.updateddate=NEW.updateddate+interval '1 second'"})
+        {
+            await using var db=new Stage20Clone();await db.Initialize();
+            await db.Execute($$"""
+                CREATE FUNCTION "{{db.Schema}}".bad_timestamp() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN {{mutation}}; RETURN NEW; END $$;
+                CREATE TRIGGER bad_timestamp BEFORE UPDATE ON "{{db.Schema}}".opemrnotes_nlp FOR EACH ROW EXECUTE FUNCTION "{{db.Schema}}".bad_timestamp();
+                """);
+            using var factory=db.Factory();factory.Azure.CandidateOverride=Stage19ExportTests.Candidate();
+            using var client=factory.AuthorizedClient();await WorkspaceFactory.Csrf(client);
+            var before=await Stage20Clone.Load(client);
+            using var response=await client.PostAsJsonAsync(WorkspaceFactory.Base+"/extract",WorkspaceFactory.Request(before));
+            response.EnsureSuccessStatusCode();
+            var result=(await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+            Assert.Equal("SaveConflict",result.HospitalSave!.Status);
+            Assert.False(result.HospitalSave.Committed);
+            Assert.Contains("updateddate",result.HospitalSave.Detail);
+            Assert.Null(await db.Json());Assert.Null(await db.Json("2"));
+            var after=await Stage20Clone.Load(client);
+            Assert.Equal(before.SourceUpdatedAt,after.SourceUpdatedAt);
+            Assert.Equal(before.Recommendations,after.Recommendations);
+            Assert.True(result.Extraction!.Saved); // Apollo persistence remains available after hospital rollback.
+        }
+    }
+
+    [PostgresFact]
     public async Task EhisSearchOffersOnlyExistingAuthorizedOpAndNotePairs()
     {
         await using var db = new Stage20Clone();
