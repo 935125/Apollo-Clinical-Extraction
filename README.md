@@ -5,15 +5,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
 ![Microsoft Foundry](https://img.shields.io/badge/Microsoft%20Foundry-Sole%20Provider-0078D4)
 ![FHIR R4](https://img.shields.io/badge/HL7%20FHIR-R4-E44D26)
-![EHIS writeback](https://img.shields.io/badge/EHIS%20Writeback-Disabled%20by%20Default-E08E0B)
 
 Apollo is a clinical recommendation extraction platform built with ASP.NET Core (.NET 10), Angular 21, PostgreSQL, and Microsoft Foundry. It transforms unstructured clinical text and PDF documents into structured, evidence-linked clinical recommendations with execution provenance, versioned exports, and controlled hospital EHIS integration.
 
 > [!IMPORTANT]
 > **Microsoft Foundry is the sole extraction provider in every environment.** Text, PDF, clinical workspace, legacy NER and safety APIs, and signed-note worker extractions all use the configured Foundry endpoint and deployment. There is no local model, alternative extraction provider, or fallback engine. Invalid required Foundry configuration prevents startup, including in Development.
-
-> [!WARNING]
-> Hospital EHIS writeback is disabled by default. It must not be enabled until the exact-note V2 stored procedure, least-privilege access, entitlement mapping, and required approvals have been verified.
 
 ## Table of contents
 
