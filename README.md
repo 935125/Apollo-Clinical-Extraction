@@ -72,7 +72,7 @@ Apollo is a clinical recommendation extraction platform built with ASP.NET Core 
 The following diagrams describe the **logical architecture and data flows**. Diagram nodes represent responsibilities, not necessarily individual classes, services, processes, or deployment units. They do not prescribe an internal implementation order beyond the documented guarantees.
 
 ```mermaid
-flowchart TB
+flowchart LR
     USER["Clinical user"] --> UI["Angular 21 workspace"]
 
     subgraph APP["Apollo application - ASP.NET Core / .NET 10"]
@@ -144,7 +144,7 @@ flowchart TB
 All extraction entry points use the configured Microsoft Foundry endpoint and deployment. Provider or extraction failures must not cause routing to an alternative model engine.
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph INPUTS["Supported extraction entry points"]
         direction LR
         TEXT["Text"]
@@ -216,39 +216,27 @@ A separate encounter ID in another hospital table, if present, requires explicit
 ### Clinical workspace sequence
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Clinical user
-    participant UI as Angular workspace
-    participant API as Apollo API
-    participant EHIS as Hospital EHIS
-    participant AI as Microsoft Foundry
-    participant DB as Platform PostgreSQL
+flowchart LR
+    SEARCH["Clinical user / Angular workspace<br/>Search by OP number"] --> REQUEST["Apollo API<br/>Request selectable notes"]
+    REQUEST --> READ["Hospital EHIS<br/>Verify access and search existing notes<br/>in a read-only transaction"]
+    READ --> AVAILABLE{"Authorized notes available?"}
+    AVAILABLE -->|No| EMPTY["Angular workspace<br/>No encounters available"]
+    AVAILABLE -->|Yes| SELECT["Angular workspace<br/>Return notes and select exact opNoteId"]
+    SELECT --> MESSAGE["Apollo API / Hospital EHIS<br/>Retrieve selected message via<br/>sp_get_opemrnotes_nlp"]
+    MESSAGE --> FOUNDRY["Microsoft Foundry<br/>Extract using configured deployment"]
+    FOUNDRY --> VALIDATE["Apollo API<br/>Validate response and source evidence"]
+    VALIDATE --> AUDIT["Platform PostgreSQL<br/>Persist execution provenance<br/>Return audit reference"]
+    AUDIT --> RESULT["Apollo API / Angular workspace<br/>Return validated extraction<br/>Review and export results"]
 
-    User->>UI: Search by OP number
-    UI->>API: Request selectable notes
-    API->>EHIS: Verify access and search existing notes in read-only transaction
-    EHIS-->>API: Authorized existing notes
-    API-->>UI: Return selectable notes
-
-    alt No selectable notes
-        UI-->>User: No encounters available
-    else Existing selectable notes
-        User->>UI: Select exact note (opNoteId)
-        UI->>API: Request extraction for selected note
-        API->>EHIS: Retrieve message via sp_get_opemrnotes_nlp
-        EHIS-->>API: Selected note message
-        API->>AI: Request extraction using configured deployment
-        AI-->>API: Extraction response
-        API->>API: Validate extraction and source evidence
-        API->>DB: Persist execution provenance
-        DB-->>API: Audit reference
-        API-->>UI: Validated extraction
-        UI-->>User: Review and export results
-    end
+    classDef provider fill:#0078D4,stroke:#005A9E,color:#fff
+    classDef database fill:#336791,stroke:#244B69,color:#fff
+    classDef success fill:#0F766E,stroke:#115E59,color:#fff
+    class FOUNDRY provider
+    class READ,AUDIT database
+    class RESULT success
 ```
 
-The sequence shows the intended successful extraction flow and the empty-note case. Exact API routes, authorization implementation, and failure response codes are not specified here.
+The horizontal workflow shows the intended successful extraction flow and the empty-note case. Exact API routes, authorization implementation, and failure response codes are not specified here.
 
 ## Exact-note hospital writeback
 
@@ -265,7 +253,7 @@ The OP-wide V1 procedure is rejected, including when legacy single-row approval 
 ### Exact-note isolation
 
 ```mermaid
-flowchart TB
+flowchart LR
     OP["Selected OP number"]
     OP --> A["Note A - existing ID"]
     OP --> B["Note B - selected opNoteId"]
@@ -288,7 +276,7 @@ Other notes under the same OP number retain their own messages, extraction resul
 ### Writeback decision flow
 
 ```mermaid
-flowchart TD
+flowchart LR
     START["Request hospital save"] --> ENABLED{"Writeback enabled?"}
     ENABLED -->|No| BLOCK["Writeback blocked"]
     ENABLED -->|Yes| APPROVAL{"Approved V2 configuration,<br/>role and access verified?"}
@@ -368,7 +356,7 @@ Use the DBA hardening script and deployment approval process rather than grantin
 ## Export formats and contracts
 
 ```mermaid
-flowchart TB
+flowchart LR
     SOURCE["Original clinical source text"] --> PROJECTION["Validated extraction projection"]
     EVIDENCE["Validated evidence spans<br/>UTF-16 offset convention"] --> PROJECTION
 
@@ -420,7 +408,7 @@ Both FHIR R4 and CSV are derived from the same validated extraction projection a
 ## Security and data integrity
 
 ```mermaid
-flowchart TB
+flowchart LR
     subgraph CONFIG["Configuration and secrets"]
         direction LR
         SECRETS["Environment variables / local user-secrets / deployment secret store"]
@@ -705,7 +693,7 @@ This checklist describes the intended verification scenarios, not a claim that e
 ### Build and publish workflow
 
 ```mermaid
-flowchart TB
+flowchart LR
     REPO["Source repository"] --> FRONT["Frontend: npm ci"]
     FRONT --> BUILD_FE["Angular build"]
     BUILD_FE --> TEST_FE["Frontend tests"]
@@ -760,7 +748,7 @@ The result is a deployable ASP.NET Core application containing the built Angular
 ### Logical deployment topology
 
 ```mermaid
-flowchart TB
+flowchart LR
     BROWSER["Clinical user's browser"]
 
     subgraph APPLICATION["Apollo application deployment - logical view"]
