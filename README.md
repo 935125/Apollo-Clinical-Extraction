@@ -11,9 +11,6 @@ Apollo is a clinical recommendation extraction platform built with ASP.NET Core 
 > [!IMPORTANT]
 > **Microsoft Foundry is the sole extraction provider in every environment.** Text, PDF, clinical workspace, legacy NER and safety APIs, and signed-note worker extractions all use the configured Foundry endpoint and deployment. There is no local model, alternative extraction provider, or fallback engine. Invalid required Foundry configuration prevents startup, including in Development.
 
-> [!WARNING]
-> Hospital EHIS writeback is disabled by default. It must not be enabled until the exact-note V2 stored procedure, least-privilege access, entitlement mapping, and required approvals have been verified.
-
 ## Table of contents
 
 - [Platform capabilities](#platform-capabilities)
