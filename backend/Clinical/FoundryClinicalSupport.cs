@@ -1,3 +1,5 @@
+// Entity-local boundary, relative-dose, route, frequency, and investigation result verification helpers
+// supporting ClinicalResultValidator during source grounding of provider candidates.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 using Apollo.Backend.Nlp;
@@ -10,6 +12,7 @@ internal static class FoundryClinicalSupport
     internal static List<LocalEntitySpan> Boundaries(string source, IReadOnlyList<(int Start, int End)> spans)
         => Boundaries(source, spans, []);
 
+    // Combines provider-detected entity spans with high-confidence local terminology spans to form sibling boundaries.
     internal static List<LocalEntitySpan> Boundaries(
         string source,
         IReadOnlyList<(int Start, int End)> medSpans,
@@ -21,6 +24,8 @@ internal static class FoundryClinicalSupport
                 Regex.IsMatch(source[Math.Max(0, e.Start - 35)..e.Start], @"\b(?:start|continue|stop|hold|prescribe|add)\s*$", RegexOptions.IgnoreCase)))
             .DistinctBy(s => (s.Start, s.End)).OrderBy(s => s.Start).ToList();
 
+    // Computes the character span allowed to supply attributes for a single entity, preventing sibling leakage
+    // while allowing valid multi-line PDF continuation lines that carry only attributes.
     internal static (int Start, int End) AttributeBounds(string source, LocalEntitySpan entity,
         IReadOnlyList<LocalEntitySpan> entities, EvidenceDto evidence)
     {
@@ -46,6 +51,7 @@ internal static class FoundryClinicalSupport
         return (left, right);
     }
 
+    // Detects BSA-based, weight-based, or time-rate doses (e.g., mg/m2, mg/kg, mcg/kg/min, mL/hr).
     internal static bool RelativeDose(string text) =>
         Regex.IsMatch(
             text.Replace("m²", "m2", StringComparison.Ordinal).Replace('\u03BC', 'u').Replace('\u00B5', 'u'),
@@ -60,6 +66,7 @@ internal static class FoundryClinicalSupport
             .Any(m => Regex.IsMatch(value.Trim(), "^" + Regex.Escape(Regex.Replace(m.Value, @"\s*/.*$", "")) + "$", RegexOptions.IgnoreCase));
     }
 
+    // Checks whether a proposed route string is lexically supported in the medication's attribute span.
     internal static bool SupportsRoute(string? proposed, string attributes)
     {
         if (proposed == null) return true;
@@ -120,6 +127,7 @@ internal static class FoundryClinicalSupport
         return matches.Count >= 2 && Regex.IsMatch(attributes, @"\b(?:then|followed\s+by)\b", RegexOptions.IgnoreCase);
     }
 
+    // Determines whether an investigation has a documented numeric, qualitative, or narrative finding in its local scope.
     internal static bool HasResult(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> entities)
     {
         var range = LocalClinicalScope.Attributes(source, entity, entities);
@@ -160,6 +168,7 @@ internal static class FoundryClinicalSupport
         return assertion;
     }
 
+    // Extracts the verbatim documented result value or short narrative finding following an investigation mention.
     internal static string? DocumentedResult(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> entities)
     {
         var range = LocalClinicalScope.Attributes(source, entity, entities);

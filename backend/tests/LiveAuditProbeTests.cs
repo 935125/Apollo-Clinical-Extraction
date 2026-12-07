@@ -61,7 +61,7 @@ public class LiveAuditProbeTests
         var inspectedTarget=new NpgsqlConnectionStringBuilder(raw);
         bool matchesAppDb=Apollo.Backend.Workspace.EhisRecommendationSource.MatchesApplicationDatabase(builder.Configuration);
         string? expectedReadRole=builder.Configuration["ClinicalWorkspace:Ehis:ExpectedReadRole"];
-        bool tlsEnforced=inspectedTarget.SslMode is SslMode.Require or SslMode.VerifyCA or SslMode.VerifyFull;
+        bool tlsEnforced=inspectedTarget.SslMode==SslMode.VerifyFull;
         if(matchesAppDb)
         {
             await Write("hospital-metadata.json",new {
@@ -72,8 +72,8 @@ public class LiveAuditProbeTests
                 expectedReadRoleConfigured=!string.IsNullOrWhiteSpace(expectedReadRole),
                 missingPrerequisites=new[]{
                     "Dedicated hospital EHIS PostgreSQL host/port/database distinct from ConnectionStrings:Postgres",
-                    "Enforced TLS (SslMode=Require, VerifyCA, or VerifyFull) with trusted hospital CA",
-                    "Dedicated least-privilege non-superuser read-only role matching ClinicalWorkspace:Ehis:ExpectedReadRole",
+                    "Enforced TLS (SSL Mode=VerifyFull) with trusted hospital root CA and hostname verification",
+                    "Approved least-privilege non-superuser EHIS role matching ClinicalWorkspace:Ehis:ExpectedReadRole",
                     "Verified deployed ehis.sp_get_opemrnotes_nlp, ehis.sp_update_opemrnotes_nlp_ai_extraction, and ehis.apollo_clinical_access"
                 },
                 detail="ConnectionStrings:HospitalReadOnly matches ConnectionStrings:Postgres (application platform database). Refusing to treat the application database as the hospital EHIS source; no connection or patient query was attempted."
@@ -132,58 +132,14 @@ public class LiveAuditProbeTests
             return report;
         }
 
-        string? strictTlsPolicyError = null;
-        string? verifyFullAttemptError = null;
         try
         {
-            // 1. First test Apollo's strict production TLS policy (SSL Mode=VerifyFull).
+            // Enforce Apollo's strict production TLS policy (SSL Mode=VerifyFull); never fall back to unverified TLS.
             var strictConn = PostgresConnectionPolicy.Normalize(raw);
             var report = await ReadCatalogMetadata(strictConn);
             await Write("hospital-metadata.json", new {
                 status = "ReadOnlyMetadataVerified",
                 strictTlsPolicyPassed = true,
-                target = new { inspectedTarget.Host, inspectedTarget.Port, inspectedTarget.Database, inspectedTarget.Username, sslMode = inspectedTarget.SslMode.ToString() },
-                metadata = report
-            });
-            return;
-        }
-        catch (Exception strictErr) when (strictErr is NpgsqlException or InvalidOperationException or TimeoutException or System.Net.Sockets.SocketException)
-        {
-            strictTlsPolicyError = $"{strictErr.GetType().Name}: {strictErr.Message}";
-        }
-
-        // 2. Also test if the server supports VerifyFull when SSL Mode was simply omitted from the local connection string.
-        if (inspectedTarget.SslMode != SslMode.VerifyFull)
-        {
-            try
-            {
-                var vfBuilder = new NpgsqlConnectionStringBuilder(raw) { SslMode = SslMode.VerifyFull };
-                var report = await ReadCatalogMetadata(PostgresConnectionPolicy.Normalize(vfBuilder.ConnectionString));
-                await Write("hospital-metadata.json", new {
-                    status = "ReadOnlyMetadataVerified",
-                    strictTlsPolicyPassed = true,
-                    note = "Server accepted SSL Mode=VerifyFull using trusted root store; add SSL Mode=VerifyFull to HospitalReadOnly.",
-                    target = new { inspectedTarget.Host, inspectedTarget.Port, inspectedTarget.Database, inspectedTarget.Username, sslMode = "VerifyFull (tested)" },
-                    metadata = report
-                });
-                return;
-            }
-            catch (Exception vfErr) when (vfErr is NpgsqlException or InvalidOperationException or TimeoutException or System.Net.Sockets.SocketException)
-            {
-                verifyFullAttemptError = $"{vfErr.GetType().Name}: {(vfErr.InnerException?.Message ?? vfErr.Message)}";
-            }
-        }
-
-        // 3. Fallback for Development UAT read-only catalog inspection using configured DBeaver SSL settings (strict production TLS remains blocked!).
-        try
-        {
-            var uatBuilder = new NpgsqlConnectionStringBuilder(raw);
-            var report = await ReadCatalogMetadata(uatBuilder.ConnectionString);
-            await Write("hospital-metadata.json", new {
-                status = "ReadOnlyMetadataVerified_TlsPolicyBlocked",
-                strictTlsPolicyPassed = false,
-                strictTlsPolicyError,
-                verifyFullAttemptError,
                 target = new { inspectedTarget.Host, inspectedTarget.Port, inspectedTarget.Database, inspectedTarget.Username, sslMode = inspectedTarget.SslMode.ToString() },
                 metadata = report
             });
@@ -196,7 +152,7 @@ public class LiveAuditProbeTests
                     socketError=(current as System.Net.Sockets.SocketException)?.SocketErrorCode.ToString(),
                     tlsFailure=current is System.Security.Authentication.AuthenticationException});
             var target=new NpgsqlConnectionStringBuilder(raw);
-            await Write("hospital-metadata.json",new {status="Blocked",strictTlsPolicyPassed=false,strictTlsPolicyError,verifyFullAttemptError,
+            await Write("hospital-metadata.json",new {status="Blocked",strictTlsPolicyPassed=false,strictTlsPolicyError=$"{error.GetType().Name}: {error.Message}",
                 target=new {target.Host,target.Port,target.Database,target.Username,sslMode=target.SslMode.ToString()},
                 failureChain=chain,detail="No patient data were requested and no mutations were attempted. Resolve the reported network/TLS/authentication failure before metadata and mapping approval."});
         }

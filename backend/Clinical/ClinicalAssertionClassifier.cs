@@ -1,12 +1,22 @@
+// Deterministic rule-based clinical assertion, temporality, and action classifier
+// for extracted medication and investigation spans within their local sentence/clause scope.
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Represents the resolved clinical assertion status, legacy status bucket, temporality,
+/// and ordering action (such as start, stop, hold, or continue) for a single entity mention.
+/// </summary>
 public sealed record LocalAssertion(string Assertion, string LegacyStatus, string Temporality, string Action);
 
 /// <summary>Explicit cues precede section defaults. Numeric/narrative result detection is entity-local, never an appointment time, and "prior to &lt;future event&gt;" is never misclassified as historical.</summary>
 public static class ClinicalAssertionClassifier
 {
+    /// <summary>
+    /// Classifies an entity mention's assertion status, temporality, and action using local scope cues
+    /// and document section context, prioritizing explicit negation/uncertainty/order verbs over section defaults.
+    /// </summary>
     public static LocalAssertion Classify(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> entities, IReadOnlyList<ClinicalSection> sections)
     {
         string scope = LocalClinicalScope.AssertionScope(source, entity, entities);
@@ -15,6 +25,7 @@ public static class ClinicalAssertionClassifier
         bool medication = entity.Category == "MEDICATION";
         LocalAssertion A(string assertion, string legacy, string temporal = "current", string action = "none") => new(assertion, legacy, temporal, action);
 
+        // 1. High-priority cross-category overrides: family history, uncertainty, and false-negation idioms.
         if (section == "FAMILY_HISTORY" || H(@"\b(?:mother|father|sister|brother|family member)\b"))
             return A("other_experiencer", "uncertain", "unspecified");
         if (H(@"\b(?:unclear|uncertain|unknown whether|possibly|may have|cannot confirm)\b|\b(?:may|might|could)\s+(?:start|receive|take|use|require)\b"))
@@ -22,6 +33,7 @@ public static class ClinicalAssertionClassifier
         if (H(@"\b(?:not only|no change|without delay)\b"))
             scope = Regex.Replace(scope, @"\b(?:not only|no change|without delay)\b", "", RegexOptions.IgnoreCase);
 
+        // Split around the entity mention to evaluate pre-mention and post-mention negation patterns separately.
         int mention = scope.IndexOf(entity.Text, StringComparison.OrdinalIgnoreCase);
         string preceding = mention < 0 ? scope : scope[..mention];
         string following = mention < 0 ? "" : scope[(mention + entity.Text.Length)..];
@@ -31,6 +43,7 @@ public static class ClinicalAssertionClassifier
             LocalClinicalScope.Has(following, @"\b(?:not|never)\s+(?:(?:to\s+be|be|being)\s+)?(?:prescribed|started|taking|administered|receiving|given|required|ordered|indicated|planned|performed)\b") || H(@"\bno longer taking\b");
         if (negated) return A("negated", "negated", "unspecified");
 
+        // 2. Medication-specific therapeutic drug monitoring, allergy, education, and conditional cues.
         if (medication && H(@"\b(?:serum|plasma|blood|urine)\b.*\b(?:level|concentration|assay)\b"))
             return A("monitoring", "uncertain", "unspecified");
         if (medication && (section == "ALLERGIES" || H(@"\b(?:allerg\w*|hypersensitiv\w*)\b")))
@@ -44,6 +57,7 @@ public static class ClinicalAssertionClassifier
         bool old = section is "PAST_MEDICAL_HISTORY" or "MEDICATION_HISTORY" or "INVESTIGATION_HISTORY" ||
             H(@"\b(?:previously|prior(?!\s+to\b)|prior\s+to\s+(?:admission|hospitali[sz]ation|arrival|presentation)\b|last year|last month|years? ago|months? ago|two weeks ago|weeks? ago|days? ago|history of|(?:finished|finishing|completed)\s+in\s+(?:[A-Za-z]+\s+)?\d{4}|surveillance\s+after|after\s+adjuvant)\b");
 
+        // 3. Medication lifecycle classification: completed courses, holds, stops, plans, and active orders.
         if (medication)
         {
             if (H(@"\b(?:completed|finished|finishing)\b[^.;\n]*\b(?:course|treatment|therapy|adjuvant|cycles?|in\s+[A-Za-z]+\s+\d{4})\b|\b(?:course|treatment|therapy|adjuvant)\b[^.;\n]*\b(?:completed|finished|finishing)\b|\bsuccessfully treated\b"))

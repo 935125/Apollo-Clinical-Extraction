@@ -1,3 +1,5 @@
+// Stage 18 validator and coverage auditor for follow-up appointments, care advice, and other clinical recommendations:
+// enforces verbatim source anchoring, category separation, attribute grounding, and completeness tracking.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
@@ -53,7 +55,14 @@ public static class RecommendationEvidenceValidator
         : Has(text, @"\b(?:no\s+(?:further\s+)?(?:review|follow[ -]?up)|not\s+(?:required|recommended)|no\s+need)\b") ? "negated"
         : Conditional(text) ? "conditional" : "recommended";
 
+    /// <summary>
+    /// Represents an actionable clinical phrase detected in the source note for recommendation coverage auditing.
+    /// </summary>
     public sealed record SourceAction(int Start, int End, string Text, string? Category);
+    /// <summary>
+    /// Segments the source note into clause-level and coordinated action spans (filtering narrative/headers/injections)
+    /// to audit whether every documented clinical recommendation is represented in the output.
+    /// </summary>
     public static IReadOnlyList<SourceAction> SourceActions(string source)
     {
         var actions = new List<SourceAction>();
@@ -102,6 +111,10 @@ public static class RecommendationEvidenceValidator
         return actions;
     }
 
+    /// <summary>
+    /// Validates, deduplicates, and attaches follow-ups, care advice, and other recommendations to an extraction response,
+    /// flagging contradictory follow-up instructions and computing the Stage 18 RecommendationCoverage audit.
+    /// </summary>
     public static ClinicalExtractionResponse Attach(ClinicalExtractionResponse result, ClinicalCandidate candidate, string source)
     {
         if (candidate.FollowUps == null && candidate.CareAdvice == null && candidate.OtherRecommendations == null) return result;
@@ -239,6 +252,7 @@ public static class RecommendationEvidenceValidator
             acceptedSpans.Add(("otherRecommendations", a.Start, a.End, status));
         }
 
+        // Flag conflicting follow-up recommendations (same specialty/reason both negated and recommended/conditional).
         foreach (var group in followUps.GroupBy(f => (f.Specialty, f.Reason)))
         {
             if (!group.Any(f => f.AssertionStatus == "negated") || !group.Any(f => f.AssertionStatus is "recommended" or "conditional")) continue;
@@ -251,6 +265,7 @@ public static class RecommendationEvidenceValidator
             for (int index = 0; index < acceptedSpans.Count; index++)
                 if (acceptedSpans[index].Category == "followUps") acceptedSpans[index] = acceptedSpans[index] with { Status = "Requires review" };
         }
+        // Audit every source action against accepted spans and core medication/investigation extractions.
         var coverage = new List<RecommendationCoverageItemDto>();
         foreach (var action in sourceActions)
         {

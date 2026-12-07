@@ -1,7 +1,11 @@
+// Extracts an immutable field snapshot and evidence span for a single medication or investigation
+// entity so clinician review audit rows preserve the exact pre-review extraction state.
 using Apollo.Backend.Models;
 namespace Apollo.Backend.Storage;
+// Helper for capturing original entity attributes prior to storing a clinician review decision.
 public static class EntityReviewSnapshot
 {
+    // Builds a normalized key-value snapshot and retrieves the source evidence DTO for the specified entity index.
     public static (Dictionary<string, object?> Snapshot, EvidenceDto Evidence) BuildEntitySnapshot(
         ClinicalExtractionResponse extraction,
         string entityType,
@@ -11,6 +15,7 @@ public static class EntityReviewSnapshot
         {
             if (entityIndex < 0 || entityIndex >= extraction.Medications.Count)
                 throw new ArgumentOutOfRangeException(nameof(entityIndex), $"Medication index {entityIndex} is out of bounds.");
+            // Capture clinically relevant medication attributes plus resolved RxNorm/semantic normalization state.
             var m = extraction.Medications[entityIndex];
             return (new Dictionary<string, object?>
             {
@@ -35,6 +40,7 @@ public static class EntityReviewSnapshot
         {
             if (entityIndex < 0 || entityIndex >= extraction.Investigations.Count)
                 throw new ArgumentOutOfRangeException(nameof(entityIndex), $"Investigation index {entityIndex} is out of bounds.");
+            // Capture investigation attributes plus LOINC normalization, category, and extracted result value.
             var inv = extraction.Investigations[entityIndex];
             return (new Dictionary<string, object?>
             {

@@ -1,9 +1,14 @@
+// PHI-safe clinical validation rule codes, entity/field enums, and the diagnostic exception
+// thrown when LLM-proposed evidence fails strict source grounding or safety invariants.
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
 // Only allowlisted identifiers reach exceptions, structured logs and failure routing metadata.
 // No entity text, quote, attribute value, patient identifier or provider body is retained here.
+/// <summary>
+/// Canonical rule identifiers describing why a candidate clinical entity or attribute was rejected or quarantined.
+/// </summary>
 public enum ClinicalValidationRule
 {
     LOCAL_EVIDENCE_REJECTED, CANDIDATE_COLLECTION_INVALID, CANDIDATE_ENTITY_NULL,
@@ -27,9 +32,18 @@ public enum ClinicalValidationRule
     VALIDATION_SUMMARY_ERRORS
 }
 
+/// <summary>
+/// High-level entity scope where a clinical validation failure occurred.
+/// </summary>
 public enum ClinicalValidationEntity { document, medication, investigation }
+/// <summary>
+/// Specific candidate field associated with a clinical validation rule violation.
+/// </summary>
 public enum ClinicalValidationField { entity, evidence, name, action, assertionStatus, status, strength, dose, doseUnit, route, frequency, duration, formulation, instructions, timing, specimen }
 
+/// <summary>
+/// Exception carrying a PHI-free structured diagnostic describing a clinical evidence validation violation.
+/// </summary>
 public sealed class InvalidClinicalEvidenceException : Exception
 {
     public ClinicalValidationRule Rule { get; }
@@ -54,6 +68,7 @@ public sealed class InvalidClinicalEvidenceException : Exception
         Diagnostic = new(rule.ToString(), category, "document", null, field.ToString());
     }
 
+    // Attaches the concrete entity type and candidate index once the outer validation loop catches the exception.
     internal InvalidClinicalEvidenceException At(ClinicalValidationEntity entity, int? index)
     {
         Diagnostic = Diagnostic with { EntityType = entity.ToString(), EntityIndex = index };

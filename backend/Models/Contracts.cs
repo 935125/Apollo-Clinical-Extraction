@@ -1,3 +1,12 @@
+// ============================================================================
+// Contracts.cs — Shared API, Persistence, Review, Quarantine & Event DTOs
+//
+// Central record definitions for the Apollo Clinical Extraction Platform:
+// extraction requests/responses, source-grounded evidence spans, validation
+// audit summaries and clinical fact graphs, five-category recommendations,
+// clinician entity-level review records, legacy Bento/NER projections,
+// PII/PHI error envelopes, active-learning OOV quarantine, and semantic search.
+// ============================================================================
 using System.Text.Json.Serialization;
 
 namespace Apollo.Backend.Models;
@@ -6,6 +15,7 @@ namespace Apollo.Backend.Models;
 // Platform & Review UI Contracts (cx-review-ui & platform-api.v1.yaml)
 // ============================================================================
 
+// Primary clinical extraction input/output models, evidence spans, and terminology normalization DTOs.
 public record ClinicalExtractionRequest(
     [property: JsonPropertyName("noteText")] string NoteText,
     [property: JsonPropertyName("patientId")] string? PatientId = null,
@@ -85,6 +95,7 @@ public record EntityProvenanceDto(
     [property: JsonPropertyName("clinicalContext")] ClinicalEntityContextDto? ClinicalContext = null
 );
 
+// Primary extracted medication and investigation DTOs with provenance, quality flags, and normalization.
 public record ExtractedMedicationDto(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("strength")] string? Strength,
@@ -153,6 +164,7 @@ public record PreprocessedDto(
     [property: JsonPropertyName("sections")] List<SectionSpanDto> Sections
 );
 
+// Execution metadata, provider routing provenance, and external hospital source-binding identity.
 public record ModelMetadataDto(
     [property: JsonPropertyName("adapterType")] string AdapterType,
     [property: JsonPropertyName("modelDeployment")] string ModelDeployment,
@@ -214,6 +226,7 @@ public record ProviderAttemptDto(
     [property: JsonPropertyName("correlationId")] string? CorrelationId = null
 );
 
+// Multi-dimensional validation audit, completeness diagnostics, and structured clinical fact graph DTOs.
 public record ValidationDimensionDto(
     [property: JsonPropertyName("dimension")] string Dimension,
     [property: JsonPropertyName("status")] string Status,
@@ -361,6 +374,7 @@ public record ClinicalSafetyAlertDto(
     [property: JsonPropertyName("endChar")] int? EndChar = null
 );
 
+// Top-level clinical extraction response envelope and five-category recommendation coverage records.
 public record ClinicalExtractionResponse(
     [property: JsonPropertyName("schemaVersion")] string SchemaVersion,
     [property: JsonPropertyName("extractionId")] string ExtractionId,
@@ -603,6 +617,7 @@ public record ActiveLearningStateDto(
     [property: JsonPropertyName("recentFeedback")] List<ActiveLearningFeedbackDto> RecentFeedback
 );
 
+// Review candidates and structured failure provenance attached to ClinicalExtractionException diagnostics.
 public record SourceReviewCandidateDto(string Name, string Category, double Confidence, EvidenceDto Evidence, string Reason, bool ReviewRequired = true);
 
 public record ClinicalValidationDiagnosticDto(string RuleId, string Category, string EntityType, int? EntityIndex, string Field);

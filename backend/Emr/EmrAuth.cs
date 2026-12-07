@@ -1,3 +1,5 @@
+// Configures Doctor EMR cookie authentication, anti-forgery (CSRF) validation, login rate limiting,
+// extraction-linkage authorization for doctor sessions, and PostgreSQL-backed session lifecycle management.
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Antiforgery;
@@ -10,16 +12,24 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Apollo.Backend.Emr;
 
+// Authentication, CSRF, and record-linkage helpers for the Doctor OP EMR subsystem.
 public static class EmrAuth
 {
+    // Cookie authentication scheme name for server-validated doctor sessions.
     public const string Scheme = "ApolloDoctor";
+    // Extracts the authenticated doctor's UUID from the "sub" claim.
     public static Guid Doctor(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sub")!);
+    // Returns true when the current principal was issued by the local EMR session authority.
     public static bool IsDoctorSession(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true && user.FindFirstValue("iss") == "apollo-local-emr";
+    // Registers EMR storage/session services, Strict SameSite antiforgery cookies, dual Cookie/JWT policy scheme,
+    // DoctorEmr authorization policy, login rate limiter, and messaging worker services.
     public static void AddDoctorEmr(this WebApplicationBuilder builder)
     {
         builder.Services.AddSingleton<EmrStore>();
         builder.Services.AddSingleton<DoctorSessions>();
+        // Antiforgery token delivered via X-XSRF-TOKEN header paired with a SameSite=Strict cookie.
         builder.Services.AddAntiforgery(o => { o.HeaderName = "X-XSRF-TOKEN"; o.Cookie.Name = "Apollo.Antiforgery"; o.Cookie.SameSite = SameSiteMode.Strict; o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always; });
+        // Route Bearer headers to JWT authentication; route Doctor cookies and /api/v1/emr|/queue paths to the cookie scheme.
         builder.Services.AddAuthentication(o =>
         {
             o.DefaultScheme = "ApolloSessionOrBearer"; o.DefaultChallengeScheme = "ApolloSessionOrBearer";
@@ -27,6 +37,7 @@ public static class EmrAuth
             http.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
                 ? JwtBearerDefaults.AuthenticationScheme
                 : http.Request.Cookies.ContainsKey("Apollo.Doctor") || http.Request.Path.StartsWithSegments("/api/v1/emr") || http.Request.Path.StartsWithSegments("/api/v1/queue") ? Scheme : JwtBearerDefaults.AuthenticationScheme)
+        // HttpOnly, SameSite=Strict, non-sliding 30-minute cookie whose session ID ("sid") is revalidated in PostgreSQL on every request.
         .AddCookie(Scheme, o =>
         {
             o.Cookie.Name = "Apollo.Doctor"; o.Cookie.HttpOnly = true; o.Cookie.SameSite = SameSiteMode.Strict;
@@ -43,22 +54,27 @@ public static class EmrAuth
         });
         builder.Services.AddAuthorization(o => o.AddPolicy("DoctorEmr", p => p.AddAuthenticationSchemes(Scheme)
             .RequireAuthenticatedUser().RequireClaim("iss", "apollo-local-emr").RequireRole("Doctor", "ClinicalReviewer", "Administrator")));
+        // Throttle doctor sign-in attempts to 8 requests per minute per client IP to mitigate credential stuffing.
         builder.Services.AddRateLimiter(o => o.AddPolicy("doctor-login", http => RateLimitPartition.GetFixedWindowLimiter(
             http.Connection.RemoteIpAddress?.ToString() ?? "local", _ => new FixedWindowRateLimiterOptions
             { PermitLimit = 8, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true })));
         builder.Services.AddSingleton<SimulatedNoteBroker>();
-        builder.Services.AddSingleton<INoteBroker>(sp => builder.Configuration["Emr:Messaging:Mode"] == "AzureServiceBus"
-            ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
-            : builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
-                ? sp.GetRequiredService<SimulatedNoteBroker>() : new DisabledNoteBroker());
+        // Deferred: Azure Service Bus broker wiring is commented out until polling/Service Bus is enabled.
+        // builder.Services.AddSingleton<INoteBroker>(sp => builder.Configuration["Emr:Messaging:Mode"] == "AzureServiceBus"
+        //     ? new AzureNoteBroker(builder.Configuration, sp.GetRequiredService<Azure.Core.TokenCredential>())
+        //     : builder.Configuration["Emr:Messaging:Mode"] == "Simulated" && builder.Environment.IsDevelopment()
+        //         ? sp.GetRequiredService<SimulatedNoteBroker>() : new DisabledNoteBroker());
+        builder.Services.AddSingleton<INoteBroker, DisabledNoteBroker>();
         builder.Services.AddTransient<EmrConsumer>();
         builder.Services.AddHostedService<EmrMessagingService>();
     }
+    // Validates the anti-forgery cookie and X-XSRF-TOKEN header on state-changing requests.
     public static async Task<bool> CheckCsrf(HttpContext http)
     {
         try { await http.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(http); return true; }
         catch(AntiforgeryValidationException) { return false; }
     }
+    // Enforces CSRF and encounter-linked extraction ownership when a Doctor session accesses /api/v1/extractions/*.
     // Applied to the existing extraction API even in Development demo mode.
     public static async Task<bool> CheckLinkedExtraction(HttpContext http)
     {
@@ -96,10 +112,13 @@ public static class EmrAuth
     }
 }
 
+// Manages server-side doctor login, brute-force account lockout, session validation, and logout in PostgreSQL.
 public sealed class DoctorSessions(EmrStore store)
 {
     private readonly PasswordHasher<string> hasher = new();
+    // Dummy hash verified when a login does not exist so response timing does not leak valid usernames.
     private readonly string dummy = new PasswordHasher<string>().HashPassword("", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+    // Authenticates a doctor inside a FOR UPDATE row-locked transaction; locks the account for 15 minutes after 5 consecutive failures.
     public async Task<(DoctorProfile Profile, Guid Session)?> Login(string login, string password, CancellationToken ct)
     {
         await using var c = await store.Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -124,11 +143,13 @@ public sealed class DoctorSessions(EmrStore store)
             """,ct,tx,("id",id),("session",session),("event",Guid.NewGuid()));
         await tx.CommitAsync(ct); return (new(id.Value,login,name,role),session);
     }
+    // Checks that the server-side session is unrevoked, unexpired, and belongs to an enabled doctor account.
     public async Task<bool> Valid(Guid session, CancellationToken ct)
     {
         await using var c = await store.Open(ct); await using var cmd = EmrStore.Command(c,"SELECT EXISTS(SELECT 1 FROM emr_sessions s JOIN emr_doctors d ON d.id=s.doctor_id WHERE s.id=@id AND s.revoked_at IS NULL AND s.expires_at>now() AND d.enabled)",null,("id",session));
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
+    // Issues a 30-minute session for an enabled synthetic clinician account (used strictly by the Dev loopback endpoint).
     public async Task<(DoctorProfile Profile, Guid Session)?> CreateDevelopmentLoopbackSession(string? preferredLogin, CancellationToken ct)
     {
         await using var c = await store.Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -156,6 +177,7 @@ public sealed class DoctorSessions(EmrStore store)
         await tx.CommitAsync(ct);
         return (new DoctorProfile(id.Value, login, name, role), session);
     }
+    // Revokes the active session in emr_sessions and records an auditable Logout security event.
     public async Task Logout(Guid doctor, Guid session, CancellationToken ct)
     {
         await using var c=await store.Open(ct); await using var tx=await c.BeginTransactionAsync(ct);

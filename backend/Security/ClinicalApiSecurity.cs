@@ -1,3 +1,5 @@
+// Configures API-wide authentication (JWT Bearer + Doctor EMR session bridge), fail-closed fallback
+// authorization, per-principal/IP rate limiting, HTTPS/HSTS enforcement, security headers, and Origin checks.
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,20 +9,26 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Apollo.Backend.Security;
 
+// Central registration and middleware pipeline for clinical API security policies.
 public static class ClinicalApiSecurity
 {
+    // Local demo mode is strictly gated to Development AND Security:LocalDemoMode (never active in Staging/Production).
     public static bool IsDemo(IConfiguration config, IHostEnvironment environment) =>
         environment.IsDevelopment() && config.GetValue("Security:LocalDemoMode", true);
 
+    // Registers JWT Bearer authentication, role-based fallback authorization, default-deny clinical access, and rate limiting.
     public static void AddClinicalApiSecurity(this WebApplicationBuilder builder)
     {
         bool demo = IsDemo(builder.Configuration, builder.Environment);
         string? authority = builder.Configuration["Security:Authority"];
         string? audience = builder.Configuration["Security:Audience"];
+        // Fail fast at startup outside demo mode if institutional HTTPS OIDC authority/audience are missing.
         if (!demo && (!Uri.TryCreate(authority, UriKind.Absolute, out var uri) || uri.Scheme != "https" || string.IsNullOrWhiteSpace(audience)))
             throw new InvalidOperationException("Secure mode requires an HTTPS Security:Authority and Security:Audience. Local demo is Development-only.");
 
+        // Default to deny-all until an institutional IClinicalDataAccess implementation is explicitly wired.
         builder.Services.AddSingleton<IClinicalDataAccess, DenyUnconfiguredClinicalAccess>();
+        // Enforce signed, non-expired JWTs over HTTPS metadata with raw OIDC claim names ("sub", "roles") and 30s clock skew.
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
         {
             options.Authority = authority;
@@ -35,6 +43,8 @@ public static class ClinicalApiSecurity
                 NameClaimType = "sub", RoleClaimType = "roles", ClockSkew = TimeSpan.FromSeconds(30)
             };
         });
+        // Fallback authorization policy applied to all non-anonymous endpoints:
+        // Doctor cookie sessions are scoped by role; institutional JWTs require sub + method/route-appropriate clinical roles.
         builder.Services.AddAuthorization(options => options.FallbackPolicy = new AuthorizationPolicyBuilder()
             .RequireAssertion(context =>
             {
@@ -49,6 +59,7 @@ public static class ClinicalApiSecurity
                     return context.User.IsInRole("ClinicalAdministrator");
                 return context.User.IsInRole("ClinicalReviewer") || context.User.IsInRole("ClinicalAdministrator");
             }).Build());
+        // Fixed-window rate limiter partitioned by authenticated (iss|sub) identity or caller IP address.
         builder.Services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -68,27 +79,33 @@ public static class ClinicalApiSecurity
         });
     }
 
+    // Installs transport security, non-cacheable headers, loopback-only demo enforcement, Origin checks,
+    // auth/rate-limit middleware, and the record-level clinical data access boundary in strict order.
     public static void UseClinicalApiSecurity(this WebApplication app)
     {
         bool demo = IsDemo(app.Configuration, app.Environment);
         if (!demo) { app.UseHsts(); app.UseHttpsRedirection(); }
         app.Use(async (http, next) =>
         {
+            // Reject plaintext HTTP requests in non-demo deployments before reaching application handlers.
             if (!demo && !http.Request.IsHttps)
             {
                 http.Response.StatusCode = 400;
                 await http.Response.WriteAsJsonAsync(new { code = "HTTPS_REQUIRED" });
                 return;
             }
+            // Prevent clinical payloads from being cached or MIME-sniffed by browsers/proxies.
             http.Response.Headers.CacheControl = "no-store";
             http.Response.Headers["X-Content-Type-Options"] = "nosniff";
             http.Response.Headers["Referrer-Policy"] = "no-referrer";
+            // Restrict local demo mode strictly to loopback connections so dev sessions are never exposed on LAN.
             if (demo && http.Connection.RemoteIpAddress is { } address && !System.Net.IPAddress.IsLoopback(address))
             {
                 http.Response.StatusCode = 403;
                 await http.Response.WriteAsJsonAsync(new { code = "LOCAL_DEMO_LOOPBACK_ONLY" });
                 return;
             }
+            // Enforce an explicit Origin allowlist on state-changing cross-origin requests.
             if (http.Request.Method is not ("GET" or "HEAD" or "OPTIONS") && http.Request.Headers.Origin.FirstOrDefault() is { } origin &&
                 !(app.Configuration.GetSection("Security:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200", "http://127.0.0.1:4200", "http://127.0.0.1:5000"]).Contains(origin, StringComparer.OrdinalIgnoreCase))
             {
@@ -104,6 +121,7 @@ public static class ClinicalApiSecurity
         app.UseClinicalDataAccessBoundary();
     }
 
+    // Formats a stable audit-friendly reviewer identity ("iss|sub") for entity review records.
     public static string Reviewer(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true && user.FindFirstValue("sub") is { Length: > 0 } sub
         ? $"{user.FindFirstValue("iss")}|{sub}"
         : "Unauthenticated Session (Local Demonstration Mode)";

@@ -1,3 +1,8 @@
+/**
+ * Clinician authentication view for the OP EMR workspace.
+ * Collects doctor credentials via a reactive form, submits them through `EmrApi.login`
+ * (which handles CSRF cookie acquisition and rotation), and navigates to `/emr` on success.
+ */
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -169,6 +174,7 @@ import { ApolloBrand } from './portal-shell';
     </div>
   `,
 })
+/** Standalone login component managing form validation, password visibility, and sign-in submission state. */
 export class DoctorLogin {
   private api = inject(EmrApi);
   private router = inject(Router);
@@ -187,6 +193,7 @@ export class DoctorLogin {
   busy = signal(false);
   error = signal('');
 
+  /** Validates credentials, authenticates via `EmrApi.login`, clears the password field, and routes to `/emr`. */
   async signIn(): Promise<void> {
     if (this.busy()) return;
     this.form.markAllAsTouched();

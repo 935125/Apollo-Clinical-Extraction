@@ -10,6 +10,7 @@ backend/.audit-evidence/
 # .NET
 bin/
 obj/
+TestResults/
 *.user
 *.suo
 .vs/

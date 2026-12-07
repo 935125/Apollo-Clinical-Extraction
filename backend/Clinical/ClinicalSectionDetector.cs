@@ -1,3 +1,5 @@
+// Regex-based clinical note section segmenter that maps heading lines to canonical section codes
+// while preserving exact UTF-16 character offsets in the original source text.
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
@@ -5,6 +7,7 @@ namespace Apollo.Backend.Clinical;
 /// <summary>Line-preserving segmentation; all indices refer to the unchanged .NET UTF-16 source.</summary>
 public static class ClinicalSectionDetector
 {
+    // Ordered heading-pattern table mapping common clinical note titles to standardized section codes.
     private static readonly (string Pattern, string Code)[] Headings =
     [
         (@"allergy history|allergies|documented allergies|drug allergies|allergy", "ALLERGIES"),
@@ -33,6 +36,10 @@ public static class ClinicalSectionDetector
         (new Regex(@"^[\t #*\u2022-]*(?:\d+[.)][\t ]*)?(?<heading>" + h.Pattern + @")(?=[\t ]*(?::|$))[\t ]*:?[\t ]*",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(1)), h.Code)).ToArray();
 
+    /// <summary>
+    /// Segments the clinical note into contiguous, non-overlapping sections by matching line-start headings.
+    /// Falls back to a single "OTHER" body section when no known headings are detected.
+    /// </summary>
     public static List<ClinicalSection> Detect(string source)
     {
         var starts = new List<(int Start, string Heading, string Code)>();

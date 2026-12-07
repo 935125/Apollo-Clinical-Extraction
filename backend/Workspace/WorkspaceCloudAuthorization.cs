@@ -1,3 +1,11 @@
+// ============================================================================
+// WorkspaceCloudAuthorization.cs — Institutional Cloud & Synthetic Fixture Gate
+//
+// Enforces institutional approval before sending clinical workspace notes to
+// Microsoft Foundry in the cloud. Includes SyntheticWorkspaceManifest, which
+// loads the embedded SHA-256-verified 15-patient fictional fixture so local
+// development/demo environments can test Foundry without real patient PHI.
+// ============================================================================
 using System.Text.Json;
 using Apollo.Backend.Emr;
 using Apollo.Backend.Security;
@@ -11,6 +19,8 @@ public static class SyntheticWorkspaceManifest
     public const string ResourceName = "Apollo.Backend.Workspace.synthetic-workspace-15-v1.json";
     private static readonly Lazy<Dictionary<(string Uhid, string Op, string Note), RecommendationSnapshot>> Records = new(Load);
 
+    // Loads and verifies the embedded synthetic fixture JSON once, validating dataset ID,
+    // synthetic-only markers, and per-encounter source hashes on load.
     private static Dictionary<(string, string, string), RecommendationSnapshot> Load()
     {
         using var stream = typeof(SyntheticWorkspaceManifest).Assembly.GetManifestResourceStream(ResourceName)
@@ -37,14 +47,18 @@ public static class SyntheticWorkspaceManifest
         return records;
     }
 
+    // Returns true only when the live snapshot exactly matches an embedded synthetic encounter.
     public static bool Matches(RecommendationSnapshot source) =>
         Records.Value.TryGetValue((source.Uhid, source.OpNumber, source.OpNoteId), out var expected)
         && source.VisitDate == expected.VisitDate && source.Recommendations == expected.Recommendations
         && source.SourceHash == expected.SourceHash && source.SourceVersion == expected.SourceVersion;
 }
 
+// Gatekeeper deciding whether a loaded workspace note may be sent to cloud inference.
 public static class WorkspaceCloudAuthorization
 {
+    // Grants cloud processing if institutional approval + reference are configured, or if
+    // running in demo mode with explicit opt-in flags and a manifest-verified synthetic note.
     public static bool Allows(RecommendationSnapshot source, IConfiguration config, IHostEnvironment environment)
     {
         if (config.GetValue("ClinicalWorkspace:CloudProcessingApproved", false)

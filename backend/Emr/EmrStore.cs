@@ -1,3 +1,5 @@
+// PostgreSQL data-access layer for Doctor EMR encounters, versioned clinical notes, PDF attachments,
+// patient-scoped queue projections, and transactional outbox leasing (FOR UPDATE SKIP LOCKED).
 using System.Text.Json;
 using Npgsql;
 
@@ -6,25 +8,30 @@ namespace Apollo.Backend.Emr;
 /// <summary>All doctor-facing queries join the assignment table. Roles never bypass the join.</summary>
 public sealed class EmrStore(IConfiguration configuration)
 {
+    // Policy-normalized PostgreSQL connection string preferring ConnectionStrings:Emr over ConnectionStrings:Postgres.
     public string ConnectionString => Configuration.PostgresConnectionPolicy.Normalize(configuration.GetConnectionString("Emr") ?? configuration.GetConnectionString("Postgres")
         ?? throw new InvalidOperationException("Configure ConnectionStrings:Emr or ConnectionStrings:Postgres."));
+    // Opens a new NpgsqlConnection, ensuring disposal if the handshake fails.
     public async Task<NpgsqlConnection> Open(CancellationToken ct = default)
     {
         var connection = new NpgsqlConnection(ConnectionString);
         try { await connection.OpenAsync(ct); return connection; } catch { await connection.DisposeAsync(); throw; }
     }
+    // Creates a parameterized NpgsqlCommand mapping null CLR values to DBNull.Value.
     public static NpgsqlCommand Command(NpgsqlConnection c, string sql, NpgsqlTransaction? tx = null, params (string, object?)[] args)
     {
         var command = new NpgsqlCommand(sql, c, tx);
         foreach (var (key, value) in args) command.Parameters.AddWithValue(key, value ?? DBNull.Value);
         return command;
     }
+    // Executes a parameterized non-query SQL command and returns the affected row count.
     public static async Task<int> Execute(NpgsqlConnection c, string sql, CancellationToken ct = default,
         NpgsqlTransaction? tx = null, params (string, object?)[] args)
     {
         await using var cmd = Command(c, sql, tx, args); return await cmd.ExecuteNonQueryAsync(ct);
     }
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    // Executes a SQL query returning a single JSONB column per row and deserializes each row into T.
     public static async Task<List<T>> Query<T>(NpgsqlConnection c, string sql, CancellationToken ct = default,
         NpgsqlTransaction? tx = null, params (string, object?)[] args)
     {
@@ -33,12 +40,14 @@ public sealed class EmrStore(IConfiguration configuration)
         while (await reader.ReadAsync(ct)) items.Add(JsonSerializer.Deserialize<T>(reader.GetString(0), Json)!);
         return items;
     }
+    // Returns true iff the specified encounter is explicitly assigned to the given doctor.
     public async Task<bool> HasEncounter(Guid doctor, Guid encounter, CancellationToken ct)
     {
         await using var c = await Open(ct);
         await using var cmd = Command(c, "SELECT EXISTS(SELECT 1 FROM emr_encounter_assignments WHERE encounter_id=@encounter AND doctor_id=@doctor)", null, ("encounter", encounter), ("doctor", doctor));
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
+    // Returns true iff the extraction ID is linked to a note belonging to an encounter assigned to the given doctor.
     public async Task<bool> HasExtraction(Guid doctor, Guid extraction, CancellationToken ct)
     {
         await using var c = await Open(ct);
@@ -49,6 +58,7 @@ public sealed class EmrStore(IConfiguration configuration)
             """, null, ("doctor", doctor), ("extraction", extraction));
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
+    // Lists all encounters assigned to the doctor along with each encounter's most recently updated note and extraction status.
     public async Task<List<EncounterDto>> Encounters(Guid doctor, CancellationToken ct)
     {
         await using var c = await Open(ct);
@@ -64,6 +74,8 @@ public sealed class EmrStore(IConfiguration configuration)
             WHERE a.doctor_id=@doctor ORDER BY e.encounter_date DESC,e.reference
             """, ct, null, ("doctor", doctor));
     }
+    // Returns a paginated, read-only projection of individual signed-note outbox events assigned to the doctor,
+    // ordered newest-first with search/state filters and per-patient note counts.
     public async Task<(List<QueueItemDto> Items, int Total)> QueueItems(
         Guid doctor, string? search, string? state, int limit, int offset, CancellationToken ct)
     {
@@ -163,6 +175,7 @@ public sealed class EmrStore(IConfiguration configuration)
         return (items, total);
     }
 
+    // Loads a single doctor-assigned note header for a specific version (or current version) with optional patient-reference cross-check.
     public async Task<QueueEntryHeaderDto?> QueueEntryHeader(
         Guid doctor, Guid noteId, int? requestedVersion, string? expectedPatientReference, CancellationToken ct)
     {
@@ -213,6 +226,7 @@ public sealed class EmrStore(IConfiguration configuration)
             """, ct, null, ("doctor", doctor), ("note", noteId), ("ver", targetVersion), ("patient", expectedPatient))).SingleOrDefault();
     }
 
+    // Lists up to 25 recent signed or active draft note versions strictly within a single patient assigned to the doctor.
     public async Task<List<PatientNoteOptionDto>> PatientNotesForPatient(Guid doctor, Guid patientId, CancellationToken ct)
     {
         await using var c = await Open(ct);
@@ -248,6 +262,7 @@ public sealed class EmrStore(IConfiguration configuration)
             """, ct, null, ("doctor", doctor), ("patient", patientId));
     }
 
+    // Resolves a patient reference assigned to the doctor and returns their scoped note/version history, or null if unassigned.
     public async Task<(Guid PatientId, string PatientReference, List<PatientNoteOptionDto> Notes)?> PatientScope(
         Guid doctor, string patientReference, CancellationToken ct)
     {
@@ -269,6 +284,7 @@ public sealed class EmrStore(IConfiguration configuration)
         return (pid, pref, notes);
     }
 
+    // Loads a single clinical note and its current version/outbox/extraction linkage if assigned to the doctor.
     public async Task<NoteDto?> Note(Guid doctor, Guid note, CancellationToken ct)
     {
         await using var c = await Open(ct);
@@ -287,6 +303,7 @@ public sealed class EmrStore(IConfiguration configuration)
             WHERE n.id=@note AND a.doctor_id=@doctor
             """, ct, null, ("doctor", doctor), ("note", note))).SingleOrDefault();
     }
+    // Atomically inserts a v1 Draft note (verifying encounter assignment), optional PDF attachment, and initial version snapshot.
     public async Task<Guid> CreateDraft(Guid doctor, Guid encounter, string text, CancellationToken ct, string? attachmentName=null, byte[]? attachmentContent=null)
     {
         await using var c = await Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -302,6 +319,7 @@ public sealed class EmrStore(IConfiguration configuration)
                 ("attachment",Guid.NewGuid()),("id",id),("name",attachmentName),("content",attachmentContent),("hash",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(attachmentContent))));
         await Snapshot(c, tx, id, false, ct); await tx.CommitAsync(ct); return id;
     }
+    // Advances a note to a new Draft version using optimistic concurrency on expected version and prior status (Draft save vs Signed correction).
     public async Task UpdateDraft(Guid doctor, Guid id, string text, int expected, bool correction, CancellationToken ct)
     {
         await using var c = await Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -313,6 +331,8 @@ public sealed class EmrStore(IConfiguration configuration)
         if (count == 0) throw new EmrConflictException();
         await Snapshot(c, tx, id, false, ct); await tx.CommitAsync(ct);
     }
+    // Atomically transitions a Draft note to Signed (checking ExpectedVersion), snapshots immutable version text + SHA-256 hash,
+    // and enqueues a ClinicalNoteSigned row in emr_outbox_events within the same transaction.
     public async Task Sign(Guid doctor, Guid id, int expected, CancellationToken ct)
     {
         await using var c = await Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -329,6 +349,7 @@ public sealed class EmrStore(IConfiguration configuration)
             """, ct, tx, ("event", Guid.NewGuid()), ("correlation", Guid.NewGuid()), ("id", id));
         await tx.CommitAsync(ct);
     }
+    // Records an immutable emr_note_versions row (with SHA-256 source hash) and links any attachments to the new version.
     private static async Task Snapshot(NpgsqlConnection c, NpgsqlTransaction tx, Guid id, bool signed, CancellationToken ct)
     {
         // Hash is computed over the exact stored text, without normalization.
@@ -341,6 +362,7 @@ public sealed class EmrStore(IConfiguration configuration)
             SELECT n.id,n.current_version,a.id FROM emr_notes n JOIN emr_attachments a ON a.note_id=n.id WHERE n.id=@id;
             """, ct, tx, ("id", id), ("hash", EmrHash.Text(text)), ("signed", signed));
     }
+    // Atomically updates draft text from an uploaded PDF, stores the raw PDF + SHA-256 hash, and snapshots the new draft version.
     public async Task<Guid> Attach(Guid doctor, Guid note, int expected, string name, byte[] bytes, string text, CancellationToken ct)
     {
         await using var c = await Open(ct); await using var tx = await c.BeginTransactionAsync(ct);
@@ -355,6 +377,8 @@ public sealed class EmrStore(IConfiguration configuration)
             ("id", attachment), ("note", note), ("name", name), ("content", bytes), ("hash", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))));
         await Snapshot(c, tx, note, false, ct); await tx.CommitAsync(ct); return attachment;
     }
+    // Fails any exhausted outbox rows (>=8 attempts) and atomically leases up to 10 eligible pending events for 2 minutes
+    // using FOR UPDATE SKIP LOCKED so concurrent publishers never contend on the same rows.
     public async Task<List<OutboxClaim>> Claim(CancellationToken ct)
     {
         await using var c = await Open(ct); Guid lease = Guid.NewGuid();
@@ -377,6 +401,7 @@ public sealed class EmrStore(IConfiguration configuration)
               'occurredAtUtc',occurred_at),'leaseId',lease_id,'attemptCount',attempt_count) FROM claimed
             """, ct, null, ("lease", lease));
     }
+    // Finalizes a publication attempt under the active lease_id: marks Published/Queued on ack, or schedules capped exponential backoff (<=300s) on failure.
     public async Task Publication(OutboxClaim claim, bool acknowledged, CancellationToken ct)
     {
         await using var c = await Open(ct);

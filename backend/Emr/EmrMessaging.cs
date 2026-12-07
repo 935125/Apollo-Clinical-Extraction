@@ -1,3 +1,5 @@
+// Asynchronous EMR note-signing messaging pipeline: broker abstractions (Disabled, Dev Simulated, Azure Service Bus),
+// idempotent advisory-locked EmrConsumer for extraction execution, and the EmrMessagingService hosted background worker.
 using System.Text.Json;
 using System.Threading.Channels;
 using Apollo.Backend.Clinical;
@@ -8,10 +10,12 @@ using Azure.Messaging.ServiceBus;
 
 namespace Apollo.Backend.Emr;
 
+// Abstraction for publishing signed clinical note events from the transactional outbox to a message broker.
 public interface INoteBroker
 {
     Task Publish(ClinicalNoteSigned message,CancellationToken ct);
 }
+// Fail-closed broker implementation used when background messaging is disabled or unconfigured.
 public sealed class DisabledNoteBroker : INoteBroker
 {
     public Task Publish(ClinicalNoteSigned message,CancellationToken ct)=>throw new InvalidOperationException("BROKER_NOT_CONFIGURED");
@@ -32,6 +36,7 @@ public sealed class SimulatedNoteBroker : INoteBroker
     }
     internal void Settled(Guid id)=>pending.TryRemove(id,out _);
 }
+// Azure Service Bus publisher and PeekLock processor/receiver wrapper supporting connection strings or Managed Identity.
 public sealed class AzureNoteBroker : INoteBroker,IAsyncDisposable
 {
     private readonly ServiceBusClient client;
@@ -48,18 +53,24 @@ public sealed class AzureNoteBroker : INoteBroker,IAsyncDisposable
             : new ServiceBusClient(connection,options);
         sender=client.CreateSender(queueName);
     }
+    // Sends a JSON-serialized ClinicalNoteSigned message using EventId as MessageId for broker-side deduplication.
     public Task Publish(ClinicalNoteSigned message,CancellationToken ct)=>sender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromObjectAsJson(message,new JsonSerializerOptions(JsonSerializerDefaults.Web)))
     { MessageId=message.EventId.ToString(),CorrelationId=message.CorrelationId.ToString(),Subject="ClinicalNoteSigned",ContentType="application/json" },ct);
+    // Creates a PeekLock processor with manual completion and 10-minute auto lock renewal to cover long LLM extraction calls.
     public ServiceBusProcessor Processor()=>client.CreateProcessor(queueName,new ServiceBusProcessorOptions
     { AutoCompleteMessages=false,ReceiveMode=ServiceBusReceiveMode.PeekLock,MaxConcurrentCalls=2,PrefetchCount=0,MaxAutoLockRenewalDuration=TimeSpan.FromMinutes(10) });
     public ServiceBusReceiver Receiver()=>client.CreateReceiver(queueName,new ServiceBusReceiverOptions
     { ReceiveMode=ServiceBusReceiveMode.PeekLock });
     public async ValueTask DisposeAsync() { await sender.DisposeAsync(); await client.DisposeAsync(); }
 }
+// Disposition returned by EmrConsumer.Process to drive broker settlement (Complete, Abandon/Retry, or DeadLetter).
 public enum ConsumerOutcome { Completed,Retry,DeadLetter }
 
+// Idempotent event consumer that verifies immutable note hashes, runs clinical extraction under a PostgreSQL
+// session advisory lock, and atomically records emr_extraction_links + emr_processed_messages.
 public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
 {
+    // Processes one ClinicalNoteSigned event with at-most-once execution per EventId and bounded retry handling (max 5 attempts).
     public async Task<ConsumerOutcome> Process(ClinicalNoteSigned message,CancellationToken ct)
     {
         if(!message.IsValid) return ConsumerOutcome.DeadLetter;
@@ -69,8 +80,10 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
         if(!(bool)(await acquire.ExecuteScalarAsync(ct))!) return ConsumerOutcome.Retry;
         try
         {
+            // Fast-path idempotency check: skip re-processing if this EventId was already committed.
             await using(var done=EmrStore.Command(c,"SELECT EXISTS(SELECT 1 FROM emr_processed_messages WHERE event_id=@id)",null,("id",message.EventId)))
                 if((bool)(await done.ExecuteScalarAsync(ct))!) return ConsumerOutcome.Completed;
+            // Re-fetch authoritative signed text, hash, and synthetic-patient provenance directly from PostgreSQL (never trust broker payload text).
             var source=(await EmrStore.Query<SignedSource>(c,"""
                 SELECT jsonb_build_object(
                   'text',v.source_text,
@@ -95,6 +108,7 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
             await using(var check=EmrStore.Command(c,"SELECT processing_attempts FROM emr_outbox_events WHERE event_id=@id",null,("id",message.EventId)))
                 if((int)(await check.ExecuteScalarAsync(ct))!>=5) { await Fail(c,message,"MAX_ATTEMPTS_EXCEEDED",ct);return ConsumerOutcome.DeadLetter; }
             await EmrStore.Execute(c,"UPDATE emr_outbox_events SET processing_status='Processing',processing_attempts=processing_attempts+1,processing_error=NULL WHERE event_id=@id",ct,null,("id",message.EventId));
+            // Construct server-verified synthetic privacy provenance only when DB confirms the patient record is synthetic.
             var privacyContext=source.PatientSynthetic && source.PatientId!=Guid.Empty && !string.IsNullOrWhiteSpace(source.PatientReference)
                 ? new ExtractionPrivacyContext(
                     PrivacyProvenanceKind.BackendVerifiedSyntheticEmrRecord,
@@ -123,6 +137,7 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
             catch(OperationCanceledException) when(ct.IsCancellationRequested) { throw; }
             catch(Exception error)
             {
+                // Classify PII violations, contract/schema errors, and 4xx clinical failures as permanent (DeadLetter); retry transient 5xx up to 5 attempts.
                 bool permanent=error is PIILeakageException
                     or InvalidEmrEventException
                     or StorageSchemaIncompatibleException
@@ -144,10 +159,20 @@ public sealed class EmrConsumer(EmrStore store,ExtractionWorkflow workflow)
         EmrStore.Execute(c,"UPDATE emr_outbox_events SET processing_status='Failed',processing_error=@error WHERE event_id=@id",ct,null,("id",message.EventId),("error",code));
 }
 
+// Hosted background service responsible for outbox publication and consumer loops (currently deferred in ExecuteAsync).
 public sealed class EmrMessagingService(IServiceProvider services,IConfiguration config,IHostEnvironment environment,ILogger<EmrMessagingService> logger) : BackgroundService
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // Deferred: background outbox polling and Azure Service Bus integration are commented out for now.
+        _ = services;
+        _ = config;
+        _ = environment;
+        _ = stoppingToken;
+        logger.LogInformation("EMR background polling and Azure Service Bus integration are disabled.");
+        return Task.CompletedTask;
+
+        /*
         string mode=config["Emr:Messaging:Mode"] ?? "Disabled";
         if(mode is "Disabled" or "Custom") return;
         if(mode is not ("AzureServiceBus" or "Simulated") || mode=="Simulated"&&!environment.IsDevelopment())
@@ -157,7 +182,9 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
         bool inference=config.GetValue("Emr:Messaging:InferenceEnabled",false);
         logger.LogInformation("EMR messaging mode {Mode}; inference enabled {Enabled}",mode,inference);
         await Task.WhenAll(PublishLoop(store,broker,stoppingToken),inference?ConsumeLoop(store,broker,stoppingToken):Task.CompletedTask);
+        */
     }
+    // Claims one batch of eligible outbox events, publishes each to the broker, and records acknowledgment/retry backoff in PostgreSQL.
     public async Task PublishOnce(EmrStore store,INoteBroker broker,CancellationToken ct)
     {
         foreach(var claim in await store.Claim(ct))
@@ -175,6 +202,9 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
             await store.Publication(claim,acknowledged,ct);
         }
     }
+
+    /*
+    // Deferred: background outbox polling loop and Azure Service Bus / Simulated consumer loops.
     private async Task PublishLoop(EmrStore store,INoteBroker broker,CancellationToken ct)
     {
         while(!ct.IsCancellationRequested)
@@ -262,4 +292,5 @@ public sealed class EmrMessagingService(IServiceProvider services,IConfiguration
             await Task.WhenAll(Recover(),Consume());
         }
     }
+    */
 }

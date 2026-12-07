@@ -1,3 +1,5 @@
+// Extracts entity-local clinical relationships including multi-component administration phases,
+// enclosing chemotherapy regimen cycles, conditionality, clinical events, and granular Stage 17 status classes.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
@@ -43,9 +45,15 @@ public static class MedicationRelationshipEngine
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromSeconds(1));
 
+    /// <summary>
+    /// Returns true when the text describes a temporary pre-procedure hold that is actively restarting.
+    /// </summary>
     public static bool IsPreProcedureHoldRestarting(string text) =>
         !string.IsNullOrWhiteSpace(text) && PreProcedureHoldRestartRegex.IsMatch(text);
 
+    /// <summary>
+    /// Returns true when a medication is explicitly held pending a laboratory result or clinical review.
+    /// </summary>
     public static bool IsHeldPendingLabOrReview(string text) =>
         !string.IsNullOrWhiteSpace(text) &&
         Regex.IsMatch(text, @"\b(?:hold|held|withhold)\b[^.;\r\n]*\b(?:pending|until)\b", RegexOptions.IgnoreCase);
@@ -158,6 +166,10 @@ public static class MedicationRelationshipEngine
             new EvidenceDto(source[evStart..evEnd], true, evStart, evEnd));
     }
 
+    /// <summary>
+    /// Extracts conditional, PRN-indication, or pending/until phrases within the entity's local scope,
+    /// excluding pre-procedure holds that are restarting.
+    /// </summary>
     public static (string? ConditionText, EvidenceDto? Evidence) ExtractConditionality(string source, int scopeStart, int scopeEnd)
     {
         if (scopeEnd <= scopeStart || scopeEnd > source.Length)
@@ -182,6 +194,10 @@ public static class MedicationRelationshipEngine
         return (source[s..e], new EvidenceDto(source[s..e], true, s, e));
     }
 
+    /// <summary>
+    /// Extracts related clinical events such as pre-procedure hold restarts, hold-pending-lab clauses,
+    /// or cycle/meal/procedure timing anchors within the local scope.
+    /// </summary>
     public static (string? EventText, EvidenceDto? Evidence) ExtractRelatedClinicalEvent(string source, int scopeStart, int scopeEnd)
     {
         if (scopeEnd <= scopeStart || scopeEnd > source.Length)
@@ -311,6 +327,10 @@ public static class MedicationRelationshipEngine
         return (valueOnly, unit, relevantDate);
     }
 
+    /// <summary>
+    /// Classifies the dosing representation into infusion rate, BSA-based, weight-based, form dose,
+    /// administered dose, product strength only, or undocumented.
+    /// </summary>
     public static string ClassifyDoseCategory(string? strength, string? dose, string? doseUnit)
     {
         string combined = $"{dose ?? ""} {doseUnit ?? ""}".Trim();
@@ -329,6 +349,9 @@ public static class MedicationRelationshipEngine
         return "undocumented";
     }
 
+    /// <summary>
+    /// Standardizes Greek micro symbols, superscript squared notation, non-breaking spaces, and "ug" into ASCII "mcg"/"m2".
+    /// </summary>
     public static string NormalizeMicroAndSuperscript(string input)
     {
         string step = input

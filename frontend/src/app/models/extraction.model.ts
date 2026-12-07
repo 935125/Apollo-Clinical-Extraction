@@ -1,9 +1,16 @@
+/**
+ * TypeScript domain models for clinical note extraction requests, structured entities
+ * (medications, investigations, recommendations), source-evidence grounding, terminology
+ * normalization, validation audits, provider provenance, clinical review workflows, and RFC 7807 errors.
+ */
+/** Request payload sent to `/api/v1/extractions` for direct text extraction. */
 export interface ClinicalExtractionRequest {
   noteText: string;
   patientId?: string;
   encounterId?: string;
 }
 
+/** Source-grounded text span linking an extracted entity or attribute back to the clinical note. */
 export interface Evidence {
   quote: string;
   verified: boolean;
@@ -11,6 +18,7 @@ export interface Evidence {
   end: number | null;
 }
 
+/** Validation finding emitted for an extracted entity or field. */
 export interface Finding {
   code: string;
   severity: 'info' | 'warning' | 'error';
@@ -18,6 +26,7 @@ export interface Finding {
   message: string;
 }
 
+/** Terminology normalization result (e.g., RxNorm, LOINC, SNOMED) with semantic match granularity. */
 export interface NormalizationInfo {
   status: string;
   matchedCode: string | null;
@@ -31,6 +40,7 @@ export interface NormalizationInfo {
   matchType?: string | null;
 }
 
+/** Extraction provenance tracking origin, provider, rule modifications, quarantine state, and clinical context. */
 export interface EntityProvenance {
   origin: string;
   provider: string;
@@ -57,6 +67,7 @@ export interface EntityProvenance {
   } | null;
 }
 
+/** Structured medication prescription, history, or allergy entity extracted from a clinical note. */
 export interface ExtractedMedication {
   doseUnit?: string | null;
   action?: string | null;
@@ -77,6 +88,7 @@ export interface ExtractedMedication {
   normalization: NormalizationInfo;
 }
 
+/** Structured laboratory, imaging, or diagnostic investigation entity extracted from a clinical note. */
 export interface ExtractedInvestigation {
   orderIntent?: string;
   name: string;
@@ -97,6 +109,7 @@ export interface ExtractedInvestigation {
   provenance?: EntityProvenance | null;
 }
 
+/** Per-dimension validation breakdown (e.g., grounding, completeness, terminology). */
 export interface ValidationDimension {
   dimension: string;
   status: string;
@@ -107,6 +120,7 @@ export interface ValidationDimension {
   summary: string;
 }
 
+/** Audit entry for a candidate fact quarantined or stripped by validation rules. */
 export interface QuarantinedFactRecord {
   entityType: string;
   candidateIndex: number;
@@ -118,6 +132,7 @@ export interface QuarantinedFactRecord {
   sourceEnd?: number | null;
 }
 
+/** Detailed validator execution counts and quarantined-fact ledger for an extraction run. */
 export interface ValidationAuditSummary {
   validatorVersion: string;
   validationMode: string;
@@ -134,6 +149,7 @@ export interface ValidationAuditSummary {
   quarantinedFacts: QuarantinedFactRecord[];
 }
 
+/** Aggregate validation status and optional dimension/audit breakdowns for an extraction response. */
 export interface ValidationSummary {
   hasErrors: boolean;
   errorCount: number;
@@ -142,6 +158,7 @@ export interface ValidationSummary {
   audit?: ValidationAuditSummary | null;
 }
 
+/** Character range of a detected section heading within the preprocessed clinical note. */
 export interface SectionSpan {
   code: string;
   heading: string;
@@ -149,11 +166,13 @@ export interface SectionSpan {
   end: number;
 }
 
+/** Structural preprocessing metadata (character length and detected section spans). */
 export interface PreprocessedNote {
   charLength: number;
   sections: SectionSpan[];
 }
 
+/** Telemetry for an individual model provider invocation attempt (primary or fallback). */
 export interface ProviderAttempt {
   provider: string;
   model: string | null;
@@ -170,6 +189,7 @@ export interface ProviderAttempt {
   correlationId?: string | null;
 }
 
+/** Execution metadata capturing source identity, routing/fallback decisions, model identifiers, and token usage. */
 export interface ModelMetadata {
   sourceIdentity?: { uhid: string; opNumber: string; opNoteId: string; sourceHash: string; sourceVersion: string } | null;
   localPipelineVersion?: string | null;
@@ -206,6 +226,7 @@ export interface ModelMetadata {
   estimatedCostUsd?: number | null;
 }
 
+/** Clinical safety alert raised across extracted medications, allergies, or investigations. */
 export interface ClinicalSafetyAlert {
   alertId: string;
   severity: 'CRITICAL' | 'HIGH' | 'MODERATE' | 'WARNING' | string;
@@ -223,6 +244,7 @@ export interface ClinicalSafetyAlert {
   endChar?: number | null;
 }
 
+/** Top-level response returned by clinical extraction endpoints, including entities, audits, and saved reviews. */
 export interface ClinicalExtractionResponse {
   followUps?: FollowUpRecommendation[] | null;
   careAdvice?: CareAdviceRecommendation[] | null;
@@ -247,23 +269,29 @@ export interface ClinicalExtractionResponse {
   entityReviews?: EntityReviewRecord[] | null;
 }
 
+/** Shared fields for structured non-medication clinical recommendations (follow-ups, care advice, other). */
 export interface RecommendationBase {
   instruction: string; evidence: Evidence; verificationStatus: string; assertionStatus: string;
   reviewReasons: string[]; additionalEvidence: Evidence[]; condition: string | null;
 }
+/** Follow-up visit recommendation with timing, specialty, and required documents. */
 export interface FollowUpRecommendation extends RecommendationBase {
   timing: string | null; reason: string | null; documentsToBring: string[]; specialty: string | null; conditional: boolean;
 }
+/** Lifestyle, diet, monitoring, or supportive care advice extracted from the note. */
 export interface CareAdviceRecommendation extends RecommendationBase {
   category: string; frequency: string | null; duration: string | null; goal: string | null;
 }
+/** General clinical recommendation outside follow-up and care advice categories. */
 export interface OtherRecommendation extends RecommendationBase { subcategory: string; timing: string | null; }
+/** Coverage accounting comparing detected recommendation actions against structured output and review queue items. */
 export interface RecommendationCoverage {
   version: string; detectedActions: number; representedActions: number; requiresReviewCount: number; complete: boolean;
   items: { evidence: Evidence; category: string | null; disposition: string; reason: string | null }[];
   rejectedCandidates: { category: string; rule: string; evidence: Evidence | null }[];
 }
 
+/** Allowed workflow states for an entity-level clinician review decision. */
 export type EntityReviewStatus =
   | 'PENDING_REVIEW'
   | 'ACCEPTED'
@@ -271,6 +299,7 @@ export type EntityReviewStatus =
   | 'REJECTED'
   | 'NEEDS_CLARIFICATION';
 
+/** Request payload to submit an entity-level clinical review decision with optimistic concurrency (`expectedVersion`). */
 export interface EntityReviewSubmissionRequest {
   expectedVersion?: number;
   entityType: 'MEDICATION' | 'INVESTIGATION';
@@ -280,6 +309,7 @@ export interface EntityReviewSubmissionRequest {
   reviewComment?: string | null;
 }
 
+/** Persisted, versioned audit record of a clinician's review action on a single extracted entity. */
 export interface EntityReviewRecord {
   reviewId: string;
   extractionId: string;
@@ -297,12 +327,14 @@ export interface EntityReviewRecord {
   versionNumber: number;
 }
 
+/** Search hit returned by semantic extraction search with similarity score and matched snippets. */
 export interface SemanticSearchResult {
   extraction: ClinicalExtractionResponse;
   similarityScore: number;
   matchedHighlights: string[];
 }
 
+/** Normalized RFC 7807 Problem Details error shape surfaced across extraction UI components. */
 export interface ProblemDetails {
   title?: string;
   detail?: string;

@@ -1,3 +1,11 @@
+// ============================================================================
+// EhisClinicalExtractionStoredProcedureWriter.cs — Pinned EHIS V2 Procedure Writer
+//
+// Executes the exact-note PostgreSQL stored procedure (sp_update_opemrnotes_nlp_ai_extraction_v2)
+// inside an active write-back transaction. Before calling CALL, inspects pg_proc to verify
+// exact argument signature, non-SECURITY DEFINER status, restricted PUBLIC execute ACLs,
+// and DBA-approved SHA-256 function definition hash; fails closed on any mismatch.
+// ============================================================================
 using System.Text.Json;
 using Npgsql;
 using NpgsqlTypes;
@@ -12,11 +20,14 @@ public interface IEhisClinicalExtractionStoredProcedureWriter
 
 public sealed class EhisClinicalExtractionStoredProcedureWriter(IConfiguration configuration) : IEhisClinicalExtractionStoredProcedureWriter
 {
+    // Legacy OP-wide V1 routine name (blocked in production) vs. approved exact-note V2 routine name.
     public const string SuppliedV1Name = "sp_update_opemrnotes_nlp_ai_extraction";
     public const string Name = "sp_update_opemrnotes_nlp_ai_extraction_v2";
     public static bool IsSuppliedV1(string? procedureName) =>
         string.Equals(procedureName?.Trim(), SuppliedV1Name, StringComparison.OrdinalIgnoreCase);
 
+    // Verifies the V2 procedure catalog metadata and SHA-256 definition fingerprint, then invokes
+    // the routine with strongly typed casts and validates its exact 2-column OUT receipt.
     public async Task<(string Status, int Rows)> Execute(NpgsqlConnection connection, NpgsqlTransaction transaction, string schema,
         Guid subject, RecommendationSnapshot note, JsonElement canonical, CancellationToken ct)
     {
@@ -68,6 +79,7 @@ public sealed class EhisClinicalExtractionStoredProcedureWriter(IConfiguration c
         call.Parameters.AddWithValue("version", NpgsqlDbType.Text, (object?)note.SourceUpdatedAt ?? DBNull.Value);
         call.Parameters.AddWithValue("document", NpgsqlDbType.Jsonb, canonical.GetRawText());
         await using var result = await call.ExecuteReaderAsync(ct);
+        // Ensure the OUT parameters match the exact contract (operation_status, affected_rows) with a single result row.
         if (result.FieldCount != 2 || result.GetName(0) != "operation_status" || result.GetName(1) != "affected_rows" ||
             !await result.ReadAsync(ct)) throw EhisRecommendationSource.Unverified();
         var receipt = (result.GetString(0), result.GetInt32(1));

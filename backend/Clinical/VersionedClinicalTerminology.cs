@@ -1,3 +1,5 @@
+// Embedded versioned clinical recognition catalog providing fast compiled-regex entity span scanning
+// for secondary coverage auditing and conservative terminology resolution without asserting unverified codes.
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -5,6 +7,9 @@ using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Entry in the embedded clinical recognition snapshot mapping a canonical name and aliases to provenance metadata.
+/// </summary>
 public sealed record ClinicalTerm(string Category, string Canonical, string[] Aliases, string Mapping, string Provenance);
 
 /// <summary>Immutable embedded recognition snapshot. Recognition never implies standard-code approval.</summary>
@@ -30,11 +35,18 @@ public static class VersionedClinicalTerminology
     public static string Version => Snapshot.Version;
     public static bool IsNonMedication(string name) => Index.ContainsKey("NON_MEDICATION:"+Clean(name));
     private static string Clean(string s) => Regex.Replace(s.Trim().ToLowerInvariant(), @"\s+", " ");
+    /// <summary>
+    /// Scans source text using the compiled category matcher (MEDICATION or INVESTIGATION)
+    /// and yields character-offset spans tagged with match specificity (exact, synonym, or ambiguous).
+    /// </summary>
     public static IEnumerable<LocalEntitySpan> Recognize(string source, string category)
     {
         foreach (Match m in Matchers[category].Matches(source))
             yield return new(category, m.Index, m.Index+m.Length, m.Value, null, "VERSIONED_CATALOG", MatchType(category,m.Value));
     }
+    /// <summary>
+    /// Classifies how a mention matches the embedded recognition catalog: exact, synonym, ambiguous, or unresolved.
+    /// </summary>
     public static string MatchType(string category, string name)
     {
         if (!Index.TryGetValue(category+":"+Clean(name), out var terms)) return "unresolved";
@@ -42,6 +54,10 @@ public static class VersionedClinicalTerminology
             return "ambiguous";
         return terms.Any(t => Clean(t.Canonical)==Clean(name)) ? "exact" : "synonym";
     }
+    /// <summary>
+    /// Resolves a clinical mention by combining <see cref="IndianOntologyResolver"/> with strict V2 identity,
+    /// ambiguity, and culture-plus-sensitivity gates so unverified or broader concepts withhold exact codes.
+    /// </summary>
     public static NormalizationDto Resolve(string category, string name, string? strength = null)
     {
         var legacy = new IndianOntologyResolver();

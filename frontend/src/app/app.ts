@@ -1,3 +1,9 @@
+/**
+ * Clinical Extraction Workbench and deep-linked EMR Result Inspector component (`app-root`).
+ * Supports direct text/PDF extraction (for non-doctor reviewer workflows), synthetic presets,
+ * evidence-highlighted source inspection, entity-level clinical review/correction versioning,
+ * history browsing/semantic search, and JSON/CSV/FHIR R4 exports.
+ */
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,6 +19,7 @@ import {
   ProblemDetails,
 } from './models/extraction.model';
 
+/** Synthetic outpatient clinical note preset used for demo and testing workflows. */
 export interface SyntheticPreset {
   id: string;
   title: string;
@@ -22,6 +29,7 @@ export interface SyntheticPreset {
   text: string;
 }
 
+/** Slice of clinical narrative text tagged with whether it matches the selected entity's evidence quote. */
 export interface NarrativeSegment {
   text: string;
   isHighlight: boolean;
@@ -34,10 +42,13 @@ export interface NarrativeSegment {
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
+/** Standalone workbench component managing extraction state, evidence highlighting, history, and entity review workflows. */
 export class App implements OnInit {
   private readonly extractionService = inject(ExtractionService);
   readonly emrApi = inject(EmrApi, { optional: true });
+  /** Whether an OP EMR doctor session is active (restricts direct unanchored extraction in favor of OP EMR signing). */
   readonly isDoctor = computed(() => !!this.emrApi?.doctor());
+  /** Permits clinical review submission for standalone/demo mode or authorized reviewer/admin roles. */
   readonly canSubmitClinicalReview = computed(() => {
     const doc = this.emrApi?.doctor();
     if (!doc) return true;
@@ -55,7 +66,9 @@ export class App implements OnInit {
   readonly documentLabel = signal('Pasted text');
   readonly sourceUnavailable = signal(false);
   readonly isOpeningHistory = signal(false);
+  // Monotonic revision token that invalidates stale in-flight extraction or history requests on user edits.
   private revision = 0;
+  // Client-side cache of source text/labels keyed by `extractionId` for history runs lacking server-echoed text.
   private readonly sourceByRun = new Map<string, { text: string; label: string }>();
 
   readonly isExtracting = signal<boolean>(false);
@@ -67,6 +80,7 @@ export class App implements OnInit {
   readonly historySortAsc = signal<boolean>(false);
   readonly searchQuery = signal<string>('');
 
+  /** History list sorted chronologically according to `historySortAsc()`. */
   readonly sortedHistoryRuns = computed<ClinicalExtractionResponse[]>(() => {
     const runs = [...this.historyRuns()];
     const asc = this.historySortAsc();
@@ -131,6 +145,10 @@ export class App implements OnInit {
       : res.executionDurationMs + ' ms';
   });
 
+  /**
+   * Splits `submittedText` into plain and highlighted segments for the currently selected entity's
+   * evidence span, reconciling UTF-16 indices, legacy code-point offsets, and substring fallback.
+   */
   readonly narrativeSegments = computed<NarrativeSegment[]>(() => {
     const fullText = this.submittedText();
     const entity = this.selectedEntity();
@@ -271,6 +289,7 @@ Investigations:
     },
   ];
 
+  /** Checks backend health, loads history (outside doctor mode), and hydrates deep-linked query parameters (`extractionId`, `noteId`). */
   ngOnInit(): void {
     if (typeof this.extractionService.checkHealth === 'function') {
       this.extractionService.checkHealth().subscribe((res) => {
@@ -302,6 +321,7 @@ Investigations:
     }
   }
 
+  /** Loads a persisted extraction run by ID into inspect mode, restoring source text and entity reviews. */
   openExtractionById(extractionId: string): void {
     if (!extractionId || typeof this.extractionService.getExtractionById !== 'function') return;
     const revision = this.detach();
@@ -332,6 +352,7 @@ Investigations:
     });
   }
 
+  /** Fetches recent extraction runs from the backend for the history list. */
   loadHistory(): void {
     if (typeof this.extractionService.listExtractions === 'function') {
       this.extractionService.listExtractions(50).subscribe((runs) => {
@@ -344,6 +365,7 @@ Investigations:
     this.historySortAsc.set(!this.historySortAsc());
   }
 
+  /** Executes semantic search over historical extractions, or reloads default history when the query is blank. */
   onSemanticSearch(): void {
     const q = this.searchQuery().trim();
     if (!q) {
@@ -358,6 +380,7 @@ Investigations:
     }
   }
 
+  /** Increments `revision` and resets active result, selection, error, and loading signals before starting a new operation. */
   private detach(): number {
     this.revision++;
     this.result.set(null);
@@ -372,6 +395,7 @@ Investigations:
     return this.revision;
   }
 
+  /** Handles manual edits to the note textarea by detaching prior results and switching to `edit` mode. */
   onNoteChange(text: string): void {
     this.detach();
     this.noteText.set(text);
@@ -386,6 +410,7 @@ Investigations:
     this.editorMode.set('edit');
   }
 
+  /** Opens a selected historical run, fetching its full persisted payload (with local cache fallback if unavailable). */
   selectHistoryRun(run: ClinicalExtractionResponse): void {
     const revision = this.detach();
     this.activeNav.set('extraction');
@@ -434,6 +459,7 @@ Investigations:
     this.doctorResultTab.set(tab);
   }
 
+  /** Generates a compact display reference (`NT-...` or `EXT-...`) for the linked EMR note or extraction run. */
   shortNoteRef(): string {
     const note = this.linkedNote();
     const noteId = note?.id || this.noteIdParam();
@@ -470,6 +496,7 @@ Investigations:
     return value?.trim() ? value.trim() : '—';
   }
 
+  /** Formats the active inference provider and model identifier (Microsoft Foundry vs Local ONNX) for display. */
   actualProviderSummary(run: ClinicalExtractionResponse): string {
     const m = run.modelMetadata;
     if (m.provider === 'foundry') {
@@ -483,6 +510,7 @@ Investigations:
     return m.modelDeployment || m.adapterType || 'Not recorded';
   }
 
+  /** Summarizes whether fallback routing occurred and includes the classified fallback reason if present. */
   fallbackSummary(run: ClinicalExtractionResponse): string {
     const m = run.modelMetadata;
     if (m.fallbackTriggered || (m.provider === 'onnx' && m.fallbackReason)) {
@@ -529,6 +557,7 @@ Investigations:
     return inv.evidence?.verified ? 'Verified' : 'Unverified';
   }
 
+  /** Handles ARIA keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`) across the result tabs. */
   onTabsKey(event: KeyboardEvent): void {
     const tabs = ['structured', 'source', 'details'] as const;
     const current = tabs.indexOf(this.activeResultTab());
@@ -554,6 +583,7 @@ Investigations:
     }
   }
 
+  /** Toggles entity inspection for evidence highlighting and clears transient review form banners. */
   selectEntity(item: ExtractedMedication | ExtractedInvestigation): void {
     this.reviewError.set(null);
     this.reviewSuccess.set(null);
@@ -576,6 +606,7 @@ Investigations:
     this.exportDropdownOpen.set(!this.exportDropdownOpen());
   }
 
+  /** Builds a human-readable provider/model/fallback provenance banner string for the details panel. */
   providerLabel(run: ClinicalExtractionResponse): string {
     const metadata = run.modelMetadata;
     if (metadata.provider === 'foundry') {
@@ -641,6 +672,7 @@ Investigations:
     return `${entityType}:${index}`;
   }
 
+  /** Returns the latest versioned clinical review record for a specific entity type and index, if any. */
   latestEntityReview(
     entityType: 'MEDICATION' | 'INVESTIGATION',
     index: number,
@@ -668,6 +700,7 @@ Investigations:
     return this.latestEntityReview(entityType, index)?.reviewStatus || 'PENDING_REVIEW';
   }
 
+  /** Opens the inline correction editor pre-populated with the latest corrected values or original entity fields. */
   openCorrectionEditor(
     entityType: 'MEDICATION' | 'INVESTIGATION',
     index: number,
@@ -726,6 +759,10 @@ Investigations:
     this.correctionForm.update((curr) => ({ ...curr, [field]: value }));
   }
 
+  /**
+   * Validates review rationale/correction fields and posts a versioned entity review decision
+   * using `expectedVersion` for optimistic concurrency control.
+   */
   submitReviewDecision(
     entityType: 'MEDICATION' | 'INVESTIGATION',
     index: number,
@@ -795,6 +832,7 @@ Investigations:
       'Not documented'
     );
   }
+  /** Deduplicates and aggregates validation findings and quality flags across all medications and investigations. */
   readonly allFindings = computed(() => {
     const r = this.result();
     if (!r) return [];
@@ -823,6 +861,7 @@ Investigations:
     return items;
   });
 
+  /** Runs direct text extraction for non-doctor users, guarding against empty notes and superseded responses. */
   onExtract(): void {
     if (this.isDoctor()) {
       this.error.set({
@@ -858,6 +897,7 @@ Investigations:
     });
   }
 
+  /** Commits a completed extraction response into UI state, caches source text, and refreshes extraction history. */
   private acceptResult(response: ClinicalExtractionResponse, text: string): void {
     this.backendOnline.set(true);
     this.noteText.set(text);
@@ -872,6 +912,7 @@ Investigations:
     this.loadHistory();
   }
 
+  /** Fetches the FHIR R4 Bundle for the active extraction and triggers a client-side JSON file download. */
   exportFhirBundle(): void {
     const res = this.result();
     if (!res || !res.extractionId || typeof this.extractionService.getFhirBundle !== 'function')
@@ -903,6 +944,7 @@ Investigations:
     input.value = '';
   }
 
+  /** Uploads a selected PDF for extraction (blocked for OP EMR doctor sessions) and commits the resulting text and entities. */
   private processPdfFile(file: File): void {
     if (this.isDoctor()) {
       this.error.set({
@@ -935,6 +977,7 @@ Investigations:
     });
   }
 
+  /** Downloads the active `ClinicalExtractionResponse` payload as formatted JSON. */
   exportJson(): void {
     const res = this.result();
     if (!res) return;
@@ -953,6 +996,7 @@ Investigations:
     this.exportDropdownOpen.set(false);
   }
 
+  /** Serializes extracted medications and investigations into an RFC 4180 CSV file and triggers a browser download. */
   exportCsv(): void {
     const res = this.result();
     if (!res) return;

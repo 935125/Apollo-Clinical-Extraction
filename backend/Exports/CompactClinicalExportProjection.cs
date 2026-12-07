@@ -1,9 +1,21 @@
+// ============================================================================
+// CompactClinicalExportProjection.cs — Deduplicated Compact Export Projection
+//
+// Transforms a validated canonical ClinicalExportDocument into the streamlined
+// apollo.clinical.compact.v1 JSON contract for clinician/API consumption. Strips
+// redundant repeated quotes by referencing UTF-16 character spans into source.text,
+// reconciles extracted entities against the persisted ClinicalFactGraph (surfacing
+// any discrepancies as explicit CompactFieldConflict review items), preserves
+// legacy-null vs. captured-empty category distinctions, and verifies 1:1 parity
+// and span reconstruction against the canonical audit document.
+// ============================================================================
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Exports;
 
+// Compact JSON contract models (null optional fields omitted to keep exports concise).
 public sealed record CompactSpan(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Start,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? End,
@@ -289,6 +301,7 @@ public sealed record CompactClinicalExportDocument(
     CompactReview Review,
     CompactAuditReference AuditRef);
 
+// Builds and cross-validates CompactClinicalExportDocument from a canonical export document.
 public static class CompactClinicalExportProjection
 {
     public const string Version = "apollo.clinical.compact.v1";
@@ -311,6 +324,7 @@ public static class CompactClinicalExportProjection
     private static CompactSpan Span(EvidenceDto? evidence, string sourceText) =>
         Span(evidence?.Quote, evidence?.Start, evidence?.End, sourceText);
 
+    // Compresses verified evidence to [start, end] offsets into sourceText; preserves raw quote + Ungrounded=true otherwise.
     private static CompactSpan Span(string? quote, int? start, int? end, string sourceText)
     {
         if (quote is not null && start is >= 0 && end is int endVal && endVal > start.Value && endVal <= sourceText.Length
@@ -363,6 +377,8 @@ public static class CompactClinicalExportProjection
             .ToLowerInvariant();
     }
 
+    // Detects disagreements between top-level extracted fields, persisted attributes, and fact-graph nodes
+    // so conflicting values are never silently resolved without clinician review.
     private static void CompareField(List<CompactFieldConflict> conflicts, string entityId, string category, string field,
         string sourceAName, string? valueA, string sourceBName, string? valueB, bool ignoreSpacingAndCase = true)
     {
@@ -380,6 +396,7 @@ public static class CompactClinicalExportProjection
         }
     }
 
+    // Matches an exported medication entity to its corresponding unused ClinicalFactGraph node by name + span.
     private static MedicationFactNodeDto? MatchMedicationFact(ExportEntity entity, ExtractedMedicationDto? dto, List<MedicationFactNodeDto> pool, HashSet<string> used)
     {
         var name = entity.Name ?? dto?.Name;
@@ -393,6 +410,7 @@ public static class CompactClinicalExportProjection
         return null;
     }
 
+    // Matches an exported investigation entity to its corresponding unused ClinicalFactGraph node by name + span.
     private static InvestigationFactNodeDto? MatchInvestigationFact(ExportEntity entity, ExtractedInvestigationDto? dto, List<InvestigationFactNodeDto> pool, HashSet<string> used)
     {
         var name = entity.Name ?? dto?.Name;
@@ -406,6 +424,7 @@ public static class CompactClinicalExportProjection
         return null;
     }
 
+    // Projects non-redundant clinical context fields (omitting defaults/duplicates already captured on the parent entity).
     private static CompactEntityContext? BuildContext(ClinicalEntityContextDto? ctx, string entityAssertion, CompactSpan entitySpan, string sourceText,
         string? intentClass = null, string? normalizedIngredient = null, string? documentedBrand = null, string? factDoseCategory = null)
     {
@@ -482,6 +501,8 @@ public static class CompactClinicalExportProjection
             Present(c.Frequency), Present(c.Duration), Span(c.Evidence, sourceText))).ToArray();
     }
 
+    // Builds the compact export document across all five clinical categories, relationships, review artifacts,
+    // and SHA-256 audit reference linking back to the canonical audit-json payload.
     public static CompactClinicalExportDocument Build(ClinicalExportDocument canonical, string auditExportSha256)
     {
         string sourceText = canonical.SourceText
@@ -860,6 +881,8 @@ public static class CompactClinicalExportProjection
                 AuditExportSha256: auditExportSha256));
     }
 
+    // Verifies strict parity between the compact projection and canonical document: matching IDs,
+    // legacy-null category preservation, and exact UTF-16 span-to-quote reconstruction.
     public static void ValidateConsistency(CompactClinicalExportDocument compact, ClinicalExportDocument canonical)
     {
         if (compact.SchemaVersion != Version)

@@ -1,15 +1,30 @@
+// Post-validation clinical review pass that flags complex regimens, incomplete prescriptions,
+// duplicate medication mentions, and reduced coverage while preserving append-only audit counts.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Applies deterministic clinician-review flags and safety safeguards for ambiguous, changing,
+/// weight-based, or incomplete prescriptions without erasing prior quarantine audit records.
+/// </summary>
 public static class ClinicalReview
 {
     private const string WeightBasedDosePattern = @"(?:\b|(?<=\d))(?:mg|mcg|µg|μg|ug|g|units?|iu)\s*/\s*kg\b";
 
+    /// <summary>
+    /// Returns true when a medication's local clause contains tapering, titration, weight-based dosing,
+    /// multi-step sequencing, or ambiguous/conflicting change language requiring clinician verification.
+    /// </summary>
     public static bool IsComplex(string scope) => Regex.IsMatch(scope,
         @"\b(taper\w*|titrate\w*|restart\w*|then|followed\s+by|conflicting|unclear)\b|" + WeightBasedDosePattern + @"|\b(?:increase|decrease|reduce)\b.*\bfrom\b.*\bto\b", RegexOptions.IgnoreCase);
 
+    /// <summary>
+    /// Enriches validated medications and investigations with review flags and findings,
+    /// clears scalar posology fields when weight-based or ambiguous regimens risk miscalculation,
+    /// and reconciles aggregate warning counts and validation dimensions.
+    /// </summary>
     public static ClinicalExtractionResponse Apply(ClinicalExtractionResponse result, bool reducedCoverage = false)
     {
         var medSpans = result.Medications

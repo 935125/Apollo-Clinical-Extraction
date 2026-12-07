@@ -1,3 +1,12 @@
+// ============================================================================
+// ClinicalEmbeddingGenerator.cs — Local Deterministic 64-D Clinical Text Embedder
+//
+// Produces L2-normalized 64-dimensional pgvector-compatible embeddings without
+// external model calls, enabling fast local semantic search over persisted
+// clinical extractions. Dimensions 0..15 capture curated clinical domain clusters
+// (respiratory, diabetes, cardiology, renal, oncology, etc.), while dimensions
+// 16..63 apply signed FNV-1a feature hashing over unigrams, bigrams, and 3-grams.
+// ============================================================================
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Nlp;
@@ -6,6 +15,7 @@ public partial class ClinicalEmbeddingGenerator
 {
     public const int EmbeddingDimension = 64;
 
+    // Curated clinical specialty/concept clusters mapped to fixed embedding dimensions 0..15.
     private static readonly (int Dimension, string[] Concepts)[] DomainClusters =
     [
         (0, ["pneumonia", "respiratory", "cough", "dyspnea", "shortness", "breath", "consolidation", "cxr", "chest", "sputum", "bronchospasm", "salbutamol", "inhaler"]),
@@ -26,6 +36,7 @@ public partial class ClinicalEmbeddingGenerator
         (15, ["prostate", "bph", "tamsulosin", "finasteride", "combodart", "urology"])
     ];
 
+    // Generates an L2-normalized 64-D embedding vector combining domain clusters and signed n-gram hashes.
     public static float[] GenerateEmbedding(string? text)
     {
         var vec = new float[EmbeddingDimension];
@@ -89,6 +100,7 @@ public partial class ClinicalEmbeddingGenerator
         return vec;
     }
 
+    // Computes clamped cosine similarity in [-1, 1] rounded to 4 decimal places for semantic search ranking.
     public static double ComputeCosineSimilarity(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
     {
         if (a.Length == 0 || b.Length == 0 || a.Length != b.Length)
@@ -114,11 +126,13 @@ public partial class ClinicalEmbeddingGenerator
         return sum;
     }
 
+    // Formats an embedding vector as an invariant-culture PostgreSQL pgvector literal (e.g., "[0.12,-0.04,...]").
     public static string FormatPgVectorLiteral(ReadOnlySpan<float> embedding)
     {
         return "[" + string.Join(",", embedding.ToArray().Select(v => v.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture))) + "]";
     }
 
+    // Projects a string feature into dimensions 16..63 using signed FNV-1a hashing to limit collisions.
     private static void AccumulateHash(float[] vec, string feature, float weight, int buckets)
     {
         uint h = Fnv1aHash(feature);

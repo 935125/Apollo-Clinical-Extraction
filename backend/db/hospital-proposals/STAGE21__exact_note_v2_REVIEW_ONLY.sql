@@ -15,8 +15,17 @@ CREATE PROCEDURE ehis.sp_update_opemrnotes_nlp_ai_extraction_v2(
     OUT affected_rows integer
 ) LANGUAGE plpgsql SECURITY INVOKER
 SET search_path = pg_catalog AS $body$
+-- ============================================================================
+-- ROUTINE NAME:   ehis.sp_update_opemrnotes_nlp_ai_extraction_v2()
+-- DESCRIPTION:    Exact-note stored procedure updating ai_extraction_fields
+--                 (jsonb) and updateddate for exactly one (id, opnumber) row
+--                 in ehis.opemrnotes_nlp, aligned with ehis.sp_get_opemrnotes_nlp.
+--                 Enforces ehis.apollo_clinical_access when present.
+-- Version 2   :   04-Dec-2026 --- Exact-note update with conditional access view
+-- ============================================================================
 DECLARE
     selected record;
+    v_access_count integer;
 BEGIN
     affected_rows := 0;
     operation_status := 'Rejected';
@@ -34,16 +43,21 @@ BEGIN
         RETURN;
     END IF;
 
-    SELECT message::text, updateddate, ai_extraction_fields INTO selected
+    SELECT message::text AS message, updateddate, ai_extraction_fields INTO selected
     FROM ehis.opemrnotes_nlp
     WHERE id = p_note_id AND opnumber = p_opnumber
     FOR UPDATE;
-    IF NOT FOUND OR (
-        SELECT count(*) FROM ehis.apollo_clinical_access
-        WHERE subject_id = p_subject AND uhid = p_uhid
-            AND opnumber = p_opnumber AND opnote_id = p_note_id::text
-    ) <> 1 THEN
+    IF NOT FOUND THEN
         RETURN;
+    END IF;
+
+    IF to_regclass('ehis.apollo_clinical_access') IS NOT NULL THEN
+        EXECUTE 'SELECT count(*) FROM ehis.apollo_clinical_access WHERE subject_id = $1 AND uhid = $2 AND opnumber = $3 AND opnote_id = $4'
+            INTO v_access_count
+            USING p_subject, p_uhid, p_opnumber, p_note_id::text;
+        IF v_access_count <> 1 THEN
+            RETURN;
+        END IF;
     END IF;
 
     IF selected.message::text IS DISTINCT FROM p_expected_message

@@ -1,3 +1,5 @@
+// Evaluates end-to-end extraction completeness via a secondary terminology coverage pass,
+// classifies document complexity, and constructs the structured Clinical Fact Graph.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
@@ -12,6 +14,10 @@ public static class ClinicalCompletenessEvaluator
 {
     public const string FactGraphVersion = "stage17-factgraph-v1";
 
+    /// <summary>
+    /// Six canonical slot-level completeness classifications distinguishing source omissions,
+    /// parser misses, validation rejections, ambiguity, and unresolved terminology.
+    /// </summary>
     public static class SlotStates
     {
         public const string NotDocumentedInSource = "not_documented_in_source";
@@ -22,6 +28,10 @@ public static class ClinicalCompletenessEvaluator
         public const string ValidlyExtractedTerminologyUnresolved = "validly_extracted_terminology_unresolved";
     }
 
+    /// <summary>
+    /// Assigns a coarse clinical complexity tier (oncology, complex inpatient, ambiguous, routine lab,
+    /// or simple outpatient) based on high-risk regimens, infusion rates, and narrative ambiguity cues.
+    /// </summary>
     public static string ClassifyDocumentComplexity(string source)
     {
         if (string.IsNullOrWhiteSpace(source))
@@ -55,6 +65,10 @@ public static class ClinicalCompletenessEvaluator
         return "simple_outpatient";
     }
 
+    /// <summary>
+    /// Runs an independent secondary terminology scan to surface potential omissions, classifies missing
+    /// medication/investigation slots into the 6-state taxonomy, and builds the cross-linked Clinical Fact Graph.
+    /// </summary>
     public static (ClinicalCompletenessReportDto Completeness, ClinicalFactGraphDto FactGraph) EvaluateAndBuildGraph(
         string source,
         IReadOnlyList<ClinicalSection> sections,
@@ -144,6 +158,7 @@ public static class ClinicalCompletenessEvaluator
         var invNodes = new List<InvestigationFactNodeDto>();
         var crossLinks = new List<ClinicalRelationshipLinkDto>();
 
+        // Normalize all accepted entity coordinates so attribute scopes respect neighboring entity boundaries.
         var allFactSpans = new List<LocalEntitySpan>();
         foreach (var mSpan in medications)
         {
@@ -318,6 +333,7 @@ public static class ClinicalCompletenessEvaluator
             }
         }
 
+        // Build investigation fact nodes and classify any unresolved terminology abstentions.
         for (int idx = 0; idx < investigations.Count; idx++)
         {
             var inv = investigations[idx];

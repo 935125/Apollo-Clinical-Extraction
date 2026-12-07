@@ -1,3 +1,5 @@
+// ConText-inspired clinical context analyzer for note section segmentation, negation scope detection,
+// uncertainty, historical temporality, and patient-versus-family experiencer classification.
 using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 
@@ -31,6 +33,9 @@ public record ClinicalAssertion(
     string Section
 );
 
+/// <summary>
+/// Represents a contiguous clinical note section defined by a standardized code, raw heading, and character span.
+/// </summary>
 public record ClinicalSection(
     string Code,
     string Heading,
@@ -38,6 +43,10 @@ public record ClinicalSection(
     int End
 );
 
+/// <summary>
+/// Segments clinical notes into coarse sections and classifies entity certainty, temporality,
+/// and experiencer using bounded forward/backward lexical windows and scope terminators.
+/// </summary>
 public partial class ContextEngine
 {
     private static readonly (Regex Pattern, string Code)[] SectionPatterns =
@@ -100,6 +109,9 @@ public partial class ContextEngine
         "whereas", "nonetheless", "though"
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Segments note text into ordered clinical sections based on recognized line-start headings.
+    /// </summary>
     public List<ClinicalSection> SegmentSections(string text)
     {
         var sections = new List<ClinicalSection>();
@@ -143,6 +155,9 @@ public partial class ContextEngine
         return sections;
     }
 
+    /// <summary>
+    /// Returns the section code enclosing a given character offset, or "OTHER" if no section matches.
+    /// </summary>
     public string DetermineSection(int startChar, IReadOnlyList<ClinicalSection> sections)
     {
         foreach (var s in sections)
@@ -153,6 +168,10 @@ public partial class ContextEngine
         return "OTHER";
     }
 
+    /// <summary>
+    /// Evaluates sentence-local context around an entity span to determine certainty (positive/negated/possible),
+    /// temporality (current/historical), experiencer (patient/family), and enclosing section code.
+    /// </summary>
     public ClinicalAssertion Classify(string noteText, int startChar, int endChar, IReadOnlyList<ClinicalSection> sections)
     {
         string section = DetermineSection(startChar, sections);

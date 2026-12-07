@@ -1,3 +1,12 @@
+// ============================================================================
+// Program.cs — Apollo Clinical Extraction Platform ASP.NET Core Host
+//
+// Bootstraps dependency injection, security middleware, PostgreSQL persistence,
+// EHIS/Wards clinical workspace integration, Microsoft Foundry extraction
+// orchestration, FHIR R4 interoperability, active-learning quarantine, and
+// SPA static file hosting. Also supports CLI admin modes (--emr-migrate,
+// --emr-seed, --routing-diagnostics) before starting Kestrel.
+// ============================================================================
 using Apollo.Backend.Configuration;
 using Apollo.Backend.Emr;
 using Apollo.Backend.Workspace;
@@ -17,6 +26,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using UglyToad.PdfPig;
 
+// Handle one-shot CLI administration and provider routing diagnostics before starting the web host.
 bool diagnosticsOnly = args.Contains("--routing-diagnostics", StringComparer.Ordinal);
 var builder = WebApplication.CreateBuilder(args.Where(a => a != "--routing-diagnostics").ToArray());
 builder.AddLocalDevelopmentDefaults();
@@ -59,6 +69,9 @@ builder.Services.AddHealthChecks()
     .AddCheck<PostgresReadinessHealthCheck>("database", tags: ["ready", "db"])
     .AddCheck<ProviderConfigurationHealthCheck>("provider_configuration", tags: ["ready"]);
 
+// Register clinical API security, Doctor EMR auth/session services, and the configured
+// clinical workspace recommendation source (EHIS read-only procedure or Wards access view)
+// plus the approved EHIS write-back pipeline.
 builder.AddClinicalApiSecurity();
 builder.AddDoctorEmr();
 builder.Services.AddSingleton<IRecommendationSource>(sp => sp.GetRequiredService<IConfiguration>()["ClinicalWorkspace:SourceKind"] switch {
@@ -69,6 +82,9 @@ builder.Services.AddSingleton<IRecommendationSource>(sp => sp.GetRequiredService
 builder.Services.AddSingleton<IEhisClinicalExtractionStoredProcedureWriter, EhisClinicalExtractionStoredProcedureWriter>();
 builder.Services.AddSingleton<IClinicalExtractionWriteBackService, ClinicalExtractionWriteBackService>();
 
+// Configure Foundry extraction concurrency controls, circuit breaker, privacy policy,
+// Azure credential resolution (prepending local ApolloTools Azure CLI when present),
+// and a redirect-disabled HttpClient to prevent SSRF or credential leakage on redirects.
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ExtractionCapacity>();
 builder.Services.AddSingleton<FoundryCircuitBreaker>();
@@ -100,6 +116,8 @@ builder.Services.AddSingleton<ClinicalResultValidator>();
 builder.Services.AddTransient<ExtractionWorkflow>();
 builder.Services.AddSingleton<ClinicalSafetyRuleEngine>();
 builder.Services.AddSingleton<ActiveLearningFeedbackService>();
+// Register durable PostgreSQL stores for extraction records, encrypted inference execution
+// ledger (prevents duplicate LLM calls and preserves provenance), and export audit logs.
 builder.Services.AddSingleton<IExtractionRepository>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
@@ -129,6 +147,8 @@ builder.Services.AddSingleton<Apollo.Backend.Exports.IClinicalExportAudit>(sp =>
         : throw new InvalidOperationException("A durable PostgreSQL export audit is required."));
 var app = builder.Build();
 
+// Global exception boundary: emits safe structured error payloads without leaking
+// clinical note text, SQL driver details, or internal stack traces to API callers.
 app.UseExceptionHandler(handler => handler.Run(async http =>
 {
     var error = http.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
@@ -144,6 +164,7 @@ app.UseExceptionHandler(handler => handler.Run(async http =>
         detail = error is ClinicalExtractionException safe ? safe.Message : "The operation could not complete. Retry after reloading the latest state.",
         routing = (error as ClinicalExtractionException)?.Routing });
 }));
+// Normalize or mint a UUID correlation ID on every request before routing and auth.
 app.Use(async (http,next)=>
 {
     // Correlation headers can otherwise carry patient identifiers into provider headers, logs and filenames.
@@ -219,6 +240,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 
 app.MapDevelopmentOpenApi();
 
+// Expose anonymous routing diagnostics, clinical metrics, and legacy liveness probes.
 app.MapGet("/v1/routing", (IConfiguration config, IHostEnvironment environment, IOptions<ExtractionOptions> extraction, IOptions<FoundryOptions> foundry) =>
     Results.Ok(ProviderDiagnostics.Snapshot(config, environment, extraction.Value, foundry.Value))).AllowAnonymous();
 app.MapGet("/v1/metrics/clinical", (IOptions<ExtractionOptions> extraction) =>
@@ -241,6 +263,7 @@ app.MapPost("/api/v1/extractions", async (
     }
     httpContext.Response.Headers["X-Correlation-ID"] = correlationId;
 
+    // Validate non-empty text and enforce the 64 KiB character ceiling before invoking extraction.
     if (request == null || string.IsNullOrWhiteSpace(request.NoteText))
     {
         return Results.Problem(
@@ -349,6 +372,7 @@ app.MapGet("/api/v1/extractions/{id}", async (
         );
     }
 
+    // Mark persisted lookups with ReusedPersistedResult so callers know no fresh LLM call ran.
     return Results.Ok(extraction with { ModelMetadata=extraction.ModelMetadata with { ReusedPersistedResult=true } });
 });
 
@@ -395,6 +419,8 @@ app.MapPost("/api/v1/extractions/{id}/reviews", async (
         );
     }
 
+    // Enforce optimistic concurrency via expectedVersion (optional only in local demo mode),
+    // payload size ceilings, and status-specific field rules for clinician entity reviews.
     if (req.ExpectedVersion < 0 || (!ClinicalApiSecurity.IsDemo(app.Configuration, app.Environment) && req.ExpectedVersion == null))
         return Results.Problem(statusCode: 400, title: "Review version required", detail: "Supply the last observed expectedVersion (zero for the first review).",
             extensions: new Dictionary<string, object?> { ["code"] = "REVIEW_VERSION_REQUIRED" });
@@ -560,6 +586,7 @@ app.MapGet("/api/v1/extractions/{id}/fhir", async (
         );
     }
 
+    // Support both default MedicationRequest/DiagnosticReport and semantic interoperability profiles.
     var bundle = string.Equals(profile, "clinical-semantic", StringComparison.OrdinalIgnoreCase)
         ? FhirR4Mapper.ToClinicalInteroperabilityBundle(extraction, patientId)
         : FhirR4Mapper.ToMedicationRequestAndDiagnosticReportBundle(extraction, patientId);
@@ -679,6 +706,9 @@ app.MapPost("/v1/ner/predict", async (ClinicalNERRequest request, ExtractionWork
 // ----------------------------------------------------------------------------
 // PDF Extraction Endpoints: /v1/ner/predict/pdf and /predict/pdf
 // ----------------------------------------------------------------------------
+// Shared multipart PDF upload handler: enforces the 20 MiB file limit, reconstructs
+// embedded text via PdfPig (rejecting scanned/OCR-only PDFs), and routes through the
+// same PHI-screened ExtractionWorkflow used for plain-text notes.
 var pdfHandler = async (HttpContext httpContext, ExtractionWorkflow workflow) =>
 {
     var httpRequest = httpContext.Request;
@@ -778,6 +808,7 @@ app.MapPost("/api/v1/extractions/pdf", pdfHandler).DisableAntiforgery();
 app.MapPost("/v1/ner/predict/pdf", pdfHandler).DisableAntiforgery();
 app.MapPost("/predict/pdf", pdfHandler).DisableAntiforgery();
 
+// SPA fallback: return JSON 404 for unknown API/system paths, and index.html for frontend routes.
 string frontendIndex = Path.Combine(staticDir, "index.html");
 if (File.Exists(frontendIndex))
 {

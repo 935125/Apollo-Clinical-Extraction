@@ -1,3 +1,5 @@
+// Hosts the PostgreSQL readiness health check (connectivity + schema compatibility) and the
+// Development-only OpenAPI 3.0.3 / Swagger UI endpoints.
 using Apollo.Backend.Storage;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Npgsql;
@@ -10,6 +12,8 @@ namespace Apollo.Backend.Configuration;
 /// </summary>
 public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, IExtractionRepository repository) : IHealthCheck
 {
+    // Verifies that the durable SQL repository is active, executes a 3-second bounded SELECT 1 probe
+    // over a policy-normalized connection, and confirms required schema columns exist.
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
         CancellationToken cancellationToken = default)
@@ -29,6 +33,7 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, I
 
         try
         {
+            // Enforce a tight 3s probe ceiling so readiness endpoints fail fast under DB stalls.
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
             await using var conn = new NpgsqlConnection(PostgresConnectionPolicy.Normalize(connStr));
@@ -47,6 +52,7 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, I
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            // Report only the exception type name to avoid leaking connection strings or raw SQL details.
             return HealthCheckResult.Unhealthy($"PostgreSQL unreachable ({ex.GetType().Name}).");
         }
     }
@@ -58,6 +64,7 @@ public sealed class PostgresReadinessHealthCheck(IConfiguration configuration, I
 /// </summary>
 public static class DevelopmentOpenApiEndpoints
 {
+    // Maps /openapi/v1.json and /swagger exclusively in Development; routes remain completely absent in Production.
     public static void MapDevelopmentOpenApi(this WebApplication app)
     {
         if (!app.Environment.IsDevelopment()) return;
@@ -94,6 +101,7 @@ public static class DevelopmentOpenApiEndpoints
         </html>
         """;
 
+    // Builds a static OpenAPI 3.0.3 document describing auth schemes and clinical API endpoints.
     private static object BuildSpec() => new
     {
         openapi = "3.0.3",
@@ -141,6 +149,7 @@ public static class DevelopmentOpenApiEndpoints
         }
     };
 
+    // Helper for generating a standardized OpenAPI operation object with common clinical API response codes.
     private static object Op(string tag, string summary, string description, bool secured) => new
     {
         tags = new[] { tag },

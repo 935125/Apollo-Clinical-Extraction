@@ -1,9 +1,15 @@
+// Offline RxNorm and LOINC terminology verification gate backed by an embedded versioned snapshot,
+// preventing over-specific, salt-erasing, or specimen-assuming standard code assignments.
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
 
 // Pinned lookup evidence is separate from semantic approval. No network request occurs during extraction.
+/// <summary>
+/// Verifies candidate RxNorm and LOINC codes against the embedded terminology snapshot and classifies
+/// semantic match specificity (exact, broader, narrower, ambiguous, or unresolved) with zero network calls.
+/// </summary>
 public static class TerminologyVerification
 {
     private static readonly JsonDocument Snapshot = Load();
@@ -16,6 +22,8 @@ public static class TerminologyVerification
     public static string RxNormSource => Snapshot.RootElement.GetProperty("rxnormSource").GetString()!;
     public static string LoincSource => Snapshot.RootElement.GetProperty("loincSource").GetString()!;
     public static string LoincVersion => "2.83";
+    // Canonicalizes common international drug synonym pairs (e.g., paracetamol/acetaminophen, frusemide/furosemide)
+    // and sorts multi-ingredient components alphabetically for order-independent comparison.
     private static string Ingredient(string value) => string.Join("/", value.ToLowerInvariant().Split('/')
         .Select(v => Regex.Replace(v.Trim(), @"\s+", " ") switch
         {
@@ -28,6 +36,9 @@ public static class TerminologyVerification
             var other => other
         })
         .Order(StringComparer.Ordinal));
+    /// <summary>
+    /// Checks whether a candidate RxNorm CUI or LOINC code exists and is active in the embedded snapshot.
+    /// </summary>
     public static bool CodeExists(string category, string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return false;
@@ -118,6 +129,10 @@ public static class TerminologyVerification
             _ => ("narrower", $"Candidate LOINC {code} carries additional specimen, method, panel-year, or view assumptions beyond '{mention}'.")
         };
     }
+    /// <summary>
+    /// Returns true only when the RxNorm code is an active IN/MIN concept whose ingredient exactly matches
+    /// both the documented mention (without erasing salts/esters) and the catalog standard name.
+    /// </summary>
     public static bool IngredientSupported(string mention, string standardName, string code)
     {
         if (!Snapshot.RootElement.GetProperty("medications").TryGetProperty(code, out var term) ||
@@ -133,6 +148,10 @@ public static class TerminologyVerification
             term.GetProperty("active").GetBoolean() && term.GetProperty("termType").GetString() is "IN" or "MIN" &&
             Ingredient(mention) == Ingredient(term.GetProperty("name").GetString()!);
     }
+    /// <summary>
+    /// Returns true only for reviewed investigation-to-LOINC pairs whose component, system/specimen,
+    /// method, and view/lead specificity are directly supported by the mention or explicit specimen.
+    /// </summary>
     public static bool InvestigationSupported(string mention, string code, string? explicitSpecimen = null)
     {
         if (!Snapshot.RootElement.GetProperty("investigations").TryGetProperty(code, out var term) || !term.GetProperty("exists").GetBoolean()) return false;

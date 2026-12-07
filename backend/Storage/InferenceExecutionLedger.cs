@@ -1,3 +1,5 @@
+// Durable inference execution ledger that enforces at-most-once / budget-capped paid LLM calls,
+// lease-fenced state transitions, AES-256-GCM staged response recovery, and crash reconciliation in PostgreSQL.
 using System.Collections.Concurrent;
 using System.Data;
 using System.Security.Cryptography;
@@ -10,6 +12,7 @@ using NpgsqlTypes;
 
 namespace Apollo.Backend.Storage;
 
+// Canonical lifecycle state constants stored in inference_execution_ledger.lifecycle_state.
 public static class InferenceLifecycleStates
 {
     public const string Received = "RECEIVED";
@@ -30,6 +33,7 @@ public static class InferenceLifecycleStates
     public const string BlockedBudgetExceeded = "BLOCKED_BUDGET_EXCEEDED";
 }
 
+// Raised with HTTP 503 when required PostgreSQL tables or columns are absent (unapplied migrations).
 public sealed class StorageSchemaIncompatibleException(string safeDiagnostic)
     : ClinicalExtractionException(
         "STORAGE_SCHEMA_INCOMPATIBLE",
@@ -39,12 +43,14 @@ public sealed class StorageSchemaIncompatibleException(string safeDiagnostic)
     public string SafeDiagnostic { get; } = safeDiagnostic;
 }
 
+// Raised with HTTP 503 when PostgreSQL is unreachable or unconfigured.
 public sealed class StorageUnavailableException()
     : ClinicalExtractionException(
         "STORAGE_UNAVAILABLE",
         503,
         "Clinical extraction storage is temporarily unavailable.");
 
+// Deterministic identity for an inference job; hashes source text, provider, deployment, prompt, and validator versions.
 public sealed record InferenceExecutionIdentity(
     string ExecutionKey,
     Guid ExtractionId,
@@ -58,6 +64,7 @@ public sealed record InferenceExecutionIdentity(
     string PromptVersion,
     string ValidatorVersion)
 {
+    // Computes the SHA-256 source hash and deterministic execution key binding durable EMR events to config versions.
     public static InferenceExecutionIdentity Create(
         Guid extractionId,
         Guid? durableEventId,
@@ -91,6 +98,7 @@ public sealed record InferenceExecutionIdentity(
     }
 }
 
+// Action returned by ReserveOrInspectAsync telling the caller whether to call the LLM, resume staged data, or block.
 public enum LedgerReservationDecision
 {
     ProceedWithInference,
@@ -102,6 +110,7 @@ public enum LedgerReservationDecision
     BlockedTerminalRejection
 }
 
+// Result of a ledger reservation attempt, including lease token and decrypted staged response when resuming.
 public sealed record LedgerReservationOutcome(
     LedgerReservationDecision Decision,
     string LifecycleState,
@@ -110,6 +119,7 @@ public sealed record LedgerReservationOutcome(
     FoundryExtraction? StagedResponse = null,
     string? LastErrorCode = null, string? LeaseToken = null);
 
+// Read-only diagnostic projection of a ledger row (never exposes raw decrypted candidate payload).
 public sealed record InferenceLedgerSnapshot(
     string ExecutionKey,
     Guid ExtractionId,
@@ -121,6 +131,7 @@ public sealed record InferenceLedgerSnapshot(
     string? LastErrorCode,
     bool HasStagedPayload);
 
+// Coordinates lease-owned inference lifecycle transitions so concurrent retries never duplicate paid provider calls.
 public interface IInferenceExecutionLedger
 {
     Task<LedgerReservationOutcome> ReserveOrInspectAsync(
@@ -169,8 +180,10 @@ public interface IInferenceExecutionLedger
 /// </summary>
 internal static class StagedPayloadProtector
 {
+    // Ephemeral per-process fallback key used only when no persistent key material is configured.
     private static readonly byte[] FallbackProcessKey = RandomNumberGenerator.GetBytes(32);
 
+    // Derives one or more 256-bit keys (delimited by ';' or ',') to support seamless key rotation during decryption.
     private static IReadOnlyList<byte[]> ResolveKeyRing(string? configuredMaterial)
     {
         if (string.IsNullOrWhiteSpace(configuredMaterial))
@@ -183,6 +196,7 @@ internal static class StagedPayloadProtector
         return segments.Count > 0 ? segments : [FallbackProcessKey];
     }
 
+    // Encrypts a FoundryExtraction using AES-256-GCM with the primary key and executionKey as AAD (envelope: [ver=1][12B nonce][16B tag][ciphertext]).
     public static byte[] Seal(FoundryExtraction extraction, string executionKey, string? keyMaterial)
     {
         byte[] primaryKey = ResolveKeyRing(keyMaterial)[0];
@@ -203,6 +217,7 @@ internal static class StagedPayloadProtector
         return envelope;
     }
 
+    // Decrypts a v1 AES-256-GCM envelope by trying each key in the ring with executionKey as AAD; returns null if unreadable.
     public static FoundryExtraction? Open(byte[]? envelope, string executionKey, string? keyMaterial)
     {
         if (envelope == null || envelope.Length < 1 + 12 + 16 || envelope[0] != 1)
@@ -231,6 +246,7 @@ internal static class StagedPayloadProtector
     }
 }
 
+// PostgreSQL-backed implementation of IInferenceExecutionLedger using transaction advisory locks and FOR UPDATE row leases.
 public sealed class SqlInferenceExecutionLedger(
     string connectionString,
     string keyMaterial,
@@ -239,6 +255,8 @@ public sealed class SqlInferenceExecutionLedger(
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
 
+    // Atomically inspects or reserves an execution key inside a ReadCommitted transaction using a job-level
+    // advisory lock + row-level FOR UPDATE lock, preventing concurrent duplicate inference or budget bypass.
     public async Task<LedgerReservationOutcome> ReserveOrInspectAsync(
         InferenceExecutionIdentity identity,
         int maxProviderCallsPerJob,
@@ -261,6 +279,7 @@ public sealed class SqlInferenceExecutionLedger(
                 jobLock.Parameters.AddWithValue("identity","inference-ledger:"+identity.ExtractionId.ToString("D"));
                 await jobLock.ExecuteNonQueryAsync(ct);
             }
+            // Guard against a prior run for the same extractionId with different config/prompt/provider parameters.
             await using(var previous=new NpgsqlCommand("""
                 SELECT lifecycle_state,provider_calls_requested,provider_calls_completed
                 FROM inference_execution_ledger WHERE extraction_id=@id AND execution_key<>@key LIMIT 1
@@ -306,6 +325,7 @@ public sealed class SqlInferenceExecutionLedger(
             byte[]? encryptedPayload;
             DateTimeOffset? existingLease;
 
+            // Lock the execution row to evaluate lifecycle state, lease expiry, staged payload, and call budget atomically.
             await using (var selCmd = new NpgsqlCommand("""
                 SELECT lifecycle_state, provider_calls_requested, provider_calls_completed,
                        last_error_code, encrypted_candidate_payload, lease_until
@@ -337,6 +357,7 @@ public sealed class SqlInferenceExecutionLedger(
                 return new LedgerReservationOutcome(LedgerReservationDecision.BlockedTerminalRejection, state, callsReq, callsComp, null, lastError);
             }
 
+            // If a provider response was already staged, resume validation/persistence from PostgreSQL instead of re-calling the LLM.
             if (state is InferenceLifecycleStates.ResponseReceived
                 or InferenceLifecycleStates.Validated
                 or InferenceLifecycleStates.PersistenceRecoveryRequired)
@@ -384,6 +405,7 @@ public sealed class SqlInferenceExecutionLedger(
                 // Lease expired before MarkInferenceInFlightAsync (callsReq == 0 -> crash before inference): safe to reclaim below.
             }
 
+            // An expired INFERENCE_IN_FLIGHT lease means the worker crashed mid-call; require manual reconciliation rather than double-billing.
             if (state == InferenceLifecycleStates.InferenceInFlight)
             {
                 if (existingLease.HasValue && existingLease.Value > now)
@@ -416,6 +438,7 @@ public sealed class SqlInferenceExecutionLedger(
                     lastError ?? "MANUAL_RECONCILIATION_REQUIRED");
             }
 
+            // Enforce the per-job paid provider call cap before granting a fresh reservation lease.
             if (callsReq >= Math.Max(1, maxProviderCallsPerJob))
             {
                 await UpdateStateAsync(conn, tx, identity.ExecutionKey, InferenceLifecycleStates.BlockedBudgetExceeded, "INFERENCE_BUDGET_EXCEEDED", null, null, now, ct);
@@ -447,6 +470,7 @@ public sealed class SqlInferenceExecutionLedger(
         }
     }
 
+    // Transitions a leased reservation to INFERENCE_IN_FLIGHT and increments provider_calls_requested immediately before calling the provider.
     public async Task MarkInferenceInFlightAsync(string executionKey, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
@@ -462,6 +486,7 @@ public sealed class SqlInferenceExecutionLedger(
             ("now", _clock.GetUtcNow()));
     }
 
+    // Persists the encrypted provider response and token counts under the active lease so downstream crashes can recover without re-inference.
     public async Task RecordResponseReceivedAsync(
         string executionKey,
         string executedProvider,
@@ -495,6 +520,7 @@ public sealed class SqlInferenceExecutionLedger(
         if(await cmd.ExecuteNonQueryAsync(ct)!=1) throw LeaseLost();
     }
 
+    // Marks the staged response as Validated (keeping staged bytes for persistence) or terminally ValidationRejected (purging staged bytes and lease).
     public async Task RecordValidationOutcomeAsync(string executionKey, bool accepted, string? errorCode, CancellationToken ct, string? leaseToken = null)
     {
         string state = accepted ? InferenceLifecycleStates.Validated : InferenceLifecycleStates.ValidationRejected;
@@ -517,6 +543,7 @@ public sealed class SqlInferenceExecutionLedger(
             ("now", _clock.GetUtcNow()));
     }
 
+    // Releases the lease while retaining the encrypted staged payload so a subsequent attempt can retry DB persistence without another LLM call.
     public async Task RecordPersistenceFailureAsync(string executionKey, string errorCode, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
@@ -534,6 +561,7 @@ public sealed class SqlInferenceExecutionLedger(
             ("now", _clock.GetUtcNow()));
     }
 
+    // Records a failure before/during provider invocation; outcomeUnknown=true forces manual reconciliation instead of automatic retry.
     public async Task RecordPreInferenceOrTransientFailureAsync(string executionKey, string errorCode, bool outcomeUnknown, CancellationToken ct, string? leaseToken = null)
     {
         string state = outcomeUnknown
@@ -555,6 +583,7 @@ public sealed class SqlInferenceExecutionLedger(
             ("now", _clock.GetUtcNow()));
     }
 
+    // Marks the job terminally COMPLETED, purging the staged encrypted payload and releasing the lease (idempotent if already COMPLETED).
     public async Task MarkCompletedAsync(string executionKey, string executedProvider, CancellationToken ct, string? leaseToken = null)
     {
         await ExecuteNonQueryAsync("""
@@ -574,6 +603,7 @@ public sealed class SqlInferenceExecutionLedger(
             ("now", _clock.GetUtcNow()));
     }
 
+    // Reads the current ledger metadata snapshot for observability and test assertions.
     public async Task<InferenceLedgerSnapshot?> GetSnapshotAsync(string executionKey, CancellationToken ct)
     {
         await using var conn = new NpgsqlConnection(connectionString);
@@ -601,6 +631,7 @@ public sealed class SqlInferenceExecutionLedger(
             reader.GetBoolean(7));
     }
 
+    // Updates lifecycle state, error code, and lease fields within an active ReserveOrInspectAsync transaction.
     private static async Task UpdateStateAsync(
         NpgsqlConnection conn,
         NpgsqlTransaction tx,
@@ -630,6 +661,7 @@ public sealed class SqlInferenceExecutionLedger(
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    // Executes a lease-fenced UPDATE and throws 409 INFERENCE_LEASE_LOST if another worker took ownership (row count != 1).
     private async Task ExecuteNonQueryAsync(string sql, CancellationToken ct, params (string Name, object? Value)[] parameters)
     {
         await using var conn = new NpgsqlConnection(connectionString);

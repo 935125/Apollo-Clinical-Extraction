@@ -1,3 +1,8 @@
+/**
+ * Post-signing clinical note extraction status tracker.
+ * Polls the OP EMR note endpoint until asynchronous extraction reaches a terminal state
+ * (`Needs Review`, `Completed`, or `Failed`), displaying a 5-stage progress indicator.
+ */
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -15,12 +20,21 @@ import { ClinicalNote, EmrApi, apiError } from './emr-api';
   <div class="submission-actions"><a class="emr-button secondary" [routerLink]="['/emr/notes',n.id,'edit']">View Note</a>@if(n.extractionId){<a class="emr-button primary" routerLink="/extraction/result" [queryParams]="{extractionId:n.extractionId,noteId:n.id,patient:n.patientReference,encounter:n.encounterReference,status:n.extractionStatus||'Completed'}">Review extraction results</a>}@else{<a class="emr-button primary" routerLink="/emr">Back to Dashboard</a>}</div>
   </section><div class="status-assurance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4 8 9 8 9s8-5 8-9V6z"/><path d="m8 12 3 3 5-6"/></svg><p>Your signed note is safely stored. You can leave this page and return later.<br><span>Extraction results require clinical review before any treatment decision.</span></p></div>}@else if(!error()){<div class="emr-empty" role="status">Loading note status…</div>}
 </main>`})
+/** Standalone status view that tracks and polls background extraction progress for a signed note. */
 export class ExtractionStatus implements OnInit, OnDestroy {
   private api = inject(EmrApi); private route = inject(ActivatedRoute); private timer?: ReturnType<typeof setTimeout>; private destroyed = false; private inFlight = false;
   note = signal<ClinicalNote | null>(null); error = signal('');
+  /** Starts initial status fetch on component initialization. */
   ngOnInit() { void this.refresh(); }
+  /**
+   * Fetches the latest note status and reschedules a 4-second poll while the note is signed
+   * and extraction has not yet reached a terminal state (`Needs Review`, `Completed`, or `Failed`).
+   */
   async refresh() { if (this.inFlight || this.destroyed) return; clearTimeout(this.timer); this.inFlight = true; try { const n = await this.api.note(this.route.snapshot.paramMap.get('id')!); if (!this.destroyed) { this.note.set(n); this.error.set(''); } } catch (e) { if (!this.destroyed) this.error.set(apiError(e)); } finally { this.inFlight = false; const n = this.note(); if (!this.destroyed && (!n || n.status === 'Signed' && !['Needs Review', 'Completed', 'Failed'].includes(n.extractionStatus || ''))) this.timer = setTimeout(() => void this.refresh(), 4000); } }
+  /** Maps backend `extractionStatus` strings to the 1–5 visual progression steps. */
   stage() { const s = this.note()?.extractionStatus; return s === 'Needs Review' ? 5 : s === 'Completed' ? 4 : s === 'Processing' ? 3 : s === 'Queued' ? 2 : 1; }
+  /** Returns clinician-facing guidance text corresponding to the current extraction status. */
   statusDescription(n: ClinicalNote) { switch (n.extractionStatus) { case 'Needs Review': return 'Extraction results have been saved and are ready for your clinical review.'; case 'Completed': return 'Clinical extraction is complete. Open the results to review the source evidence.'; case 'Processing': return 'Clinical extraction is in progress. This status updates automatically.'; case 'Queued': return 'Your note has been delivered and is waiting for clinical extraction.'; case 'Failed': return 'Extraction could not complete. Your signed note is safe. Contact your support team to arrange recovery.'; default: return 'Your signed note is saved and awaiting delivery for extraction.'; } }
+  /** Cancels any pending poll timer and suppresses in-flight state updates on teardown. */
   ngOnDestroy() { this.destroyed = true; clearTimeout(this.timer); }
 }

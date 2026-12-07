@@ -1,3 +1,5 @@
+// Core fact-level clinical validation and grounding engine: anchors LLM-proposed entities to verbatim
+// source spans, enforces assertion/temporality invariants, binds posology, checks completeness, and builds audit trails.
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
@@ -5,8 +7,15 @@ using Apollo.Backend.Nlp;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Clause- and entity-boundary slicing utilities plus deterministic action, conditional,
+/// historical, and negation cue detectors over clinical text.
+/// </summary>
 public static class ClinicalScope
 {
+    /// <summary>
+    /// Finds the enclosing sentence or bullet clause bounds around a character span.
+    /// </summary>
     public static (int Start, int End) Bounds(string source, int start, int end)
     {
         bool Break(int i) => source[i] is ';' or '\u2022' or '!' or '?' ||
@@ -18,6 +27,9 @@ public static class ClinicalScope
         return (left, right);
     }
     public static string Around(string source, int start, int end) { var range = Bounds(source, start, end); return source[range.Start..range.End]; }
+    /// <summary>
+    /// Narrows clause bounds around an entity when neighboring entities introduce separate clinical action verbs.
+    /// </summary>
     public static (int Start, int End) EntityBounds(string source, int start, int end, IReadOnlyList<(int Start, int End)> others)
     {
         var (left, right) = Bounds(source, start, end);
@@ -44,6 +56,9 @@ public static class ClinicalScope
         var (left, right) = EntityBounds(source, start, end, others);
         return source[left..right];
     }
+    /// <summary>
+    /// Returns the entity-local attribute window, preventing posology attributes from bleeding across sibling entities.
+    /// </summary>
     public static string AttributesForEntity(string source, int start, int end, IReadOnlyList<(int Start, int End)> others)
     {
         var (left, right) = EntityBounds(source, start, end, others);
@@ -55,6 +70,9 @@ public static class ClinicalScope
         if (next.Start >= end && next.Start < right) right = next.Start;
         return source[left..right];
     }
+    /// <summary>
+    /// Maps explicit action cues in a medication's local scope to canonical order actions (start, stop, hold, allergy, etc.).
+    /// </summary>
     public static string Action(string scope)
     {
         if (Regex.IsMatch(scope, @"\b(denies|denied|no\b|none\b|not\b|negative\b|never\b|without\b)\b.*\b(allerg\w*|hypersensitiv\w*)\b|\b(allerg\w*|hypersensitiv\w*)\b.*\b(denied|negative|unlikely|ruled out)\b", RegexOptions.IgnoreCase)) return "none";
@@ -76,6 +94,10 @@ public static class ClinicalScope
     public static string? DoseUnit(string? dose) => dose == null ? null : Regex.Match(dose, @"(?i)(tablets?|tabs?|capsules?|caps?|mL|units?|iu|puffs?|drops?)\b").Value is { Length: > 0 } unit ? unit : null;
 }
 
+/// <summary>
+/// Validates and grounds LLM-extracted clinical candidates into audited, evidence-anchored DTOs
+/// in either strict all-or-nothing mode or Stage 16 fact-level resilient quarantine mode.
+/// </summary>
 public sealed class ClinicalResultValidator
 {
     public const string ValidatorVersion = "stage18-prod-v2-followup";
@@ -1234,6 +1256,10 @@ public sealed class ClinicalResultValidator
         IReadOnlyList<ExtractedMedicationDto> extractedMedications) =>
         CheckSourceCompleteness(source, ClinicalSectionDetector.Detect(source), extractedMedications, []);
 
+    /// <summary>
+    /// Scans the source note for recognized formulary drugs, prescription patterns, and lab mentions
+    /// omitted from the validated extraction output, surfacing review findings and safety alerts without auto-inventing orders.
+    /// </summary>
     public static (List<FindingDto> Findings, List<ClinicalSafetyAlertDto> Alerts) CheckSourceCompleteness(
         string source,
         IReadOnlyList<ClinicalSection> sections,
@@ -1380,6 +1406,9 @@ public sealed class ClinicalResultValidator
         return (findings, alerts);
     }
 
+    /// <summary>
+    /// Categorizes an investigation name into imaging, electrophysiology/procedure, molecular pathology, or laboratory.
+    /// </summary>
     public static string ClassifyInvestigationCategory(string name)
     {
         if (Regex.IsMatch(name, @"(?i)\b(?:x-ray|radiograph|cxr|ultrasound|usg|ct|ncct|cect|mri|pet|echo|echocardiogram)\b"))
@@ -1391,6 +1420,10 @@ public sealed class ClinicalResultValidator
         return "laboratory";
     }
 
+    /// <summary>
+    /// Computes the 8-dimension clinical validation scorecard (JSON validity, quotes, offsets, completeness,
+    /// attribute grounding, assertion consistency, terminology normalization, and safety alert grounding).
+    /// </summary>
     public static List<ValidationDimensionDto> BuildValidationDimensions(
         IReadOnlyList<ExtractedMedicationDto> medications,
         IReadOnlyList<ExtractedInvestigationDto> investigations,
@@ -1558,6 +1591,10 @@ public sealed class ClinicalResultValidator
         string flag = match.Status == "uncertain" ? "TERMINOLOGY_UNCERTAIN" : "TERMINOLOGY_UNMATCHED";
         return ([flag], [new(flag, medication ? "warning" : "info", "name", "The supported terminology catalog could not confidently map this extracted term; review its source evidence.")]);
     }
+    /// <summary>
+    /// Verifies that an evidence quote occurs at the requested 1-based occurrence in the source note
+    /// (falling back to whitespace-flexible matching) and contains the entity name.
+    /// </summary>
     public static EvidenceDto Verify(string source, string name, CandidateEvidence evidence)
     {
         if (string.IsNullOrWhiteSpace(name) || evidence == null || string.IsNullOrEmpty(evidence.Quote) || evidence.Occurrence < 1 || evidence.Occurrence > 1000)

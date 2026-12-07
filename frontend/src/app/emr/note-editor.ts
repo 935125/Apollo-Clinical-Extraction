@@ -1,3 +1,8 @@
+/**
+ * Structured outpatient clinical note editor and signing workflow.
+ * Synchronizes 12 canonical clinical sections with serialized note text, supports PDF import,
+ * optimistic concurrency saves, immutable signing, post-signing corrections, and unsaved-leave guards.
+ */
 import {
   Component,
   computed,
@@ -303,6 +308,7 @@ import {
     </dialog>
   `,
 })
+/** Standalone structured clinical note editor supporting draft authoring, PDF import, signing, and version history. */
 export class NoteEditor implements OnInit {
   readonly api = inject(EmrApi);
   private route = inject(ActivatedRoute);
@@ -325,6 +331,7 @@ export class NoteEditor implements OnInit {
 
   dialog = viewChild<ElementRef<HTMLDialogElement>>('signDialog');
 
+  // Derived editor metrics, unsaved-change detector (`dirty`), and encounter header metadata.
   words = computed(() => (this.text().trim() ? this.text().trim().split(/\s+/).length : 0));
   dirty = computed(() => this.text() !== this.persisted());
   completedSectionCount = computed(() => populatedSectionsCount(this.sectionValues()));
@@ -345,6 +352,7 @@ export class NoteEditor implements OnInit {
       : e;
   });
 
+  /** Loads either the target encounter (new note route) or existing note, then primes the CSRF token cookie. */
   async ngOnInit(): Promise<void> {
     try {
       const id = this.route.snapshot.paramMap.get('id')!;
@@ -361,6 +369,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Hydrates editor signals from a server-returned `ClinicalNote` and aligns `persisted` to clear `dirty()`. */
   private accept(n: ClinicalNote): void {
     this.note.set(n);
     const parsed = parseClinicalNote(n.text);
@@ -375,6 +384,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Updates a single structured section and deterministically re-serializes the full note text. */
   updateSection(sectionId: string, value: string): void {
     this.sectionValues.update((curr) => {
       const next = { ...curr, [sectionId]: value };
@@ -384,6 +394,7 @@ export class NoteEditor implements OnInit {
     this.success.set('');
   }
 
+  /** Replaces raw note text directly and reparses it back into the structured section map. */
   changeText(text: string): void {
     this.text.set(text);
     const parsed = parseClinicalNote(text);
@@ -391,6 +402,7 @@ export class NoteEditor implements OnInit {
     this.success.set('');
   }
 
+  /** Highlights, scrolls into view, and focuses the textarea for the selected section in the side rail. */
   focusSection(sectionId: string): void {
     this.activeSection.set(sectionId);
     if (typeof document !== 'undefined') {
@@ -405,6 +417,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Persists the current text via `POST` (new note) or `PUT` (existing draft with `expectedVersion`). */
   async persist(): Promise<ClinicalNote> {
     const n = this.note();
     const payload = this.text();
@@ -415,6 +428,7 @@ export class NoteEditor implements OnInit {
     return updated;
   }
 
+  /** Validates non-empty content and saves the current structured clinical note as a draft. */
   async save(): Promise<void> {
     if (this.busy()) return;
     if (!this.text().trim()) {
@@ -434,6 +448,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Validates non-empty content and opens the native confirmation modal prior to signing. */
   confirmSign(): void {
     this.error.set('');
     if (!this.text().trim()) {
@@ -443,6 +458,7 @@ export class NoteEditor implements OnInit {
     this.dialog()?.nativeElement.showModal();
   }
 
+  /** Saves any pending edits, signs the note atomically to queue extraction, and navigates to the status tracker. */
   async sign(): Promise<void> {
     if (this.busy()) return;
     this.dialog()?.nativeElement.close();
@@ -461,6 +477,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Creates a new editable draft version from an immutable signed note without altering prior signed snapshots. */
   async correction(): Promise<void> {
     if (this.busy() || !this.note()) return;
     this.busy.set(true);
@@ -477,6 +494,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Validates a text-based PDF (<= 20 MiB), confirms draft replacement, and imports its text via the EMR API. */
   async upload(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement,
       file = input.files?.[0];
@@ -502,6 +520,7 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Lazily fetches immutable version snapshots and SHA-256 hashes when the version history `<details>` is opened. */
   async loadVersions(event: Event): Promise<void> {
     if ((event.target as HTMLDetailsElement).open && this.note()) {
       try {
@@ -512,10 +531,12 @@ export class NoteEditor implements OnInit {
     }
   }
 
+  /** Called by `unsavedGuard` to prompt confirmation before navigating away with unsaved edits. */
   canLeave(): boolean {
     return !this.dirty() || window.confirm('Leave this note? Your unsaved changes will be lost.');
   }
 
+  /** Prompts browser native leave warning when closing or refreshing the tab with unsaved changes. */
   @HostListener('window:beforeunload', ['$event'])
   beforeUnload(event: BeforeUnloadEvent): void {
     if (this.dirty()) {

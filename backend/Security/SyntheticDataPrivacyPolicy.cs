@@ -1,8 +1,11 @@
+// Fail-closed privacy policy governing whether backend-verified synthetic EMR records in Development
+// may carry realistic fictional identifiers through extraction and external Foundry calls.
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
 namespace Apollo.Backend.Security;
 
+// Configuration bound from Security:SyntheticData; all opt-ins default to false for fail-closed behavior.
 public sealed class SyntheticDataPrivacyOptions
 {
     public const string SectionName = "Security:SyntheticData";
@@ -27,6 +30,7 @@ public sealed class SyntheticDataPrivacyOptions
     public string[] AllowedPatientReferences { get; set; } = [];
 }
 
+// Distinguishes server-verified synthetic EMR database records from real or unverified inputs.
 public enum PrivacyProvenanceKind
 {
     UnverifiedOrReal = 0,
@@ -48,8 +52,10 @@ public sealed record ExtractionPrivacyContext(
     string? VerifiedSourceHash = null,
     bool DatabaseSyntheticFlag = false)
 {
+    // Default sentinel used for direct API requests or any record lacking verified synthetic DB provenance.
     public static readonly ExtractionPrivacyContext Unverified = new(PrivacyProvenanceKind.UnverifiedOrReal);
 
+    // Returns true only when every required DB-backed synthetic provenance field (patient, encounter, note, event, hash) is populated.
     public bool HasVerifiedDatabaseSyntheticRecord =>
         Kind == PrivacyProvenanceKind.BackendVerifiedSyntheticEmrRecord
         && DatabaseSyntheticFlag
@@ -62,6 +68,7 @@ public sealed record ExtractionPrivacyContext(
         && !string.IsNullOrWhiteSpace(VerifiedSourceHash);
 }
 
+// Outcome of evaluating the synthetic-data privacy policy, paired with an auditable machine-readable reason code.
 public sealed record SyntheticPrivacyDecision(bool AllowSyntheticIdentifiers, string ReasonCode);
 
 /// <summary>
@@ -77,6 +84,7 @@ public sealed partial class SyntheticDataPrivacyPolicy(
     [GeneratedRegex(@"^P\d{6,}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DefaultSyntheticPatientRefRegex();
 
+    // Evaluates all layered gates in order (Environment, DemoMode, Policy flag, DB provenance, patient allowlist, Foundry opt-in).
     public SyntheticPrivacyDecision Evaluate(ExtractionPrivacyContext? context, string targetProvider)
     {
         if (!environment.IsDevelopment())
@@ -92,6 +100,7 @@ public sealed partial class SyntheticDataPrivacyPolicy(
         if (context is null || !context.HasVerifiedDatabaseSyntheticRecord)
             return new(false, "STRICT_UNVERIFIED_OR_REAL_RECORD");
 
+        // Enforce explicit patient reference allowlist when configured; otherwise require the synthetic "P<6+ digits>" format.
         string patientRef = context.PatientReference!.Trim();
         var allowlist = opts.AllowedPatientReferences?
             .Where(r => !string.IsNullOrWhiteSpace(r))
@@ -108,6 +117,7 @@ public sealed partial class SyntheticDataPrivacyPolicy(
             return new(false, "STRICT_PATIENT_REFERENCE_FORMAT_UNVERIFIED");
         }
 
+        // Sending synthetic identifiers to external Microsoft Foundry requires an additional independent opt-in flag.
         bool isExternalFoundry = targetProvider.Equals("MicrosoftFoundry", StringComparison.OrdinalIgnoreCase);
         if (isExternalFoundry && !opts.AllowExternalFoundryForVerifiedSynthetic)
             return new(false, "STRICT_EXTERNAL_FOUNDRY_SYNTHETIC_DISABLED");

@@ -1,11 +1,20 @@
+// Entity-local sentence, attribute-window, and assertion-scope calculators that isolate sibling entities
+// and mask balanced parenthetical modifiers while preserving exact UTF-16 character offsets.
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Computes bounded character spans and clinical assertion scopes around individual entity mentions
+/// so neighboring drugs or tests do not cross-contaminate posology or assertion cues.
+/// </summary>
 public static class LocalClinicalScope
 {
     internal const string Actions = @"\b(?:start(?:ed)?|initiat\w*|prescrib\w*|add(?:ed)?|giv(?:e|en)|administer\w*|continu(?:e|es|ed|ing)|stop(?:ped)?|discontinu\w*|withh(?:old|eld)|hold|held|avoid|increas\w*|decreas\w*|taper\w*|order\w*|obtain|repeat|check|send)\b";
 
+    /// <summary>
+    /// Case-insensitive, culture-invariant regex convenience helper.
+    /// </summary>
     public static bool Has(string text, string pattern) =>
         Regex.IsMatch(text, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
@@ -41,6 +50,9 @@ public static class LocalClinicalScope
         return new string(chars);
     }
 
+    /// <summary>
+    /// Finds the enclosing single-line sentence span around the given character range.
+    /// </summary>
     public static (int Start, int End) Sentence(string source, int start, int end)
     {
         bool Break(int i) => source[i] is '\r' or '\n' or ';' or '!' or '?' ||
@@ -76,6 +88,10 @@ public static class LocalClinicalScope
                !Has(between, @"\b(?:and\s+order|;\s*order)\b");
     }
 
+    /// <summary>
+    /// Computes the tight attribute-binding character range for a single entity by trimming at sibling entity
+    /// boundaries and action verbs while allowing subordinate lab conditions on medications (e.g. "pending INR").
+    /// </summary>
     public static (int Start, int End) Attributes(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> all)
     {
         var (left, right) = Sentence(source, entity.Start, entity.End);
@@ -126,6 +142,10 @@ public static class LocalClinicalScope
         return (left, right);
     }
 
+    /// <summary>
+    /// Builds the effective lexical scope used for assertion classification by combining the entity's attribute window
+    /// with inherited sentence-leading list headers/verbs and shared trailing conditionals when syntactically valid.
+    /// </summary>
     public static string AssertionScope(string source, LocalEntitySpan entity, IReadOnlyList<LocalEntitySpan> all)
     {
         var range = Attributes(source, entity, all);

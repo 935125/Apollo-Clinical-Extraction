@@ -1,10 +1,19 @@
+// Builds a compact, single-line clinical micro-card summary (demographics, active diagnoses,
+// affirmative medications, allergies, abnormal labs, and abnormal vitals) for rapid clinician triage.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Formats extracted clinical entities and note-level abnormal findings into a concise micro-card string.
+/// </summary>
 public partial class MicroCardBuilder
 {
+    /// <summary>
+    /// Assembles the single-line clinical summary card from extracted entities, structured medications,
+    /// and note-level allergy, lab, vital, and demographic patterns.
+    /// </summary>
     public static string Build(
         string noteText,
         IReadOnlyList<ClinicalEntityResponse> entities,

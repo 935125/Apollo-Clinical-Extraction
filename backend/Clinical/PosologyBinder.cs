@@ -1,7 +1,12 @@
+// Deterministic entity-local medication posology binder that extracts strength, administered dose,
+// route, frequency, duration, and formulation within a medication's bounded clause.
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Holds deterministically bound posology attributes for a single medication mention.
+/// </summary>
 public record BoundPosology(
     string? Strength,
     string? Dose,
@@ -11,6 +16,10 @@ public record BoundPosology(
     string? Formulation
 );
 
+/// <summary>
+/// Binds medication posology attributes from entity-local text while preventing cross-drug attribute leakage
+/// and falling back to enclosing chemotherapy regimen cycle frequencies when appropriate.
+/// </summary>
 public partial class PosologyBinder
 {
     private static readonly (Regex Regex, string StandardRoute)[] RouteMatchers =
@@ -42,6 +51,10 @@ public partial class PosologyBinder
         (FreqQ28dRegex(), "q28d")
     ];
 
+    /// <summary>
+    /// Extracts strength, dose, route, frequency, duration, and formulation for a medication span,
+    /// abstaining from scalar strength/dose when multi-phase bolus-plus-infusion dosing is present.
+    /// </summary>
     public BoundPosology Bind(string noteText, int drugStart, int drugEnd, IReadOnlyList<(int Start, int End)> otherDrugSpans)
     {
         string clauseText = ClinicalScope.AttributesForEntity(noteText, drugStart, drugEnd, otherDrugSpans);
@@ -77,6 +90,7 @@ public partial class PosologyBinder
         return new BoundPosology(strength, dose, route, frequency, duration, formulation);
     }
 
+    // Picks the closest regex match within 60 characters of the drug span, skipping concentration denominators.
     private static string? ExtractNearest(Regex regex, string text, int drugStart, int drugEnd)
     {
         var matches = regex.Matches(text);

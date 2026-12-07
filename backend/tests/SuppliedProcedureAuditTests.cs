@@ -22,7 +22,7 @@ public class SuppliedProcedureAuditTests
                 FROM "{{db.Schema}}".opemrnotes_nlp WHERE opnumber=p_opnumber;
             END; $body$;
             REVOKE ALL ON PROCEDURE "{{db.Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) FROM PUBLIC;
-            GRANT EXECUTE ON PROCEDURE "{{db.Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) TO "{{db.Reader}}";
+            GRANT EXECUTE ON PROCEDURE "{{db.Schema}}".sp_get_opemrnotes_nlp(varchar,refcursor) TO "{{db.Role}}";
             CREATE PROCEDURE "{{db.Schema}}".sp_update_opemrnotes_nlp_ai_extraction(IN p_opnumber varchar(50),IN p_ai_extraction_fields jsonb)
             LANGUAGE plpgsql AS $body$ DECLARE v_rowcount int; BEGIN
                 UPDATE "{{db.Schema}}".opemrnotes_nlp SET ai_extraction_fields=p_ai_extraction_fields,updateddate=CURRENT_TIMESTAMP WHERE opnumber=p_opnumber;
@@ -30,7 +30,7 @@ public class SuppliedProcedureAuditTests
                 IF v_rowcount=0 THEN RAISE NOTICE 'No rows found in ehis.Opemrnotes_nlp for opnumber = %',p_opnumber;
                 ELSE RAISE NOTICE '% row(s) updated for opnumber = %',v_rowcount,p_opnumber; END IF;
             END; $body$;
-            GRANT UPDATE(updateddate) ON "{{db.Schema}}".opemrnotes_nlp TO "{{db.Writer}}";
+            GRANT UPDATE(updateddate) ON "{{db.Schema}}".opemrnotes_nlp TO "{{db.Role}}";
             """);
         if(single)await db.Execute($"DELETE FROM \"{db.Schema}\".opemrnotes_nlp WHERE id='2'");
         await using var c=new NpgsqlConnection(db.ApolloConnection);await c.OpenAsync();

@@ -1,9 +1,13 @@
+// Pre-inference PII/PHI zero-leakage detector and scrubber for clinical narratives.
+// Blocks or redacts direct Indian/international patient identifiers (Aadhaar, ABHA, PAN, SSN, MRN,
+// contact info, names, and HIPAA ages > 89) while exempting common clinical eponyms.
 using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Security;
 
+// Thrown by ZeroLeakageValidator.Validate when one or more direct patient identifiers are detected.
 public class PIILeakageException : Exception
 {
     public string ErrorCode { get; } = "ERR_PII_LEAKAGE_DETECTED";
@@ -17,8 +21,10 @@ public class PIILeakageException : Exception
     }
 }
 
+// Regex-based PII scanner, fail-closed validator, and redaction scrubber used before external inference or storage.
 public partial class ZeroLeakageValidator
 {
+    // Medical eponyms that look like salutation/person names but represent diagnoses or devices rather than patient names.
     public static readonly FrozenSet<string> ClinicalEponyms = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "parkinson", "parkinson's", "alzheimer", "alzheimer's",
@@ -74,6 +80,7 @@ public partial class ZeroLeakageValidator
     // Scan & Validate
     // ========================================================================
 
+    // Scans text for direct identifier categories and returns category counts without exposing raw matched PII values.
     public static IReadOnlyList<FlaggedPiiItem> Scan(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return [];
@@ -136,6 +143,7 @@ public partial class ZeroLeakageValidator
         return counts.Select(kv => new FlaggedPiiItem(kv.Key, $"[{kv.Key}]", kv.Value)).ToList();
     }
 
+    // Fail-closed gate: throws PIILeakageException if any direct patient identifier is found in the narrative.
     public static void Validate(string text)
     {
         var flagged = Scan(text);
@@ -149,6 +157,7 @@ public partial class ZeroLeakageValidator
         }
     }
 
+    // Replaces detected direct identifiers with bracketed category placeholders (e.g., [PHONE], [NAME]) for safe logging/quarantine context.
     public static string Scrub(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return text;

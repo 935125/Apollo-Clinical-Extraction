@@ -1,3 +1,5 @@
+// Thread-safe telemetry and OpenTelemetry metric instrumentation for the clinical extraction pipeline,
+// strictly recording aggregate counters and latency percentiles with zero PHI exposure.
 using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
 
@@ -12,6 +14,7 @@ public static class ClinicalObservability
 {
     public static readonly Meter Meter = new("Apollo.ClinicalExtraction", "2.1.0");
 
+    // Lock-free monotonic counters tracking ingestion, inference routing, safety blocks, and extraction volume.
     private static long _notesReceived;
     private static long _foundryInvocations;
     private static long _inferenceFailures;
@@ -26,6 +29,7 @@ public static class ClinicalObservability
     private static long _medicationsExtracted;
     private static long _investigationsExtracted;
 
+    // Bounded ring buffer of recent extraction durations used to compute live p50 and p95 latency.
     private static readonly ConcurrentQueue<double> RecentLatenciesMs = new();
     private const int MaxLatencySamples = 512;
 
@@ -46,6 +50,9 @@ public static class ClinicalObservability
     public static void RecordPersistenceFailure() => Interlocked.Increment(ref _persistenceFailures);
     public static void RecordKillSwitchBlock() => Interlocked.Increment(ref _killSwitchBlocks);
 
+    /// <summary>
+    /// Records extraction throughput, quarantine volume, omission warnings, and latency for a completed run.
+    /// </summary>
     public static void RecordCompletedExtraction(
         double durationMs,
         int medicationsCount,
@@ -71,6 +78,9 @@ public static class ClinicalObservability
         while (RecentLatenciesMs.Count > MaxLatencySamples && RecentLatenciesMs.TryDequeue(out _)) { }
     }
 
+    /// <summary>
+    /// Produces a PHI-free JSON-serializable snapshot of pipeline counters, latency percentiles, and kill-switch flags.
+    /// </summary>
     public static object Snapshot(ExtractionOptions? options = null)
     {
         var samples = RecentLatenciesMs.ToArray();

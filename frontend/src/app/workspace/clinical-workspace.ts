@@ -1,3 +1,9 @@
+/**
+ * Single-screen Apollo Clinical Workspace component.
+ * Bootstraps clinician session and CSRF protection, searches outpatient visits by UHID or OP number,
+ * loads version-anchored recommendation snapshots, triggers source-verified AI extraction,
+ * tracks hospital database write-back receipts (with safe retry rules), and downloads verified exports.
+ */
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { CommonModule } from '@angular/common';
@@ -12,11 +18,13 @@ import { OpRecord, PatientVisits, RecommendationSnapshot, WorkspaceApi, Workspac
   selector: 'apollo-clinical-workspace', standalone: true,
   imports: [CommonModule, FormsModule], templateUrl: './clinical-workspace.html', styleUrl: './clinical-workspace.scss',
 })
+/** Standalone clinical workspace orchestrating search, snapshot verification, extraction, write-back, and export UI state. */
 export class ClinicalWorkspace implements OnInit, OnDestroy {
   private readonly api = inject(WorkspaceApi);
   private readonly session = inject(EmrApi);
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
+  // Export eligibility and hospital write-back receipt state (`saved`, `disabled`, `failed`, or `unconfirmed`).
   readonly exportAllowed = signal(false);
   readonly hospitalMessage = signal('');
   readonly hospitalStatus = signal<'saved' | 'disabled' | 'failed' | 'unconfirmed'>('unconfirmed');
@@ -24,6 +32,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   readonly exportLoading = signal(false);
   readonly exportMessage = signal('');
   private exportRequest?: Subscription;
+  /** True when extraction is saved, source is intact, session is ready, and no request or export is in flight. */
   readonly canExport = computed(() => this.exportAllowed() && !!this.extraction()?.saved && !!this.source()
     && this.ready() && !this.busy() && !this.exportLoading());
   readonly ready = signal(false);
@@ -47,12 +56,15 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
   readonly unresolvedRecommendations = computed(() => this.extraction()?.recommendationCoverage?.items.filter(i => i.disposition === 'requires_review') || []);
   readonly submitted = signal(false);
   readonly retryAvailable = signal(false);
+  // Monotonically incremented revision counter used to discard stale async responses after navigation or new searches.
   private revision = 0;
   private destroyed = false;
   private request?: Subscription;
   private sessionRequest?: Subscription;
+  /** True when the workspace has a verified session, loaded recommendation text, and no prior submission/in-flight call. */
   readonly canExtract = computed(() => this.ready() && !!this.patient() && !!this.source()?.recommendations.trim()
     && !this.busy() && !this.submitted());
+  /** Formats model and provider provenance metadata (including reused/recovered indicators) for display. */
   readonly provenance = computed(() => {
     const m = this.extraction()?.modelMetadata;
     if (!m?.inferenceExecuted) return '';
@@ -62,6 +74,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     const origin = m.reusedPersistedResult ? 'Previously saved result · ' : m.recoveredFromStagedResponse ? 'Recovered provider response · ' : '';
     return `${origin}${name} · ${provider === 'MicrosoftFoundry' || provider === 'foundry' ? 'Microsoft Foundry' : provider || '_'}`;
   });
+  /** Probes `/auth/me` for an active session; falls back to `/auth/dev-session` (server-restricted to dev loopback), then loads CSRF. */
   async ngOnInit() {
     // Existing authenticated session first; Development loopback bootstrap remains server restricted.
     try {
@@ -77,6 +90,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       });
     } catch { this.message.set('The clinical service is unavailable.'); }
   }
+  /** Acquires the `XSRF-TOKEN` cookie before enabling interactive workspace actions (`ready = true`). */
   private finishSession() {
     if (this.destroyed) return;
     this.sessionRequest = this.http.get('/api/v1/emr/auth/csrf').subscribe({
@@ -84,8 +98,11 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       error: () => this.message.set('Your security token could not be loaded. Reload the page.'),
     });
   }
+  /** Builds a deterministic composite key (`[opNumber, opNoteId]`) identifying an OP note in dropdowns. */
   key(op: OpRecord) { return JSON.stringify([op.opNumber, op.opNoteId]); }
+  /** Returns true when multiple notes exist under the same OP number so the UI can disambiguate them. */
   multipleNotes(op: OpRecord) { return (this.patient()?.visits.filter(v => v.opNumber === op.opNumber).length || 0) > 1; }
+  /** Clears extraction output, hospital write-back receipt, export state, and collapsible result sections. */
   private resetResult() {
     this.retryAvailable.set(false);
     this.exportRequest?.unsubscribe(); this.exportRequest = undefined;
@@ -94,13 +111,17 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
     this.medicationsOpen.set(false); this.investigationsOpen.set(false);
     this.followUpsOpen.set(false); this.careAdviceOpen.set(false); this.otherOpen.set(false);
   }
+  /** Cancels any active API request and bumps `revision` so late callbacks from superseded actions are ignored. */
   private detach() { this.request?.unsubscribe(); this.request = undefined; this.revision++; this.busy.set(null); this.message.set(''); }
+  /** Updates the UHID search input and clears previously loaded patient, OP selection, source, and results. */
   changeUhid(value: string) {
     this.detach(); this.query.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
   }
+  /** Updates the OP-number search input and clears previously loaded patient, OP selection, source, and results. */
   changeOpNumber(value: string) {
     this.detach(); this.opQuery.set(value); this.patient.set(null); this.selectedKey.set(''); this.source.set(null); this.resetResult();
   }
+  /** Looks up patient OP visits by UHID and verifies the returned UHID matches the active query/revision. */
   search() {
     const uhid = this.query().trim();
     if (!uhid || !this.ready()) return;
@@ -113,6 +134,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       }, error: error => this.fail(error, revision),
     });
   }
+  /** Looks up visits by OP number and auto-selects the record when exactly one visit note matches. */
   searchOp() {
     const opNumber = this.opQuery().trim();
     if (!opNumber || !this.ready()) return;
@@ -131,6 +153,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       }, error: error => this.fail(error, revision),
     });
   }
+  /** Loads the recommendations snapshot for the chosen OP record and verifies its returned `(uhid, opNumber, opNoteId)` identity. */
   selectOp(key: string) {
     this.detach(); this.selectedKey.set(key); this.source.set(null); this.resetResult();
     const patient = this.patient(), op = patient?.visits.find(v => this.key(v) === key);
@@ -146,6 +169,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       }, error: error => this.fail(error, revision),
     });
   }
+  /** Submits the currently loaded recommendation snapshot for clinical extraction and locks duplicate submissions. */
   extract() {
     const source = this.source(); if (!source || !this.canExtract()) return;
     this.resetResult(); this.submitted.set(true); this.busy.set('extract'); this.status.set('Submitting'); this.message.set('');
@@ -154,6 +178,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
     });
   }
+  /** Retries a transient 503 extraction failure against the same source identity and server execution ledger. */
   retryExtraction() {
     const source = this.source();
     if (!source || !this.retryAvailable() || this.busy()) return;
@@ -164,6 +189,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
     });
   }
+  /** Polls `/result` to reconcile completion and hospital write-back status after a submission. */
   checkStatus() {
     const source = this.source(); if (!source || this.busy() || !this.submitted()) return;
     this.busy.set('status'); this.message.set(''); const revision = this.revision;
@@ -171,6 +197,7 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, true),
     });
   }
+  /** Retries hospital database write-back for a confirmed-uncommitted failure without invoking the LLM again. */
   retryHospitalSave() {
     const source = this.source();
     if (!source || !this.hospitalRetryable() || this.busy()) return;
@@ -180,6 +207,10 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       next: result => this.receive(result, revision), error: error => this.fail(error, revision, false),
     });
   }
+  /**
+   * Reconciles a `WorkspaceResult` response: verifies exact 5-tuple source identity match,
+   * updates extraction/export state, and maps the `hospitalSave` receipt into UI status and safe retry eligibility.
+   */
   private receive(result: WorkspaceResult, revision: number) {
     if (revision !== this.revision) return;
     this.busy.set(null);
@@ -218,6 +249,10 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       : result.state
     );
   }
+  /**
+   * Handles API errors while distinguishing transient retryable 503 failures from preflight rejections
+   * (`CLOUD_PROCESSING_NOT_APPROVED`, `CSRF_INVALID`, `SOURCE_CHANGED`, 4xx) that unlock resubmission.
+   */
   private fail(error: HttpErrorResponse, revision: number, extraction = false) {
     if (revision !== this.revision) return;
     this.busy.set(null);
@@ -237,7 +272,9 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       error.error?.detail || 'The clinical service could not complete this request.');
     if (error.error?.code === 'SOURCE_CHANGED') { this.source.set(null); this.extraction.set(null); this.exportAllowed.set(false); this.hospitalMessage.set(''); this.hospitalStatus.set('unconfirmed'); }
   }
+  /** Returns trimmed text or `'_'` as a compact placeholder for undocumented table cells. */
   display(value: string | null | undefined) { return value?.trim() ? value : '_'; }
+  /** Downloads a verified extraction artifact (`json`, `audit-json`, `fhir`, or `csv`) via object URL and revokes it afterward. */
   download(format: 'json' | 'audit-json' | 'fhir' | 'csv') {
     const source = this.source(), extraction = this.extraction();
     if (!source || !extraction || !this.canExport()) return;
@@ -276,11 +313,15 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       },
     });
   }
+  /** Joins required follow-up document labels into a comma-separated display string. */
   documents(values: string[] | null | undefined) { return values?.length ? values.join(', ') : '_'; }
+  /** Converts snake_case enum tokens into space-separated labels. */
   label(value: string | null | undefined) { return value ? value.replaceAll('_', ' ') : '_'; }
+  /** Resolves the most specific medication administration schedule or fallback instructions string. */
   administration(med: import('../models/extraction.model').ExtractedMedication) {
     return med.provenance?.clinicalContext?.administration || med.provenance?.clinicalContext?.administrationSchedule || med.instructions || null;
   }
+  /** Maps backend assertion status codes (`new_order`, `continued`, `allergy`, etc.) to clinician-readable labels. */
   assertion(value: string | null | undefined) {
     const labels: Record<string, string> = { new_order: 'New order', current_medication: 'Continued', continued: 'Continued',
       historical: 'Historical', discontinued: 'Discontinued', held: 'Held', conditional: 'Conditional', allergy: 'Allergy',
@@ -288,5 +329,6 @@ export class ClinicalWorkspace implements OnInit, OnDestroy {
       result_documented: 'Result documented', negated: 'Negated', recommended: 'Recommended' };
     return value ? labels[value] || value.replaceAll('_', ' ') : '_';
   }
+  /** Marks the component destroyed and cancels all active API, export, and session subscriptions. */
   ngOnDestroy() { this.destroyed = true; this.detach(); this.exportRequest?.unsubscribe(); this.sessionRequest?.unsubscribe(); }
 }

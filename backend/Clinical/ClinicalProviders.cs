@@ -1,3 +1,5 @@
+// Configuration options, structured provider candidate DTOs, strict JSON schema validation,
+// and provider abstraction contracts for Microsoft Foundry clinical extraction.
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
@@ -7,6 +9,10 @@ using Json.Schema;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Pipeline-level runtime settings including provider selection, validation mode,
+/// synthetic diagnostic capture, retry caps, and operational kill switches.
+/// </summary>
 public sealed class ExtractionOptions
 {
     public const string SectionName = "Extraction";
@@ -32,6 +38,9 @@ public sealed class ExtractionOptions
 
 }
 
+/// <summary>
+/// Connection, authentication, timeout, retry, and circuit-breaker configuration for Microsoft Foundry.
+/// </summary>
 public sealed class FoundryOptions
 {
     public const string SectionName = "Foundry";
@@ -78,10 +87,18 @@ public record ClinicalCandidate(List<CandidateMedication> Medications, List<Cand
     List<CandidateFollowUp>? FollowUps = null, List<CandidateCareAdvice>? CareAdvice = null,
     List<CandidateOtherRecommendation>? OtherRecommendations = null);
 
+/// <summary>
+/// Validates and deserializes raw JSON returned by the LLM extraction provider against the strict
+/// exported JSON schema and allowlisted clinical enumeration values.
+/// </summary>
 public static class ClinicalCandidateJson
 {
     private static readonly Lazy<JsonSchema> ResponseSchema = new(() => JsonSchema.FromText(Schema!.ToJsonString()));
 
+    /// <summary>
+    /// Parses a live provider JSON payload, enforcing full JSON Schema compliance and rejecting
+    /// unrecognized medication actions, assertion statuses, or recommendation categories.
+    /// </summary>
     public static ClinicalCandidate ParseLive(string json)
     {
         var node = JsonNode.Parse(json) ?? throw new JsonException("Empty provider document.");
@@ -126,6 +143,9 @@ public static class ClinicalCandidateJson
 }
 
 public record FoundryExtraction(ClinicalCandidate Candidate, ProviderAttemptDto Attempt, string? RawStructuredContent = null);
+/// <summary>
+/// Contract for invoking the structured clinical extraction provider and optional diagnostic-guided repair.
+/// </summary>
 public interface IFoundryClinicalExtractor
 {
     Task<FoundryExtraction> ExtractAsync(string source, CancellationToken ct);

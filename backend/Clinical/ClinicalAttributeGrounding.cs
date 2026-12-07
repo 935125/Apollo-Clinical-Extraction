@@ -1,3 +1,5 @@
+// Grounding and canonicalization utilities for medication dosing frequencies,
+// ensuring extracted frequencies are lexically supported by the source clinical clause.
 using System.Text.RegularExpressions;
 
 namespace Apollo.Backend.Clinical;
@@ -7,6 +9,10 @@ public static class ClinicalAttributeGrounding
 {
     private const string Pattern = @"\b(?:twice\s+(?:daily|a day|weekly)|three times\s+(?:daily|a day)|four times\s+(?:daily|a day)|once\s+(?:daily|weekly|a day)|every\s+\d+\s*(?:hours?|days?|weeks?)|every\s+morning|in\s+the\s+morning|at\s+night|daily|weekly|bid|bd|tid|tds|qid|qds|qd|od|qhs|hs|q6h|q8h|q12h|q7d|q14d|q21d|q28d|q1w|q2w|q3w|q4w|prn|sos|as needed|at bedtime|nightly)\b";
 
+    /// <summary>
+    /// Normalizes common English and Latin medical frequency expressions (such as BD, OD, QHS, PRN)
+    /// into canonical shorthand codes for consistent comparison and grounding.
+    /// </summary>
     public static string Canonical(string value) => Regex.Replace(value.Trim().ToLowerInvariant(), @"\s+", " ") switch
     {
         "twice daily" or "twice a day" or "bd" or "bid" => "bid",
@@ -25,10 +31,18 @@ public static class ClinicalAttributeGrounding
         var other => other
     };
 
+    /// <summary>
+    /// Extracts distinct canonical frequency tokens from text while excluding negated frequency mentions
+    /// (for example, "never daily" or "avoid at night").
+    /// </summary>
     public static List<string> Frequencies(string text) => Regex.Matches(text, Pattern, RegexOptions.IgnoreCase)
         .Where(m => !Regex.IsMatch(text[Math.Max(0, m.Index - 24)..m.Index], @"\b(?:never|not|avoid|no)\b[^.;]*$", RegexOptions.IgnoreCase))
         .Select(m => Canonical(m.Value)).Distinct(StringComparer.Ordinal).ToList();
 
+    /// <summary>
+    /// Verifies that a proposed frequency string is conservatively grounded in the local clinical scope,
+    /// permitting null values and exact or compatible primary plus time-of-day/PRN combinations.
+    /// </summary>
     public static bool SupportsFrequency(string? value, string scope)
     {
         if (value == null) return true;

@@ -1,3 +1,5 @@
+// HTTP client adapter for Microsoft Foundry OpenAI-compatible chat completions using strict JSON Schema
+// structured outputs, Entra ID or API-key authentication, bounded transient retries, and diagnostic-guided repair.
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
@@ -10,6 +12,10 @@ using Microsoft.Extensions.Options;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Invokes Microsoft Foundry to extract structured clinical candidates from raw note text
+/// and supports single-turn repair prompts when strict source-evidence validation fails.
+/// </summary>
 public sealed class FoundryClinicalExtractor(HttpClient http, IOptions<FoundryOptions> configured,
     TokenCredential credential) : IFoundryClinicalExtractor
 {
@@ -60,11 +66,18 @@ public sealed class FoundryClinicalExtractor(HttpClient http, IOptions<FoundryOp
         Account for every explicitly documented clinically meaningful instruction exactly once. Do not manufacture recommendations to fill gaps.
         """;
 
+    /// <summary>
+    /// Sends the clinical note to Microsoft Foundry with the strict JSON schema system prompt.
+    /// </summary>
     public Task<FoundryExtraction> ExtractAsync(string source, CancellationToken ct) =>
         InvokeAsync(
             [new { role = "system", content = Prompt }, new { role = "user", content = source }],
             ct);
 
+    /// <summary>
+    /// Re-prompts Microsoft Foundry with the prior structured output and PHI-free validation diagnostic
+    /// so the model can correct a specific grounding or assertion violation.
+    /// </summary>
     public Task<FoundryExtraction> RepairAsync(
         string source,
         string priorStructuredJson,
@@ -86,6 +99,8 @@ public sealed class FoundryClinicalExtractor(HttpClient http, IOptions<FoundryOp
             ct);
     }
 
+    // Executes the authenticated Foundry chat-completions call with exponential backoff on 429/408/5xx
+    // and enforces content-filter, finish_reason, target-model, and JSON-schema verification.
     private async Task<FoundryExtraction> InvokeAsync(object[] messages, CancellationToken ct)
     {
         var settings = configured.Value;

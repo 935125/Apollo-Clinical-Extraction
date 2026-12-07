@@ -1,3 +1,10 @@
+// ============================================================================
+// OpNumberContract.cs — Outpatient (OP) Number Validation Contract
+//
+// Validates OP numbers as opaque UTF-8/Unicode strings (1-50 scalar values,
+// non-whitespace, no NUL bytes) matching PostgreSQL varchar(50) semantics
+// without coercing leading-zero or alphanumeric hospital IDs into integers.
+// ============================================================================
 using System.Buffers;
 using System.Text;
 

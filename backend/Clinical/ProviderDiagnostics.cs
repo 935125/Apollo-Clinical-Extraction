@@ -1,8 +1,13 @@
+// Configuration-only diagnostics, ASP.NET Core health check, and startup fail-fast validator
+// for Microsoft Foundry extraction settings (never issues live inference or token requests).
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Builds PHI-free configuration readiness snapshots and validates provider configuration errors.
+/// </summary>
 public static class ProviderDiagnostics
 {
     public static object Snapshot(IConfiguration config, IHostEnvironment environment, ExtractionOptions? extraction = null, FoundryOptions? foundry = null)
@@ -23,6 +28,9 @@ public static class ProviderDiagnostics
         string.Equals(extraction.Provider, "MicrosoftFoundry", StringComparison.OrdinalIgnoreCase) ? ProviderRoutingPolicy.ConfigurationFault(foundry) : "EXTRACTION_PROVIDER_INVALID";
 }
 
+/// <summary>
+/// Health check that verifies Microsoft Foundry configuration syntax without making external network calls.
+/// </summary>
 public sealed class ProviderConfigurationHealthCheck(IOptions<ExtractionOptions> extraction, IOptions<FoundryOptions> foundry) : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
@@ -33,6 +41,9 @@ public sealed class ProviderConfigurationHealthCheck(IOptions<ExtractionOptions>
     }
 }
 
+/// <summary>
+/// Hosted startup service that fails fast during boot if required Microsoft Foundry configuration is invalid.
+/// </summary>
 public sealed class ProviderStartupDiagnostics(IHostEnvironment environment, IOptions<ExtractionOptions> extraction,
     IOptions<FoundryOptions> foundry, ILogger<ProviderStartupDiagnostics> logger) : IHostedService
 {

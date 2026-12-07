@@ -1,3 +1,12 @@
+// ============================================================================
+// HospitalRecommendationSource.cs — Wards Schema Read-Only Recommendation Source
+//
+// Defines the shared workspace recommendation source contracts (IRecommendationSource,
+// RecommendationSnapshot, PatientVisits, OpRecord) and implements the Wards-schema
+// read-only PostgreSQL adapter backed by a DBA-reviewed clinician entitlement view.
+// All queries execute inside READ ONLY RepeatableRead transactions, and development
+// synthetic records are attested via database schema comments + compiled manifest.
+// ============================================================================
 using System.Data;
 using System.Text.RegularExpressions;
 using System.Text.Json.Serialization;
@@ -7,6 +16,7 @@ using Npgsql;
 
 namespace Apollo.Backend.Workspace;
 
+// Shared DTOs and source interface for clinical workspace encounter discovery and note loading.
 public sealed record OpRecord(string OpNumber, string OpNoteId, DateTimeOffset VisitDate);
 public sealed record PatientVisits(string Uhid, IReadOnlyList<OpRecord> Visits);
 public sealed record RecommendationSnapshot(string Uhid, string OpNumber, string OpNoteId,
@@ -42,19 +52,15 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration, I
     private static ClinicalExtractionException Unconfigured() => new("HOSPITAL_SOURCE_NOT_VERIFIED", 503,
         "Hospital UHID-to-OP mapping and patient access must be verified before this source can be used.");
 
-    private bool DirectWardsDevRead(string schemaName) =>
-        environment?.IsDevelopment() == true
-        && configuration.GetValue("ClinicalWorkspace:AllowDirectWardsReadInDev", false)
-        && string.Equals(schemaName, "wards", StringComparison.Ordinal);
-
+    // Opens a READ ONLY RepeatableRead connection to the verified hospital Wards schema.
     private async Task<(NpgsqlConnection Connection, NpgsqlTransaction Transaction, string Schema, string AccessView)> Open(CancellationToken ct)
     {
         if (!configuration.GetValue("ClinicalWorkspace:HospitalMappingVerified", false)) throw Unconfigured();
         string connectionString = configuration.GetConnectionString("HospitalReadOnly") ?? throw Unconfigured();
         string schema = Identifier(configuration["ClinicalWorkspace:SourceSchema"] ?? "wards");
         string accessView = Identifier(configuration["ClinicalWorkspace:AccessView"] ?? "apollo_clinical_access");
-        bool allowDevTls = environment?.IsDevelopment() == true && configuration.GetValue("ClinicalWorkspace:AllowUnverifiedDevTls", false);
-        var connection = new NpgsqlConnection(Configuration.PostgresConnectionPolicy.Normalize(connectionString, allowDevTls));
+        bool disableCertVerification = Configuration.PostgresConnectionPolicy.DisableCertificateVerificationInDevelopment(configuration, environment);
+        var connection = new NpgsqlConnection(Configuration.PostgresConnectionPolicy.Normalize(connectionString, disableCertVerification));
         try
         {
             await connection.OpenAsync(ct);
@@ -66,6 +72,7 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration, I
         catch { await connection.DisposeAsync(); throw; }
     }
 
+    // Lists entitled OP encounters for a given UHID; returns null if the clinician is unauthorized.
     public async Task<PatientVisits?> Search(Guid subject, string uhid, CancellationToken ct)
     {
         var db = await Open(ct); await using var c = db.Connection; await using var tx = db.Transaction;
@@ -84,29 +91,12 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration, I
         return authorized ? new(uhid, visits) : null;
     }
 
+    // Lists entitled OP encounters for an OP number and fails closed if multiple UHIDs collide.
     public async Task<PatientVisits?> SearchByOpNumber(Guid subject, string opNumber, CancellationToken ct)
     {
         if (!OpNumberContract.IsValid(opNumber))
             throw new ClinicalExtractionException("INVALID_OP_NUMBER", 400, "Enter a nonblank OP number of at most 50 Unicode characters.");
         var db = await Open(ct); await using var c = db.Connection; await using var tx = db.Transaction;
-        string schemaName = configuration["ClinicalWorkspace:SourceSchema"] ?? "wards";
-        if (DirectWardsDevRead(schemaName))
-        {
-            await using var direct = EmrStore.Command(c, $"""
-                SELECT opnumber::text, opnotesid::text, (COALESCE(updateddate, createddate, now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')
-                FROM {db.Schema}.opnotes
-                WHERE opnumber::text = @op AND recommendations IS NOT NULL AND TRIM(recommendations) <> ''
-                ORDER BY COALESCE(updateddate, createddate) DESC NULLS LAST, opnotesid DESC
-                """, tx, ("op", opNumber));
-            await using var r = await direct.ExecuteReaderAsync(ct);
-            var directVisits = new List<OpRecord>();
-            while (await r.ReadAsync(ct))
-            {
-                if (!r.IsDBNull(0) && !r.IsDBNull(1) && !r.IsDBNull(2))
-                    directVisits.Add(new(r.GetString(0), r.GetString(1), r.GetFieldValue<DateTimeOffset>(2)));
-            }
-            return directVisits.Count == 0 ? null : new($"OP-REF:{opNumber}", directVisits);
-        }
         await using var command = EmrStore.Command(c, $"""
             SELECT DISTINCT uhid, opnumber, opnote_id, visit_date FROM {db.Schema}.{db.AccessView}
             WHERE subject_id=@subject AND opnumber=@op ORDER BY visit_date DESC,opnumber,opnote_id
@@ -125,6 +115,8 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration, I
         return uhid is null ? null : new(uhid, visits);
     }
 
+    // Inspects opnotes for its ID column name, loads the exact authorized note joined with the
+    // entitlement view, computes its content hash, and verifies synthetic fixture provenance if applicable.
     public async Task<RecommendationSnapshot?> Load(Guid subject, string uhid, string opNumber, string opNoteId, CancellationToken ct)
     {
         var db = await Open(ct); await using var c = db.Connection; await using var tx = db.Transaction;
@@ -138,21 +130,6 @@ public sealed class HospitalRecommendationSource(IConfiguration configuration, I
             while (await reader.ReadAsync(ct)) columns.Add(reader.GetString(0));
         if (columns.Count != 1) throw Unconfigured();
         string noteColumn = Identifier(columns[0]);
-        if (DirectWardsDevRead(schemaName))
-        {
-            await using var directLoad = EmrStore.Command(c, $"""
-                SELECT recommendations, (COALESCE(updateddate, createddate, now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')
-                FROM {db.Schema}.opnotes
-                WHERE opnumber::text = @op AND {noteColumn}::text = @note
-                """, tx, ("op", opNumber), ("note", opNoteId));
-            await using var r = await directLoad.ExecuteReaderAsync(ct);
-            if (!await r.ReadAsync(ct)) return null;
-            string directText = r.IsDBNull(0) ? "" : r.GetString(0);
-            var directDate = r.GetFieldValue<DateTimeOffset>(1);
-            if (await r.ReadAsync(ct)) throw Unconfigured();
-            string directHash = EmrHash.Text(directText);
-            return new RecommendationSnapshot(uhid, opNumber, opNoteId, directDate, directText, directHash, directHash, SourceSystem: "wards.opnotes");
-        }
         // Synthetic provenance comes from trusted storage and a compiled manifest, never a browser flag or text prefix.
         string syntheticProof = environment?.IsDevelopment() == true && schemaName == "apollo_synthetic" ? """
             EXISTS(SELECT 1 FROM apollo_synthetic.patients p

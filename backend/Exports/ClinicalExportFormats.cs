@@ -1,3 +1,12 @@
+// ============================================================================
+// ClinicalExportFormats.cs — Multi-Format Clinical Export Renderer & Validators
+//
+// Renders a canonical ClinicalExportDocument into compact JSON, full audit JSON,
+// HL7 FHIR R4 Bundle JSON, or Excel-safe CSV. Every output path first validates
+// cross-field consistency and JSON Schema compliance, then performs format-specific
+// self-verification (compact schema + span checks, Firely FHIR R4 model & reference
+// validation, and TextFieldParser CSV round-trip checks) before returning bytes.
+// ============================================================================
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -14,6 +23,7 @@ public sealed class ExportSizeLimitException : Exception;
 
 public static class ClinicalExportFormats
 {
+    // Lazily loads the embedded versioned JSON Schemas for canonical audit JSON and compact JSON.
     private static readonly Lazy<JsonSchema> Schema = new(() => {
         using var stream = typeof(ClinicalExportFormats).Assembly.GetManifestResourceStream("Apollo.Backend.contracts.exports.clinical-extraction.export.v1.schema.json")
             ?? throw new InvalidOperationException("Missing export schema.");
@@ -24,16 +34,19 @@ public static class ClinicalExportFormats
             ?? throw new InvalidOperationException("Missing compact export schema.");
         using var reader = new StreamReader(stream); return JsonSchema.FromText(reader.ReadToEnd());
     });
+    // Evaluates a JSON node against the canonical apollo.clinical-extraction.export.v1 schema.
     public static void ValidateJson(JsonNode document)
     {
         if (!Schema.Value.Evaluate(document, new EvaluationOptions { OutputFormat = OutputFormat.Flag, RequireFormatValidation = true }).IsValid)
             throw new InvalidOperationException("Export JSON did not pass its versioned schema.");
     }
+    // Evaluates a JSON node against the compact apollo.clinical.compact.v1 schema.
     public static void ValidateCompactJson(JsonNode document)
     {
         if (!CompactSchema.Value.Evaluate(document, new EvaluationOptions { OutputFormat = OutputFormat.Flag, RequireFormatValidation = true }).IsValid)
             throw new InvalidOperationException("Compact export JSON did not pass its versioned schema.");
     }
+    // Builds and schema-validates a compact export projection linked by SHA-256 to its canonical audit bytes.
     public static CompactClinicalExportDocument BuildCompact(ClinicalExportDocument document, out byte[] auditBytes)
     {
         ValidateConsistency(document);
@@ -47,6 +60,8 @@ public static class ClinicalExportFormats
         ValidateCompactJson(compactNode);
         return compact;
     }
+    // Entry point for rendering any supported export format ("json"/"compact-json", "audit-json", "fhir", "csv")
+    // while enforcing canonical validation and maximum payload byte limits.
     public static ExportFile Render(ClinicalExportDocument document, string format, int maxBytes = 32*1024*1024)
     {
         ValidateConsistency(document);
@@ -79,6 +94,8 @@ public static class ClinicalExportFormats
         if (file.Bytes.Length > maxBytes) throw new ExportSizeLimitException();
         return file;
     }
+    // Verifies internal invariants across source binding, category counts, unique entity IDs,
+    // assertion statuses, and persisted evidence offsets before serialization.
     public static void ValidateConsistency(ClinicalExportDocument document)
     {
         if (document.Source != document.Extraction.PersistedProvenance.SourceIdentity) throw new InvalidOperationException("Export source association mismatch.");
@@ -102,6 +119,8 @@ public static class ClinicalExportFormats
     public const string ExtensionBase = "https://apollo.example/fhir/StructureDefinition/";
     private static JsonObject Ref(string id) => new() { ["reference"] = "urn:uuid:"+id };
     private static JsonObject Extension(string name, string value) => new() { ["url"] = ExtensionBase+name,["valueString"] = value };
+    // Builds a FHIR R4 collection Bundle anchored by Patient, DocumentReference (embedding full canonical JSON),
+    // safely mapped clinical resources (MedicationStatement/DiagnosticReport/CarePlan/Basic), and Provenance.
     public static byte[] Fhir(ClinicalExportDocument document)
     {
         string root = document.Extraction.ExtractionId;
@@ -162,6 +181,8 @@ public static class ClinicalExportFormats
         ValidateFhir(bytes,document);
         return bytes;
     }
+    // Deserializes and structurally validates the emitted FHIR R4 Bundle with Firely SDK, checks that
+    // all internal urn:uuid references resolve, and verifies 1:1 canonical entity extension parity.
     public static void ValidateFhir(byte[] bytes, ClinicalExportDocument document)
     {
         var options = new JsonSerializerOptions().ForFhir(ModelInfo.ModelInspector);
@@ -186,6 +207,7 @@ public static class ClinicalExportFormats
         var expected = document.Entities.Select(e=>JsonSerializer.Serialize(e,ClinicalExportProjection.Json)).Order(StringComparer.Ordinal).ToArray();
         if (!facts.Order(StringComparer.Ordinal).SequenceEqual(expected)) throw new InvalidOperationException("FHIR canonical entity consistency failed.");
     }
+    // Neutralizes CSV/Excel formula injection (=, +, -, @, leading control whitespace) by prefixing an apostrophe.
     private static string SpreadsheetValue(string? value)
     {
         value ??= "";
@@ -195,6 +217,7 @@ public static class ClinicalExportFormats
         return value;
     }
     public static string CsvCell(string? value) => "\""+SpreadsheetValue(value).Replace("\"","\"\"")+"\"";
+    // Serializes entities to UTF-8 BOM CSV with lossless canonical JSON columns and verifies round-trip parsing.
     public static byte[] Csv(ClinicalExportDocument document, int maxBytes = 32*1024*1024)
     {
         string[] columns = ["Extraction ID","UHID","OP Number","Note ID","Category","Entity ID","Entity Name","Instruction","Strength","Dose","Route","Frequency","Duration","Timing","Condition","Assertion Status","Verification Status","Evidence Quote","Source Start","Source End","Source Hash","Source Version","Record Type","Canonical Entity JSON","Export Manifest JSON"];

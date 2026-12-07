@@ -1,3 +1,12 @@
+// ============================================================================
+// ClinicalExportEndpoint.cs — Authorized Clinical Export Download & Audit Trail
+//
+// Serves GET /api/v1/emr/clinical-workspace/export (and legacy save-json downloads)
+// in compact JSON, audit JSON, FHIR R4, or CSV formats. Enforces role authorization,
+// no-store headers, concurrency throttling, pre- and post-render source reauthorization
+// (to catch revocations or concurrent edits), partial-verification policy checks,
+// and durable PostgreSQL export auditing (SqlClinicalExportAudit).
+// ============================================================================
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Security.Claims;
@@ -9,6 +18,7 @@ using Npgsql;
 
 namespace Apollo.Backend.Exports;
 
+// Audit DTO and PostgreSQL writer recording every completed clinical export download.
 public sealed record ExportAuditRecord(Guid ExportId, Guid ExtractionId, Guid SubjectId, string Format,
     DateTimeOffset ExportedAt, string SourceHash, string VerificationStatus, int ByteCount, string PayloadSha256);
 public interface IClinicalExportAudit { Task Record(ExportAuditRecord record, CancellationToken ct); }
@@ -28,17 +38,22 @@ public sealed class SqlClinicalExportAudit(string connectionString) : IClinicalE
         command.Parameters.AddWithValue("payload",record.PayloadSha256); await command.ExecuteNonQueryAsync(ct);
     }
 }
+// Handles authorization, source binding checks, projection, formatting, and audit logging for exports.
 public static class ClinicalExportEndpoint
 {
+    // Caps concurrent export serializations to protect backend memory and CPU under load.
     private static readonly SemaphoreSlim Capacity = new(4,4);
+    // Checks export feature flag and allowed clinical/admin roles.
     public static bool RoleAllowed(ClaimsPrincipal user, IConfiguration configuration) => configuration.GetValue("ClinicalWorkspace:Export:Enabled",true)
         && (user.IsInRole("Doctor") || user.IsInRole("ClinicalReviewer") || user.IsInRole("Administrator"));
+    // Determines whether partially verified extractions may be downloaded (policy flag or demo synthetic fixture).
     public static bool PartialAllowed(IConfiguration configuration, RecommendationSnapshot note, IHostEnvironment environment) =>
         configuration.GetValue("ClinicalWorkspace:Export:AllowPartiallyVerified", false)
         || (Apollo.Backend.Security.ClinicalApiSecurity.IsDemo(configuration, environment)
             && configuration.GetValue("ClinicalWorkspace:Export:AllowVerifiedSyntheticPartialDownloads", false)
             && note.VerifiedSyntheticDatasetId == SyntheticWorkspaceManifest.DatasetId
             && SyntheticWorkspaceManifest.Matches(note));
+    // Verifies that a persisted extraction is strictly bound to the currently authorized source note.
     public static bool Bound(ClinicalExtractionResponse extraction, RecommendationSnapshot note) => extraction.Saved
         && Guid.TryParse(extraction.ExtractionId,out _)
         && extraction.ModelMetadata.SourceIdentity == note.Identity()
@@ -48,6 +63,8 @@ public static class ClinicalExportEndpoint
         api.MapGet("/export", Download);
     }
 
+    // Core export handler: validates format/role/source, builds the canonical projection, renders the
+    // requested format within configured size limits, re-verifies source access, logs audit, and streams bytes.
     public static async Task<IResult> Download(Guid extractionId,string format,string uhid,string opNumber,string opNoteId,string sourceHash,string sourceVersion,
             HttpContext http,IRecommendationSource source,IExtractionRepository repository,IClinicalExportAudit audit,IConfiguration configuration,TimeProvider clock,CancellationToken ct)
     {

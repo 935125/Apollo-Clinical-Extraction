@@ -1,3 +1,11 @@
+// ============================================================================
+// ClinicalWorkspaceEndpoints.cs — Doctor EMR Clinical Workspace HTTP Endpoints
+//
+// Exposes the /api/v1/emr/clinical-workspace API group for authenticated clinicians:
+// UHID/OP-number encounter lookup, recommendation note loading, deterministic Foundry
+// extraction + hospital write-back (/extract), no-LLM write-back retry (/writeback/retry),
+// and persisted result recovery (/result), all guarded by DoctorEmr auth and CSRF checks.
+// ============================================================================
 using System.Security.Cryptography;
 using System.Text;
 using Apollo.Backend.Clinical;
@@ -13,9 +21,13 @@ public sealed record WorkspaceResult(string State, Guid ExtractionId, ClinicalEx
 
 public static class ClinicalWorkspaceEndpoints
 {
+    // Derives a deterministic UUID for a specific note snapshot (UHID, OP number, note ID,
+    // source hash, and source version) so repeated requests bind to the same durable extraction.
     public static Guid ExecutionId(RecommendationSnapshot source) => new(SHA256.HashData(Encoding.UTF8.GetBytes(
         System.Text.Json.JsonSerializer.Serialize(new[] { "apollo-op-foundry-v2-stage18", source.Uhid, source.OpNumber, source.OpNoteId, source.SourceHash, source.SourceVersion })))[..16]);
 
+    // Maps all clinical workspace routes under /api/v1/emr/clinical-workspace with
+    // DoctorEmr authorization and an endpoint filter enforcing CSRF tokens on POST calls.
     public static void MapClinicalWorkspace(this WebApplication app)
     {
         var api = app.MapGroup("/api/v1/emr/clinical-workspace").RequireAuthorization("DoctorEmr");
@@ -28,12 +40,14 @@ public static class ClinicalWorkspaceEndpoints
                 return Results.BadRequest(new { code = "CSRF_INVALID", detail = "Reload your session before extracting." });
             return await next(context);
         });
+        // Look up authorized OP visits for a patient by UHID.
         api.MapGet("/patients", async (string uhid, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
         {
             if (string.IsNullOrWhiteSpace(uhid) || uhid.Length > 128) return Results.BadRequest(new { detail = "Enter a valid UHID." });
             var patient = await source.Search(EmrAuth.Doctor(http.User), uhid.Trim(), ct);
             return patient is null ? Results.NotFound(new { detail = "Patient not found or access is not authorized." }) : Results.Ok(patient);
         });
+        // Look up authorized OP visits by OP number (validated against PostgreSQL character length rules).
         api.MapGet("/encounters", async (string opNumber, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
         {
             string trimmed = opNumber?.Trim() ?? "";
@@ -41,11 +55,14 @@ public static class ClinicalWorkspaceEndpoints
             var patient = await source.SearchByOpNumber(EmrAuth.Doctor(http.User), trimmed, ct);
             return patient is null ? Results.NotFound(new { detail = "OP number not found or access is not authorized." }) : Results.Ok(patient);
         });
+        // Load the exact source recommendation snapshot for a selected encounter note.
         api.MapGet("/recommendations", async (string uhid, string opNumber, string opNoteId, HttpContext http, IRecommendationSource source, CancellationToken ct) =>
         {
             var note = await source.Load(EmrAuth.Doctor(http.User), uhid, opNumber, opNoteId, ct);
             return note is null ? Results.NotFound(new { detail = "OP record not found or access is not authorized." }) : Results.Ok(note);
         });
+        // Run Microsoft Foundry extraction for a verified note snapshot (enforcing source hash/version
+        // match and institutional cloud-processing approval) and attempt governed hospital write-back.
         api.MapPost("/extract", async (ExtractRecommendationRequest request, HttpContext http, IRecommendationSource source,
             ExtractionWorkflow workflow, IClinicalExtractionWriteBackService writer, IExtractionRepository repository, TimeProvider clock, IConfiguration configuration, IHostEnvironment environment, CancellationToken ct) =>
         {
@@ -103,6 +120,8 @@ public static class ClinicalWorkspaceEndpoints
             return Results.Ok(Result(extraction,id,note,http,configuration));
         });
     }
+    // Projects the persisted Apollo extraction into the canonical export document and invokes
+    // the governed hospital write-back service without re-running inference or leaking driver errors.
     private static async Task<ClinicalJsonSaveReceipt> CompleteHospitalSave(Guid subject, RecommendationSnapshot note, Guid id,
         IExtractionRepository repository, IClinicalExtractionWriteBackService writer, IConfiguration configuration, TimeProvider clock, CancellationToken ct)
     {
@@ -133,6 +152,7 @@ public static class ClinicalWorkspaceEndpoints
         }
     }
 
+    // Builds the workspace UI response envelope, computing completion state and export eligibility.
     private static WorkspaceResult Result(ClinicalExtractionResponse? extraction, Guid id, RecommendationSnapshot note, HttpContext http, IConfiguration configuration)
     {
         var state = extraction is null ? "NotCompleted" : State(extraction);

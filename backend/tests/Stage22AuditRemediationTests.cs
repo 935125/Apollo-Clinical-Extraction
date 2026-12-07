@@ -191,20 +191,20 @@ public sealed class Stage22AuditRemediationTests
         cfg["ClinicalWorkspace:WriteBack:Enabled"] = "true";
 
         // Scenario 16: Insufficient underlying table privileges (revoke UPDATE(ai_extraction_fields)) -> Unauthorized
-        await db.Execute($"""REVOKE UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp FROM "{db.Writer}";""");
+        await db.Execute($"""REVOKE UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp FROM "{db.Role}";""");
         var noTablePriv = await writer.Save(SyntheticRecommendations.Subject, note2, canonical2, CancellationToken.None);
         Assert.Equal("Unauthorized", noTablePriv.Receipt.Status);
         Assert.False(noTablePriv.Receipt.Committed);
         Assert.Null(await db.Json("2"));
-        await db.Execute($"""GRANT UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Writer}";""");
+        await db.Execute($"""GRANT UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Role}";""");
 
         // Scenario 15: Missing EXECUTE permission on V2 procedure -> DatabaseUnavailable (fail closed)
-        await db.Execute($"""REVOKE EXECUTE ON PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 FROM "{db.Writer}";""");
+        await db.Execute($"""REVOKE EXECUTE ON PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 FROM "{db.Role}";""");
         var noExecPriv = await writer.Save(SyntheticRecommendations.Subject, note2, canonical2, CancellationToken.None);
         Assert.Equal("DatabaseUnavailable", noExecPriv.Receipt.Status);
         Assert.False(noExecPriv.Receipt.Committed);
         Assert.Null(await db.Json("2"));
-        await db.Execute($"""GRANT EXECUTE ON PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 TO "{db.Writer}";""");
+        await db.Execute($"""GRANT EXECUTE ON PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2 TO "{db.Role}";""");
 
         // Scenario 14: Missing V2 procedure -> DatabaseUnavailable (fail closed)
         await db.Execute($"""DROP PROCEDURE "{db.Schema}".sp_update_opemrnotes_nlp_ai_extraction_v2;""");
@@ -223,7 +223,7 @@ public sealed class Stage22AuditRemediationTests
         var sourceReader = f.Services.GetRequiredService<IRecommendationSource>();
 
         // Scenario 17: Reader cursor outside an explicit transaction fails (PostgreSQL closes unbound/non-hold cursor at statement end -> 34000)
-        await using (var conn = new NpgsqlConnection(db.ReadConnection))
+        await using (var conn = new NpgsqlConnection(db.RoleConnection))
         {
             await conn.OpenAsync();
             string cursor = "apollo_no_tx_" + Guid.NewGuid().ToString("N");
@@ -253,12 +253,12 @@ public sealed class Stage22AuditRemediationTests
         Assert.Equal("SYN-UHID-EMPTY", emptyPatient!.Uhid);
         Assert.Empty(emptyPatient.Visits);
 
-        // S22-001 regression: Read-only role mistakenly granted UPDATE(ai_extraction_fields) MUST fail closed!
-        await db.Execute($"""GRANT UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Reader}";""");
+        // S22-001 regression: Shared EHIS role mistakenly granted UPDATE on a source column (message) or INSERT/DELETE/TRUNCATE MUST fail closed!
+        await db.Execute($"""GRANT UPDATE(message) ON "{db.Schema}".opemrnotes_nlp TO "{db.Role}";""");
         var privEx = await Assert.ThrowsAsync<ClinicalExtractionException>(() =>
             sourceReader.Search(SyntheticRecommendations.Subject, "SYN-UHID-20", CancellationToken.None));
         Assert.Equal("EHIS_SOURCE_NOT_VERIFIED", privEx.Code);
-        await db.Execute($"""REVOKE UPDATE(ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp FROM "{db.Reader}";""");
+        await db.Execute($"""REVOKE UPDATE(message) ON "{db.Schema}".opemrnotes_nlp FROM "{db.Role}";""");
 
         // S22-002 regression: SECURITY DEFINER read procedure MUST fail closed!
         await db.Execute($"""ALTER PROCEDURE "{db.Schema}".sp_get_opemrnotes_nlp(varchar, refcursor) SECURITY DEFINER;""");

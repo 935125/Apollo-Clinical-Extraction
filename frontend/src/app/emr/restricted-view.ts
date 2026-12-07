@@ -1,3 +1,7 @@
+/**
+ * Role-boundary notice view displayed when a signed-in clinician attempts to access an area
+ * restricted to Administrator or ClinicalReviewer policies on the backend.
+ */
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EmrApi } from './emr-api';
@@ -51,11 +55,13 @@ import { EmrApi } from './emr-api';
     </main>
   `,
 })
+/** Standalone notice component that adapts copy based on route `data.section` (`admin` vs reviewer). */
 export class RestrictedView {
   readonly api = inject(EmrApi);
   private readonly route = inject(ActivatedRoute);
   private readonly section = this.route.snapshot.data['section'] || 'admin';
 
+  // Route-driven policy copy signals derived from `data['section']`.
   readonly eyebrow = computed(() =>
     this.section === 'admin' ? 'PLATFORM ADMINISTRATION' : 'ROLE ACCESS POLICY',
   );

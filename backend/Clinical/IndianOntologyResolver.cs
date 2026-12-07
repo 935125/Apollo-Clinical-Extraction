@@ -1,3 +1,5 @@
+// Static and dynamically learned Indian/international medication and laboratory terminology resolver,
+// mapping clinical mentions to RxNorm CUIs, LOINC codes, semantic specificity statuses, and OOV quarantine logs.
 using System.Collections.Frozen;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -6,6 +8,10 @@ using Apollo.Backend.Security;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Result of attempting to normalize a medication or investigation mention against the terminology catalog,
+/// including match status, verified standard code, semantic specificity, and mapping rationale.
+/// </summary>
 public record OntologyMatch(
     string Status,
     string? Code,
@@ -20,6 +26,9 @@ public record OntologyMatch(
     string? MappingNote = null
 );
 
+/// <summary>
+/// Serializable JSONL audit record written when an out-of-vocabulary clinical mention is quarantined for review.
+/// </summary>
 public record OovQuarantineEntry(
     [property: JsonPropertyName("ts")] string Timestamp,
     [property: JsonPropertyName("reason")] string Reason,
@@ -30,6 +39,10 @@ public record OovQuarantineEntry(
     [property: JsonPropertyName("normalized")] string Normalized
 );
 
+/// <summary>
+/// Resolves Indian brand/generic drug names and diagnostic test aliases to verified RxNorm and LOINC codes,
+/// supporting runtime updates from active-learning clinician resolutions and fail-closed OOV quarantine logging.
+/// </summary>
 public class IndianOntologyResolver
 {
     private static readonly Lock FileLock = new();
@@ -341,6 +354,9 @@ public class IndianOntologyResolver
     public static int LearnedDrugCount => LearnedDrugs.Count;
     public static int LearnedLabCount => LearnedLabs.Count;
 
+    /// <summary>
+    /// Dynamically registers a clinician-verified medication mapping for immediate runtime lookup.
+    /// </summary>
     public static void RegisterLearnedMedication(string mention, string standardName, string catalogCode, string rxNormCui)
     {
         string clean = CleanText(mention);
@@ -350,6 +366,9 @@ public class IndianOntologyResolver
         }
     }
 
+    /// <summary>
+    /// Dynamically registers a clinician-verified investigation mapping for immediate runtime lookup.
+    /// </summary>
     public static void RegisterLearnedInvestigation(string mention, string standardName, string catalogCode, string loinc, string? specimen = null)
     {
         string clean = CleanText(mention);
@@ -359,6 +378,10 @@ public class IndianOntologyResolver
         }
     }
 
+    /// <summary>
+    /// Resolves a medication mention to an RxNorm-backed <see cref="OntologyMatch"/>, withholding exact
+    /// code assignment whenever brand ambiguity or product-level strength semantics require review.
+    /// </summary>
     public OntologyMatch ResolveMedication(string name, string? strength = null)
     {
         string clean = CleanText(name);
@@ -373,6 +396,10 @@ public class IndianOntologyResolver
             semanticStatus, match.RxNormCui, "RxNorm", TerminologyVerification.Version, mappingNote);
     }
 
+    /// <summary>
+    /// Resolves an investigation mention (with optional explicit specimen) to a LOINC-backed <see cref="OntologyMatch"/>,
+    /// abstaining from exact code assignment when specimen or view specificity is unsupported.
+    /// </summary>
     public OntologyMatch ResolveInvestigation(string name, string? explicitSpecimen = null)
     {
         string clean = CleanText(name);
@@ -387,6 +414,9 @@ public class IndianOntologyResolver
             semanticStatus, match.Loinc, "LOINC", TerminologyVerification.LoincVersion, mappingNote);
     }
 
+    /// <summary>
+    /// Appends a PHI-scrubbed out-of-vocabulary mention entry to the JSONL quarantine log without disrupting the pipeline on I/O errors.
+    /// </summary>
     public void QuarantineOov(string category, string mention, int start, int end, string fullNote, string? quarantineLogPath = null)
     {
         try

@@ -1,3 +1,5 @@
+// Coordinate-aware PDF text and 2D table reconstructor built on PdfPig, preserving word spacing,
+// visual line breaks, header-to-value table pairings, and exact character-to-coordinate mappings.
 using System.Text;
 using System.Text.RegularExpressions;
 using UglyToad.PdfPig;
@@ -5,8 +7,14 @@ using UglyToad.PdfPig.Content;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Represents a single reconstructed table cell with grid position and PDF page coordinates.
+/// </summary>
 public sealed record PdfTableCell(int Row, int Column, double X, double Y, string Text);
 
+/// <summary>
+/// Maps a reconstructed line's UTF-16 character span back to its PDF page number and bounding box.
+/// </summary>
 public sealed record PdfLineCoordinateSpan(
     int PageNumber,
     int LineIndex,
@@ -41,8 +49,14 @@ public sealed record PdfReconstructionResult(
 /// </summary>
 public static partial class PdfTextReconstructor
 {
+    /// <summary>
+    /// Extracts reconstructed plain text from a PDF stream.
+    /// </summary>
     public static string ExtractText(Stream pdfStream) => Reconstruct(pdfStream).ReconstructedText;
 
+    /// <summary>
+    /// Extracts reconstructed plain text from an in-memory PDF byte buffer.
+    /// </summary>
     public static string ExtractText(byte[] pdfBytes)
     {
         using var ms = new MemoryStream(pdfBytes, writable: false);
@@ -55,6 +69,10 @@ public static partial class PdfTextReconstructor
         return Reconstruct(document);
     }
 
+    /// <summary>
+    /// Reconstructs all pages of an opened PdfPig document into reading-order lines, paired table rows,
+    /// and a global UTF-16 character-to-bounding-box coordinate map.
+    /// </summary>
     public static PdfReconstructionResult Reconstruct(PdfDocument document)
     {
         var rawPages = new List<string>();
@@ -125,6 +143,8 @@ public static partial class PdfTextReconstructor
 
     private sealed record LineBox(double Left, double Right, double Bottom, double Top);
 
+    // Groups page words into visual lines by baseline tolerance, inserts paragraph blank lines on large vertical gaps,
+    // and pairs multi-column header/value table rows into pipe-delimited "Header: Value" entries.
     private static (List<string> Lines, List<LineBox> Boxes) ReconstructPageLinesWithCoordinates(IReadOnlyList<Word> words)
     {
         var items = words.Select(w => new WordItem(
@@ -242,6 +262,8 @@ public static partial class PdfTextReconstructor
 
     private sealed record ColumnCluster(double Left, double Right, string Text);
 
+    // Splits a visual line into horizontal column clusters on wide gaps while rejoining split kerning fragments
+    // and collapsing wide-kerned prose sentences back into a single column.
     private static List<ColumnCluster> ClusterLineIntoColumns(VisualLine line)
     {
         var ordered = line.Words.OrderBy(w => w.Left).ToList();

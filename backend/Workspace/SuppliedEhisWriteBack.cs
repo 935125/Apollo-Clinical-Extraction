@@ -1,3 +1,12 @@
+// ============================================================================
+// SuppliedEhisWriteBack.cs — Historical V1 OP-Wide EHIS Write-Back Adapter
+//
+// Retained for historical reference and regression testing of the originally
+// supplied OP-wide stored procedure (sp_update_opemrnotes_nlp_ai_extraction).
+// Production capability checks block V1 because updating by OP number alone
+// cannot guarantee single-note targeting; this adapter adds Serializable
+// isolation, single-row cardinality guards, and pre/post-COMMIT read-back checks.
+// ============================================================================
 using System.Data;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -10,6 +19,8 @@ namespace Apollo.Backend.Workspace;
 internal static class SuppliedEhisWriteBack
 {
     private const string PolicyMessage = "The supplied update procedure affects all rows for this OP number. Writeback is blocked because the source policy requires approval; extraction and review of the selected note remain available.";
+    // Executes the guarded V1 write-back flow inside a Serializable transaction: verifies role,
+    // store identity, column-only privileges, single-row OP cardinality, and read-back equality.
     internal static async Task<ClinicalJsonSaveOutcome> Save(IConfiguration configuration, IEhisClinicalExtractionStoredProcedureWriter procedure,
         Guid subject, RecommendationSnapshot source, JsonElement json, string extractionId, CancellationToken ct)
     {
@@ -21,7 +32,7 @@ internal static class SuppliedEhisWriteBack
             if(!OpNumberContract.IsValid(source.OpNumber) || EmrHash.Text(source.Recommendations)!=source.SourceHash)
                 return Outcome("InvalidExtraction",false,"The selected source identity is invalid.");
             string schema=EhisRecommendationSource.Schema(configuration),view=EhisRecommendationSource.View(configuration);
-            var settings=new NpgsqlConnectionStringBuilder(Configuration.PostgresConnectionPolicy.Normalize(configuration.GetConnectionString("HospitalWriteBack")!))
+            var settings=new NpgsqlConnectionStringBuilder(Configuration.PostgresConnectionPolicy.Normalize(ClinicalExtractionWriteBackService.EffectiveWriteConnection(configuration)!))
                 { IncludeErrorDetail=false,LogParameters=false,PersistSecurityInfo=false,Timeout=5,CommandTimeout=10 };
             await using var connection=new NpgsqlConnection(settings.ConnectionString);
             await connection.OpenAsync(ct);
@@ -30,9 +41,11 @@ internal static class SuppliedEhisWriteBack
             await using var tx=await connection.BeginTransactionAsync(IsolationLevel.Serializable,ct);
             await using(var setup=new NpgsqlCommand("SET LOCAL TIME ZONE 'UTC'; SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'",connection,tx))
                 await setup.ExecuteNonQueryAsync(ct);
+            // Confirm the connected writer role, target database identity, table shape, and
+            // strict UPDATE-only grants on ai_extraction_fields and updateddate.
             await using(var role=new NpgsqlCommand("SELECT current_user=@role AND NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname=current_user",connection,tx))
             {
-                role.Parameters.AddWithValue("role",configuration["ClinicalWorkspace:WriteBack:ExpectedWriteRole"]!);
+                role.Parameters.AddWithValue("role",ClinicalExtractionWriteBackService.EffectiveWriteRole(configuration)!);
                 if(await role.ExecuteScalarAsync(ct) is not true)return Outcome("Unauthorized",false,"The approved writer role is required.");
             }
             if(await EhisRecommendationSource.StoreIdentity(connection,tx,schema,ct)!=source.SourceStoreIdentity)
@@ -59,6 +72,7 @@ internal static class SuppliedEhisWriteBack
                     EhisRecommendationSource.Timestamp(reader.GetValue(2)),reader.IsDBNull(3)?null:JsonSerializer.Deserialize<JsonElement>(reader.GetString(3))));
                 return rows;
             }
+            // Lock all rows for this OP number to enforce that exactly one unchanged, entitled row exists.
             var before=await Read(tx,true);
             if(before.Count==0)return Outcome("SourceChanged",false,"No rows match this OP number. No update was issued.");
             string expectedRaw=source.SourceRawMessage ?? source.Recommendations;
@@ -71,6 +85,7 @@ internal static class SuppliedEhisWriteBack
             var original=before[0];
             if(original.Id!=source.OpNoteId || !await EhisRecommendationSource.Entitled(connection,tx,schema,view,subject,source.Uhid,source.OpNumber,source.OpNoteId,ct))
                 return Outcome("Unauthorized",false,"The selected source row is not authorized.");
+            // Preserve existing JSONB: identical payloads return AlreadySaved; conflicting payloads abort.
             if(original.Json is { } existing)
             {
                 var a=JsonNode.Parse(existing.GetRawText())!;var b=JsonNode.Parse(json.GetRawText())!;
@@ -86,6 +101,7 @@ internal static class SuppliedEhisWriteBack
                 return Outcome("SaveConflict",false,"An existing extraction was preserved. Replacement requires an approved policy.");
             }
             if(original.Updated!=source.SourceUpdatedAt)return Outcome("SourceChanged",false,"The source changed after extraction. Reload before saving.");
+            // Execute the procedure, verify in-transaction read-back, commit, and verify post-commit visibility.
             await procedure.Execute(connection,tx,schema,subject,source,json,ct);
             var after=await Read(tx,false);
             if(after.Count!=1 || after[0].Id!=original.Id || after[0].Text!=original.Text || after[0].Json is not { } stored || !JsonElement.DeepEquals(stored,json))

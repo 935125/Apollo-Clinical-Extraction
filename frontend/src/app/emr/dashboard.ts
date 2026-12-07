@@ -1,9 +1,15 @@
+/**
+ * Outpatient clinician dashboard and encounter workspace view.
+ * Renders KPI summaries, searchable/filterable/sortable encounter or patient tables,
+ * and a modal encounter picker for creating new structured clinical notes.
+ */
 import { Component, computed, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EmrApi, Encounter, apiError } from './emr-api';
 
+/** Aggregated patient-level view derived by grouping assigned encounters by `patientReference`. */
 interface PatientSummary {
   patientReference: string;
   encounterCount: number;
@@ -454,11 +460,13 @@ interface PatientSummary {
     </dialog>
   `,
 })
+/** Standalone dashboard component supporting multiple route modes (`dashboard`, `patients`, `encounters`, `notes`, `tasks`, `extractions`, `review`, `history`). */
 export class DoctorDashboard implements OnInit {
   private api = inject(EmrApi);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  /** Route-driven display mode controlling visible KPI cards, headings, and default encounter filtering. */
   readonly mode = this.route.snapshot.data['mode'] || 'dashboard';
 
   title = computed(() => {
@@ -516,6 +524,7 @@ export class DoctorDashboard implements OnInit {
 
   dialog = viewChild<ElementRef<HTMLDialogElement>>('encounterDialog');
 
+  // Derived KPI counters computed reactively from the loaded encounter list.
   drafts = computed(() => this.encounters().filter((e) => e.noteStatus === 'Draft').length);
   signedNotes = computed(() => this.encounters().filter((e) => e.noteStatus === 'Signed').length);
   awaiting = computed(
@@ -537,6 +546,7 @@ export class DoctorDashboard implements OnInit {
       ).length,
   );
 
+  /** Groups assigned encounters by patient reference for the `patients` route mode, applying text search. */
   patients = computed<PatientSummary[]>(() => {
     const q = this.query().trim().toLowerCase();
     const map = new Map<string, Encounter[]>();
@@ -568,6 +578,7 @@ export class DoctorDashboard implements OnInit {
     return items.sort((a, b) => a.patientReference.localeCompare(b.patientReference));
   });
 
+  /** Applies route mode, tab filter, status filter, date range, text query, and column sorting to encounters. */
   visible = computed(() => {
     const q = this.query().trim().toLowerCase();
     const st = this.statusFilter();
@@ -645,6 +656,7 @@ export class DoctorDashboard implements OnInit {
     void this.load();
   }
 
+  /** Fetches encounters assigned to the authenticated doctor from the OP EMR API. */
   async load(): Promise<void> {
     this.loading.set(true);
     this.error.set('');
@@ -657,16 +669,19 @@ export class DoctorDashboard implements OnInit {
     }
   }
 
+  /** Extracts the consultation type suffix from `"Department · Consultation Type"` context strings. */
   consultationType(context: string): string {
     const parts = (context || '').split(' · ');
     return parts.length > 1 ? parts[1] : parts[0] || 'OP Consultation';
   }
 
+  /** Extracts the department prefix from `"Department · Consultation Type"` context strings. */
   departmentName(context: string): string {
     const parts = (context || '').split(' · ');
     return parts.length > 1 ? parts[0] : '';
   }
 
+  /** Toggles sort direction on the active column or switches to a new sort column with sensible default order. */
   toggleSort(field: 'date' | 'patient' | 'noteStatus' | 'extractionStatus'): void {
     if (this.sortField() === field) {
       this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
@@ -676,6 +691,7 @@ export class DoctorDashboard implements OnInit {
     }
   }
 
+  /** Resets all toolbar filters (tab, search query, status dropdown, and date range) to defaults. */
   clearFilters(): void {
     this.filter.set('all');
     this.query.set('');
@@ -683,6 +699,7 @@ export class DoctorDashboard implements OnInit {
     this.dateRange.set('all');
   }
 
+  /** Opens the native `<dialog>` encounter picker, or displays an error if no encounters are assigned. */
   chooseEncounter(): void {
     if (!this.encounters().length) {
       this.error.set(
@@ -693,6 +710,7 @@ export class DoctorDashboard implements OnInit {
     this.dialog()?.nativeElement.showModal();
   }
 
+  /** Navigates to the encounter selected in the modal picker dialog. */
   startSelected(): void {
     const e = this.encounters().find((item) => item.id === this.selectedEncounter);
     if (e) {
@@ -701,6 +719,10 @@ export class DoctorDashboard implements OnInit {
     }
   }
 
+  /**
+   * Routes to the appropriate view for an encounter: extraction result inspector (in extraction/review modes),
+   * note status/editor page (when a note already exists), or new clinical note composer.
+   */
   open(e: Encounter): void {
     if (e.extractionId && (this.mode === 'extractions' || this.mode === 'review')) {
       void this.router.navigate(['/extraction/result'], {

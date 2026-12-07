@@ -69,10 +69,35 @@ public class FoundryOnlyAuditTests
     [Fact]
     public void RemotePostgresRequiresVerifiedTlsAndNeverIncludesSecretsInErrors()
     {
-        var error=Assert.Throws<InvalidOperationException>(()=>PostgresConnectionPolicy.Normalize("Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=Require"));
-        Assert.DoesNotContain("synthetic-secret",error.Message);
+        foreach (string insecure in new[]
+        {
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=Disable",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=Allow",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=Prefer",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=Require",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=VerifyCA",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=VerifyFull;Trust Server Certificate=true",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=VerifyFull;TrustServerCertificate=true",
+            "Host=db.example.invalid;Username=synthetic;Password=synthetic-secret;SSL Mode=VerifyFull;Root Certificate=C:\\custom-ca.pem"
+        })
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => PostgresConnectionPolicy.Normalize(insecure));
+            Assert.DoesNotContain("synthetic-secret", error.Message);
+        }
         string normalized=PostgresConnectionPolicy.Normalize("Host=db.example.invalid;Username=synthetic;SSL Mode=VerifyFull;Include Error Detail=true;Log Parameters=true");
-        var settings=new Npgsql.NpgsqlConnectionStringBuilder(normalized);Assert.False(settings.LogParameters);Assert.False(settings.IncludeErrorDetail);
+        var settings=new Npgsql.NpgsqlConnectionStringBuilder(normalized);
+        Assert.Equal(Npgsql.SslMode.VerifyFull,settings.SslMode);
+        Assert.True(string.IsNullOrEmpty(settings.RootCertificate));
+        Assert.False(settings.LogParameters);
+        Assert.False(settings.IncludeErrorDetail);
+
+        // Explicit Development mode disables certificate verification via SslMode.Require while still rejecting custom CA bundles.
+        string devNormalized = PostgresConnectionPolicy.Normalize("Host=db.example.invalid;Username=synthetic;SSL Mode=VerifyFull", disableCertificateVerificationInDevelopment: true);
+        var devSettings = new Npgsql.NpgsqlConnectionStringBuilder(devNormalized);
+        Assert.Equal(Npgsql.SslMode.Require, devSettings.SslMode);
+        Assert.True(string.IsNullOrEmpty(devSettings.RootCertificate));
+        Assert.Throws<InvalidOperationException>(() => PostgresConnectionPolicy.Normalize("Host=db.example.invalid;Username=synthetic;SSL Mode=Require;Root Certificate=C:\\custom-ca.pem", disableCertificateVerificationInDevelopment: true));
     }
     [Fact]
     public void OpNumbersPreserveLeadingZerosAndCountUnicodeCharacters()

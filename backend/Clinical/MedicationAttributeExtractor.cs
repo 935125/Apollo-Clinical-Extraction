@@ -1,12 +1,20 @@
+// Deterministic regex extractor for entity-local medication attributes (strength, dose, route, frequency,
+// duration, formulation, administration method, schedule, and PRN indication) with exact UTF-16 evidence spans.
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Bundle of deterministically extracted medication attributes and their verbatim source-offset evidence entries.
+/// </summary>
 public sealed record LocalMedicationAttributes(string? Strength,string? Dose,string? DoseUnit,string? Route,string? Frequency,
     string? Duration,string? Formulation,string? Administration,string? StartTiming,string? StopTiming,string? PrnIndication,
     List<AttributeEvidenceDto> Evidence,string? Schedule=null);
 
+/// <summary>
+/// Extracts structured medication posology and scheduling attributes strictly from an entity's local attribute scope.
+/// </summary>
 public static class MedicationAttributeExtractor
 {
     private static readonly Regex Mass = new(@"\b\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*(?<unit>mg|mcg|µg|μg|ug|gm|g|mEq|IU|units?|mL)(?<denominator>\s*/\s*(?:\d+(?:\.\d+)?\s*)?(?:(?:m2|m²|kg)(?:\s*/\s*(?:min|hr|h|day|dose))?|mL|L|hr|h|min))?(?![\p{L}\p{N}])(?!\s*/)|\b\d+(?:\.\d+)?\s*%",RegexOptions.IgnoreCase | RegexOptions.Compiled,TimeSpan.FromSeconds(1));
@@ -27,6 +35,10 @@ public static class MedicationAttributeExtractor
         (@"\b(?:PRN|SOS|as needed|when required)\b","PRN"),(@"\b(?:STAT|immediately)\b","STAT")
     ];
 
+    /// <summary>
+    /// Scans the medication's bounded attribute span for strength, dose, unit, route, frequency, duration,
+    /// formulation, administration mode, start/stop dates, PRN indication, and schedule metadata.
+    /// </summary>
     public static LocalMedicationAttributes Extract(string source,LocalEntitySpan entity,IReadOnlyList<LocalEntitySpan> all)
     {
         var range=LocalClinicalScope.Attributes(source,entity,all);

@@ -1,3 +1,8 @@
+/**
+ * Structured outpatient clinical note section definitions, deterministic serializer,
+ * and backward-compatible parser for converting between structured UI sections and plain-text notes.
+ */
+/** Metadata describing an editable section in the structured clinical note editor. */
 export interface ClinicalSectionDef {
   id: string;
   label: string;
@@ -5,6 +10,7 @@ export interface ClinicalSectionDef {
   rows: number;
 }
 
+/** Ordered catalog of standard outpatient clinical note sections rendered in the editor. */
 export const CLINICAL_SECTIONS: readonly ClinicalSectionDef[] = [
   {
     id: 'chief_complaint',
@@ -80,8 +86,10 @@ export const CLINICAL_SECTIONS: readonly ClinicalSectionDef[] = [
   },
 ] as const;
 
+/** Map of section IDs (from CLINICAL_SECTIONS) to their current text content. */
 export type ClinicalSectionValues = Record<string, string>;
 
+/** Creates an empty section-value map initialized with every canonical section ID. */
 export function emptySectionValues(): ClinicalSectionValues {
   const values: ClinicalSectionValues = {};
   for (const s of CLINICAL_SECTIONS) {
@@ -175,6 +183,7 @@ export function parseClinicalNote(rawText: string): {
   return { values, isLegacyUnstructured: false };
 }
 
+/** Counts how many canonical sections currently contain non-whitespace text. */
 export function populatedSectionsCount(values: ClinicalSectionValues): number {
   return CLINICAL_SECTIONS.filter((s) => !!(values[s.id] && values[s.id].trim())).length;
 }

@@ -1,9 +1,15 @@
+// Deterministic clinical safety rule engine that evaluates validated medications, investigations,
+// and source-grounded lab/vital measurements for high-risk DDIs, contraindications, allergy conflicts, and anomalies.
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Represents a single lab or vital measurement bound directly to an analyte name, numeric value,
+/// compatible unit, and exact character offsets in the clinical note.
+/// </summary>
 public sealed record GroundedLabMeasurement(
     string Analyte,
     double Value,
@@ -13,8 +19,16 @@ public sealed record GroundedLabMeasurement(
     int EndChar
 );
 
+/// <summary>
+/// Evaluates active clinical orders and grounded note measurements against high-severity safety rules,
+/// failing closed on ambiguous or conflicting measurements and tagging alert temporality.
+/// </summary>
 public partial class ClinicalSafetyRuleEngine
 {
+    /// <summary>
+    /// Runs drug-drug interaction, high-risk posology, contraindication, drug-allergy, and
+    /// grounded lab/pyrexia anomaly checks, returning evidence-anchored safety alerts.
+    /// </summary>
     public List<ClinicalSafetyAlertDto> Evaluate(
         string noteText,
         IReadOnlyList<ExtractedMedicationDto> medications,
@@ -341,6 +355,8 @@ public partial class ClinicalSafetyRuleEngine
         return alerts;
     }
 
+    // Scans for documented fever >= 38.5 C while suppressing conditional/PRN thresholds and
+    // avoiding current-active alerts when current vitals explicitly document normothermia.
     private static List<GroundedLabMeasurement> TryBindObservedPyrexia(string noteText, IReadOnlyList<ClinicalSection> sections)
     {
         var results = new List<GroundedLabMeasurement>();
@@ -394,6 +410,8 @@ public partial class ClinicalSafetyRuleEngine
         return results;
     }
 
+    // Determines whether a matched measurement occurs inside a conditional, PRN, negated,
+    // or threshold trigger clause (e.g., "if K+ > 5.5" or "for fever > 38.5 C") rather than an observed result.
     private static bool IsConditionalOrThresholdClause(string clause, int matchRelIndex, int matchLength)
     {
         string matchSlice = clause.Substring(matchRelIndex, Math.Min(matchLength, clause.Length - matchRelIndex));

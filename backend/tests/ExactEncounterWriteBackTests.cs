@@ -24,15 +24,15 @@ public sealed class ExactEncounterWriteBackTests
             ["ClinicalWorkspace:Ehis:MappingApproved"] = "true",
             ["ClinicalWorkspace:Ehis:ProcedureReadOnlyApproved"] = "true",
             ["ClinicalWorkspace:Ehis:ApprovalReference"] = "SYNTHETIC",
-            ["ClinicalWorkspace:Ehis:ExpectedReadRole"] = "reader",
+            ["ClinicalWorkspace:Ehis:ExpectedReadRole"] = "l3_1080656",
             ["ClinicalWorkspace:WriteBack:Enabled"] = "true",
             ["ClinicalWorkspace:WriteBack:Procedure"] = procedure,
             ["ClinicalWorkspace:WriteBack:SingleRowWriteBackApproved"] = "true",
             ["ClinicalWorkspace:WriteBack:ExactNoteContractApprovalReference"] = "SYNTHETIC",
             ["ClinicalWorkspace:WriteBack:DbaApprovalReference"] = "SYNTHETIC",
-            ["ClinicalWorkspace:WriteBack:ExpectedWriteRole"] = "writer",
+            ["ClinicalWorkspace:WriteBack:ExpectedWriteRole"] = "l3_1080656",
             ["ClinicalWorkspace:WriteBack:ApprovedDefinitionSha256"] = new string('a', 64),
-            ["ConnectionStrings:HospitalWriteBack"] = "Host=127.0.0.1;Database=unused"
+            ["ConnectionStrings:HospitalReadOnly"] = "Host=127.0.0.1;Database=unused"
         }).Build();
 
         var caps = ClinicalExtractionWriteBackService.Capabilities(config);
@@ -41,6 +41,10 @@ public sealed class ExactEncounterWriteBackTests
         Assert.Contains(EhisClinicalExtractionStoredProcedureWriter.Name, caps.BlockReason!);
         config["ClinicalWorkspace:WriteBack:Procedure"] = EhisClinicalExtractionStoredProcedureWriter.Name;
         Assert.True(ClinicalExtractionWriteBackService.Enabled(config));
+        // Omitting ExpectedWriteRole falls back to ExpectedReadRole; omitting HospitalWriteBack falls back to HospitalReadOnly.
+        config["ClinicalWorkspace:WriteBack:ExpectedWriteRole"] = null;
+        Assert.True(ClinicalExtractionWriteBackService.Enabled(config));
+        Assert.Equal("l3_1080656", ClinicalExtractionWriteBackService.EffectiveWriteRole(config));
     }
 
     [PostgresFact]
@@ -59,8 +63,8 @@ public sealed class ExactEncounterWriteBackTests
             // Production grants column SELECT only; unrelated hospital columns must not be required.
             await db.Execute($"""
                 ALTER TABLE "{db.Schema}".opemrnotes_nlp ADD COLUMN unrelated_hospital_column text;
-                REVOKE SELECT ON "{db.Schema}".opemrnotes_nlp FROM "{db.Writer}";
-                GRANT SELECT(id,opnumber,message,createddate,updateddate,ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Writer}";
+                REVOKE SELECT ON "{db.Schema}".opemrnotes_nlp FROM "{db.Role}";
+                GRANT SELECT(id,opnumber,message,createddate,updateddate,ai_extraction_fields) ON "{db.Schema}".opemrnotes_nlp TO "{db.Role}";
                 """);
             using var factory=db.Factory();
             factory.Azure.CandidateOverride=Stage19ExportTests.Candidate();
@@ -208,7 +212,7 @@ public sealed class ExactEncounterWriteBackTests
         using var extraction = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
         extraction.EnsureSuccessStatusCode();
         var original = (await db.Json())!.Value;
-        await using var connection = new NpgsqlConnection(db.WriteConnection);
+        await using var connection = new NpgsqlConnection(db.RoleConnection);
         await connection.OpenAsync();
 
         // Use the restricted writer directly, so these assertions exercise SQL rather than HTTP validation.
@@ -281,5 +285,133 @@ public sealed class ExactEncounterWriteBackTests
         Assert.Null(await db.Json("2"));
         var reloaded = await Stage20Clone.Load(client);
         Assert.NotEqual(note.SourceUpdatedAt, reloaded.SourceUpdatedAt);
+    }
+
+    [PostgresFact]
+    public async Task LiveEhishydSchema_Int4IdAndJsonbMessage_UpdatesOnlyExactNoteAndUpdatedDate()
+    {
+        await using var db = new Stage20Clone();
+        await db.Initialize("timestamp", deployableProcedure: true, intId: true, jsonbMessage: true);
+        using var factory = db.Factory();
+        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
+        using var client = factory.AuthorizedClient();
+        await WorkspaceFactory.Csrf(client);
+
+        var first = await Stage20Clone.Load(client, "1");
+        var sibling = await Stage20Clone.Load(client, "2");
+        Assert.Equal(first.OpNumber, sibling.OpNumber);
+        Assert.Equal(Stage19ExportTests.Note, first.Recommendations);
+        var messageBefore = await db.MessageBytes("1");
+
+        using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(first));
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var result = (await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Saved", result.HospitalSave!.Status);
+        Assert.True(result.HospitalSave.Committed);
+
+        var savedJson = (await db.Json("1"))!.Value;
+        Assert.Equal("1", savedJson.GetProperty("source").GetProperty("opNoteId").GetString());
+        Assert.Null(await db.Json("2"));
+        Assert.Null(await db.Json("3"));
+        Assert.Equal(messageBefore, await db.MessageBytes("1"));
+
+        var firstAfter = await Stage20Clone.Load(client, "1");
+        var siblingAfter = await Stage20Clone.Load(client, "2");
+        Assert.NotEqual(first.SourceUpdatedAt, firstAfter.SourceUpdatedAt);
+        Assert.Equal(first.SourceVersion, firstAfter.SourceVersion);
+        Assert.Equal(sibling.SourceUpdatedAt, siblingAfter.SourceUpdatedAt);
+
+        using var retry = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/writeback/retry", WorkspaceFactory.Request(firstAfter));
+        retry.EnsureSuccessStatusCode();
+        var retryResult = (await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("AlreadySaved", retryResult.HospitalSave!.Status);
+        Assert.Equal(firstAfter.SourceUpdatedAt, (await Stage20Clone.Load(client, "1")).SourceUpdatedAt);
+        Assert.Equal(1, factory.Azure.Calls);
+    }
+
+    [PostgresFact]
+    public async Task SharedSingleRole_DefaultsExpectedWriteRoleAndConnection_AndEnforcesColumnBoundary()
+    {
+        await using var db = new Stage20Clone();
+        await db.Initialize("timestamp", deployableProcedure: true, intId: true, jsonbMessage: true);
+        using var factory = db.Factory();
+        // Blank ExpectedWriteRole and HospitalWriteBack so both fall back to ExpectedReadRole and HospitalReadOnly (isolated from local User Secrets).
+        factory.ExtraConfiguration["ClinicalWorkspace:WriteBack:ExpectedWriteRole"] = "";
+        factory.ExtraConfiguration["ConnectionStrings:HospitalWriteBack"] = "";
+        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
+        using var client = factory.AuthorizedClient();
+        await WorkspaceFactory.Csrf(client);
+
+        var note = await Stage20Clone.Load(client, "1");
+        using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note));
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var result = (await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Saved", result.HospitalSave!.Status);
+        Assert.True(result.HospitalSave.Committed);
+        Assert.NotNull(await db.Json("1"));
+        Assert.Null(await db.Json("2"));
+
+        var sourceReader = factory.Services.GetRequiredService<IRecommendationSource>();
+        var serverNote = (await sourceReader.Load(SyntheticRecommendations.Subject, "SYN-UHID-20", "SYN-OP-20", "1", CancellationToken.None))!;
+        var writerService = factory.Services.GetRequiredService<IClinicalExtractionWriteBackService>();
+        var persisted = (await factory.Services.GetRequiredService<IExtractionRepository>().GetPersistedExportAsync(result.ExtractionId.ToString()))!;
+        var canonical = Apollo.Backend.Exports.ClinicalExportProjection.Build(persisted, serverNote.Recommendations, DateTimeOffset.UtcNow);
+
+        // Source-column UPDATE or broad DML must still fail closed on both read and writeback.
+        foreach (string extraGrant in new[] { "UPDATE(id)", "UPDATE(opnumber)", "UPDATE(message)", "UPDATE(createddate)", "INSERT", "DELETE", "TRUNCATE" })
+        {
+            await db.Execute($"""GRANT {extraGrant} ON "{db.Schema}".opemrnotes_nlp TO "{db.Role}";""");
+            try
+            {
+                using var blockedRead = await client.GetAsync(WorkspaceFactory.Base + "/patients?uhid=SYN-UHID-20");
+                Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, blockedRead.StatusCode);
+
+                var writeOutcome = await writerService.Save(SyntheticRecommendations.Subject, serverNote, canonical, CancellationToken.None);
+                Assert.Equal("Unauthorized", writeOutcome.Receipt.Status);
+                Assert.False(writeOutcome.Receipt.Committed);
+            }
+            finally
+            {
+                await db.Execute($"""REVOKE {extraGrant} ON "{db.Schema}".opemrnotes_nlp FROM "{db.Role}";""");
+            }
+        }
+    }
+
+    [PostgresFact]
+    public async Task DirectSpGetContract_WithoutAccessView_LoadsByOpNumberAndWritesExactNoteV2()
+    {
+        await using var db = new Stage20Clone();
+        await db.Initialize("timestamp", deployableProcedure: true, intId: true, jsonbMessage: true);
+        // Mirror live ehishyd: no apollo_clinical_access view exists; OP search and load run via sp_get_opemrnotes_nlp.
+        await db.Execute($"""DROP VIEW "{db.Schema}".apollo_clinical_access;""");
+        using var factory = db.Factory();
+        factory.ExtraConfiguration["ClinicalWorkspace:Ehis:AccessView"] = "";
+        factory.Azure.CandidateOverride = Stage19ExportTests.Candidate();
+        using var client = factory.AuthorizedClient();
+        await WorkspaceFactory.Csrf(client);
+
+        var visits = await client.GetFromJsonAsync<PatientVisits>(WorkspaceFactory.Base + "/encounters?opNumber=SYN-OP-20");
+        Assert.NotNull(visits);
+        Assert.Equal("OP-REF:SYN-OP-20", visits!.Uhid);
+        Assert.Equal(new[] { "1", "2" }, visits.Visits.Select(v => v.OpNoteId).Order());
+
+        var note1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
+        var note2 = await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid);
+        Assert.Equal(Stage19ExportTests.Note, note1.Recommendations);
+
+        using var response = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/extract", WorkspaceFactory.Request(note1));
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        var result = (await response.Content.ReadFromJsonAsync<WorkspaceResult>())!;
+        Assert.Equal("Saved", result.HospitalSave!.Status);
+        Assert.True(result.HospitalSave.Committed);
+        Assert.NotNull(await db.Json("1"));
+        Assert.Null(await db.Json("2"));
+        Assert.Equal(note2.SourceUpdatedAt, (await Stage20Clone.Load(client, "2", "SYN-OP-20", visits.Uhid)).SourceUpdatedAt);
+
+        var reloaded1 = await Stage20Clone.Load(client, "1", "SYN-OP-20", visits.Uhid);
+        using var retry = await client.PostAsJsonAsync(WorkspaceFactory.Base + "/writeback/retry", WorkspaceFactory.Request(reloaded1));
+        retry.EnsureSuccessStatusCode();
+        Assert.Equal("AlreadySaved", (await retry.Content.ReadFromJsonAsync<WorkspaceResult>())!.HospitalSave!.Status);
+        Assert.Equal(1, factory.Azure.Calls);
     }
 }

@@ -1,3 +1,13 @@
+// ============================================================================
+// ClinicalExportProjection.cs — Canonical Clinical Export Document Builder
+//
+// Projects a persisted Apollo extraction (PersistedExportData) plus its exact
+// authorized source text into the immutable apollo.clinical-extraction.export.v1
+// contract used by hospital JSONB write-back and all download formats. Assigns
+// deterministic UUIDv5 entity identities, re-verifies every UTF-16 evidence span
+// against the authorized source, parses unambiguous numeric quantities, and
+// flags partial verification or legacy missing-category limitations explicitly.
+// ============================================================================
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -8,6 +18,7 @@ using Apollo.Backend.Storage;
 
 namespace Apollo.Backend.Exports;
 
+// Immutable contract records for the canonical apollo.clinical-extraction.export.v1 document.
 public sealed record ExportQuantity(decimal? Value, string? Unit, string SourceText, string Representation);
 public sealed record ExportText(string Text);
 public sealed record ExportEvidence(string? Quote, int? StartChar, int? EndChar, string OffsetEncoding, bool PersistedVerified, bool SourceGrounded);
@@ -39,10 +50,12 @@ public sealed record ExportValidation(bool RequiresClinicalReview, ValidationSum
 public sealed record ExportCompleteness(IReadOnlyDictionary<string, int?> CategoryCounts, bool? SourceCoverageComplete,
     string Status, IReadOnlyList<string> Limitations);
 
+// Deterministic projection builder turning persisted extraction state into ClinicalExportDocument.
 public static partial class ClinicalExportProjection
 {
     public const string Version = "apollo.clinical-extraction.export.v1";
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true, MaxDepth = 128 };
+    // Generates a deterministic UUIDv5 from a namespaced identity string so entity IDs remain stable across exports.
     public static string StableId(string identity)
     {
         // RFC 4122 UUIDv5 (name identity only; source/payload integrity uses SHA-256 separately).
@@ -65,6 +78,7 @@ public static partial class ClinicalExportProjection
             return new(number, Present(match.Groups[2].Value.Trim()) ?? Present(documentedUnit), text, "quantity");
         return new(null, Present(documentedUnit), text, "source_text");
     }
+    // Normalizes decimal string formatting so precision-loss rounding during decimal.TryParse is detected.
     private static string ExactDecimal(string value)
     {
         bool negative=value.StartsWith('-');var parts=value.TrimStart('+','-').Split('.');
@@ -75,6 +89,8 @@ public static partial class ClinicalExportProjection
     [GeneratedRegex(@"^\s*([+-]?\d+(?:\.\d+)?)\s*([\p{L}%µμ²/]+(?:\^2)?)?\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex SimpleQuantity();
 
+    // Projects all five clinical categories, validates nested evidence quotes/offsets against authorizedSource,
+    // computes verification/completeness states, and attaches explicit audit limitations.
     public static ClinicalExportDocument Build(PersistedExportData saved, string authorizedSource, DateTimeOffset now)
     {
         var extraction = saved.Extraction;
@@ -82,6 +98,7 @@ public static partial class ClinicalExportProjection
         var limitations = saved.Limitations.ToList();
         var findings = new List<string>();
         var counts = new Dictionary<string, int?>();
+        // Projects a single category deterministically by source offset + canonical JSON fingerprint.
         IReadOnlyList<ExportEntity>? Project<T>(IReadOnlyList<T>? items, string category, Func<T, ExportEntity> map)
         {
             if (items is null) { counts[category] = null; limitations.Add($"{category}: not captured by this saved extraction; absence has not been established."); return null; }
@@ -97,6 +114,7 @@ public static partial class ClinicalExportProjection
             counts[category] = result.Length;
             return result;
         }
+        // Maps one entity and walks its serialized JSON tree to confirm all embedded evidence offsets match source text.
         ExportEntity Entity<T>(T item, string category, string? name, string? instruction, string assertion, EvidenceDto? evidence,
             string? persistedVerification = null, string? subcategory = null, string? strength = null, string? dose = null, string? doseUnit = null,
             string? route = null, string? frequency = null, string? duration = null, string? administration = null,
@@ -161,6 +179,7 @@ public static partial class ClinicalExportProjection
             new(counts,extraction.RecommendationCoverage?.Complete,limitations.Any(l => l.Contains("not captured")) ? "legacy_limited" : partial ? "requires_review" : extraction.RecommendationCoverage is null ? "unknown" : "saved_coverage_reported",limitations),saved.PersistedData)
             { SourceText = authorizedSource };
     }
+    // Produces key-sorted canonical JSON for order-independent SHA-256 fingerprinting of persisted attributes.
     private static string CanonicalJson(JsonElement value) => value.ValueKind switch {
         JsonValueKind.Object => "{" + string.Join(",",value.EnumerateObject().OrderBy(p => p.Name,StringComparer.Ordinal).Select(p => JsonSerializer.Serialize(p.Name)+":"+CanonicalJson(p.Value))) + "}",
         JsonValueKind.Array => "["+string.Join(",",value.EnumerateArray().Select(CanonicalJson))+"]", _ => value.GetRawText()

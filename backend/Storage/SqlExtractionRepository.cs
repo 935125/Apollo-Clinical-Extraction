@@ -1,3 +1,5 @@
+// PostgreSQL + pgvector implementation of IExtractionRepository managing extraction runs,
+// medications, investigations, OOV quarantine items, clinician entity review audits, and immutable export snapshots.
 using System.Data;
 using System.Text.Json;
 using Apollo.Backend.Models;
@@ -8,6 +10,7 @@ using NpgsqlTypes;
 
 namespace Apollo.Backend.Storage;
 
+// Durable SQL storage backend for clinical extraction runs, vector similarity search, and review workflows.
 public class SqlExtractionRepository : IExtractionRepository
 {
     private readonly string? _connectionString;
@@ -15,6 +18,7 @@ public class SqlExtractionRepository : IExtractionRepository
     private readonly bool _autoInitializeSchema;
     private volatile bool _schemaInitialized;
 
+    // Idempotent DDL used in test fixtures or when AutoMigrate/autoInitializeSchema is explicitly enabled.
     public const string SchemaDdl = """
         CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -215,6 +219,7 @@ public class SqlExtractionRepository : IExtractionRepository
             ON entity_review_audit (extraction_id, entity_type, entity_index, version_number ASC);
         """;
 
+    // Normalizes the connection string through PostgresConnectionPolicy to enforce TLS and timeout constraints.
     public SqlExtractionRepository(string? connectionString, ILogger<SqlExtractionRepository> logger, bool autoInitializeSchema = true)
     {
         _connectionString = string.IsNullOrWhiteSpace(connectionString) ? null : Configuration.PostgresConnectionPolicy.Normalize(connectionString);
@@ -227,6 +232,8 @@ public class SqlExtractionRepository : IExtractionRepository
     public bool IsSqlConfigured => _connectionString != null;
     public string? ConnectionString => _connectionString;
 
+    // Verifies that all 17 required migration columns exist across extraction_runs, extracted_medications,
+    // and extracted_investigations; caches success per instance and throws 503 StorageSchemaIncompatibleException otherwise.
     public async Task VerifySchemaCompatibilityAsync(CancellationToken ct = default)
     {
         if (_connectionString == null || _schemaCompatibilityVerified)
@@ -270,6 +277,7 @@ public class SqlExtractionRepository : IExtractionRepository
         }
     }
 
+    // Executes SchemaDdl once when auto-initialization is enabled; no-op in production where migrations are applied explicitly.
     public async Task EnsureSchemaAsync(CancellationToken ct = default)
     {
         if (_connectionString == null || _schemaInitialized || !_autoInitializeSchema)
@@ -282,6 +290,8 @@ public class SqlExtractionRepository : IExtractionRepository
         _schemaInitialized = true;
     }
 
+    // Atomically persists an extraction run, its export snapshot, extracted medications/investigations,
+    // and optional OOV quarantine records within a single ReadCommitted PostgreSQL transaction.
     public async Task SaveExtractionAsync(string runId, ClinicalExtractionResponse response, CancellationToken ct = default, IReadOnlyList<QuarantineItemDto>? quarantineItems = null)
     {
         if (_connectionString == null)
@@ -356,6 +366,7 @@ public class SqlExtractionRepository : IExtractionRepository
                     : (object)DBNull.Value);
 
                 runCmd.Parameters.Add(new NpgsqlParameter("provider_metadata", NpgsqlDbType.Jsonb) { Value = JsonSerializer.Serialize(response.ModelMetadata) });
+                // Enforce all-or-nothing recommendation bundle persistence so partial recommendation contracts are rejected.
                 if ((response.FollowUps != null || response.CareAdvice != null || response.OtherRecommendations != null)
                     && (response.FollowUps == null || response.CareAdvice == null || response.OtherRecommendations == null))
                     throw new InvalidOperationException("Incomplete recommendation contract cannot be persisted.");
@@ -376,6 +387,7 @@ public class SqlExtractionRepository : IExtractionRepository
                 await runCmd.ExecuteNonQueryAsync(ct);
             }
 
+            // Persist the complete serialized ClinicalExtractionResponse snapshot for lossless downstream exports.
             await using (var snapshotCmd = new NpgsqlCommand("UPDATE extraction_runs SET export_snapshot_json=@snapshot WHERE extraction_id=@id", conn, tx))
             {
                 snapshotCmd.Parameters.AddWithValue("id", extractionUuid);
@@ -527,6 +539,8 @@ public class SqlExtractionRepository : IExtractionRepository
         }
     }
 
+    // Loads an extraction for export inside a RepeatableRead transaction, preferring the immutable export_snapshot_json
+    // and falling back to raw relational JSONB (without speculative legacy enrichment) for pre-snapshot rows.
     public async Task<PersistedExportData?> GetPersistedExportAsync(string extractionId, CancellationToken ct = default)
     {
         if (_connectionString == null || !Guid.TryParse(extractionId, out var id)) return null;
@@ -567,6 +581,7 @@ public class SqlExtractionRepository : IExtractionRepository
         return new(legacy, JsonSerializer.SerializeToElement(new { storage=rawStorage, quarantine },JsonSerializerOptions.Web), ["Legacy relational snapshot: missing provenance, structured attributes and unsupported categories cannot be reconstructed. Original storage fields are retained; read-time terminology/result enrichment is disabled."]);
     }
 
+    // Retrieves a single persisted extraction run by UUID, mapping schema/connectivity errors to 503 exceptions.
     public async Task<ClinicalExtractionResponse?> GetExtractionAsync(string extractionId, CancellationToken ct = default)
     {
         if (_connectionString == null)
@@ -598,6 +613,7 @@ public class SqlExtractionRepository : IExtractionRepository
         }
     }
 
+    // Lists up to 500 recent extraction runs ordered by extracted_at descending.
     public async Task<IReadOnlyList<ClinicalExtractionResponse>> ListExtractionsAsync(int limit = 50, CancellationToken ct = default)
     {
         int clampedLimit = Math.Clamp(limit, 1, 500);
@@ -649,6 +665,7 @@ public class SqlExtractionRepository : IExtractionRepository
         }
     }
 
+    // Embeds the query string and performs pgvector cosine-distance (<=>) nearest-neighbor search over extraction_runs.
     public async Task<IReadOnlyList<SemanticSearchResultDto>> SearchBySemanticSimilarityAsync(
         string query,
         int limit = 10,
@@ -721,6 +738,7 @@ public class SqlExtractionRepository : IExtractionRepository
         return [];
     }
 
+    // Persists a single OOV quarantine mention idempotently (ON CONFLICT DO NOTHING on quarantine_id).
     public async Task<QuarantineItemDto> AddQuarantineItemAsync(QuarantineItemDto item, CancellationToken ct = default)
     {
         if (_connectionString == null) throw new StorageUnavailableException();
@@ -776,6 +794,7 @@ public class SqlExtractionRepository : IExtractionRepository
         return saved;
     }
 
+    // Returns up to 500 OOV quarantine items ordered newest-first, optionally filtered case-insensitively by review_status.
     public async Task<IReadOnlyList<QuarantineItemDto>> ListQuarantineItemsAsync(string? status = null, int limit = 100, CancellationToken ct = default)
     {
         int clamped = Math.Clamp(limit, 1, 500);
@@ -836,6 +855,7 @@ public class SqlExtractionRepository : IExtractionRepository
         throw new StorageUnavailableException();
     }
 
+    // Updates an OOV quarantine item's review status and mapped terminology code/display, returning the updated record.
     public async Task<QuarantineItemDto?> ResolveQuarantineItemAsync(string quarantineId, QuarantineResolutionRequest resolution, CancellationToken ct = default)
     {
         if (_connectionString == null) throw new StorageUnavailableException();
@@ -860,6 +880,8 @@ public class SqlExtractionRepository : IExtractionRepository
             reader.IsDBNull(12)?null:reader.GetString(12),reader.IsDBNull(13)?null:reader.GetString(13),reader.GetFieldValue<DateTimeOffset>(14).ToString("O"),reader.GetFieldValue<DateTimeOffset>(15).ToString("O"));
     }
 
+    // Appends a versioned clinician review audit row for a medication or investigation entity.
+    // Locks the parent extraction_runs row FOR UPDATE to serialize concurrent reviews and enforce ExpectedVersion.
     public async Task<EntityReviewRecordDto> AddEntityReviewAsync(
         string extractionId,
         EntityReviewSubmissionRequest request,
@@ -936,6 +958,7 @@ public class SqlExtractionRepository : IExtractionRepository
                 return await AddEntityReviewAsync(extractionId, request, reviewerIdentity, authMode, ct);
             }
 
+            // Optimistic concurrency check: reject stale client reviews with ReviewConflictException (HTTP 409).
             if (request.ExpectedVersion is int expected && expected != nextVersion - 1) throw new ReviewConflictException();
 
             Guid reviewUuid = Guid.NewGuid();
@@ -999,6 +1022,7 @@ public class SqlExtractionRepository : IExtractionRepository
         throw new StorageUnavailableException();
     }
 
+    // Lists all entity review audit entries for an extraction ordered by entity type, index, and version.
     public async Task<IReadOnlyList<EntityReviewRecordDto>> ListEntityReviewsAsync(string extractionId, CancellationToken ct = default)
     {
         if (_connectionString != null && Guid.TryParse(extractionId, out var extractionUuid))
@@ -1020,6 +1044,7 @@ public class SqlExtractionRepository : IExtractionRepository
         throw new StorageUnavailableException();
     }
 
+    // Loads review audit rows on an existing connection; returns an empty list if entity_review_audit does not exist yet.
     private static async Task<List<EntityReviewRecordDto>> LoadEntityReviewsFromConnAsync(
         NpgsqlConnection conn,
         Guid extractionUuid,
@@ -1069,6 +1094,7 @@ public class SqlExtractionRepository : IExtractionRepository
         return reviews;
     }
 
+    // Verifies PostgreSQL reachability via SELECT 1; returns true when no SQL connection string is configured.
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
         if (_connectionString == null)
@@ -1088,6 +1114,8 @@ public class SqlExtractionRepository : IExtractionRepository
         }
     }
 
+    // Hydrates a ClinicalExtractionResponse from extraction_runs plus child medications, investigations, and reviews.
+    // When restoreLegacyInterpretation is true, backfills missing normalization/provenance fields on older pre-migration rows.
     private static async Task<ClinicalExtractionResponse?> LoadSingleExtractionFromDbAsync(
         NpgsqlConnection conn,
         Guid extractionUuid,
@@ -1384,6 +1412,7 @@ public class SqlExtractionRepository : IExtractionRepository
         );
     }
 
+    // Parses a canonical UUID or derives a deterministic 16-byte SHA-256 GUID for non-GUID legacy run identifiers.
     private static Guid TryParseOrDeterministicGuid(string id)
     {
         if (Guid.TryParse(id, out var parsed))

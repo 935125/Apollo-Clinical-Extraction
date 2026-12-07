@@ -23,7 +23,7 @@ public class FollowUpAuditTests
     [PostgresFact]
     public async Task IndependentS1ExpectationsSurviveProviderDatabaseExportAndWriteback()
     {
-        await using var db=new Stage20Clone();await db.Initialize();using var factory=await SuppliedProcedureAuditTests.Configure(db,true);
+        await using var db=new Stage20Clone();await db.Initialize();using var factory=db.Factory();
         var source=WorkspaceCloudAuthorizationTests.ManifestNotes().Single(n=>n.Uhid=="SYN-UHID-001" && n.OpNumber=="SYN-OP-001-03");
         await using(var connection=new Npgsql.NpgsqlConnection(db.ApolloConnection))
         {

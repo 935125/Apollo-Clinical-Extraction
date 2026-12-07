@@ -1,9 +1,22 @@
+// ============================================================================
+// FhirR4Mapper.cs — HL7 FHIR R4 Interoperability Bundle Mapper
+//
+// Maps extracted clinical entities and structured medications into HL7 FHIR R4
+// collection Bundles for the /api/v1/extractions/{id}/fhir and /api/v1/fhir/export
+// endpoints. Supports three profiles: generic Condition/MedicationStatement/Observation
+// bundles, MedicationRequest/DiagnosticReport bundles (for both legacy NER and modern
+// extraction responses), and the clinical-semantic interoperability profile (with
+// DocumentReference, Provenance, ServiceRequest, MedicationAdministration, and draft
+// proposal guards to avoid auto-promoting unapproved extractions to active orders).
+// ============================================================================
 using Apollo.Backend.Models;
 
 namespace Apollo.Backend.Fhir;
 
 public class FhirR4Mapper
 {
+    // Maps legacy NER entities and structured medications into a FHIR R4 Condition,
+    // MedicationStatement, and Observation collection Bundle (skipping negated entities).
     public static Dictionary<string, object?> ToFhirBundle(
         string noteText,
         IReadOnlyList<ClinicalEntityResponse> entities,
@@ -239,6 +252,7 @@ public class FhirR4Mapper
         };
     }
 
+    // Maps a legacy ClinicalNERResponse into a FHIR R4 Bundle of MedicationRequest and DiagnosticReport resources.
     public static Dictionary<string, object?> ToMedicationRequestAndDiagnosticReportBundle(
         ClinicalNERResponse nerResponse,
         string? patientId = null)
@@ -416,6 +430,8 @@ public class FhirR4Mapper
         };
     }
 
+    // Maps a persisted ClinicalExtractionResponse into AllergyIntolerance, MedicationStatement (for
+    // historical/inpatient), MedicationRequest, and DiagnosticReport resources with RxNorm/LOINC codings.
     public static Dictionary<string, object?> ToMedicationRequestAndDiagnosticReportBundle(
         ClinicalExtractionResponse extraction,
         string? patientId = null)
@@ -598,6 +614,10 @@ public class FhirR4Mapper
         };
     }
 
+    // Maps a persisted ClinicalExtractionResponse into the semantic interoperability profile:
+    // anchors all resources to a source DocumentReference and machine-validated Provenance,
+    // maps allergies/inpatient administrations/statements/draft proposals separately, and emits
+    // ServiceRequest for ordered tests vs. Observation + DiagnosticReport for resulted tests.
     public static Dictionary<string, object?> ToClinicalInteroperabilityBundle(
         ClinicalExtractionResponse extraction,
         string? patientId = null)
@@ -904,6 +924,7 @@ public class FhirR4Mapper
         };
     }
 
+    // Classifies an investigation into HL7 v2-0074 diagnostic service section codes (RAD, MB, CG, or LAB).
     private static (string Code, string Display) ClassifyDiagnosticCategory(string name, string? specimen)
     {
         string combined = $"{name} {specimen}".ToLowerInvariant();

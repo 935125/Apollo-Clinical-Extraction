@@ -1,3 +1,5 @@
+// End-to-end clinical extraction orchestrator coordinating concurrency limits, privacy/PHI screening,
+// database schema preflight, idempotent execution ledger leases, Foundry inference, validation, and atomic persistence.
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -10,6 +12,11 @@ using Microsoft.Extensions.Options;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Orchestrates the complete lifecycle of a clinical note extraction request, guaranteeing
+/// zero-leakage screening, duplicate-inference prevention via the execution ledger, bounded self-repair,
+/// transactional persistence, and PHI-free observability.
+/// </summary>
 public sealed class ExtractionWorkflow(
     IFoundryClinicalExtractor foundry,
     ClinicalResultValidator validator,
@@ -26,6 +33,10 @@ public sealed class ExtractionWorkflow(
     private readonly IInferenceExecutionLedger _ledger = executionLedger;
     private readonly SemaphoreSlim _capacity = capacity?.Gate ?? new(4,4);
 
+    /// <summary>
+    /// Acquires a per-host concurrency slot without queueing and runs the full extract-validate-persist pipeline.
+    /// Throws a 503 <see cref="ClinicalExtractionException"/> immediately if host extraction capacity is saturated.
+    /// </summary>
     public async Task<ClinicalExtractionResponse> ExtractAndSaveAsync(
         string noteText,string correlationId,string inputType,string? sourceFileName,CancellationToken ct,
         Guid? durableExtractionId=null,ExtractionPrivacyContext? privacyContext=null,ClinicalSourceIdentityDto? sourceIdentity=null)
@@ -108,6 +119,7 @@ public sealed class ExtractionWorkflow(
             FoundryClinicalExtractor.CurrentPromptVersion,
             ClinicalResultValidator.ValidatorVersion);
 
+        // Enforce idempotency when a durable extraction ID is supplied, rejecting mismatched source notes or non-Foundry records.
         if (durableExtractionId.HasValue)
         {
             var alreadyPersisted = await repository.GetExtractionAsync(extractionId, ct);
@@ -156,6 +168,7 @@ public sealed class ExtractionWorkflow(
             var leaseDuration = TimeSpan.FromSeconds(Math.Clamp(Math.Max(extractionOptions.Value.LedgerLeaseSeconds,
                 options.Value.TimeoutSeconds*(1+maxRepairRetries)+30),30,1200));
 
+            // Reserve an idempotent execution lease in the ledger to prevent duplicate paid calls or resume from a staged response.
             var reservation = await _ledger.ReserveOrInspectAsync(identity, maxProviderCalls, leaseDuration, ct);
             leaseToken=reservation.LeaseToken;
             switch (reservation.Decision)
@@ -225,6 +238,7 @@ public sealed class ExtractionWorkflow(
                     await _ledger.RecordResponseReceivedAsync(identity.ExecutionKey, "MicrosoftFoundry", azure, CancellationToken.None,leaseToken);
                 }
 
+                // Validate the provider candidate and perform bounded diagnostic-guided repair retries when configured.
                 foundryAttempts.Add(azure!.Attempt);
                 int repairAttempt = 0;
                 while (true)
@@ -413,6 +427,7 @@ public sealed class ExtractionWorkflow(
         return accepted;
     }
 
+    // Emits a development-only synthetic diagnostic bundle when explicitly authorized by both options and privacy policy.
     private void TryWriteSyntheticDiagnosticCapture(
         ClinicalExtractionResponse accepted,
         FoundryExtraction? azure,
@@ -452,6 +467,7 @@ public sealed class ExtractionWorkflow(
         }
     }
 
+    // Collects unresolved/low-confidence terminology items and fact-level validation quarantines for human review queues.
     private static List<QuarantineItemDto> Quarantine(ClinicalExtractionResponse result)
     {
         var list = new List<QuarantineItemDto>();

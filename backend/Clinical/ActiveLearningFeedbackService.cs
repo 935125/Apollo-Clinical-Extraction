@@ -1,3 +1,5 @@
+// Applies clinician quarantine resolutions back into the live Indian ontology dictionary
+// and records scrubbed prompt-tuning exemplars for offline active learning exports.
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Apollo.Backend.Models;
@@ -5,6 +7,10 @@ using Apollo.Backend.Security;
 
 namespace Apollo.Backend.Clinical;
 
+/// <summary>
+/// Manages human-in-the-loop resolution feedback from quarantined clinical mentions,
+/// updating runtime terminology recall and storing PHI-scrubbed few-shot exemplars.
+/// </summary>
 public class ActiveLearningFeedbackService
 {
     private static readonly Lock IoLock = new();
@@ -12,6 +18,10 @@ public class ActiveLearningFeedbackService
     private readonly ConcurrentBag<string> _promptExemplars = [];
     private int _datasetEntriesCount;
 
+    /// <summary>
+    /// Registers a clinician-approved mapping into the in-memory ontology, generates a scrubbed
+    /// prompt exemplar, and optionally persists offline dataset/template files when paths are provided.
+    /// </summary>
     public ActiveLearningFeedbackDto ApplyResolution(
         QuarantineItemDto item,
         QuarantineResolutionRequest resolution,
@@ -115,6 +125,9 @@ public class ActiveLearningFeedbackService
         return feedback;
     }
 
+    /// <summary>
+    /// Returns a thread-safe snapshot of learned ontology counts, recent feedback entries, and prompt exemplars.
+    /// </summary>
     public ActiveLearningStateDto GetState()
     {
         return new ActiveLearningStateDto(

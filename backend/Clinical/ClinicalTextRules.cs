@@ -1,3 +1,5 @@
+// Shared lexical stoplists, normalization review thresholds, and span validity filters
+// used to reject common stopwords, dosing units, and lab acronyms from medication extraction.
 using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 
@@ -6,7 +8,9 @@ namespace Apollo.Backend.Clinical;
 /// <summary>Source validation rules; never extracts provider results.</summary>
 public static class ClinicalTextRules
 {
+    // Threshold below which terminology normalization matches require clinician verification.
     public const double NormalizationReviewThreshold = 0.85;
+    // Case-insensitive blocklist of non-drug stopwords, units, actions, and investigation acronyms.
     public static readonly FrozenSet<string> FalsePositiveStoplist = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         // Mandatory stopword & non-drug blocklist
@@ -36,6 +40,10 @@ public static class ClinicalTextRules
         "cue", "rft", "kft", "u&e", "cbc", "lft", "crp", "esr", "tsh", "hba1c", "ecg", "ekg", "cxr", "usg", "ct", "mri", "echo"
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Validates that a candidate medication span contains at least two alphabetic characters,
+    /// is not purely punctuation/digits, and is not present in the false-positive stoplist.
+    /// </summary>
     public static bool IsValidMedicationSpan(string? spanText)
     {
         if (string.IsNullOrWhiteSpace(spanText))
